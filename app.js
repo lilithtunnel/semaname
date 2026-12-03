@@ -1,0 +1,1508 @@
+/* Semaname — arayüz katmanı (v0.2, basılı almanak) */
+(function () {
+  'use strict';
+  const C = window.AstroCore, Y = window.Yorum;
+  const boot = document.getElementById('boot');
+  if (!window.Astronomy || !C || !Y) { if (boot) boot.textContent = 'Hesap kütüphanesi yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'; return; }
+
+  // ------------------------------------------------------------ yardımcılar
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const GL = t => `<span class="gl">${t}</span>`;
+  const G = k => (C.GLYPH[k] && k !== 'ASC' && k !== 'MC' ? GL(C.GLYPH[k]) + ' ' : '');
+  const SG = s => GL(C.SIGN_GLYPH[s]);
+  const NM = k => C.NAMES[k] || k;
+  const SH = k => C.SHORT[k] || k;
+  const LOT = { Spirit: 'Ruh', Fortune: 'Talih' };
+  const n1 = (x, d) => x.toFixed(d == null ? 1 : d).replace('.', ',');
+  function dms(lon) {
+    const x = C.norm(lon), s = Math.floor(x / 30), r = x - s * 30;
+    const d = Math.floor(r), m = Math.min(59, Math.floor((r - d) * 60 + 1e-7));
+    return { s, d, m, t: d + '°' + String(m).padStart(2, '0') + '′' };
+  }
+  const pos = lon => { const p = dms(lon); return `${SG(p.s)}&#8239;<span class="lnum">${p.t}</span>`; };
+  const posL = lon => { const p = dms(lon); return `${SG(p.s)} ${C.SIGNS[p.s]} <span class="lnum">${p.t}</span>`; };
+  const aspG = k => { const a = C.ASP[k]; return `<span class="asp${a.kind === 'hard' ? ' a-hard' : ''}" title="${a.name}">${a.glyph}</span>`; };
+  const aspN = k => C.ASP[k].name.toLocaleLowerCase('tr-TR');
+  const F = {
+    d: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }),
+    dm: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }),
+    dml: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' }),
+    dl: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    dt: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    my: new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }),
+    wd: new Intl.DateTimeFormat('tr-TR', { weekday: 'long' }),
+    long: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })
+  };
+  const D = ut => C.dateFromUt(ut);
+  const fd = ut => F.d.format(D(ut));
+  const fdl = ut => F.dl.format(D(ut));
+  const fdt = ut => F.dt.format(D(ut));
+  const sameYear = ut => D(ut).getFullYear() === new Date().getFullYear();
+  const fdx = ut => sameYear(ut) ? F.dm.format(D(ut)) : fd(ut);
+  const fdxl = ut => sameYear(ut) ? F.dml.format(D(ut)) : fdl(ut);
+  const yrs = days => days / 365.2422;
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* depolama yok */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* depolama yok */ } }
+  };
+
+  function parseCoord(str, isLat) {
+    const s = String(str || '').trim().toUpperCase().replace(/,/g, '.');
+    if (!s) return NaN;
+    let neg = s.charAt(0) === '-';
+    const L = (s.match(/[NSEWKGDB]/) || [])[0];
+    if (L && (isLat ? 'SG' : 'WB').includes(L)) neg = !neg;
+    const n = s.match(/\d+(?:\.\d+)?/g);
+    if (!n) return NaN;
+    const v = +n[0] + (n[1] ? +n[1] / 60 : 0) + (n[2] ? +n[2] / 3600 : 0);
+    return neg ? -v : v;
+  }
+  function fmtCoord(v, isLat) {
+    const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 60);
+    if (m === 60) { d++; m = 0; }
+    return `${d}°${String(m).padStart(2, '0')}′${isLat ? (v >= 0 ? 'K' : 'G') : (v >= 0 ? 'D' : 'B')}`;
+  }
+  const PEAK_TXT = { 10: "zirve · Talih’ten 10.", 1: "Talih’in burcu", 7: "Talih’ten 7.", 4: "Talih’ten 4." };
+  const peak = p => p ? ` <span class="pk${p === 10 ? ' p10' : ''}">${PEAK_TXT[p]}</span>` : '';
+  const lbB = lb => lb ? ' <span class="lb">bağın çözülmesi</span>' : '';
+
+  // ------------------------------------------------------------ durum
+  const DEFAULTS = {
+    name: 'Örnek harita', date: '2000-01-01', time: '12:00', tz: '3', place: 'İstanbul', lat: '41°01′K', lon: '28°58′D',
+    srPlace: 'İstanbul', srLat: '41°01′K', srLon: '28°58′D', hsys: 'P', node: 'true', zrYear: '360', orb: '1'
+  };
+  const KEY = 'ongoru-makinesi-v1';
+  // Doğum verisi hiç saklanmaz: sayfa her açılışta örnek haritayla gelir. Yalnızca hesap tercihleri hatırlanır.
+  const PREF_KEYS = ['hsys', 'node', 'zrYear', 'orb'];
+  const prefsOf = o => Object.fromEntries(PREF_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
+  let S = Object.assign({}, DEFAULTS, prefsOf(store.get(KEY)));
+  let N = null, NOW = 0, SNAP = null, EV = null, NEXT_SR = null, Q_UT = null, Q_SNAP = null, YEAR_TH = null;
+
+  function birthUt(s) {
+    const [y, m, d] = s.date.split('-').map(Number);
+    const [hh, mm] = s.time.split(':').map(Number);
+    return C.utFromDate(new Date(Date.UTC(y, m - 1, d, hh, mm) - parseFloat(String(s.tz).replace(',', '.')) * 3600000));
+  }
+  const srOpts = () => ({ srLat: parseCoord(S.srLat, true), srLon: parseCoord(S.srLon, false), hsys: S.hsys });
+  const chartSig = () => [S.date, S.time, S.tz, S.lat, S.lon, S.hsys, S.node, S.zrYear, S.orb].join('|');
+
+  function compute() {
+    C.configure({ node: S.node, zrYear: parseFloat(S.zrYear), hsys: S.hsys, transitOrb: parseFloat(S.orb) });
+    N = C.chart({ ut: birthUt(S), lat: parseCoord(S.lat, true), lon: parseCoord(S.lon, false), hsys: S.hsys });
+    NOW = C.utFromDate(new Date());
+    SNAP = C.snapshot(N, NOW, srOpts());
+    const o = srOpts(), y = new Date().getUTCFullYear();
+    NEXT_SR = C.solarReturn(N, y, o.srLat, o.srLon, S.hsys);
+    if (NEXT_SR && NEXT_SR.ut < NOW - 1) NEXT_SR = C.solarReturn(N, y + 1, o.srLat, o.srLon, S.hsys);
+    EV = null; YEAR_TH = null;
+  }
+
+  // ------------------------------------------------------------ levha (çark)
+  function spread(items, minSep) {
+    const a = items.map(o => Object.assign({}, o, { d: o.lon }));
+    const n = a.length;
+    for (let it = 0; it < 150 && n > 1; it++) {
+      a.sort((x, y) => x.d - y.d);
+      let moved = false;
+      for (let i = 0; i < n; i++) {
+        const p = a[i], q = a[(i + 1) % n];
+        const gap = i === n - 1 ? q.d + 360 - p.d : q.d - p.d;
+        if (gap < minSep - 1e-6) { const push = (minSep - gap) / 2; p.d = C.norm(p.d - push); q.d = C.norm(q.d + push); moved = true; }
+      }
+      if (!moved) break;
+    }
+    return a;
+  }
+  function wheel(c, outer, label) {
+    const W = 660, cx = 330, cy = 330, has = !!outer;
+    const R0 = 300, R1 = 262, RT = has ? 220 : R1, RH2 = RT - 28, RP = RH2 - 22, RD = RP - 21, RA = has ? 118 : 150;
+    const asc = c.houses.asc;
+    const ang = lon => Math.PI + (lon - asc) * Math.PI / 180;
+    const P = (lon, r) => [cx + r * Math.cos(ang(lon)), cy - r * Math.sin(ang(lon))];
+    const f = v => v.toFixed(1);
+    const line = (l, r1, r2, cls) => { const [a, b] = P(l, r1), [x, y] = P(l, r2); return `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="${cls}"/>`; };
+    const circ = (r, cls) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}"/>`;
+    let s = `<svg viewBox="0 0 ${W} ${W}" class="wheel-svg" role="img" aria-label="${esc(label || 'Doğum haritası çarkı')}">`;
+    s += circ(R0 + 4, 'w-bg') + circ(R0 + 4, 'w-line fine') + circ(R0, 'w-line') + circ(R1, 'w-line');
+    for (let i = 0; i < 12; i++) {
+      s += line(i * 30, R0, R1, 'w-sep');
+      const [gx, gy] = P(i * 30 + 15, (R0 + R1) / 2);
+      s += `<text x="${f(gx)}" y="${f(gy)}" class="w-sg"><title>${C.SIGNS[i]}</title>${C.SIGN_GLYPH[i]}</text>`;
+    }
+    for (let d = 0; d < 360; d++) s += line(d, R1, R1 - (d % 10 === 0 ? 8 : d % 5 === 0 ? 5 : 2.5), 'w-tick');
+    if (has) s += circ(RT, 'w-line');
+    s += circ(RH2, 'w-line fine') + circ(RA, 'w-line hair');
+    const cu = c.houses.cusps;
+    for (let h = 1; h <= 12; h++) {
+      const axis = h === 1 || h === 4 || h === 7 || h === 10;
+      s += axis ? line(cu[h], R0, RA, 'w-axis') : line(cu[h], RT, RA, 'w-cusp');
+      const next = cu[h === 12 ? 1 : h + 1];
+      const mid = cu[h] + C.norm(next - cu[h]) / 2;
+      const [hx, hy] = P(mid, (RT + RH2) / 2);
+      s += `<text x="${f(hx)}" y="${f(hy)}" class="w-hn">${h}</text>`;
+    }
+    for (const [t, l] of [['Asc', cu[1]], ['Ic', cu[4]], ['Dsc', cu[7]], ['Mc', cu[10]]]) { const [x, y] = P(l, R0 + 17); s += `<text x="${f(x)}" y="${f(y)}" class="w-ax-l">${t}</text>`; }
+    for (const a of c.aspects) {
+      const A = C.ASP[a.asp];
+      if (A.kind === 'conj' || a.a === 'NorthNode' || a.b === 'NorthNode' || !c.pts[a.a] || !c.pts[a.b]) continue;
+      const [x1, y1] = P(c.pts[a.a].lon, RA), [x2, y2] = P(c.pts[a.b].lon, RA);
+      const op = Math.max(0.35, 1 - a.dev / A.orb * 0.7).toFixed(2);
+      s += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="asp-l asp-${A.kind}" opacity="${op}"><title>${NM(a.a)} ${A.name} ${NM(a.b)} (${n1(a.dev)}°)</title></line>`;
+    }
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Fortune'].filter(k => c.pts[k]);
+    for (const it of spread(keys.map(k => ({ k, lon: c.pts[k].lon })), has ? 8 : 7.2)) {
+      const p = c.pts[it.k];
+      s += line(p.lon, RH2, RH2 - 5, 'w-lead');
+      const [x, y] = P(it.d, RP), [dx, dy] = P(it.d, RD);
+      const dd = dms(p.lon);
+      s += `<g><title>${NM(it.k)} · ${C.SIGNS[dd.s]} ${dd.t}${p.retro ? ' · geri' : ''} · ${p.house}. ev</title><text x="${f(x)}" y="${f(y)}" class="w-pl${it.k === 'Fortune' ? ' lot' : ''}">${C.GLYPH[it.k]}</text><text x="${f(dx)}" y="${f(dy)}" class="w-deg">${dd.d}°${p.retro ? 'r' : ''}</text></g>`;
+    }
+    if (has) {
+      const tk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => outer[k]);
+      for (const it of spread(tk.map(k => ({ k, lon: outer[k].lon })), 6.6)) {
+        const p = outer[it.k];
+        s += line(p.lon, R1, R1 - 6, 'w-lead tr');
+        const [x, y] = P(it.d, (R1 + RT) / 2 + 5), [dx, dy] = P(it.d, RT + 7);
+        const dd = dms(p.lon);
+        s += `<g><title>Transit ${NM(it.k)} · ${C.SIGNS[dd.s]} ${dd.t}${p.retro ? ' · geri' : ''} · natal ${p.house}. ev</title><text x="${f(x)}" y="${f(y)}" class="w-pl w-tr">${C.GLYPH[it.k]}</text><text x="${f(dx)}" y="${f(dy)}" class="w-deg w-trdeg">${dd.d}°${p.retro ? 'r' : ''}</text></g>`;
+      }
+    }
+    return s + '</svg>';
+  }
+
+  // ------------------------------------------------------------ tetikleyici kayıtları
+  const GROUPS = [
+    ['transit', 'Transit'], ['fast', 'Mars transiti'], ['ingress', 'Giriş'], ['station', 'İstasyon'], ['eclipse', 'Tutulma'],
+    ['prog', 'Progresyon'], ['sa', 'Güneş arkı'], ['zr', 'Salınım'], ['prof', 'Profeksiyon'], ['firdar', 'Firdar']
+  ];
+  const GLABEL = Object.fromEntries(GROUPS);
+  function group(e) {
+    if (e.tech === 'transit') return e.fast ? 'fast' : 'transit';
+    if (e.tech === 'ingress' || e.tech === 'house') return 'ingress';
+    if (e.tech.indexOf('prog') === 0) return 'prog';
+    if (e.tech.indexOf('prof') === 0) return 'prof';
+    return e.tech;
+  }
+  const ECL = { total: 'Tam', annular: 'Halkalı', partial: 'Parçalı', penumbral: 'Yarıgölge' };
+  function describe(e) {
+    const m = [];
+    let t = '';
+    switch (e.tech) {
+      case 'transit': {
+        t = `${G(e.body)}${SH(e.body)} ${aspG(e.asp)} natal ${G(e.target)}${NM(e.target)}`;
+        if (e.pass) m.push(e.passes > 1 ? `geçiş ${e.pass}/${e.passes}` : 'tek geçiş');
+        else if (e.pass === 0) m.push(`kesinleşmeden döner, en yakın ${n1(e.near)}°`);
+        if (e.retro) m.push('geri harekette');
+        const w = (e.wins || []).find(x => e.ut >= x[0] - 1e-3 && e.ut <= x[1] + 1e-3);
+        if (w) m.push(`${String(S.orb).replace('.', ',')}° etki ${fdx(w[0])} – ${fdx(w[1])}`);
+        if (e.passes > 1) m.push('geçişler ' + e.hits.map(fdx).join(', '));
+        break;
+      }
+      case 'ingress': t = `${G(e.body)}${SH(e.body)} ${SG(e.sign)} ${C.SIGNS[e.sign]} burcuna ${e.retro ? 'döner' : 'girer'}`; break;
+      case 'house': t = `${G(e.body)}${SH(e.body)} natal ${e.house}. eve ${e.retro ? 'döner' : 'girer'}`; break;
+      case 'station': t = `${G(e.body)}${SH(e.body)} ${e.dir === 'R' ? 'geri' : 'ileri'} istasyon · ${pos(e.lon)}`; break;
+      case 'eclipse': t = `${ECL[e.kind] || ''} ${e.solar ? 'Güneş' : 'Ay'} tutulması · ${pos(e.lon)}`; m.push(`natal ${e.house}. ev`); break;
+      case 'prog': t = `İlerletilmiş ${G(e.body)}${SH(e.body)} ${aspG(e.asp)} natal ${G(e.target)}${NM(e.target)}`; break;
+      case 'progAngle': t = `İlerletilmiş ${e.body === 'ASC' ? 'Yükselen' : 'MC'} ${aspG(e.asp)} natal ${G(e.target)}${NM(e.target)}`; break;
+      case 'progIngress': t = `İlerletilmiş ${e.body === 'Moon' ? G('Moon') + 'Ay' : e.body === 'ASC' ? 'Yükselen' : 'MC'} ${SG(e.sign)} ${C.SIGNS[e.sign]} burcuna girer`; break;
+      case 'progHouse': t = `İlerletilmiş ${G('Moon')}Ay natal ${e.house}. eve girer`; break;
+      case 'progPhase': t = `İlerletilmiş ${e.phase} · ${pos(e.lon)}`; break;
+      case 'sa': t = `Güneş arkı ${G(e.body)}${e.body === 'ASC' ? 'Yükselen' : SH(e.body)} ${aspG(e.asp)} natal ${G(e.target)}${NM(e.target)}`; break;
+      case 'profYear': t = `Yeni profeksiyon yılı · ${e.house}. ev · ${SG(e.sign)} ${C.SIGNS[e.sign]}`; m.push(`${e.age} yaş, yılın lordu ${G(e.lord)}${SH(e.lord)}`); break;
+      case 'profMonth': t = `Aylık profeksiyon · ${SG(e.sign)} ${C.SIGNS[e.sign]} · ${e.house}. ev`; m.push(`ay lordu ${SH(e.lord)}`); break;
+      case 'firdar': t = (e.sub && e.sub !== e.major) ? `Firdar alt dönemi · ${G(e.major)}${SH(e.major)} / ${G(e.sub)}${SH(e.sub)}` : `Firdar ana dönemi · ${G(e.major)}${SH(e.major)}`; break;
+      case 'zr':
+        t = `${LOT[e.lot]} L${e.level} · ${SG(e.sign)} ${C.SIGNS[e.sign]} · ${G(e.lord)}${SH(e.lord)}`;
+        m.push(`${fdx(e.ut)} – ${fd(e.end)}`);
+        if (e.peak) m.push(peak(e.peak).trim());
+        if (e.lb) m.push(lbB(true).trim());
+        break;
+    }
+    return { g: group(e), t, m };
+  }
+  const priOf = e => e.w >= 5 ? 3 : e.w >= 3 ? 2 : 1;
+  const dots = p => `<span class="pr" title="Öncelik ${['', 'düşük', 'orta', 'yüksek'][p]}" aria-label="Öncelik ${['', 'düşük', 'orta', 'yüksek'][p]}">${'◆'.repeat(p)}<span class="off">${'◇'.repeat(3 - p)}</span></span>`;
+  function entry(e, opt) {
+    opt = opt || {};
+    const d = describe(e), x = Y.explain(N, e), p = priOf(e), dt = D(e.ut);
+    const when = opt.when != null ? opt.when : (opt.year ? fdxl(e.ut) : F.dml.format(dt) + ', ' + F.wd.format(dt));
+    return `<article class="entry pr-${p}${!opt.nopast && e.ut < NOW - 1 ? ' past' : ''}">` +
+      `<header class="entry-h"><span class="entry-t">${d.t}</span><span class="leader" aria-hidden="true"></span><time${opt.when == null ? ` datetime="${dt.toISOString()}"` : ''}>${when}</time></header>` +
+      (x.text ? `<p class="entry-p">${x.text}</p>` : '') +
+      (opt.note !== false && x.note ? `<p class="entry-c">${x.note}</p>` : '') +
+      `<p class="entry-n"><span class="sc">${GLABEL[d.g]}</span>${d.m.map(t => `<span>${t}</span>`).join('')}${e.lordHit ? '<span class="chip-lord">yılın lordu</span>' : ''}${opt.nopri ? '' : dots(p)}${opt.nojadd || (e.ut < NOW - 1 && !opt.nopast) ? '' : jaddBtn(e, d.t, d.g)}</p></article>`;
+  }
+  // anlık temaslardan sanal olay
+  function contactEvents(sn, kinds) {
+    const lord = sn.profection.lord, out = [];
+    if (kinds.includes('transit')) for (const a of sn.transitAspects) {
+      if (['Sun', 'Moon', 'Mercury', 'Venus'].includes(a.body) && kinds.includes('slow')) continue;
+      if (a.body === 'Moon') continue;
+      const e = { tech: 'transit', body: a.body, target: a.target, asp: a.asp, fast: !['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].includes(a.body), nopass: true, ut: sn.ut, w: 3, yearLord: lord };
+      if (a.body === lord || a.target === lord) e.lordHit = true;
+      out.push({ e, when: `${n1(a.dev)}° · ${a.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}` });
+    }
+    if (kinds.includes('prog')) for (const a of sn.progAspects) out.push({ e: { tech: a.body === 'ASC' || a.body === 'MC' ? 'progAngle' : 'prog', body: a.body, target: a.target, asp: a.asp, ut: sn.ut, w: 3, yearLord: lord }, when: `${n1(a.dev, 2)}° orb` });
+    if (kinds.includes('sa')) for (const a of sn.saAspects) out.push({ e: { tech: 'sa', body: a.body, target: a.target, asp: a.asp, ut: sn.ut, w: 3, yearLord: lord }, when: `${n1(a.dev, 2)}° orb` });
+    return out;
+  }
+
+  // ------------------------------------------------------------ künye ve cetvel
+  function renderHeader() {
+    const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
+    const tz = String(S.tz).replace('.', ',');
+    $('#mast-date').textContent = F.long.format(new Date());
+    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${esc(S.place || '')} ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm · <a href="#ayarlar">değiştir</a>`;
+  }
+  const zrShort = ch => ch.slice(0, 2).map(p => `L${p.level} ${SG(p.sign)} ${C.SIGNS[p.sign]} <span class="muted">(${SH(p.lord)})</span>${peak(p.peak)}${lbB(p.lb)}`).join('<br>');
+  function renderLords() {
+    const p = SNAP.profection;
+    const nextU = C.anniversaryUt(N, p.age + 1), pn = C.profectionAt(N, nextU + 0.01);
+    const items = [];
+    items.push({ soon: nextU - NOW < 45, lab: 'Profeksiyon', main: `${p.house}. ev · ${SG(p.sign)} ${C.SIGNS[p.sign]}`, sub: `${p.age} yaş · yılın lordu ${SH(p.lord)} · ay ${SH(p.month.lord)}`, next: `→ <b>${fdx(nextU)}</b>: ${pn.house}. ev, ${C.SIGNS[pn.sign]}, lord ${G(pn.lord)}${SH(pn.lord)}` });
+    for (const lot of ['Spirit', 'Fortune']) {
+      const ch = SNAP.zr[lot], l1 = ch[0], l2 = ch[1];
+      let nx = '', soon = false;
+      if (l2) {
+        soon = l2.end - NOW < 45;
+        if (Math.abs(l1.end - l2.end) < 1e-6) { const l1n = C.zrL1(N, lot).find(x => x.start >= l1.end - 1e-6); nx = `→ <b>${fdx(l2.end)}</b>: yeni L1 ${SG(l1n.sign)} ${C.SIGNS[l1n.sign]}${peak(C.zrPeak(N, l1n.sign))}`; }
+        else { const nx2 = C.zrSubs(l1, 2).find(x => x.start >= l2.end - 1e-6); if (nx2) nx = `→ <b>${fdx(l2.end)}</b>: L2 ${SG(nx2.sign)} ${C.SIGNS[nx2.sign]}${peak(C.zrPeak(N, nx2.sign))}${lbB(nx2.lb)}`; }
+      }
+      items.push({ soon, lab: `Salınım · ${LOT[lot]}`, main: zrShort(ch), sub: l1 ? `L1 ${D(l1.start).getFullYear()}–${D(l1.end).getFullYear()}` : '', next: nx });
+    }
+    const fr = SNAP.firdar;
+    if (fr) {
+      const all = C.firdaria(N);
+      const mi = all.findIndex(x => Math.abs(x.start - fr.major.start) < 1e-6);
+      let nx = '', end = fr.major.end;
+      if (fr.sub) {
+        const i = fr.major.subs.findIndex(x => Math.abs(x.start - fr.sub.start) < 1e-6), ns = fr.major.subs[i + 1];
+        end = fr.sub.end;
+        nx = ns ? `→ <b>${fdx(fr.sub.end)}</b>: ${SH(fr.major.lord)} / ${G(ns.lord)}${SH(ns.lord)}` : (all[mi + 1] ? `→ <b>${fdx(fr.major.end)}</b>: ana dönem ${SH(all[mi + 1].lord)}` : '');
+      } else if (all[mi + 1]) nx = `→ <b>${fdx(fr.major.end)}</b>: ana dönem ${SH(all[mi + 1].lord)}`;
+      items.push({ soon: end - NOW < 45, lab: 'Firdar', main: `${G(fr.major.lord)}${SH(fr.major.lord)}${fr.sub ? ` / ${G(fr.sub.lord)}${SH(fr.sub.lord)}` : ''}`, sub: `ana dönem ${Math.round(yrs(fr.major.start - N.ut))}–${Math.round(yrs(fr.major.end - N.ut))} yaş · ${N.isDay ? 'gündüz' : 'gece'} sırası`, next: nx });
+    }
+    if (NEXT_SR) {
+      const sr = NEXT_SR;
+      items.push({ soon: sr.ut - NOW < 45, lab: 'Güneş dönüşü', main: fdt(sr.ut), sub: `${esc(S.srPlace || '')} · Asc ${pos(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. evde`, next: `Mc ${pos(sr.houses.mc)} · dönüş Ay’ı ${pos(sr.pts.Moon.lon)}` });
+    }
+    $('#lords').innerHTML = items.map(i => `<div class="lord${i.soon ? ' soon' : ''}"><span class="lab">${i.lab}</span><span class="main">${i.main}</span><span class="sub">${i.sub}</span>${i.next ? `<span class="next">${i.next}</span>` : ''}</div>`).join('');
+    const soonN = items.filter(i => i.soon).length;
+    $('#lords-note').textContent = soonN >= 2 ? `${soonN} zaman lordu önümüzdeki haftalarda değişiyor` : '';
+  }
+
+  // ------------------------------------------------------------ genel bakış
+  function yearProfection() {
+    const p = SNAP.profection, nextU = C.anniversaryUt(N, p.age + 1);
+    if (nextU - NOW < 75) { const q = C.profectionAt(N, nextU + 0.01); return { pr: q, start: nextU, upcoming: true }; }
+    return { pr: p, start: p.start, upcoming: false };
+  }
+  function renderOverview() {
+    const yp = yearProfection(), pr = yp.pr;
+    const end = C.anniversaryUt(N, pr.age + 1);
+    $('#ov-deck').innerHTML = `${yp.upcoming ? `${fdxl(yp.start)} itibarıyla` : 'Bu yıl'} profeksiyon ${pr.house}. evde, yılın lordu ${SH(pr.lord)}. Aşağıdaki metin zaman lordlarının birlikte çizdiği çerçevedir.`;
+    const pe = { tech: 'profYear', house: pr.house, sign: pr.sign, lord: pr.lord, age: pr.age, ut: yp.start, w: 5 };
+    const px = Y.explain(N, pe);
+    const paras = [];
+    paras.push(`<p class="dropcap"><span class="sc red">Profeksiyon, ${fdxl(yp.start)} – ${fdxl(end)}.</span> ${px.text}</p>`);
+    paras.push(`<p class="note">${px.note}</p>`);
+    for (const lot of ['Spirit', 'Fortune']) {
+      const ch = SNAP.zr[lot], l1 = ch[0], l2 = ch[1];
+      if (!l2) continue;
+      let txt = `<span class="sc red">${LOT[lot]} salınımı.</span> ${C.SIGNS[l1.sign]} ana bölümü ${D(l1.start).getFullYear()}–${D(l1.end).getFullYear()} arasında sürüyor; şu an ${C.SIGNS[l2.sign]} alt bölümündesin (${fdxl(l2.end)} tarihine kadar). ${Y.zrPeriodText(N, lot, l2)}`;
+      const l1n = C.zrL1(N, lot).find(x => x.start >= l1.end - 1e-6);
+      if (l1n && l1.end - NOW < 366) txt += ` ${fdxl(l1.end)} tarihinde yeni ana bölüm başlıyor. ${Y.zrPeriodText(N, lot, l1n, false)}`;
+      paras.push(`<p>${txt}</p>`);
+    }
+    const fr = SNAP.firdar;
+    if (fr) {
+      let fsub = fr.sub, fstart = fr.sub ? fr.sub.start : fr.major.start;
+      if (fr.sub && fr.sub.end - NOW < 75) { const i = fr.major.subs.findIndex(x => Math.abs(x.start - fr.sub.start) < 1e-6); if (fr.major.subs[i + 1]) { fsub = fr.major.subs[i + 1]; fstart = fsub.start; } }
+      const fe = { tech: 'firdar', major: fr.major.lord, sub: fsub ? fsub.lord : null, ut: fstart, w: 3 };
+      const fx = Y.explain(N, fe);
+      paras.push(`<p><span class="sc red">Firdar${fstart > NOW ? `, ${fdxl(fstart)} itibarıyla` : ''}.</span> ${fx.text}</p>`);
+    }
+    $('#ov-year').innerHTML = paras.join('');
+    $('#ov-wheel').innerHTML = wheel(N, null, 'Doğum haritası çarkı');
+    $('#ov-cap').textContent = `Levha I. ${N.isDay ? 'Gündüz' : 'Gece'} haritası; Yükselen ${C.SIGNS[N.pts.ASC.sign]}, harita yöneticisi ${SH(N.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
+    const act = contactEvents(SNAP, ['transit', 'slow', 'prog', 'sa']);
+    $('#ov-active').innerHTML = act.length ? act.map(a => entry(a.e, { when: a.when, note: false, nopri: true, nopast: true })).join('') : '<p class="muted">Bugün orb içinde temas yok.</p>';
+    renderYearBlocks();
+  }
+  function themesHTML(th, limit) {
+    if (!th.length) return '<p class="muted">Belirgin bir yoğunlaşma yok.</p>';
+    const top = th.slice(0, limit || 4), max = top[0].score || 1;
+    const gl = g => (GLABEL[g] || g).toLocaleLowerCase('tr-TR');
+    return `<div class="tbl-wrap"><table><thead><tr><th>Ev</th><th>Alan</th><th>Teknikler</th><th class="r">Puan</th></tr></thead><tbody>${top.map(x => `<tr><td>${x.house}.</td><td>${x.topic}</td><td class="muted">${[...x.techs].map(gl).join(', ')}</td><td class="r"><span class="lnum">${n1(x.score)}</span> <span class="dens" style="display:inline-block;vertical-align:middle;width:60px"><span style="width:${(x.score / max * 100).toFixed(0)}%"></span></span></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function renderYearBlocks() {
+    const up = $('#ov-up'), th = $('#ov-themes');
+    if (!EV) { up.innerHTML = '<p class="wait">Önümüzdeki on iki ay hesaplanıyor…</p>'; th.innerHTML = '<p class="wait">Hesaplanıyor…</p>'; return; }
+    YEAR_TH = Y.themes(N, EV.filter(e => e.ut >= NOW));
+    th.innerHTML = themesHTML(YEAR_TH, 5);
+    const list = EV.filter(e => e.ut >= NOW && e.w >= 5 && !e.fast).slice(0, 8);
+    up.innerHTML = list.length ? list.map(e => entry(e, { year: true, note: false })).join('') : '<p class="muted">Önümüzdeki on iki ayda yüksek öncelikli tetikleyici yok.</p>';
+    updateSynthUI();
+  }
+
+  // ------------------------------------------------------------ natal
+  function renderNatal() {
+    const n = N;
+    const sum = Y.natalSummary(n);
+    $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
+    $('#nat-planets').innerHTML = keys.map(k => {
+      const p = n.pts[k], d = n.dig[k];
+      const dg = d ? ` · dignity ${d.score > 0 ? '+' : ''}${d.score}` : '';
+      return `<div class="block"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
+    }).join('');
+    $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
+    const dgChips = d => {
+      const c = [];
+      if (d.domicile) c.push(['plus', 'ev sahibi']); if (d.exalt) c.push(['plus', 'yücelim']); if (d.trip) c.push(['plus', 'üçlük']);
+      if (d.term) c.push(['plus', 'sınır']); if (d.face) c.push(['plus', 'dekan']); if (d.detriment) c.push(['minus', 'zarar']);
+      if (d.fall) c.push(['minus', 'düşüş']); if (d.peregrine) c.push(['minus', 'peregrin']);
+      return c.map(([k, t]) => `<span class="dg ${k}">${t}</span>`).join('');
+    };
+    const hsName = { P: 'Placidus', K: 'Koch', W: 'Burç evi', O: 'Porphyry' }[n.houses.hsys];
+    const all = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'].filter(k => n.pts[k]);
+    let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">${hsName}</th><th class="r">Burç evi</th><th class="r">Hız °/gün</th><th>Dignity</th><th class="r">Puan</th><th>Sınır · dekan</th></tr></thead><tbody>`;
+    for (const k of all) {
+      const p = n.pts[k], d = n.dig[k];
+      const tr = C.TERMS[p.sign].find(t => p.deg < t[1])[0], fc = ['Mars', 'Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter'][Math.floor(C.norm(p.lon) / 10) % 7];
+      h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td><td class="r">${p.ws}</td><td class="r">${p.speed != null ? n1(p.speed, 3) : '–'}</td><td>${d ? dgChips(d) : ''}</td><td class="r">${d ? `<span class="score ${d.score > 0 ? 'plus' : d.score < 0 ? 'minus' : ''}">${d.score > 0 ? '+' : ''}${d.score}</span>` : ''}</td><td class="muted">${SH(tr)} · ${SH(fc)}</td></tr>`;
+    }
+    $('#nat-pts').innerHTML = h + '</tbody></table>';
+    let hh = `<table><thead><tr><th>Ev</th><th>Başlangıç</th><th>Yönetici</th><th>Yeri</th></tr></thead><tbody>`;
+    for (let i = 1; i <= 12; i++) {
+      const l = n.houses.cusps[i], s = C.signOf(l), r = C.RULER[s], rp = n.pts[r];
+      hh += `<tr><td>${i}. <span class="muted">${Y.HOUSE[i].short}</span></td><td>${posL(l)}</td><td>${G(r)}${SH(r)}</td><td>${rp.house}. ev</td></tr>`;
+    }
+    $('#nat-houses').innerHTML = hh + '</tbody></table>';
+    let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
+    for (const a of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${Y.KEY[a.a]} ile ${Y.KEY[a.b]} ${Y.ASPECT[a.asp].verb}</td></tr>`;
+    $('#nat-asp').innerHTML = ha + '</tbody></table>';
+  }
+
+  // ------------------------------------------------------------ on iki ay
+  const CAL = { on: new Set(['transit', 'ingress', 'station', 'eclipse', 'prog', 'sa', 'zr', 'prof', 'firdar']), min: 3 };
+  const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  function renderCalendar() {
+    const host = $('#cal-list'), chips = $('#cal-chips');
+    if (!EV) { host.innerHTML = '<p class="wait">Almanak hesaplanıyor…</p>'; chips.innerHTML = ''; return; }
+    const cnt = {};
+    for (const e of EV) if (e.w >= CAL.min) { const g = group(e); cnt[g] = (cnt[g] || 0) + 1; }
+    chips.innerHTML = GROUPS.map(([g, l]) => `<button type="button" class="chip" data-g="${g}" aria-pressed="${CAL.on.has(g)}">${l} <span class="c">${cnt[g] || 0}</span></button>`).join('');
+    const start = new Date(), months = [];
+    for (let i = 0; i <= 12; i++) months.push(new Date(start.getFullYear(), start.getMonth() + i, 1));
+    const allBy = new Map(months.map(d => [monthKey(d), []]));
+    for (const e of EV) { const k = monthKey(D(e.ut)); if (allBy.has(k)) allBy.get(k).push(e); }
+    const score = list => list.filter(e => !e.fast).reduce((s, e) => s + Math.max(0, e.w - 2), 0);
+    const max = Math.max(1, ...Array.from(allBy.values()).map(score));
+    let h = '';
+    for (const d of months) {
+      const k = monthKey(d), all = allBy.get(k), list = all.filter(e => CAL.on.has(group(e)) && e.w >= CAL.min);
+      const th = Y.themes(N, all);
+      const sent = Y.themeSentence(th);
+      h += `<section class="month" id="m-${k}"><div class="month-h"><h2>${F.my.format(d)}</h2><div class="dens" title="Bu aydaki öncelik birikimi"><span style="width:${(score(all) / max * 100).toFixed(0)}%"></span></div>` +
+        `<p class="month-th">${sent ? `Ayın teması: <b>${sent}</b>` : 'Bu ay sakin: öne çıkan bir yoğunlaşma yok.'}</p>` +
+        `<div class="month-tools"><span>${list.length} kayıt</span><button class="btn synth-btn" type="button" data-synth="month" data-key="${k}"${SAMPLE_STATE === 'ready' ? '' : ' hidden'}>Bu ayı Claude ile yorumla</button></div></div>` +
+        `<div class="synth" id="synth-m-${k}" hidden></div>` +
+        `<div class="entries">${list.map(e => entry(e)).join('') || '<p class="muted" style="padding:10px 0">Bu filtrelerle kayıt yok.</p>'}</div></section>`;
+    }
+    host.innerHTML = h;
+    for (const d of months) restoreSynth('m:' + monthKey(d), $('#synth-m-' + monthKey(d)));
+  }
+
+  // ------------------------------------------------------------ tarih sorgula
+  function renderQuery(ut) {
+    Q_UT = ut;
+    const sn = C.snapshot(N, ut, srOpts());
+    Q_SNAP = sn;
+    $('#q-title').textContent = F.long.format(D(ut));
+    $('#q-wheel').innerHTML = wheel(N, sn.transit, 'Doğum haritası ve seçilen tarihin transitleri');
+    const p = sn.profection, fr = sn.firdar;
+    const rows = [];
+    const px = Y.explain(N, { tech: 'profYear', house: p.house, sign: p.sign, lord: p.lord, age: p.age, ut, w: 5 });
+    rows.push(`<div class="lord-row"><span class="sc">Profeksiyon</span><div class="txt"><span class="head">${p.age} yaş · ${p.house}. ev · ${SG(p.sign)} ${C.SIGNS[p.sign]} · yılın lordu ${G(p.lord)}${SH(p.lord)}</span><p>${px.text}</p><p class="entry-c">Ay: ${p.month.house}. ev, ${C.SIGNS[p.month.sign]}, ay lordu ${SH(p.month.lord)} (${fdx(p.month.start)} – ${fdx(p.month.end)}). ${Y.planetCondition(N, p.lord)}</p></div></div>`);
+    for (const lot of ['Spirit', 'Fortune']) {
+      const ch = sn.zr[lot];
+      if (!ch.length) continue;
+      const head = ch.slice(0, 3).map(x => `L${x.level} ${SG(x.sign)} ${C.SIGNS[x.sign]}${peak(x.peak)}${lbB(x.lb)}`).join(' · ');
+      const l2 = ch[1] || ch[0];
+      const l3 = ch[2] ? `<p class="entry-c">L3 ${C.SIGNS[ch[2].sign]} (${SH(ch[2].lord)}), ${fdx(ch[2].start)} – ${fdx(ch[2].end)}: ${Y.SIGN[ch[2].sign].zr}.</p>` : '';
+      rows.push(`<div class="lord-row"><span class="sc">Salınım · ${LOT[lot]}</span><div class="txt"><span class="head">${head}</span><p>${Y.zrPeriodText(N, lot, l2)}</p>${l3}</div></div>`);
+    }
+    if (fr) {
+      const fx = Y.explain(N, { tech: 'firdar', major: fr.major.lord, sub: fr.sub ? fr.sub.lord : null, ut, w: 3 });
+      rows.push(`<div class="lord-row"><span class="sc">Firdar</span><div class="txt"><span class="head">${G(fr.major.lord)}${SH(fr.major.lord)}${fr.sub ? ` / ${G(fr.sub.lord)}${SH(fr.sub.lord)}` : ''} <span class="muted">${fr.sub ? `${fdx(fr.sub.start)} – ${fdx(fr.sub.end)}` : ''}</span></span><p>${fx.text}</p></div></div>`);
+    }
+    $('#q-lords').innerHTML = rows.join('');
+    const tr = contactEvents(sn, ['transit']);
+    $('#q-tr').innerHTML = tr.length ? tr.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde transit teması yok.</p>';
+    const pr = contactEvents(sn, ['prog', 'sa']);
+    $('#q-prog').innerHTML = `<p class="meta">İlerletilmiş tarih ${fdt(sn.prog.pu)} · güneş arkı ${n1(sn.prog.sa, 2)}° · ilerletilmiş Ay evresi ${Math.round(sn.prog.phase)}°</p>` + (pr.length ? pr.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">1° içinde progresyon ya da güneş arkı teması yok.</p>');
+    const sr = sn.sr;
+    if (sr) {
+      $('#q-sr-h').textContent = `Dönüş haritası, ${D(sr.ut).getFullYear()}`;
+      const h = sr.natalHouseOfAsc;
+      $('#q-sr').innerHTML = `<p class="meta">${fdt(sr.ut)}, ${esc(S.srPlace || '')} · dönüş Yükselen’i ${posL(sr.houses.asc)}, natal ${h}. ev</p><div class="prose" style="margin-top:6px">${Y.srText(N, sr, sn.profection).map(t => `<p>${t}</p>`).join('')}</div>` +
+        `<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Dönüş evi</th><th class="r">Natal ev</th></tr></thead><tbody>${['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'].map(k => { const t = sr.pts[k]; return `<tr><td>${G(k)}${SH(k)}</td><td>${posL(t.lon)}${t.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${t.house}</td><td class="r">${t.natalHouse}</td></tr>`; }).join('')}</tbody></table></div>`;
+    } else $('#q-sr').innerHTML = '<p class="muted">Güneş dönüşü hesaplanamadı.</p>';
+    const so = srOpts(), psr = C.progressedSR(N, ut, so.srLat, so.srLon, S.hsys);
+    if (psr) {
+      const pc = C.psrContacts(N, ut - 7, ut + 21, so.srLat, so.srLon, S.hsys);
+      const pTxt = x => `İlerletilmiş dönüş ${x.angle === 'ASC' ? 'Yükselen’i' : 'MC’si'}, ${x.src === 'natal' ? 'natal' : 'dönüş haritasındaki'} ${x.asp === 'conj' ? NM(x.target) + ' üzerinden geçer' : Y.GEN[x.target] + ' karşısından geçer'}`;
+      $('#q-psr').innerHTML = `<p>Bu tarihte ilerletilmiş dönüş Yükselen’i ${posL(psr.houses.asc)} (natal ${C.houseOf(psr.houses.asc, N.houses.cusps)}. ev), MC’si ${posL(psr.houses.mc)} (natal ${C.houseOf(psr.houses.mc, N.houses.cusps)}. ev). İlerletilmiş dönüş Ay’ı ${posL(psr.pts.Moon.lon)}.</p>` +
+        (pc.length ? `<div class="today-list" style="margin-top:8px">${pc.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span${x.ut < ut ? ' class="muted"' : ''}>${pTxt(x)}</span></div>`).join('')}</div><p class="meta" style="margin-top:6px">Seçilen tarihin bir hafta öncesinden üç hafta sonrasına kadar. Bu temaslar birkaç günlük kısa vurgulardır.</p>` : '<p class="muted">Seçilen tarihin çevresinde açı teması yok.</p>');
+    } else $('#q-psr').innerHTML = '<p class="muted">İlerletilmiş dönüş hesaplanamadı.</p>';
+    let T = `<table><thead><tr><th>Nokta</th><th>Transit</th><th class="r">Natal ev</th><th>İlerletilmiş</th></tr></thead><tbody>`;
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC']) {
+      const t = sn.transit[k], q = sn.prog.pts[k];
+      T += `<tr><td>${G(k)}${SH(k)}</td><td>${t ? posL(t.lon) + (t.retro ? ' <span class="muted">geri</span>' : '') : '–'}</td><td class="r">${t ? t.house : ''}</td><td>${q ? posL(q.lon) : '–'}</td></tr>`;
+    }
+    $('#q-pos').innerHTML = T + '</tbody></table>';
+    restoreSynth('d:' + dayKey(ut), $('#synth-date'));
+  }
+  const dayKey = ut => { const d = D(ut); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function qDateToUt() {
+    const v = $('#qdate').value, t = $('#qtime').value || '12:00';
+    if (!v) return NOW;
+    const [y, m, d] = v.split('-').map(Number), [hh, mm] = t.split(':').map(Number);
+    return C.utFromDate(new Date(y, m - 1, d, hh, mm));
+  }
+  function setQInputs(ut) {
+    const d = D(ut), p = n => String(n).padStart(2, '0');
+    $('#qdate').value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    $('#qtime').value = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  // ------------------------------------------------------------ uzun dönemler
+  function renderPeriods() {
+    const span = 90 * 365.2422, t0 = N.ut, t1 = t0 + span, pct = u => (u - t0) / span * 100;
+    let h = '';
+    for (const lot of ['Spirit', 'Fortune']) {
+      const l1 = C.zrL1(N, lot).filter(p => p.start < t1);
+      h += `<div><div class="track-h"><strong>${LOT[lot]} Noktası · ${posL(N.pts[lot].lon)}</strong><span class="muted" style="font-style:italic">ana bölümler, 0–90 yaş</span></div><div class="track">`;
+      for (const p of l1) {
+        const pk = C.zrPeak(N, p.sign), w = pct(Math.min(p.end, t1)) - pct(p.start), cur = NOW >= p.start && NOW < p.end;
+        h += `<div class="seg-b${pk ? ' pk-' + pk : ''}${cur ? ' cur' : ''}" style="left:${pct(p.start).toFixed(2)}%;width:${w.toFixed(2)}%" title="${C.SIGNS[p.sign]} (${NM(p.lord)}) · ${fd(p.start)} – ${fd(p.end)}">${w > 4 ? SG(p.sign) + (w > 7 ? `&#8239;${Math.round((p.end - p.start) / C.settings.zrYear)}` : '') : ''}</div>`;
+      }
+      h += `<div class="nowline" style="left:${pct(NOW).toFixed(2)}%" title="Bugün"></div></div><div class="axis">${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map(a => `<span style="left:${(a / 90 * 100).toFixed(2)}%">${a}</span>`).join('')}</div></div>`;
+    }
+    $('#zr-life').innerHTML = h;
+    let tx = '';
+    for (const lot of ['Spirit', 'Fortune']) {
+      const ch = SNAP.zr[lot];
+      if (!ch[0]) continue;
+      tx += `<div class="block"><span class="kicker">${LOT[lot]} · ana bölüm</span><h3>${SG(ch[0].sign)} ${C.SIGNS[ch[0].sign]}, ${D(ch[0].start).getFullYear()}–${D(ch[0].end).getFullYear()}</h3><div class="prose"><p>${Y.zrPeriodText(N, lot, ch[0])}</p>${ch[1] ? `<p><span class="sc red">Alt bölüm, ${C.SIGNS[ch[1].sign]} (${fdxl(ch[1].end)} tarihine kadar).</span> ${Y.zrPeriodText(N, lot, ch[1], false)}</p>` : ''}</div></div>`;
+    }
+    $('#zr-texts').innerHTML = tx;
+    for (const [lot, id] of [['Spirit', '#zr-l2-s'], ['Fortune', '#zr-l2-f']]) {
+      const l1 = SNAP.zr[lot][0];
+      if (!l1) { $(id).innerHTML = ''; continue; }
+      let t = `<p class="meta" style="margin-bottom:6px">L1 ${C.SIGNS[l1.sign]} (${SH(l1.lord)}) · ${fd(l1.start)} – ${fd(l1.end)}</p><table><thead><tr><th>Alt dönem</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead><tbody>`;
+      for (const s of C.zrSubs(l1, 2)) {
+        const cur = NOW >= s.start && NOW < s.end;
+        t += `<tr class="${cur ? 'cur' : s.end < NOW ? 'past' : ''}"><td>${SG(s.sign)} ${C.SIGNS[s.sign]} <span class="muted">(${SH(s.lord)})</span></td><td class="d">${fd(s.start)}</td><td class="d">${fd(s.end)}</td><td>${peak(C.zrPeak(N, s.sign))}${lbB(s.lb)}</td></tr>`;
+      }
+      $(id).innerHTML = t + '</tbody></table>';
+    }
+    const cur = SNAP.firdar;
+    if (cur) {
+      const fx = Y.explain(N, { tech: 'firdar', major: cur.major.lord, sub: null, ut: NOW, w: 3 });
+      const sx = cur.sub ? Y.explain(N, { tech: 'firdar', major: cur.major.lord, sub: cur.sub.lord, ut: NOW, w: 3 }) : null;
+      $('#fird-text').innerHTML = `<p class="dropcap">${fx.text}</p>${sx ? `<p>${sx.text}</p><p class="note">${sx.note}</p>` : ''}`;
+    }
+    let ft = `<table style="margin-top:10px"><thead><tr><th>Ana dönem</th><th class="r">Yaş</th><th>Başlangıç</th></tr></thead><tbody>`;
+    for (const p of C.firdaria(N, 80).filter(p => p.start < t0 + 80 * 365.2422)) {
+      const isCur = !!(cur && Math.abs(cur.major.start - p.start) < 1e-6);
+      ft += `<tr class="${isCur ? 'cur' : p.end < NOW ? 'past' : ''}"><td>${G(p.lord)}${NM(p.lord)} <span class="muted">${p.years} yıl</span></td><td class="r">${yrs(p.start - t0).toFixed(0)}–${yrs(p.end - t0).toFixed(0)}</td><td>${fd(p.start)}</td></tr>`;
+      if (isCur) for (const s of p.subs) ft += `<tr class="${cur.sub && Math.abs(cur.sub.start - s.start) < 1e-6 ? 'cur' : s.end < NOW ? 'past' : ''}"><td style="padding-left:26px">↳ ${G(s.lord)}${SH(s.lord)}</td><td class="r">${n1(yrs(s.start - t0))}</td><td>${fd(s.start)}</td></tr>`;
+    }
+    $('#fird').innerHTML = ft + '</tbody></table>';
+    const as = C.signOf(N.houses.asc), age = SNAP.profection.age;
+    let pg = '<div class="prof-grid">';
+    for (let i = 0; i < 12; i++) { const s = (as + i) % 12; pg += `<div class="h">${i + 1}.<small>${SG(s)} ${SH(C.RULER[s])}</small></div>`; }
+    for (let a = 0; a < 96; a++) pg += `<div class="a${a === age ? ' cur' : a === age + 1 ? ' next' : ''}">${a}</div>`;
+    $('#prof-grid').innerHTML = pg + '</div>';
+  }
+
+  function renderLunations() {
+    const list = C.lunations(N, NOW - 0.5, NOW + 366);
+    const byM = new Map();
+    for (const e of list) { const d = D(e.ut), k = monthKey(d); if (!byM.has(k)) byM.set(k, { d: new Date(d.getFullYear(), d.getMonth(), 1), es: [] }); byM.get(k).es.push(e); }
+    const ECLT = { total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' };
+    let h = '';
+    for (const { d, es } of byM.values()) {
+      h += `<section class="month"><div class="month-h"><h2>${F.my.format(d)}</h2></div><div class="entries">` + es.map(e => {
+        const p = e.eclipse ? 3 : e.contacts.length ? 2 : 1, dt = D(e.ut);
+        const name = e.eclipse ? `${e.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[e.eclipse]})` : e.type === 'new' ? 'Yeni Ay' : 'Dolunay';
+        return `<article class="entry pr-${p}"><header class="entry-h"><span class="entry-t">${e.type === 'new' ? '●' : '○'} ${name} · ${pos(e.lon)} · ${e.house}. ev</span><span class="leader" aria-hidden="true"></span><time datetime="${dt.toISOString()}">${F.dml.format(dt)}, ${F.dt.format(dt).split(' ').pop()}</time></header><p class="entry-p">${(() => { const pr = C.profectionAt(N, e.ut); return Y.lunationText(N, e, { yearSign: pr.sign, yearLord: pr.lord }); })()}</p><p class="entry-n"><span class="sc">${e.type === 'new' ? 'Yeni Ay' : 'Dolunay'}</span><span>${Y.HOUSE[e.house].topic}</span>${dots(p)}</p></article>`;
+      }).join('') + '</div></section>';
+    }
+    $('#lun-list').innerHTML = h;
+  }
+
+  // ------------------------------------------------------------ rapor (paylaşılabilir, terimsiz)
+  const AREA = { Sun: 'kimlik ve özgüven', Moon: 'duygular, ev ve aile', Mercury: 'iletişim ve kararlar', Venus: 'ilişkiler ve para', Mars: 'enerji ve motivasyon', Jupiter: 'fırsatlar ve inançlar', Saturn: 'sorumluluklar', Uranus: 'özgürlük ihtiyacı', Neptune: 'hayaller ve sezgiler', Pluto: 'güç ve kontrol', ASC: 'kişisel yön ve beden', MC: 'kariyer ve itibar', NorthNode: 'hayat yönü', Fortune: 'genel koşullar', Spirit: 'meslek ve hedefler' };
+  const BODYP = {
+    Saturn: { n: 'Sınav dönemi', hard: 'yük, gecikme ve ciddi kararlar; sabırla kurulan şey kalıcı olur', soft: 'istikrar ve emeğin karşılığı', conj: 'yeniden yapılanma ve sorumluluk' },
+    Jupiter: { n: 'Büyüme dönemi', hard: 'fırsat var ama aşırılık ve fazla vaat riski', soft: 'destek, şans ve açılan kapılar', conj: 'genişleme ve yeni kapılar' },
+    Uranus: { n: 'Değişim dönemi', hard: 'ani gelişmeler ve kopuşlar; esneklik kazandırır', soft: 'yeniliğe uygun bir rüzgâr', conj: 'beklenmedik bir uyanış' },
+    Neptune: { n: 'Belirsizlik dönemi', hard: 'kafa karışıklığı; vaatleri ve belgeleri iki kez kontrol et', soft: 'ilham, sezgi ve şefkat', conj: 'sınırların incelmesi, ilham ve dağınıklık' },
+    Pluto: { n: 'Dönüşüm dönemi', hard: 'güç mücadelesi ve zorunlu değişim', soft: 'derinden güçlenme', conj: 'köklü bir dönüşüm' },
+    NorthNode: { n: 'Kader dönemi', hard: 'bırakma ve sadeleşme', soft: '', conj: 'büyüme ve anlamlı karşılaşmalar' }
+  };
+  const ELEM = [['Ateş', 'enerji, cesaret'], ['Toprak', 'pratiklik, sabır'], ['Hava', 'düşünce, iletişim'], ['Su', 'duygu, sezgi']];
+  function plainEvent(e) {
+    const k = e.asp === 'conj' ? 'conj' : (e.asp === 'sq' || e.asp === 'opp') ? 'hard' : 'soft';
+    switch (e.tech) {
+      case 'transit': { const b = BODYP[e.body]; if (!b || e.fast) return null; return { t: `${b.n}: ${AREA[e.target]}`, d: cap(b[k] || b.conj) + '.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' }; }
+      case 'eclipse': return { t: `Tutulma: ${Y.HOUSE[e.house].topic}`, d: e.solar ? 'Bu alanda yeni bir sayfa açılır; etkisi aylarca sürer.' : 'Bu alanda bir konu sonuçlanır ya da kapanır.', tone: 'yogun' };
+      case 'house': if (!['Jupiter', 'Saturn'].includes(e.body) || e.retro) return null; return e.body === 'Jupiter' ? { t: `Şans ${Y.HOUSE[e.house].short} alanına geçiyor`, d: `Yaklaşık bir yıl boyunca ${Y.HOUSE[e.house].topic} alanında büyüme ve destek.`, tone: 'destek' } : { t: `Sorumluluk ${Y.HOUSE[e.house].short} alanına geçiyor`, d: `Yaklaşık iki buçuk yıl ${Y.HOUSE[e.house].topic} alanında ciddiyet ve yapı kurma.`, tone: 'zor' };
+      case 'profYear': return { t: `Yeni yaş yılı: ${Y.HOUSE[e.house].short}`, d: `Yılın ana konusu ${Y.HOUSE[e.house].topic}.`, tone: 'yogun' };
+      case 'zr': if (e.level > 2) return null; return { t: e.level === 1 ? 'Hayatta yeni bir uzun bölüm' : e.peak === 10 ? 'Görünürlük dönemi başlıyor' : 'Yeni bir hayat evresi', d: `Önümüzdeki ${e.level === 1 ? 'yıllar' : 'aylar'}: ${Y.SIGN[e.sign].zr}.`, tone: e.peak === 10 ? 'destek' : 'yogun' };
+      case 'firdar': if (e.sub && e.sub !== e.major) return null; return { t: 'Yeni bir yaşam dönemi', d: Y.FIRDAR[e.major], tone: 'yogun' };
+      case 'station': { const b = BODYP[e.body]; if (!b || !e.contacts.length) return null; return { t: `${b.n}: ${AREA[e.contacts[0].target]} vurgulanıyor`, d: 'Gezegen yön değiştirirken etkisi birkaç gün boyunca yoğunlaşır.', tone: 'yogun' }; }
+      case 'sa': return { t: `Uzun vadeli olgunlaşma: ${AREA[e.body]} ve ${AREA[e.target]}`, d: 'Yaklaşık bir yıl hissedilen yavaş ve kalıcı bir tema.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' };
+      case 'prog': return e.body === 'Moon' ? { t: `Duygusal odak: ${AREA[e.target]}`, d: 'Birkaç hafta süren bir iç vurgu.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' } : { t: `İçsel dönüm noktası: ${AREA[e.target]}`, d: 'Yıllara yayılan bir değişimin kesinleştiği an.', tone: 'yogun' };
+      case 'progAngle': return { t: `Hayat yönünde olgunlaşma: ${AREA[e.target]}`, d: 'Yaklaşık bir yıl hissedilen kişisel bir değişim.', tone: 'yogun' };
+      case 'progHouse': return { t: `Yeni duygusal dönem: ${Y.HOUSE[e.house].short}`, d: 'Yaklaşık iki buçuk yıl ilgin bu alana akar.', tone: 'yogun' };
+      case 'progPhase': return { t: 'İç dünyada bir dönüm noktası', d: 'Uzun bir iç döngünün yeni evresi başlıyor.', tone: 'yogun' };
+    }
+    return null;
+  }
+  const cap = t => t ? t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1) : t;
+  const TONE_TXT = { zor: 'zorlayıcı', destek: 'destekleyici', yogun: 'yoğun' };
+  const DOMAINS = [['İş ve kariyer', [10, 6]], ['Para ve kaynaklar', [2, 8]], ['İlişkiler ve sosyal hayat', [7, 5, 11]], ['Ev, aile ve iç dünya', [4, 12]], ['Kişisel gelişim ve yolculuk', [1, 3, 9]]];
+  function plainFull(e) {
+    const p = plainEvent(e); if (!p) return null;
+    const extra = [];
+    if (e.tech === 'transit' && e.passes > 1) extra.push(e.pass === e.passes ? `Bu konu yıl içinde ${e.passes} kez gündeme geliyor; bu, son ve kapanış niteliğindeki geçiş.` : e.pass === 1 ? `Bu konu yıl içinde ${e.passes} kez gündeme gelecek; bu, ilk işaret.` : `Bu konu yıl içinde ${e.passes} kez gündeme geliyor; bu, gözden geçirme niteliğindeki ara geçiş.`);
+    const w = (e.wins || []).find(x => e.ut >= x[0] - 1e-3 && e.ut <= x[1] + 1e-3);
+    if (w) extra.push(`Etkisi yaklaşık ${fdx(w[0])} – ${fdx(w[1])} arasında hissedilir.`);
+    const tg = e.target || (e.contacts && e.contacts[0] && e.contacts[0].target);
+    if (tg && N.pts[tg] && N.pts[tg].house) extra.push(`Haritanda bu konu ${Y.HOUSE[N.pts[tg].house].topic} alanıyla da bağlantılı.`);
+    if (e.lordHit) extra.push('Yılın ana temasına doğrudan değdiği için önemi artar.');
+    return Object.assign({}, p, { d2: extra.join(' ') });
+  }
+  const domOf = e => { const t = Y.tags(N, e).sort((a, b) => b[1] - a[1]); const h0 = t.length ? t[0][0] : 0; return DOMAINS.map(([, h]) => h.includes(h0)); };
+  function reportName() { return ($('#rp-name').value || S.name || 'İsimsiz').trim(); }
+  function renderReport() {
+    const root = $('#rp-root');
+    if (!EV) { root.innerHTML = '<p class="wait">Rapor hazırlanıyor…</p>'; return; }
+    const n = N, name = esc(reportName());
+    const range = `${fdl(NOW)} – ${fdl(NOW + 365)}`;
+    const foot = p => `<footer><span>Semaname · ${name}</span><span>${p}</span></footer>`;
+    const sl = [];
+    // 1 kapak
+    sl.push(`<section class="rp-slide rp-cover"><header><span>Kişisel yıllık rapor</span><span>${range}</span></header><div class="rp-grid rp-g2" style="align-items:center"><div style="display:grid;gap:14px"><div class="big">${name}</div><p style="font-size:19px">${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${esc(S.time.replace(':', '.'))} · ${esc(S.place || '')}</p><p style="font-style:italic;color:#CFCFC8">Gökyüzünün doğduğun andaki görüntüsü ve önümüzdeki on iki ayın öne çıkan anları.</p></div><div class="w">${wheel(n, null, 'Doğum haritası')}</div></div>${foot('1')}</section>`);
+    // 2 genel özellikler
+    const tri = [['Sun', 'Özün'], ['Moon', 'Duyguların'], ['ASC', 'Dışarıdan görünüşün']];
+    const sc = C.CLASSICAL.map(p => ({ p, s: n.dig[p].score })).sort((a, b) => b.s - a.s);
+    const hc = {}; for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) { const h = n.pts[k].house; hc[h] = (hc[h] || 0) + 1; }
+    const topH = Object.entries(hc).sort((a, b) => b[1] - a[1])[0][0];
+    sl.push(`<section class="rp-slide"><header><h2>Kısaca sen</h2><span>Genel özellikler</span></header><div style="display:grid;gap:20px"><div class="rp-grid rp-g3">${tri.map(([k, l]) => { const sg = n.pts[k].sign; return `<div class="rp-card${k === 'Sun' ? ' red' : ''}"><span class="k">${l}</span><span class="v">${SG(sg)} ${C.SIGNS[sg]}</span><p>${cap(Y.SIGN[sg].light)}; zor günlerinde ${Y.SIGN[sg].shadow}.</p></div>`; }).join('')}</div><div class="rp-grid rp-g3"><div class="rp-card"><span class="k">Doğal kolaylık</span><p>${sc.slice(0, 2).map(x => cap(AREA[x.p])).join(' · ')}</p></div><div class="rp-card"><span class="k">Emek isteyen</span><p>${sc.slice(-2).reverse().map(x => cap(AREA[x.p])).join(' · ')}</p></div><div class="rp-card"><span class="k">Hayatın ağırlık merkezi</span><p>${cap(Y.HOUSE[topH].topic)}</p></div></div></div>${foot('2')}</section>`);
+    // 3 karakterin yapı taşları
+    sl.push(`<section class="rp-slide"><header><h2>Karakterinin yapı taşları</h2><span>Yedi temel alan</span></header><div class="tbl-wrap"><table><thead><tr><th>Alan</th><th>Nasıl işler</th><th>Hayatta nerede görünür</th></tr></thead><tbody>${C.CLASSICAL.map(k => { const p = n.pts[k], d = n.dig[k]; return `<tr><td><b>${cap(AREA[k])}</b><br><span class="muted" style="font-size:14px">${d.score > 0 ? 'güçlü' : d.score < -4 ? 'emek isteyen' : 'dengeli'}</span></td><td>${cap(Y.SIGN[p.sign].light)}</td><td>${cap(Y.HOUSE[p.house].topic)}</td></tr>`; }).join('')}</tbody></table></div>${foot('3')}</section>`);
+    // 4 uzun bölümler
+    const zS = SNAP.zr.Spirit[0], zF = SNAP.zr.Fortune[0], fr = SNAP.firdar;
+    const nF = C.zrL1(n, 'Fortune').find(x => x.start >= zF.end - 1e-6), nS = C.zrL1(n, 'Spirit').find(x => x.start >= zS.end - 1e-6);
+    const yr = u => D(u).getFullYear();
+    sl.push(`<section class="rp-slide"><header><h2>Hayatının uzun bölümleri</h2><span>Yıllara yayılan temalar</span></header><div class="rp-grid rp-g2"><div class="rp-card red"><span class="k">Meslek ve hedefler hikâyesi</span><p><b>${yr(zS.start)}–${yr(zS.end)}:</b> ${cap(Y.SIGN[zS.sign].zr)}.</p><p class="muted"><b>${yr(nS.start)}’den sonra:</b> ${Y.SIGN[nS.sign].zr}.</p></div><div class="rp-card"><span class="k">Yaşam koşulları hikâyesi</span><p><b>${yr(zF.start)}–${yr(zF.end)}:</b> ${cap(Y.SIGN[zF.sign].zr)}.</p><p class="muted"><b>${yr(nF.start)}’den sonra:</b> ${Y.SIGN[nF.sign].zr}.</p></div>${fr ? `<div class="rp-card"><span class="k">Şu anki yaşam dönemi</span><p>${Y.FIRDAR[fr.major.lord]}</p><p class="muted">${Math.round(yrs(fr.major.start - n.ut))}–${Math.round(yrs(fr.major.end - n.ut))} yaş arası.</p></div>` : ''}<div class="rp-card"><span class="k">Nasıl okunmalı</span><p class="muted">Bu bölümler hayatın arka plandaki uzun temalarıdır; tek tek olaylardan çok yön ve atmosfer anlatırlar.</p></div></div>${foot('4')}</section>`);
+    // 5 yılın teması ve yoğunluk
+    const yp = yearProfection(), pr = yp.pr;
+    const months = []; const st = new Date(); for (let i = 0; i < 12; i++) months.push(new Date(st.getFullYear(), st.getMonth() + i, 1));
+    const inMonth = (e, d) => D(e.ut).getFullYear() === d.getFullYear() && D(e.ut).getMonth() === d.getMonth();
+    const sc2 = months.map(d => EV.filter(e => !e.fast && e.w >= 3 && inMonth(e, d)).reduce((a, e) => a + (e.w - 2), 0));
+    const mx = Math.max(1, ...sc2), top3 = sc2.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+    const W = 840, H = 240, bw = W / 12;
+    let svg = `<svg viewBox="0 0 ${W} ${H + 36}" role="img" aria-label="Aylara göre yoğunluk">`;
+    for (let i = 0; i < 12; i++) { const h = sc2[i] / mx * (H - 20), x = i * bw + 10, hi = top3.includes(i); svg += `<rect x="${x}" y="${H - h}" width="${bw - 20}" height="${h}" fill="${hi ? 'var(--rubric)' : 'var(--ink)'}" opacity="${hi ? 1 : 0.75}"/><text x="${x + (bw - 20) / 2}" y="${H + 22}" text-anchor="middle" font-size="16" fill="var(--ink-2)" font-family="var(--font-body)">${F.my.format(months[i]).slice(0, 3)}</text>`; }
+    svg += `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--ink)"/></svg>`;
+    sl.push(`<section class="rp-slide"><header><h2>Önümüzdeki on iki ay</h2><span>${fdxl(yp.start)} itibarıyla</span></header><div style="display:grid;gap:18px"><div class="rp-grid rp-g2" style="align-items:center"><div class="rp-quote" style="font-size:27px">Bu yılın konusu <b>${Y.HOUSE[pr.house].topic}</b>.</div><p>${Y.HOUSE[pr.house].year} Yılın yönünü en çok <b>${AREA[pr.lord]}</b> alanındaki gelişmeler belirler.</p></div>${svg}<p class="muted" style="font-size:15px;font-style:italic">Çubuklar ayların yoğunluğunu gösterir; kırmızı olanlar en yoğun üç ay (${top3.slice().sort((a, b) => a - b).map(i => F.my.format(months[i])).join(', ')}). Yoğunluk iyi ya da kötü anlamına gelmez.</p></div>${foot('5')}</section>`);
+    // 6 hayat alanlarına göre yıl
+    const yEv = EV.filter(e => e.ut >= NOW && !e.fast && e.w >= 3).map(e => ({ e, p: plainFull(e), dm: domOf(e) })).filter(x => x.p);
+    sl.push(`<section class="rp-slide"><header><h2>Hayat alanlarına göre yıl</h2><span>Beş alan</span></header><div class="rp-grid rp-g2">${DOMAINS.map(([nm], di) => { const xs = yEv.filter(x => x.dm[di]); const byM = months.map(d => xs.filter(x => inMonth(x.e, d)).length); const bm = byM.indexOf(Math.max(...byM)); const pk = []; const sn = new Set(); for (const x of xs.sort((a, b) => b.e.w - a.e.w)) { if (sn.has(x.p.t)) continue; sn.add(x.p.t); pk.push(x); if (pk.length >= 3) break; } pk.sort((a, b) => a.e.ut - b.e.ut); const z = xs.filter(x => x.p.tone === 'zor').length, dd = xs.filter(x => x.p.tone === 'destek').length; return `<div class="rp-card${di === 0 ? ' red' : ''}"><span class="k">${nm}</span><p><b>${xs.length ? `En hareketli ay: ${F.my.format(months[bm])}` : 'Sakin bir yıl'}</b>${xs.length ? ` · ${z > dd ? 'zorlayıcı etkiler ağır basıyor' : dd > z ? 'destekleyici etkiler ağır basıyor' : 'karışık bir tablo'}` : ''}</p>${pk.length ? `<ul class="rp-list${z > dd ? '' : ' soft'}">${pk.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</div>${foot('6')}</section>`);
+    // 7 tutulmalar ayrıntılı
+    const lunAll = C.lunations(n, NOW - 0.5, NOW + 400);
+    const eclY = lunAll.filter(e => e.eclipse && e.ut <= NOW + 366);
+    sl.push(`<section class="rp-slide"><header><h2>Yılın tutulmaları</h2><span>Güçlü başlangıçlar ve kapanışlar</span></header><div style="display:grid;gap:14px">${eclY.map(e => `<div class="rp-card${e.contacts.length ? ' red' : ''}"><span class="k">${fdl(e.ut)} · ${e.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması'}</span><p><b>${cap(Y.HOUSE[e.house].topic)}.</b> ${e.type === 'new' ? `Bu alanda yeni bir sayfa açılır: ${Y.NEW_HOUSE[e.house]}.` : `Bu alanda bir konu sonuçlanır: ${Y.FULL_HOUSE[e.house]}.`} Etkisi aylarca sürer.${e.contacts.length ? ` Sana doğrudan değiyor: ${AREA[e.contacts[0].target]}.` : ''}${e.eclipse === 'penumbral' ? ' Etkisi hafif kabul edilir.' : ''}</p></div>`).join('') || '<p>Bu dönemde tutulma yok.</p>'}<p class="muted" style="font-style:italic;font-size:15px">Gelenekte tutulma günlerinde büyük kararları birkaç gün ertelemek önerilir.</p></div>${foot('7')}</section>`);
+    // 8–19 her ay
+    months.forEach((d, i) => {
+      const evs = EV.filter(e => !e.fast && inMonth(e, d));
+      const th = Y.themes(n, evs).slice(0, 2);
+      const items = [], seenT = new Set();
+      for (const e of evs.filter(e => e.w >= 3).sort((a, b) => b.w - a.w)) { const p = plainFull(e); if (!p || seenT.has(p.t)) continue; seenT.add(p.t); items.push({ e, p }); if (items.length >= 6) break; }
+      items.sort((a, b) => a.e.ut - b.e.ut);
+      const lun = lunAll.filter(e => inMonth(e, d));
+      const hard = items.filter(x => x.p.tone === 'zor'), soft = items.filter(x => x.p.tone === 'destek');
+      const advice = hard.length > soft.length ? 'Acele etme; yükü paylaş ve önemli kararları sağlam bilgiye dayandır. Zorlayıcı etkiler sabırla karşılandığında kalıcı sonuç verir.' : soft.length > hard.length ? 'Açılan kapıları değerlendir; destek iste, görünür ol. Bu ayın kolaylıkları kendiliğinden gelmez, adım atmak gerekir.' : lun.some(l => l.eclipse) ? 'Tutulma günlerinde büyük kararları birkaç gün ertele; gelişmeleri izle ve not al.' : 'Rutinini koru; Yeni Ay’da küçük bir başlangıç, Dolunay’da küçük bir değerlendirme yap.';
+      const doms = DOMAINS.map(([nm], di) => { const c = evs.filter(e => e.w >= 3 && domOf(e)[di]).length; return [nm, c]; });
+      const lvl = c => c >= 3 ? 'yoğun' : c >= 1 ? 'hareketli' : 'sakin';
+      const meter = `<span class="rp-hbar" style="grid-template-columns:90px 1fr;margin:0"><span class="muted" style="font-size:14px">yoğunluk</span><span class="t"><span style="width:${(sc2[i] / mx * 100).toFixed(0)}%"></span></span></span>`;
+      sl.push(`<section class="rp-slide"><header><h2>${F.my.format(d)}</h2><span>${top3.includes(i) ? 'yoğun ay' : sc2[i] / mx < 0.25 ? 'sakin ay' : 'orta yoğunluk'}</span></header><div class="rp-grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div style="display:grid;gap:14px;align-content:start"><div class="rp-card red"><span class="k">Ayın teması</span><p style="font:500 22px/1.3 var(--font-display)">${th.length ? th.map(x => cap(x.topic)).join(' · ') : 'Sakin bir ay; günlük düzen öne çıkar.'}</p>${meter}</div><div class="rp-card"><span class="k">Önemli anlar</span>${items.length ? `<ul class="rp-list">${items.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)} <span class="rp-tone ${x.p.tone}">${TONE_TXT[x.p.tone]}</span><br><span>${esc(x.p.d)}</span> <span class="muted">${esc(x.p.d2)}</span></li>`).join('')}</ul>` : '<p class="muted">Bu ay öne çıkan büyük bir etki yok; arka plandaki uzun temalar ve Ay döngüsü belirleyici.</p>'}</div></div><div style="display:grid;gap:14px;align-content:start"><div class="rp-card"><span class="k">Alanlara göre</span>${doms.map(([nm, c]) => `<div class="rp-hbar" style="grid-template-columns:1fr 80px;margin:3px 0"><span style="font-size:15px">${nm}</span><span class="rp-tone ${c >= 3 ? 'zor' : c ? 'destek' : 'yogun'}" style="justify-self:end">${lvl(c)}</span></div>`).join('')}</div><div class="rp-card"><span class="k">Ay döngüsü</span><ul class="rp-list soft">${lun.map(l => `<li><b>${fdx(l.ut)} · ${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : l.type === 'new' ? 'Yeni Ay' : 'Dolunay'}</b> <span class="muted">${C.SIGNS[l.sign]}</span><br>${l.type === 'new' ? cap(Y.NEW_HOUSE[l.house]) + ' için iyi bir başlangıç zamanı.' : cap(Y.FULL_HOUSE[l.house]) + '.'} <span class="muted">${l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.'}</span>${l.contacts.length ? ` <b>Sana doğrudan değiyor:</b> ${AREA[l.contacts[0].target]}.` : ''}</li>`).join('')}</ul></div>${soft.length ? `<div class="rp-card"><span class="k">Elverişli günler</span><p>${soft.map(x => fdx(x.e.ut)).join(' · ')}</p></div>` : ''}${hard.length ? `<div class="rp-card"><span class="k">Dikkatli olunacak günler</span><p>${hard.map(x => fdx(x.e.ut)).join(' · ')}</p></div>` : ''}<div class="rp-card red"><span class="k">Ayın önerisi</span><p>${advice}</p></div></div></div>${foot(String(8 + i))}</section>`);
+    });
+    // 20 önemli tarihler çizelgesi
+    const allR = [], sR = new Set();
+    for (const x of yEv.slice().sort((a, b) => a.e.ut - b.e.ut)) { if (x.e.w < 4 || sR.has(x.p.t + x.e.ut.toFixed(0))) continue; sR.add(x.p.t + x.e.ut.toFixed(0)); allR.push(x); }
+    for (const l of eclY) allR.push({ e: { ut: l.ut }, p: { t: l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması', d: Y.HOUSE[l.house].topic, tone: 'yogun' } });
+    allR.sort((a, b) => a.e.ut - b.e.ut);
+    const chunks = []; for (let k = 0; k < Math.min(allR.length, 30); k += 12) chunks.push(allR.slice(k, k + 12));
+    chunks.forEach((ch, ci) => sl.push(`<section class="rp-slide"><header><h2>Önemli tarihler çizelgesi${chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : ''}</h2><span>Yılın tamamı</span></header><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ne oluyor</th><th>Ton</th></tr></thead><tbody>${ch.map(x => `<tr><td class="d">${fd(x.e.ut)}</td><td><b>${esc(x.p.t)}</b> <span class="muted">· ${esc(x.p.d)}</span></td><td><span class="rp-tone ${x.p.tone}">${TONE_TXT[x.p.tone]}</span></td></tr>`).join('')}</tbody></table></div>${foot(String(20 + ci))}</section>`));
+    // 10 kapanış
+    sl.push(`<section class="rp-slide"><header><h2>Bu raporu nasıl okumalı</h2><span>Not</span></header><div class="rp-grid rp-g2"><p class="rp-quote" style="font-size:26px">Gökyüzü konumları kesin hesaplanır; anlamları ise yüzyıllık bir sembol dilidir.</p><div style="display:grid;gap:12px"><p>Bu rapor bir kehanet değil, düşünmek ve konuşmak için bir çerçevedir. Astrolojinin olayları öngördüğü bilimsel olarak kanıtlanmamıştır.</p><p>Tarihler bir şeyin “olacağı” değil, o konuların gündemde olabileceği zamanlardır. Kararlarını kendi bilgin ve koşulların belirlemelidir.</p></div></div>${foot(String(20 + chunks.length))}</section>`);
+    root.innerHTML = sl.join('');
+    fitForPrint();
+  }
+  // Yazdırma için her sayfanın puntosunu A4 yatay sayfaya sığacak en büyük değere ayarla
+  function fitForPrint() {
+    const root = $('#rp-root');
+    const box = document.createElement('div'); box.className = 'rp-fit'; document.body.appendChild(box);
+    for (const slide of $$('.rp-slide', root)) {
+      const c = slide.cloneNode(true); box.innerHTML = ''; box.appendChild(c);
+      let fs = 20;
+      for (; fs > 9; fs -= 0.5) { c.style.setProperty('--pfs', fs + 'px'); if (c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1) break; }
+      slide.style.setProperty('--pfs', fs + 'px');
+    }
+    box.remove();
+  }
+  function reportDoc() {
+    const css = $('style').textContent;
+    return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(reportName())} · Semaname raporu</title>${$$('link[rel=stylesheet]').map(l => l.outerHTML).join('')}<style>${css}\n.rp-doc{max-width:1100px;margin:0 auto;padding:28px 20px 60px}</style></head><body><main class="rp-doc"><div class="rp" id="rp-root">${$('#rp-root').innerHTML}</div></main></body></html>`;
+  }
+  let DL = null;
+  async function downloadReport() {
+    const html = reportDoc(), fn = `Semaname-Rapor-${reportName().replace(/[^\p{L}\p{N}]+/gu, '-')}.html`, msg = $('#rp-msg');
+    try {
+      if (DL) { await DL.save({ filename: fn, data: html }); msg.textContent = 'Kaydedildi.'; return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+      msg.textContent = `${fn} indirildi.`;
+    } catch (e) { msg.textContent = 'İndirme yapılamadı: ' + (e && e.message || 'bilinmeyen hata'); }
+  }
+
+  // ------------------------------------------------------------ derin sentez (Claude)
+  let SAMPLE = null, SAMPLE_STATE = 'checking';
+  const RUNNING = new Map();
+  async function initSample() {
+    try {
+      for (let i = 0; i < 6 && !(window.claude && typeof window.claude.use === 'function'); i++) await new Promise(r => setTimeout(r, 500));
+      if (!(window.claude && typeof window.claude.use === 'function')) { SAMPLE_STATE = 'none'; }
+      else { const s = await window.claude.use('sample'); SAMPLE = s || null; SAMPLE_STATE = s ? 'ready' : 'none'; }
+    } catch (e) { SAMPLE = null; SAMPLE_STATE = 'none'; }
+    updateSynthUI();
+  }
+  function updateSynthUI() {
+    for (const b of $$('.synth-btn')) b.hidden = SAMPLE_STATE !== 'ready';
+    const msg = {
+      checking: 'Durum kontrol ediliyor…',
+      ready: 'Hazır. Genel bakıştaki, her ayın başlığındaki ve Tarih sorgula’daki “Claude ile yorumla” düğmeleri hesaplanan verileri Claude’a gönderir ve bütünlüklü bir yorum yazdırır. İlk kullanımda izin istenir; her kullanım limitinden harcar. Yazılan metin bu tarayıcıda saklanır, yeniden açtığında hazır gelir.',
+      none: 'Bu görünümde kullanılamıyor: derin sentez yalnızca sayfa Claude içinde açıldığında çalışır. Sayfa içi yorumlar her yerde çalışır.',
+      denied: 'Claude’a sorma izni verilmedi, düğmeler gizlendi. İzin vermek için sayfayı yeniden aç.'
+    }[SAMPLE_STATE];
+    const el = $('#synth-status'); if (el) el.textContent = msg;
+  }
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*(?!\s)([^*]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  function md(text) {
+    const lines = esc(text).split(/\r?\n/);
+    let html = '', inList = false, para = [];
+    const flush = () => { if (para.length) { html += `<p>${para.join(' ')}</p>`; para = []; } };
+    const endList = () => { if (inList) { html += '</ul>'; inList = false; } };
+    for (const raw of lines) {
+      const l = raw.trim(); let m;
+      if (!l) { flush(); endList(); continue; }
+      if ((m = l.match(/^#{1,4}\s+(.*)$/))) { flush(); endList(); html += `<h4>${inline(m[1])}</h4>`; continue; }
+      if ((m = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/))) { flush(); if (!inList) { html += '<ul>'; inList = true; } html += `<li>${inline(m[1])}</li>`; continue; }
+      endList(); para.push(inline(l));
+    }
+    flush(); endList();
+    return html;
+  }
+  const cacheKey = key => 'ongoru-sentez:' + chartSig() + ':' + key;
+  function synthShell(box, key, kind, state) {
+    box.hidden = false;
+    box.dataset.key = key; box.dataset.kind = kind;
+    box.innerHTML = `<div class="synth-h"><span class="sc">Derin sentez · Claude</span><span class="tools">${state === 'run' ? '<button type="button" data-act="stop">Durdur</button>' : `${SAMPLE_STATE === 'ready' ? '<button type="button" data-act="redo">Yeniden yaz</button>' : ''}<button type="button" data-act="close">Kapat</button>`}</span></div><div class="synth-b"><p class="wait">Claude yazıyor…</p></div><p class="meta synth-f"></p>`;
+  }
+  function restoreSynth(key, box) {
+    if (!box) return;
+    const c = store.get(cacheKey(key));
+    if (!c || box.dataset.closed === '1') return;
+    const kind = key.charAt(0) === 'm' ? 'month' : key.charAt(0) === 'd' ? 'date' : 'year';
+    synthShell(box, key, kind, 'done');
+    $('.synth-b', box).innerHTML = md(c.text);
+    $('.synth-f', box).textContent = `Yazıldı: ${F.dt.format(new Date(c.at))}. Hesaplanan verilerden üretildi; her yazımda biraz farklı çıkar.`;
+  }
+  function buildPrompt(kind, key) {
+    if (kind === 'year') {
+      const evs = EV.filter(e => e.ut >= NOW && e.w >= 4 && !e.fast);
+      return Y.synthesisPrompt(N, { title: `Önümüzdeki on iki ay (${fdl(NOW)} – ${fdl(NOW + 365)})`, sn: SNAP, events: evs, themes: YEAR_TH || Y.themes(N, evs) });
+    }
+    if (kind === 'month') {
+      const [y, m] = key.split('-').map(Number);
+      const a = C.utFromDate(new Date(y, m - 1, 1)), b = C.utFromDate(new Date(y, m, 1));
+      const evs = EV.filter(e => e.ut >= a && e.ut < b && !e.fast);
+      const sn = C.snapshot(N, Math.max(NOW, a), srOpts());
+      return Y.synthesisPrompt(N, { title: F.my.format(new Date(y, m - 1, 1)), sn, events: evs, themes: Y.themes(N, evs) });
+    }
+    const ut = Q_UT, evs = C.allEvents(N, ut - 20, ut + 20).filter(e => !e.fast);
+    return Y.synthesisPrompt(N, { title: `${F.long.format(D(ut))} (±20 gün)`, sn: Q_SNAP || C.snapshot(N, ut, srOpts()), events: evs, themes: Y.themes(N, evs) });
+  }
+  async function runSynth(kind, key, box, force) {
+    const ck = cacheKey(key);
+    box.dataset.closed = '';
+    if (!force) { const c = store.get(ck); if (c) { restoreSynth(key, box); return; } }
+    if (!SAMPLE) return;
+    if (RUNNING.has(key)) RUNNING.get(key).abort();
+    const ac = new AbortController(); RUNNING.set(key, ac);
+    synthShell(box, key, kind, 'run');
+    const body = $('.synth-b', box), foot = $('.synth-f', box);
+    let last = '';
+    try {
+      const prompt = buildPrompt(kind, key);
+      const res = await SAMPLE(prompt, { modelTier: 'default', signal: ac.signal, onText: ({ text }) => { if (text) { last = text; body.innerHTML = md(text); } } });
+      const text = (res && res.text) || last;
+      body.innerHTML = md(text) + (res && res.truncated ? '<p class="err">Yanıt uzunluk sınırında kesildi.</p>' : '');
+      store.set(ck, { text, at: Date.now() });
+      synthShell(box, key, kind, 'done');
+      $('.synth-b', box).innerHTML = md(text);
+      $('.synth-f', box).textContent = `Yazıldı: ${F.dt.format(new Date())}. Hesaplanan verilerden üretildi; her yazımda biraz farklı çıkar.`;
+    } catch (err) {
+      const code = err && err.code;
+      let msg = 'Yorum alınamadı: ' + esc((err && err.message) || 'bilinmeyen hata') + '.';
+      if (code === 'not_granted') { SAMPLE = null; SAMPLE_STATE = 'denied'; updateSynthUI(); msg = 'Claude’a sorma izni verilmedi.'; }
+      else if (code === 'rate_limited') msg = 'Şu an çok fazla istek var; biraz sonra yeniden dene.';
+      else if (ac.signal.aborted) msg = 'Durduruldu.';
+      synthShell(box, key, kind, 'done');
+      $('.synth-b', box).innerHTML = (last || (err && err.text) ? md(last || err.text) : '') + `<p class="err">${msg}</p>`;
+      void foot;
+    } finally { RUNNING.delete(key); }
+  }
+
+  // ------------------------------------------------------------ ayarlar
+  const FIELDS = [['f-name', 'name'], ['f-date', 'date'], ['f-time', 'time'], ['f-tz', 'tz'], ['f-place', 'place'], ['f-lat', 'lat'], ['f-lon', 'lon'], ['f-srplace', 'srPlace'], ['f-srlat', 'srLat'], ['f-srlon', 'srLon'], ['f-hsys', 'hsys'], ['f-node', 'node'], ['f-zr', 'zrYear'], ['f-orb', 'orb']];
+  function fillForm() { for (const [id, k] of FIELDS) $('#' + id).value = S[k]; $('#f-err').textContent = ''; }
+  function readForm() {
+    const o = {};
+    for (const [id, k] of FIELDS) o[k] = $('#' + id).value.trim();
+    const errs = [];
+    const lat = parseCoord(o.lat, true), lon = parseCoord(o.lon, false), sla = parseCoord(o.srLat, true), slo = parseCoord(o.srLon, false);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date)) errs.push('doğum tarihi');
+    if (!/^\d{1,2}:\d{2}$/.test(o.time)) errs.push('doğum saati');
+    const tz = parseFloat(String(o.tz).replace(',', '.'));
+    if (!Number.isFinite(tz) || Math.abs(tz) > 14) errs.push('UTC farkı (−14 ile +14 arası)');
+    if (!(Math.abs(lat) <= 90)) errs.push('enlem'); if (!(Math.abs(lon) <= 180)) errs.push('boylam');
+    if (!(Math.abs(sla) <= 90)) errs.push('dönüş enlemi'); if (!(Math.abs(slo) <= 180)) errs.push('dönüş boylamı');
+    if (errs.length) return { err: 'Şunları kontrol et: ' + errs.join(', ') + '.' };
+    o.tz = String(tz);
+    return { o };
+  }
+
+  // ------------------------------------------------------------ kişisel kayıtlar: günlük, olaylar, kişiler
+  const L = window.Lab;
+  const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const isoDay = ut => isoOf(D(ut));
+  const todayISO = () => isoOf(new Date());
+  const fdI = s => s ? F.d.format(new Date(s + 'T12:00:00')) : '';
+  const daysBetween = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 86400000) + 1;
+  const hm = d => `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+  const hmU = ut => hm(D(ut));
+  const pct = x => '%' + Math.round(x * 100);
+  const sgn = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x), d);
+  const seeded = store.get(L.DATA_KEY);
+  let DATA = L.normalize(seeded || window.MUNECCIM_SEED || null);
+  if (!seeded && window.MUNECCIM_SEED) store.set(L.DATA_KEY, DATA);
+  const SYNC = { mode: 'local', ref: null, writable: true, busy: false, pending: false, note: '' };
+  function saveData() { store.set(L.DATA_KEY, DATA); pushData(); renderSyncNote(); }
+  async function pushData() {
+    if (!SYNC.ref || !SYNC.writable) return;
+    if (SYNC.busy) { SYNC.pending = true; return; }
+    SYNC.busy = true;
+    try { await SYNC.ref.set(JSON.parse(JSON.stringify(DATA))); SYNC.mode = 'db'; SYNC.note = ''; }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'unavailable') setTimeout(pushData, 1200 + Math.random() * 1600);
+      else { SYNC.writable = false; SYNC.mode = 'local'; SYNC.note = code === 'quota_exceeded' ? 'Claude’daki kayıt alanı doldu; değişiklikler yalnızca bu tarayıcıda tutuluyor.' : 'Kayıtlar Claude’a yazılamadı; değişiklikler yalnızca bu tarayıcıda tutuluyor.'; }
+    } finally {
+      SYNC.busy = false;
+      if (SYNC.pending) { SYNC.pending = false; pushData(); }
+      renderSyncNote();
+    }
+  }
+  async function initDb() {
+    try {
+      for (let i = 0; i < 6 && !(window.claude && typeof window.claude.use === 'function'); i++) await new Promise(r => setTimeout(r, 500));
+      if (!(window.claude && typeof window.claude.use === 'function')) return;
+      const db = await window.claude.use('db');
+      if (!db) return;
+      const ref = db.doc('kayit/veri');
+      SYNC.ref = ref; SYNC.mode = 'connecting'; renderSyncNote();
+      const timer = setTimeout(() => { if (SYNC.mode === 'connecting') { SYNC.note = 'Claude’daki kayıtlara henüz ulaşılamadı; bu cihazdaki kopya gösteriliyor.'; renderSyncNote(); } }, 10000);
+      ref.onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { clearTimeout(timer); SYNC.note = ''; }
+        if (snap.exists) {
+          if (snap.metadata.hasPendingWrites) return;
+          DATA = L.normalize(JSON.parse(JSON.stringify(snap.data())));
+          store.set(L.DATA_KEY, DATA);
+          SYNC.mode = 'db';
+          renderDataViews();
+        } else if (!snap.metadata.fromCache) {
+          SYNC.mode = 'db';
+          if (DATA.journal.length || DATA.events.length || DATA.partners.length) pushData();
+          renderDataViews();
+        }
+      }, () => { clearTimeout(timer); SYNC.ref = null; SYNC.mode = 'local'; SYNC.note = 'Claude’daki kayıtlara bağlanılamadı; kayıtlar bu tarayıcıda tutuluyor.'; renderSyncNote(); });
+    } catch (e) { SYNC.mode = 'local'; renderSyncNote(); }
+  }
+  function renderSyncNote() {
+    const n = DATA.journal.length + DATA.events.length + DATA.partners.length;
+    const last = DATA.meta.lastBackup ? F.d.format(new Date(DATA.meta.lastBackup)) : 'hiç alınmadı';
+    const old = !DATA.meta.lastBackup || Date.now() - Date.parse(DATA.meta.lastBackup) > 30 * 86400000;
+    let txt;
+    if (SYNC.mode === 'db') txt = 'Kayıtlar Claude’da saklanıyor: sayfayı açtığın her cihazda aynı. Son yedek: ' + last + '.';
+    else if (SYNC.mode === 'connecting') txt = 'Claude’daki kayıtlara bağlanılıyor…';
+    else txt = 'Kayıtlar yalnızca bu tarayıcıda. Son yedek: ' + last + '.';
+    if (SYNC.note) txt = SYNC.note + ' ' + txt;
+    const bk = $('#bk-last'); if (bk) bk.textContent = txt;
+    const w = $('#j-warn');
+    if (w) w.innerHTML = (SYNC.mode !== 'db' && n && old)
+      ? `<div class="warn-box"><span>${esc(txt)} Tarayıcı verisi silinirse kayıtlar kaybolur.</span><button class="btn" type="button" data-bk="export">Yedeği indir</button></div>`
+      : `<p class="muted">${esc(txt)}</p>`;
+  }
+  function renderDataViews() { renderJournal(); renderEvents(); renderPartners(); renderSyncNote(); }
+
+  // ------------------------------------------------------------ öngörü günlüğü
+  const ST = { acik: 'açık', tuttu: 'tuttu', kismen: 'kısmen', tutmadi: 'tutmadı' };
+  const TECH_OF = { transit: 'Transit', fast: 'Transit', ingress: 'Transit', station: 'Transit', eclipse: 'Tutulma', prog: 'Progresyon', sa: 'Güneş arkı', zr: 'Salınım', prof: 'Profeksiyon', firdar: 'Firdar', lunation: 'Ay döngüsü', ap: 'Yaş noktası', psr: 'Güneş dönüşü' };
+  const plain = html => String(html).replace(/<span class="asp[^"]*" title="([^"]+)">[^<]*<\/span>/g, (m, t) => t.toLocaleLowerCase('tr-TR')).replace(/<span class="gl">[^<]*<\/span>\s*/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#8239;/g, ' ').replace(/\s+/g, ' ').trim();
+  function jWindow(e) {
+    const w = e.win || (e.wins || []).find(x => e.ut >= x[0] - 1e-3 && e.ut <= x[1] + 1e-3);
+    if (w) return [w[0], w[1]];
+    if (e.end && ['zr', 'firdar', 'profYear'].includes(e.tech)) return [e.ut, Math.min(e.end, e.ut + 90)];
+    if (e.tech === 'eclipse') return [e.ut - 7, e.ut + 30];
+    if (e.tech === 'ap') return [e.ut - 60, e.ut + 60];
+    return [e.ut - 14, e.ut + 14];
+  }
+  function jaddBtn(e, title, g) {
+    const [a, b] = jWindow(e);
+    const p = { t: plain(title), tech: TECH_OF[g] || 'Birleşik okuma', w0: isoDay(a), w1: isoDay(b) };
+    return `<button type="button" class="mini j-add" data-jadd="${esc(JSON.stringify(p))}" title="Bu tetikleyiciyi öngörü olarak kaydet">günlüğe ekle</button>`;
+  }
+  function prefillJournal(p) {
+    $('#jform').reset();
+    $('#j-title').value = p.t || '';
+    for (const i of $$('#j-techs input')) i.checked = i.value === p.tech;
+    $('#j-w0').value = p.w0 || ''; $('#j-w1').value = p.w1 || '';
+    $('#j-err').textContent = 'Pencereyi gerekirse daralt ve neyin “tuttu” sayılacağını yaz.';
+    setTimeout(() => { const f = $('#jform'); if (f) { f.scrollIntoView({ block: 'start' }); $('#j-crit').focus(); } }, 60);
+  }
+  function jCard(j) {
+    const locked = L.isLocked(j);
+    const rows = [
+      ['Pencere', `${fdI(j.w0)} – ${fdI(j.w1)} <span class="muted">(${daysBetween(j.w0, j.w1)} gün)</span>${j.core0 && j.core1 ? ` · çekirdek ${fdI(j.core0)} – ${fdI(j.core1)}` : ''}`],
+      ['Teknik', esc((j.techs || []).join(', ') || 'belirtilmemiş')],
+      ['Tuttu sayılır', esc(j.criterion)],
+      j.partial ? ['Kısmen', esc(j.partial)] : null,
+      j.excluded ? ['Dışarıda', esc(j.excluded)] : null,
+      j.status !== 'acik' ? ['Sonuç', `${esc(j.outcome || '')}${j.resolved ? ` <span class="muted">(${fdI(j.resolved)})</span>` : ''}`] : null,
+      j.note ? ['Not', `<i>${esc(j.note)}</i>`] : null
+    ].filter(Boolean);
+    return `<article class="jcard" data-id="${esc(j.id)}"><h4><span class="st st-${esc(j.status)}">${ST[j.status] || esc(j.status)}</span>${j.retro ? '<span class="st st-retro">geriye dönük</span>' : ''}<span>${esc(j.title)}</span><span class="lock">${locked ? 'kilitli' : 'bir gün içinde düzeltilebilir'} · ${F.d.format(new Date(j.created))}</span></h4>` +
+      rows.map(([k, v]) => `<div class="row"><span class="sc">${k}</span><span>${v}</span></div>`).join('') +
+      `<details><summary class="mini">${j.status === 'acik' ? 'Sonucu işaretle' : 'Sonucu düzelt'}${locked ? '' : ' ya da sil'}</summary><div class="jres">` +
+      `<label>Durum<select data-f="status">${Object.entries(ST).map(([k, v]) => `<option value="${k}"${k === j.status ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` +
+      `<label>Sonuç tarihi<input type="date" data-f="resolved" value="${esc(j.resolved || '')}"></label>` +
+      `<label style="flex:1;min-width:200px">Ne oldu<input type="text" data-f="outcome" value="${esc(j.outcome || '')}"></label>` +
+      `<button type="button" class="btn" data-jact="save">Kaydet</button>${locked ? '' : '<button type="button" class="btn" data-jact="del">Sil</button>'}</div></details></article>`;
+  }
+  function renderJournal() {
+    const host = $('#j-list'); if (!host) return;
+    const open = DATA.journal.filter(j => j.status === 'acik').sort((a, b) => a.w1 < b.w1 ? -1 : 1);
+    const done = DATA.journal.filter(j => j.status !== 'acik').sort((a, b) => (b.resolved || b.w1) < (a.resolved || a.w1) ? -1 : 1);
+    host.innerHTML = (open.length || done.length) ? open.concat(done).map(jCard).join('') : '<p class="muted">Henüz kayıt yok. Takvimdeki ya da tarih sorgusundaki bir tetikleyicinin altındaki “günlüğe ekle” bağlantısıyla ya da sağdaki formla başlayabilirsin.</p>';
+    const rows = new Map();
+    const add = (k, j) => {
+      if (!rows.has(k)) rows.set(k, { n: 0, res: 0, hit: 0, part: 0, miss: 0, days: 0 });
+      const r = rows.get(k); r.n++; r.days += daysBetween(j.w0, j.w1);
+      if (j.status !== 'acik') { r.res++; if (j.status === 'tuttu') r.hit++; else if (j.status === 'kismen') r.part++; else r.miss++; }
+    };
+    const pros = DATA.journal.filter(j => !j.retro), retro = DATA.journal.length - pros.length;
+    for (const j of pros) { add('Tümü', j); for (const t of (j.techs && j.techs.length ? j.techs : ['Belirtilmemiş'])) add(t, j); }
+    let h = '';
+    if (rows.size) {
+      h = `<div class="tbl-wrap"><table><thead><tr><th>Teknik</th><th class="r">Kayıt</th><th class="r">Sonuçlanan</th><th class="r">Tuttu</th><th class="r">Kısmen</th><th class="r">Tutmadı</th><th class="r">İsabet</th><th class="r">Ort. pencere</th></tr></thead><tbody>`;
+      for (const [k, r] of rows) h += `<tr${k === 'Tümü' ? ' class="cur"' : ''}><td>${esc(k)}</td><td class="r">${r.n}</td><td class="r">${r.res}</td><td class="r">${r.hit}</td><td class="r">${r.part}</td><td class="r">${r.miss}</td><td class="r">${r.res ? pct((r.hit + 0.5 * r.part) / r.res) : '–'}</td><td class="r">${Math.round(r.days / r.n)} gün</td></tr>`;
+      h += '</tbody></table></div>';
+    } else h = '<p class="muted">İstatistik için önceden kaydedilmiş ve sonuçlanmış öngörü gerekiyor.</p>';
+    h += `<p class="meta" style="margin-top:8px">İsabet = (tuttu + yarım × kısmen) / sonuçlanan. Geniş pencereler kolay tutar: oranı ortalama pencere uzunluğuyla birlikte oku.${retro ? ` ${retro} geriye dönük kayıt hesaba katılmadı.` : ''} Anlamlı bir karşılaştırma için en az yirmi-otuz sonuçlanmış öngörü gerekir.</p>`;
+    $('#j-stats').innerHTML = h;
+  }
+  function journalSubmit(ev) {
+    ev.preventDefault();
+    const v = id => $('#' + id).value.trim(), err = $('#j-err');
+    const j = { id: L.uid(), created: new Date().toISOString(), title: v('j-title'), techs: $$('#j-techs input:checked').map(i => i.value), w0: v('j-w0'), w1: v('j-w1'), core0: v('j-c0'), core1: v('j-c1'), criterion: v('j-crit'), partial: v('j-part'), excluded: v('j-excl'), note: v('j-note'), retro: $('#j-retro').checked, status: 'acik', resolved: '', outcome: '' };
+    if (!j.title || !j.w0 || !j.w1 || !j.criterion) { err.textContent = 'Başlık, pencere ve “tuttu” ölçütü gerekli.'; return; }
+    if (j.w1 < j.w0) { err.textContent = 'Pencere sonu başından önce olamaz.'; return; }
+    if ((j.core0 && !j.core1) || (!j.core0 && j.core1) || (j.core0 && (j.core0 < j.w0 || j.core1 > j.w1 || j.core1 < j.core0))) { err.textContent = 'Çekirdek pencere ana pencerenin içinde olmalı ve iki ucu da girilmeli.'; return; }
+    if (!j.retro && j.w1 < todayISO()) { err.textContent = 'Pencere geçmişte kalıyor. Sonucu biliyorsan “geriye dönük kayıt” kutusunu işaretle.'; return; }
+    DATA.journal.push(j); saveData(); renderJournal();
+    ev.target.reset(); err.textContent = 'Kaydedildi. Bir gün sonra pencere ve ölçüt kilitlenir.';
+  }
+  function journalAction(ev) {
+    const b = ev.target.closest('[data-jact]'); if (!b) return;
+    const card = b.closest('.jcard'), j = DATA.journal.find(x => x.id === card.dataset.id); if (!j) return;
+    if (b.dataset.jact === 'save') {
+      j.status = $('[data-f=status]', card).value; j.resolved = $('[data-f=resolved]', card).value; j.outcome = $('[data-f=outcome]', card).value.trim();
+      saveData(); renderJournal();
+    } else if (b.dataset.jact === 'del') {
+      if (L.isLocked(j)) return;
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Silmek için tekrar bas'; return; }
+      DATA.journal = DATA.journal.filter(x => x.id !== j.id); saveData(); renderJournal();
+    }
+  }
+
+  // ------------------------------------------------------------ olay arşivi, permütasyon testi, rektifikasyon
+  const evDate = e => e.precision === 'ay' ? F.my.format(new Date(e.date + 'T12:00:00')) : fdI(e.date) + (e.precision === 'hafta' ? ' ±3 gün' : '');
+  function renderEvents() {
+    const host = $('#ev-list'); if (!host) return;
+    const list = DATA.events.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    host.innerHTML = list.length ? `<table><thead><tr><th>Tarih</th><th>Olay</th><th>Alan</th><th>Yön</th><th></th></tr></thead><tbody>${list.map(e => `<tr data-id="${esc(e.id)}"><td class="d">${evDate(e)}</td><td>${esc(e.title)}</td><td class="muted">${esc(L.CATS[e.cat] || e.cat || '')}</td><td class="muted">${({ '+': 'olumlu', '-': 'olumsuz', '±': 'karışık' })[e.valence] || esc(e.valence || '')}</td><td><button type="button" class="mini" data-evdel>sil</button></td></tr>`).join('')}</tbody></table>`
+      : '<p class="muted">Henüz olay yok. Tarihi kesin bilinen dönüm noktalarını ekle: iş değişikliği, taşınma, mezuniyet, evlilik, ayrılık, önemli bir kayıp ya da kazanç.</p>';
+    TEST_DIRTY = true;
+  }
+  function eventSubmit(ev) {
+    ev.preventDefault();
+    const e = { id: L.uid(), date: $('#ev-date').value, precision: $('#ev-prec').value, title: $('#ev-title').value.trim(), cat: $('#ev-cat').value, valence: $('#ev-val').value, note: '' };
+    if (!e.date || !e.title) { $('#ev-err').textContent = 'Tarih ve olay gerekli.'; return; }
+    DATA.events.push(e); saveData(); renderEvents(); ev.target.reset(); $('#ev-err').textContent = 'Eklendi.';
+  }
+  function eventAction(ev) {
+    const b = ev.target.closest('[data-evdel]'); if (!b) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'emin misin? tekrar bas'; return; }
+    const id = b.closest('tr').dataset.id; DATA.events = DATA.events.filter(x => x.id !== id); saveData(); renderEvents();
+  }
+  let SERIES = null, TEST_DIRTY = true, BUSY = false;
+  function fmtStat(r, v) { return r.kind === 'dist' ? `${Math.round(v)} gün` : r.kind === 'cover' ? pct(v) : `${Math.round(v * 100)}. yüzdelik`; }
+  async function runTest() {
+    if (BUSY) return;
+    const msg = $('#t-msg'), out = $('#t-out'), btn = $('#t-run');
+    if (DATA.events.length < 3) { msg.textContent = 'En az üç olay gerekli.'; return; }
+    BUSY = true; btn.disabled = true;
+    try {
+      const W = DATA.events.map(L.eventWindow);
+      const S0 = Math.floor(Math.min(...W.map(w => w.u0)) - 730), S1 = Math.ceil(Math.max(NOW, ...W.map(w => w.u1)));
+      const sig = chartSig() + '|' + S0 + '|' + S1;
+      if (!SERIES || SERIES.sig !== sig) SERIES = Object.assign(await L.buildSeries(N, S0, S1, m => { msg.textContent = m + '…'; }), { sig });
+      msg.textContent = 'Rastgele tarih kümeleri karşılaştırılıyor…';
+      await new Promise(r => setTimeout(r, 0));
+      const r = L.runTests(SERIES, DATA.events, 2000, DATA.events.map(e => e.date).join(','));
+      const sig5 = r.results.filter(x => x.padj < 0.05), raw = r.results.filter(x => x.p < 0.05 && x.padj >= 0.05);
+      let h = `<p class="verdict" style="margin:8px 0 10px">${r.wins.length} olay, ${r.m} teknik, her biri 2000 rastgele tarih kümesiyle. ${sig5.length ? `Bonferroni düzeltmesinden sonra şanstan ayrışan: ${sig5.map(x => esc(x.label)).join('; ')}.` : 'Bonferroni düzeltmesinden sonra hiçbir teknik şanstan ayrışmadı.'}${raw.length ? ` Düzeltme öncesi p < 0,05 olup düzeltmede kaybolan: ${raw.map(x => esc(x.label)).join('; ')}.` : ''}</p>`;
+      h += `<div class="tbl-wrap"><table><thead><tr><th>Teknik</th><th class="r">Olaylarda</th><th class="r">Rastgele</th><th class="r">p</th><th class="r">Düzeltilmiş</th></tr></thead><tbody>`;
+      for (const x of r.results) {
+        const better = x.kind === 'dist' ? x.obs < x.exp : x.obs > x.exp;
+        h += `<tr><td>${esc(x.label)}<br><span class="muted" style="font-size:14px">${x.kind === 'dist' ? 'en yakın tarihe ortalama uzaklık' : x.kind === 'cover' ? 'olayların bu dönemlere düşme oranı' : 'olay günlerinin yoğunluk sırası'} · ${better ? 'şanstan iyi yönde' : 'şanstan kötü yönde'}</span></td><td class="r">${fmtStat(x, x.obs)}</td><td class="r">${fmtStat(x, x.exp)}</td><td class="r"><span class="pv${x.p < 0.05 ? ' sig' : ''}">${n1(x.p, 3)}</span></td><td class="r"><span class="pv${x.padj < 0.05 ? ' sig' : ''}">${n1(x.padj, 2)}</span></td></tr>`;
+      }
+      h += '</tbody></table></div>';
+      const evs = r.wins.map(w => w.e), keys = ['prof', 'zrS', 'zrF', 'firdar', 'transit', 'eclipse', 'prog', 'sa', 'ap'], heads = ['Prof.', 'ZR Ruh', 'ZR Talih', 'Firdar', 'Transit', 'Tutulma', 'Prog.', 'G. arkı', 'Yaş n.'];
+      const byKey = Object.fromEntries(r.results.map(x => [x.key, x]));
+      h += `<details style="margin-top:12px"><summary class="mini">Olay olay değerler</summary><div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Olay</th>${heads.map(t => `<th class="r">${t}</th>`).join('')}</tr></thead><tbody>${evs.map((e, i) => `<tr><td>${evDate(e)}<br><span class="muted" style="font-size:14px">${esc(e.title)}</span></td>${keys.map(k => { const x = byKey[k], v = x.per[i]; return `<td class="r">${x.kind === 'dist' ? Math.round(v) + ' g' : x.kind === 'cover' ? pct(v) : Math.round(v * 100)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="meta" style="margin-top:6px">Gün sütunları olayın belirsizlik penceresinden o tekniğin en yakın tam tarihine uzaklıktır; Transit sütunu o günün yoğunluğunun 0–100 arası sırasıdır.</p></details>`;
+      h += `<p class="note" style="margin-top:12px">Bu test küçük örneklemle çalışır: dokuz olayla gerçek ama küçük bir etkiyi yakalamak neredeyse imkânsızdır. Olaylar da geriye bakılarak seçildiği için bağımsız sayılmaz. Değeri, olay arşivi büyüdükçe ve öngörü günlüğüyle birlikte okunduğunda artar.</p>`;
+      if (r.skipped.length) h += `<p class="muted">${r.skipped.length} olay hesap aralığı dışında kaldı.</p>`;
+      out.innerHTML = h; msg.textContent = ''; $('#t-block').hidden = false; $('#t-block').scrollIntoView({ block: 'start' });
+    } catch (e) { console.error(e); msg.textContent = 'Test çalışırken hata: ' + e.message; }
+    finally { BUSY = false; btn.disabled = false; }
+  }
+  const SENS_NAMES = { 'Yükselen burcu': 'Yükselen burcu', 'MC burcu': 'MC burcu', 'Ay burcu': 'Ay burcu', 'Talih Noktası burcu': 'Talih Noktası burcu (Talih salınımı)', 'Ruh Noktası burcu': 'Ruh Noktası burcu (Ruh salınımı)', 'Sekt': 'Gündüz-gece haritası (sekt, firdar sırası)' };
+  function birthClock(min) {
+    const [hh, mm] = S.time.split(':').map(Number), t = ((hh * 60 + mm + min) % 1440 + 1440) % 1440;
+    return `${String(Math.floor(t / 60)).padStart(2, '0')}.${String(t % 60).padStart(2, '0')}`;
+  }
+  function renderSens() {
+    const host = $('#rx-sens'); if (!host) return;
+    const sv = L.sensitivity(N, 60);
+    const val = (k, v) => /burcu/.test(k) ? C.SIGNS[v] : k === 'Sekt' ? (v ? 'gündüz' : 'gece') : v + '. ev';
+    host.innerHTML = `<p class="meta">Kayıtlı doğum saati ${esc(S.time.replace(':', '.'))}.</p>` + (sv.length ? `<table><thead><tr><th>Değişen</th><th>Ne zaman</th><th>Kayıtlı → yeni</th></tr></thead><tbody>${sv.map(x => `<tr><td>${SENS_NAMES[x.key] || (NM(x.key) + ' evi')}</td><td class="d">${x.min} dk ${x.dir < 0 ? 'önce' : 'sonra'} (${birthClock(x.dir * x.min)})</td><td>${val(x.key, x.from)} → ${val(x.key, x.to)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">±60 dakika içinde hiçbir burç, ev ya da sekt değişmiyor.</p>') +
+      `<p class="meta" style="margin-top:6px">Yükselen burcu değişirse profeksiyon evleri ve burç evleri de kayar; Talih ve Ruh noktalarının burcu değişirse zodyakal salınım dönemleri baştan değişir.</p>`;
+  }
+  function rectChart(r, W) {
+    W = Math.max(320, Math.min(900, Math.round(W || 640)));
+    const H = Math.round(Math.max(220, Math.min(300, W * 0.36))), l = 40, rr = 30, t = 18, b = 54, step = W < 520 ? 30 : 20;
+    const xs = o => l + (o - r.offs[0]) / (r.offs[r.offs.length - 1] - r.offs[0]) * (W - l - rr);
+    const ymax = Math.max(r.bestScore, r.nullHi) * 1.15, ys = v => t + (1 - v / ymax) * (H - t - b);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="chart-svg" role="img" aria-label="Saat adaylarının puanı">`;
+    for (const v of [0, ymax / 2, ymax]) s += `<line x1="${l}" x2="${W - rr}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}" class="c-grid"/><text x="${l - 6}" y="${(ys(v) + 4).toFixed(1)}" class="c-lab e">${n1(v, 1)}</text>`;
+    s += `<rect x="${l}" width="${W - l - rr}" y="${ys(r.nullHi).toFixed(1)}" height="${(ys(r.nullMedian) - ys(r.nullHi)).toFixed(1)}" class="c-band"><title>Rastgele tarihlerle bulunan en yüksek puanların ortancası ile %95’lik sınırı arası</title></rect>`;
+    s += `<text x="${W - rr - 4}" y="${(ys(r.nullHi) - 5).toFixed(1)}" class="c-lab e">gri bant: rastgele tarihlerin tepeleri</text>`;
+    for (let i = 0; i < r.offs.length; i++) {
+      const o = r.offs[i];
+      if (o % step === 0) {
+        const a = r.ascs[i], sg = C.signOf(a);
+        s += `<line x1="${xs(o).toFixed(1)}" x2="${xs(o).toFixed(1)}" y1="${t}" y2="${H - b}" class="c-grid"/><text x="${xs(o).toFixed(1)}" y="${H - b + 17}" class="c-lab m">${birthClock(o)}</text><text x="${xs(o).toFixed(1)}" y="${H - b + 33}" class="c-lab m">${C.SIGNS[sg].slice(0, 3)} ${Math.floor(a - sg * 30)}°</text>`;
+      }
+    }
+    s += `<line x1="${xs(0).toFixed(1)}" x2="${xs(0).toFixed(1)}" y1="${t}" y2="${H - b}" class="c-zero"/>`;
+    s += `<polyline class="c-line" points="${r.offs.map((o, i) => `${xs(o).toFixed(1)},${ys(r.total[i]).toFixed(1)}`).join(' ')}"/>`;
+    const right = xs(r.best) > W * 0.7;
+    s += `<circle cx="${xs(r.best).toFixed(1)}" cy="${ys(r.bestScore).toFixed(1)}" r="4.5" class="c-best"/><text x="${(xs(r.best) + (right ? -8 : 8)).toFixed(1)}" y="${(ys(r.bestScore) - 8).toFixed(1)}" class="c-lab r${right ? ' e' : ''}">en yüksek ${birthClock(r.best)}</text>`;
+    s += `<line x1="${l}" x2="${W - rr}" y1="${H - b}" y2="${H - b}" class="c-axis"/><text x="${l}" y="${H - 3}" class="c-lab">Aday doğum saati ve o saatteki Yükselen · kırmızı kesikli çizgi kayıtlı saat</text>`;
+    return s + '</svg>';
+  }
+  async function runRect() {
+    if (BUSY) return;
+    const msg = $('#rx-msg'), out = $('#rx-out'), btn = $('#rx-run');
+    if (DATA.events.length < 3) { msg.textContent = 'En az üç olay gerekli.'; return; }
+    BUSY = true; btn.disabled = true;
+    try {
+      const r = await L.rectify(N, DATA.events, { range: 60, step: 4, nullRuns: 200 }, m => { msg.textContent = m + '…'; });
+      const bi = r.offs.indexOf(r.best), zi = r.offs.indexOf(0);
+      const verdict = r.pMax < 0.05 ? 'tepe şanstan ayırt edilebiliyor; yine de tek başına kayıtlı saati değiştirmeye yetmez, başka kanıtla desteklenmeli.' : 'tepe, rastgele tarihlerle de sık çıkan bir yükseklikte: kayıtlı saati değiştirmek için gerekçe değil.';
+      const ch = $('#rx-chart'); ch.innerHTML = rectChart(r, ch.clientWidth);
+      let h = '';
+      h += `<div class="prose" style="margin-top:10px"><p>En yüksek toplam puan ${r.best > 0 ? '+' : ''}${r.best} dakikada (${birthClock(r.best)}): ${n1(r.bestScore, 2)}. Kayıtlı saatte (${esc(S.time.replace(':', '.'))}) puan ${n1(r.zeroScore, 2)}. Aynı işlem rastgele tarihlerle ${r.nullRuns} kez yapıldığında en yüksek puanların ortancası ${n1(r.nullMedian, 2)}, %95’lik sınırı ${n1(r.nullHi, 2)} oldu. Gerçek olayların tepesi bu dağılımda p = ${n1(r.pMax, 2)}: ${verdict}</p></div>`;
+      h += `<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Bileşen</th><th class="r">Kayıtlı saat</th><th class="r">En yüksek saat</th></tr></thead><tbody>${L.RECT_PARTS.map(p => `<tr><td>${p.label}</td><td class="r">${n1(r.parts[p.key][zi], 2)}</td><td class="r">${n1(r.parts[p.key][bi], 2)}</td></tr>`).join('')}</tbody></table></div>`;
+      h += `<p class="note" style="margin-top:10px">Rektifikasyon az olayla kolayca aşırı uyum yapar: 31 aday saat ve dört teknik varken herhangi bir olay kümesi bir yerde tepe üretir. Resmî kayıttaki saat güçlü bir kanıt olmadıkça değiştirilmemeli. Bu sınamanın değeri, olay arşivi büyüdükçe ve özellikle saati kesin bilinen olaylarla artar.</p>`;
+      out.innerHTML = h; msg.textContent = '';
+    } catch (e) { console.error(e); msg.textContent = 'Hesap sırasında hata: ' + e.message; }
+    finally { BUSY = false; btn.disabled = false; }
+  }
+  function renderTestPanel() { if (!TEST_DIRTY) return; TEST_DIRTY = false; renderSens(); }
+
+  // ------------------------------------------------------------ yaş noktası
+  function lifeClock(n, ap) {
+    const W = 560, cx = 280, cy = 280, R0 = 262, R1 = 230, R2 = 196, R3 = 120;
+    const asc = n.houses.asc, ang = lon => Math.PI + (lon - asc) * Math.PI / 180;
+    const P = (lon, r) => [cx + r * Math.cos(ang(lon)), cy - r * Math.sin(ang(lon))];
+    const f = v => v.toFixed(1);
+    const line = (l, r1, r2, cls) => { const [a, b] = P(l, r1), [x, y] = P(l, r2); return `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="${cls}"/>`; };
+    const K = C.kochOf(n).cusps;
+    let s = `<svg viewBox="0 0 ${W} ${W}" class="ap-clock" role="img" aria-label="Huber hayat saati">`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${R0}" class="w-bg"/><circle cx="${cx}" cy="${cy}" r="${R0}" class="w-line"/><circle cx="${cx}" cy="${cy}" r="${R1}" class="w-line"/><circle cx="${cx}" cy="${cy}" r="${R3}" class="w-line hair"/>`;
+    for (let i = 0; i < 12; i++) { s += line(i * 30, R0, R1, 'w-sep'); const [gx, gy] = P(i * 30 + 15, (R0 + R1) / 2); s += `<text x="${f(gx)}" y="${f(gy)}" class="w-sg">${C.SIGN_GLYPH[i]}</text>`; }
+    for (let h = 1; h <= 12; h++) {
+      const ax = [1, 4, 7, 10].includes(h);
+      s += line(K[h], R1, R3, ax ? 'w-axis' : 'w-cusp');
+      const [x, y] = P(K[h] + 2.4, R1 - 13); s += `<text x="${f(x)}" y="${f(y)}" class="ap-age">${(h - 1) * 6}</text>`;
+      const span = C.norm(K[h === 12 ? 1 : h + 1] - K[h]);
+      const [lx, ly] = P(K[h] + C.GOLD * span, R1 - 4); s += `<circle cx="${f(lx)}" cy="${f(ly)}" r="2.2" class="ap-lp"/>`;
+      const [hx, hy] = P(K[h] + span / 2, R3 + 14); s += `<text x="${f(hx)}" y="${f(hy)}" class="w-hn">${h}</text>`;
+    }
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
+    for (const it of spread(keys.map(k => ({ k, lon: n.pts[k].lon })), 7.5)) {
+      s += line(n.pts[it.k].lon, R1 - 22, R1 - 27, 'w-lead');
+      const [x, y] = P(it.d, (R2 + R3) / 2 + 22); s += `<text x="${f(x)}" y="${f(y)}" class="w-pl"><title>${NM(it.k)}</title>${C.GLYPH[it.k]}</text>`;
+    }
+    if (ap) {
+      const [x, y] = P(ap.lon, R1); s += `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" class="ap-hand"/><circle cx="${f(x)}" cy="${f(y)}" r="5" class="ap-dot"/>`;
+      s += `<text x="${cx}" y="${cy - 8}" class="w-hn" style="font-size:20px;fill:var(--rubric)">${Math.floor(ap.age)} yaş</text><text x="${cx}" y="${cy + 14}" class="w-hn">${ap.house}. ev</text>`;
+    }
+    return s + '</svg>';
+  }
+  function apTitle(e) {
+    if (e.type === 'cusp') return `Yaş noktası ${e.house}. eve girer`;
+    if (e.type === 'lp') return `Yaş noktası ${e.house}. evin düşük noktasında`;
+    if (e.type === 'bp') return `Yaş noktası ${e.house}. evin denge noktasında`;
+    if (e.type === 'sign') return `Yaş noktası ${SG(e.sign)} ${C.SIGNS[e.sign]} burcuna geçer`;
+    return `Yaş noktası ${Y.AP_ASP_NAME[e.asp]} natal ${G(e.target)}${NM(e.target)}`;
+  }
+  function renderHuber() {
+    const ap = C.agePoint(N, NOW); if (!ap) return;
+    $('#ap-h').innerHTML = `${ap.house}. ev · ${SG(ap.sign)} ${C.SIGNS[ap.sign]} ${dms(ap.lon).t} · ${n1(ap.age, 1)} yaş`;
+    $('#ap-now').innerHTML = Y.apNow(N, ap).map(t => `<p>${t}</p>`).join('') + `<p class="meta">Nokta bu evde yılda ${n1(ap.speed, 1)}° ilerliyor. Denge noktası ${fdl(ap.bpUt)}, düşük nokta ${fdl(ap.lpUt)}, sonraki ev başlangıcı ${fdl(ap.end)}.${ap.hsys !== 'K' ? ' Koch evleri bu enlemde kurulamadığı için Porphyry kullanıldı.' : ''}</p>`;
+    const evs = C.apEvents(N, NOW - 3 * 365.25, NOW + 6 * 365.25);
+    $('#ap-ev').innerHTML = evs.map(e => {
+      const p = e.w >= 3 ? 3 : e.w >= 2 ? 2 : 1, t = apTitle(e);
+      return `<article class="entry pr-${p}${e.ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${fdl(e.ut)}</time></header><p class="entry-p">${Y.apEventText(N, e)}</p><p class="entry-n"><span class="sc">Yaş noktası</span><span>${n1((e.ut - N.ut) / C.TROPICAL_YEAR, 1)} yaş</span>${e.ut >= NOW - 1 ? jaddBtn(e, t, 'ap') : ''}</p></article>`;
+    }).join('');
+    $('#ap-clock').innerHTML = lifeClock(N, ap);
+    let h = `<table><thead><tr><th>Ev</th><th>Yaş</th><th>Dönem</th><th>Başlangıç</th><th>Düşük nokta</th></tr></thead><tbody>`;
+    const cyc = Math.floor(ap.age / 72);
+    for (let i = 1; i <= 12; i++) {
+      const a = C.agePoint(N, N.ut + ((cyc * 72) + (i - 1) * 6 + 0.01) * C.TROPICAL_YEAR);
+      h += `<tr${i === ap.house ? ' class="ap-cur"' : ''}><td>${i}. <span class="muted">${Y.HUBER[i].t}</span></td><td class="d">${(cyc * 72) + (i - 1) * 6}–${(cyc * 72) + i * 6}</td><td class="d">${D(a.start).getFullYear()}–${D(a.end).getFullYear()}</td><td>${posL(a.c0)}</td><td class="d">${fd(a.lpUt)}</td></tr>`;
+    }
+    $('#ap-tbl').innerHTML = h + '</tbody></table>';
+  }
+
+  // ------------------------------------------------------------ sinastri ve kompozit
+  let SYN_SEL = null;
+  const PN = k => k === 'ASC' ? 'Yükselen' : SH(k);
+  function renderPartners() {
+    const host = $('#p-list'); if (!host) return;
+    host.innerHTML = DATA.partners.length ? DATA.partners.map(p => `<p data-id="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="muted">${fdI(p.date)}${p.notime ? ', saat yok' : ''}</span><br><button type="button" class="mini" data-pact="show">karşılaştır</button> · <button type="button" class="mini" data-pact="edit">forma al</button> · <button type="button" class="mini" data-pact="del">sil</button></p>`).join('') : '<p class="muted">Henüz kimse yok.</p>';
+  }
+  function partnerSubmit(ev) {
+    ev.preventDefault();
+    const v = id => $('#' + id).value.trim(), err = $('#p-err');
+    const p = { id: L.uid(), name: v('p-name'), date: v('p-date'), time: v('p-time') || '12:00', tz: v('p-tz') || '3', place: v('p-place'), lat: v('p-lat'), lon: v('p-lon'), notime: $('#p-notime').checked };
+    const la = parseCoord(p.lat, true), lo = parseCoord(p.lon, false), tz = parseFloat(String(p.tz).replace(',', '.'));
+    if (!p.name || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) { err.textContent = 'Ad ve doğum tarihi gerekli.'; return; }
+    if (!(Math.abs(la) <= 90) || !(Math.abs(lo) <= 180)) { err.textContent = 'Enlem ve boylamı kontrol et (ör. 41°01′K, 28°58′D).'; return; }
+    if (!Number.isFinite(tz) || Math.abs(tz) > 14) { err.textContent = 'UTC farkını kontrol et.'; return; }
+    p.tz = String(tz);
+    const same = DATA.partners.find(x => x.name === p.name && x.date === p.date);
+    if (same) { p.id = same.id; Object.assign(same, p); } else DATA.partners.push(p);
+    saveData(); renderPartners(); err.textContent = ''; showSyn(p.id);
+  }
+  function partnerAction(ev) {
+    const b = ev.target.closest('[data-pact]'); if (!b) return;
+    const id = b.closest('[data-id]').dataset.id, p = DATA.partners.find(x => x.id === id); if (!p) return;
+    if (b.dataset.pact === 'show') showSyn(id);
+    else if (b.dataset.pact === 'edit') { for (const [f, k] of [['p-name', 'name'], ['p-date', 'date'], ['p-time', 'time'], ['p-tz', 'tz'], ['p-place', 'place'], ['p-lat', 'lat'], ['p-lon', 'lon']]) $('#' + f).value = p[k] || ''; $('#p-notime').checked = !!p.notime; }
+    else if (b.dataset.pact === 'del') {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'silmek için tekrar bas'; return; }
+      DATA.partners = DATA.partners.filter(x => x.id !== id); if (SYN_SEL === id) { SYN_SEL = null; $('#syn-out').innerHTML = ''; } saveData(); renderPartners();
+    }
+  }
+  function showSyn(id) {
+    const p = DATA.partners.find(x => x.id === id); if (!p) return;
+    SYN_SEL = id;
+    const B = C.chart({ ut: birthUt({ date: p.date, time: p.notime ? '12:00' : p.time, tz: p.tz }), lat: parseCoord(p.lat, true), lon: parseCoord(p.lon, false), hsys: S.hsys });
+    const sy = C.synastry(N, B, { bNoTime: p.notime }), co = p.notime ? null : C.composite(N, B, S.hsys);
+    const who = esc(p.name);
+    const top = sy.aspects.slice(0, 12).map(x => {
+      const l = Y.synLine(x);
+      return `<article class="entry pr-${x.w >= 4 ? 3 : x.w >= 3 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${G(x.a)}${PN(x.a)} ${aspG(x.asp)} ${G(x.b)}${PN(x.b)} <span class="muted" style="font-weight:400">(${who})</span></span><span class="leader" aria-hidden="true"></span><time>${n1(x.dev)}°</time></header><p class="entry-p"><b>${esc(l.head)}.</b> ${l.text}</p></article>`;
+    }).join('');
+    const ovKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+    const ovMe = p.notime ? '<p class="muted">Onun doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.map(k => `<p>${Y.overlayText(k, sy.aInB[k], 'me')}</p>`).join('');
+    const ovThem = ovKeys.filter(k => !(p.notime && k === 'Moon')).map(k => `<p>${Y.overlayText(k, sy.bInA[k], 'other')}</p>`).join('');
+    let all = `<table><thead><tr><th>Sen</th><th>Açı</th><th>${who}</th><th class="r">Orb</th><th class="r">Ağırlık</th></tr></thead><tbody>${sy.aspects.map(x => `<tr><td>${G(x.a)}${PN(x.a)}</td><td>${aspG(x.asp)}</td><td>${G(x.b)}${PN(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="r">${n1(x.w)}</td></tr>`).join('')}</tbody></table>`;
+    $('#syn-out').innerHTML = `<div class="spread"><div class="col"><div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${esc(S.name || 'Sen')} ve ${who}</h2>${p.notime ? '<p class="deck">Doğum saati bilinmediği için onun Ay’ı birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
+      `<div class="block"><span class="kicker">Sinastri</span><h3>Öne çıkan açılar</h3><p class="meta">Ağırlık, iki gezegenin ilişki açısından önemi ve açının sıkılığıyla hesaplanır. Dış gezegenlerin birbiriyle açıları nesil açısı olduğu için atlanır.</p><div class="entries">${top || '<p class="muted">Orb içinde açı yok.</p>'}</div></div>` +
+      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>Senin gezegenlerin onun evlerinde</h3><div class="prose">${ovMe}</div></div>` +
+      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>Onun gezegenleri senin evlerinde</h3><div class="prose">${ovThem}</div></div></div>` +
+      `<div class="col">${co ? `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>` : ''}` +
+      `<div class="block"><span class="kicker">Cetvel</span><h3>Bütün sinastri açıları</h3><div class="tbl-wrap">${all}</div></div></div></div>`;
+    $('#syn-out').scrollIntoView({ block: 'start' });
+  }
+
+  // ------------------------------------------------------------ gün seç
+  function initElect() {
+    const sel = $('#gs-p'); if (!sel || sel.options.length) return;
+    sel.innerHTML = Object.entries(L.PURPOSES).map(([k, p]) => `<option value="${k}">${p.ad}</option>`).join('');
+    $('#gs-start').value = todayISO();
+  }
+  async function runElect(ev) {
+    ev.preventDefault();
+    if (BUSY) return;
+    const msg = $('#gs-msg'), o = srOpts(), [h0, h1] = $('#gs-hours').value.split('-').map(Number);
+    const opt = { purpose: $('#gs-p').value, start: $('#gs-start').value || todayISO(), days: +$('#gs-days').value, lat: o.srLat, lon: o.srLon, tz: +$('#gs-tz').value, h0, h1, hsys: S.hsys };
+    BUSY = true;
+    try {
+      const days = await L.electDays(N, opt, m => { msg.textContent = m + '…'; });
+      msg.textContent = '';
+      const pur = L.PURPOSES[opt.purpose];
+      const best = days.slice().sort((a, b) => b.score - a.score).slice(0, 7), worst = days.slice().sort((a, b) => a.score - b.score).slice(0, 3);
+      const topSet = new Set(best.map(d => d.date));
+      const card = d => {
+        const dt = new Date(d.date + 'T12:00:00');
+        return `<article class="entry pr-${d.score >= 6 ? 3 : d.score >= 3 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${F.dml.format(dt)}, ${F.wd.format(dt)} · saat ${String(d.hour).padStart(2, '0')}.00 civarı</span><span class="leader" aria-hidden="true"></span><time>${sgn(d.score, 1)}</time></header>` +
+          `<div class="why">${d.plus.map(t => `<span class="p">${esc(t)}</span>`).join('')}${d.minus.map(t => `<span class="m">${esc(t)}</span>`).join('')}</div>` +
+          `<p class="entry-n"><span>Ay ${C.SIGNS[d.moonSign]}, ${Y.phaseName(d.el).toLocaleLowerCase('tr-TR')}</span><span>seçim Yükseleni ${C.SIGNS[C.signOf(d.asc)]}</span></p></article>`;
+      };
+      $('#gs-h').textContent = `${pur.ad}: ${F.dml.format(new Date(opt.start + 'T12:00:00'))} sonrası ${opt.days} gün`;
+      $('#gs-top').innerHTML = best.map(card).join('');
+      $('#gs-bad').innerHTML = worst.map(card).join('');
+      const mx = Math.max(1, ...days.map(d => Math.abs(d.score)));
+      const first = new Date(days[0].date + 'T12:00:00'), lead = (first.getDay() + 6) % 7;
+      let h = '<div class="heat">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span class="hd">${x}</span>`).join('') + '<span class="c blank"></span>'.repeat(lead);
+      for (const d of days) {
+        const a = Math.min(1, Math.abs(d.score) / mx), bg = d.score >= 0 ? `rgba(21,21,21,${(0.08 + 0.8 * a).toFixed(2)})` : `rgba(168,36,26,${(0.1 + 0.75 * a).toFixed(2)})`;
+        const dt = new Date(d.date + 'T12:00:00');
+        h += `<span class="c${topSet.has(d.date) ? ' top' : ''}" style="background:${bg};color:${a > 0.45 ? 'var(--paper)' : 'var(--ink)'}" title="${F.dml.format(dt)}: ${sgn(d.score, 1)}">${dt.getDate()}<small>${sgn(Math.round(d.score), 0)}</small></span>`;
+      }
+      h += '</div><div class="legend-h"><span><i style="background:rgba(21,21,21,.75)"></i> uygun</span><span><i style="background:rgba(168,36,26,.7)"></i> kaçınılacak</span><span>çerçeveli: ilk yedi</span></div>';
+      $('#gs-heat').innerHTML = h;
+    } catch (e) { console.error(e); msg.textContent = 'Hesap sırasında hata: ' + e.message; }
+    finally { BUSY = false; }
+  }
+
+  // ------------------------------------------------------------ bugün
+  let BG_TEXT = '';
+  function renderBugun() {
+    if (!$('#bg-moon')) return;
+    const nowD = new Date(), now = C.utFromDate(nowD);
+    const d0 = new Date(nowD); d0.setHours(0, 0, 0, 0);
+    const u0 = C.utFromDate(d0), u1 = u0 + 1;
+    $('#bg-title').textContent = 'Bugün · ' + F.long.format(nowD);
+    const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), mh = C.houseOf(ml, N.houses.cusps);
+    const voc = C.vocPeriods(u0 - 3, u1).filter(v => v.end > u0 && v.start < u1);
+    const cur = C.moonVOC(now);
+    const vocTxt = cur.voc
+      ? `Ay şu an boşlukta (son açı: ${cur.last ? `${Y.NAME[cur.last.body]} ile ${Y.AP_ASP_NAME[cur.last.asp]}, saat ${hmU(cur.last.ut)}` : 'bu burçta açı yok'}). Boşluk, Ay ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçince biter: saat ${hmU(cur.end)}. Gelenekte bu saatlerde yeni işe başlamak önerilmez.`
+      : (voc.length ? `Boşlukta Ay: ${voc.map(v => `${D(v.start) < d0 ? 'dünden' : hmU(v.start)} – ${D(v.end).getDate() !== d0.getDate() ? 'yarın ' : ''}${hmU(v.end)}`).join(', ')}. Bu aralık dışında Ay açı yapıyor; başlangıçlar için daha uygun.` : 'Bugün Ay boşluğa girmiyor.');
+    $('#bg-moon-h').innerHTML = `${SG(ms)} ${C.SIGNS[ms]} ${dms(ml).t} · ${pn}`;
+    $('#bg-moon').innerHTML = `<p>Ay ${C.SIGNS[ms]} burcunda, natal ${mh}. evinde (${Y.HOUSE[mh].short}); ${pn.toLocaleLowerCase('tr-TR')}, aydınlık ${pct(ph.illum)}. ${C.SIGNS[ms]} burcundaki Ay günlük ruh hâline ${Y.SIGN[ms].light} bir ton verir.</p><p>${vocTxt}</p>`;
+    const items = [];
+    for (const c of L.moonContacts(N, u0, u1)) items.push({ ut: c.ut, t: `Ay natal ${Y.DAT[c.target]} ${c.asp === 'conj' ? 'kavuşur' : C.ASP[c.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapar'}`, k: 'natal' });
+    const sky = [];
+    for (const v of C.vocPeriods(u0 - 3, u1)) for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !sky.some(x => Math.abs(x.ut - a.ut) < 1e-4)) sky.push(a);
+    for (const a of sky) items.push({ ut: a.ut, t: `Gökyüzü: Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}`, k: 'sky' });
+    if (cur.end >= u0 && cur.end < u1) items.push({ ut: cur.end, t: `Ay ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçer`, k: 'sky' });
+    if (EV) for (const e of EV) if (e.ut >= u0 && e.ut < u1 && !['profMonth'].includes(e.tech)) items.push({ ut: e.ut, t: plain(describe(e).t), k: 'ev' });
+    items.sort((a, b) => a.ut - b.ut);
+    $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
+    const sn = C.snapshot(N, now, srOpts());
+    const slow = contactEvents(sn, ['transit', 'slow']).filter(a => ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Mars'].includes(a.e.body));
+    $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde yavaş transit yok.</p>';
+    const p = sn.profection, fr = sn.firdar, ap = C.agePoint(N, now);
+    const zrl = lot => (sn.zr[lot] || []).slice(0, 3).map(x => `L${x.level} ${C.SIGNS[x.sign]}${x.peak ? (x.peak === 10 ? ' (zirve)' : ' (köşe)') : ''}${x.lb ? ' (bağın çözülmesi)' : ''}`).join(' · ');
+    const lords = [
+      ['Profeksiyon', `${p.age} yaş, ${p.house}. ev ${C.SIGNS[p.sign]}; yılın lordu ${NM(p.lord)}. Ay: ${p.month.house}. ev, ay lordu ${NM(p.month.lord)} (bitiş ${fdx(p.month.end)}).`],
+      ['Salınım · Ruh', zrl('Spirit')], ['Salınım · Talih', zrl('Fortune')],
+      ['Firdar', fr ? `${NM(fr.major.lord)}${fr.sub ? ' / ' + NM(fr.sub.lord) + ` (bitiş ${fdx(fr.sub.end)})` : ''}` : '–'],
+      ['Yaş noktası', ap ? `${ap.house}. ev, ${C.SIGNS[ap.sign]} ${Math.floor(ap.deg)}°; ${({ cusp: 'ev başı bölgesi', mid: 'denge ile düşük nokta arası', low: 'düşük noktadan sonra' })[ap.zone]}` : '–']
+    ];
+    $('#bg-lords').innerHTML = `<div class="kv">${lords.map(([k, v]) => `<span class="sc">${k}</span><span>${v}</span>`).join('')}</div>`;
+    const nx = [];
+    for (const l of C.lunations(N, now, now + 7)) nx.push({ ut: l.ut, t: `${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : (l.type === 'new' ? 'Yeni Ay' : 'Dolunay')} ${C.SIGNS[l.sign]} ${dms(l.lon).t}, natal ${l.house}. ev${l.contacts.length ? `; natal ${NM(l.contacts[0].target)} ile ${C.ASP[l.contacts[0].asp].name.toLocaleLowerCase('tr-TR')}` : ''}` });
+    if (EV) for (const e of EV) if (e.ut >= u1 && e.ut < now + 7 && e.w >= 4 && !['profMonth', 'lunation'].includes(e.tech)) nx.push({ ut: e.ut, t: plain(describe(e).t) });
+    nx.sort((a, b) => a.ut - b.ut);
+    $('#bg-next').innerHTML = nx.length ? `<div class="today-list">${nx.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Önümüzdeki yedi günde öne çıkan bir şey yok.</p>';
+    const L1 = [`Semaname · ${F.long.format(nowD)}`, '', `Ay: ${C.SIGNS[ms]} ${dms(ml).t}, ${pn.toLocaleLowerCase('tr-TR')} (${pct(ph.illum)}), natal ${mh}. ev.`, plain(vocTxt)];
+    if (items.length) { L1.push('', 'Gün içinde:'); for (const x of items) L1.push(`  ${hmU(x.ut)}  ${x.t}`); }
+    if (slow.length) { L1.push('', 'Sürmekte olan:'); for (const a of slow) L1.push(`  ${plain(describe(a.e).t)} (${plain(a.when)})`); }
+    L1.push('', 'Zaman lordları:'); for (const [k, v] of lords) L1.push(`  ${k}: ${plain(v)}`);
+    if (nx.length) { L1.push('', 'Yedi gün içinde:'); for (const x of nx) L1.push(`  ${F.dm.format(D(x.ut))}  ${x.t}`); }
+    BG_TEXT = L1.join('\n');
+    $('#bg-text').value = BG_TEXT;
+  }
+  async function copyBulletin() {
+    const msg = $('#bg-msg');
+    try { await navigator.clipboard.writeText(BG_TEXT); msg.textContent = 'Kopyalandı.'; return; } catch (e) { /* yedek yol */ }
+    try { const t = $('#bg-text'); t.focus(); t.select(); const ok = document.execCommand && document.execCommand('copy'); msg.textContent = ok ? 'Kopyalandı.' : 'Metin seçildi; kopyalamak için paylaş menüsünü kullan.'; }
+    catch (e) { msg.textContent = 'Metin seçildi; kopyalamak için paylaş menüsünü kullan.'; }
+  }
+
+  // ------------------------------------------------------------ yedek
+  async function exportBackup() {
+    const txt = L.exportJSON(DATA, prefsOf(S)), fn = `Semaname-yedek-${todayISO()}.json`, msg = $('#bk-msg');
+    try {
+      if (DL) await DL.save({ filename: fn, data: txt });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); }
+      DATA.meta.lastBackup = new Date().toISOString(); saveData();
+      if (msg) msg.textContent = `${fn} hazırlandı. Dosya kişisel kayıtlarını içerir; paylaşma.`;
+    } catch (e) { if (msg) msg.textContent = 'Yedek indirilemedi: ' + (e && e.message || 'bilinmeyen hata'); }
+  }
+  async function importBackup(ev) {
+    const f = ev.target.files && ev.target.files[0], msg = $('#bk-msg'); if (!f) return;
+    try {
+      const r = L.parseBackup(await f.text());
+      if (r.err) { msg.textContent = r.err; return; }
+      DATA = $('#bk-mode').value === 'replace' ? r.data : L.merge(DATA, r.data);
+      saveData(); renderDataViews(); TEST_DIRTY = true;
+      msg.textContent = `Yüklendi: ${DATA.journal.length} öngörü, ${DATA.events.length} olay, ${DATA.partners.length} kişi.`;
+    } catch (e) { msg.textContent = 'Dosya okunamadı: ' + e.message; }
+    finally { ev.target.value = ''; }
+  }
+  function initDataForms() {
+    $('#j-techs').innerHTML = L.TECHS.map(t => `<label><input type="checkbox" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+    $('#ev-cat').innerHTML = Object.entries(L.CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    initElect();
+  }
+
+  // ------------------------------------------------------------ uranyen kadran
+  const URA_AB = { Cupido: 'KU', Hades: 'HA', Zeus: 'ZE', Kronos: 'KR', Apollon: 'AP', Admetos: 'AD', Vulkanus: 'VU', Poseidon: 'PO', MC: 'MC', ASC: 'AS' };
+  const URA_ST = { tnp: true, orb: 1, ptr: null, key: 'MC', F: null };
+  const uN = k => Y.URA[k] ? Y.URA[k].n : NM(k);
+  const uG = k => k === 'MC' || k === 'ASC' ? '' : (k === 'AriesPoint' ? GL(C.SIGN_GLYPH[0]) : URA_AB[k] ? `<span class="sc">${URA_AB[k]}</span>` : GL(C.GLYPH[k])) + ' ';
+  const dialPos = lon => { const x = C.norm(lon) % 90, d = Math.floor(x), m = Math.min(59, Math.floor((x - d) * 60 + 1e-7)); return `${d}°${String(m).padStart(2, '0')}′`; };
+  const modName = lon => ['öncü', 'sabit', 'değişken'][Math.floor((C.norm(lon) % 90) / 30)];
+  const devTxt = d => `${d < 0 ? '−' : '+'}${Math.floor(Math.abs(d))}°${String(Math.round((Math.abs(d) % 1) * 60)).padStart(2, '0')}′`;
+  const ASP8 = d => ({ 0: 'kavuşum', 45: 'yarım kare', 90: 'kare', 135: 'bir buçuk kare', 180: 'karşıt' })[Math.round(Math.abs(C.sdiff(d, 0)) / 45) * 45];
+  function dialSvg(F, ptr, orb) {
+    const W = 560, cx = 280, cy = 280, R0 = 262, R1 = 238, R2 = 205, R3 = 120;
+    const ang = v => (90 + v * 4) * Math.PI / 180, P = (v, r) => [cx + r * Math.cos(ang(v)), cy - r * Math.sin(ang(v))], f = x => x.toFixed(1);
+    let s = `<svg viewBox="0 0 ${W} ${W}" class="dial-svg" role="img" aria-label="90 derecelik kadran">`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${R0 + 4}" class="w-bg"/><circle cx="${cx}" cy="${cy}" r="${R0}" class="d-ring"/><circle cx="${cx}" cy="${cy}" r="${R1}" class="d-ring"/><circle cx="${cx}" cy="${cy}" r="${R3}" class="d-hair"/>`;
+    for (let d = 0; d < 90; d += 0.5) {
+      const len = d % 5 === 0 ? 10 : d % 1 === 0 ? 5 : 2.5, [a, b] = P(d, R1), [x, y] = P(d, R1 + len);
+      s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-tick"/>`;
+      if (d % 5 === 0) { const [tx, ty] = P(d, R0 - 7); s += `<text x="${f(tx)}" y="${f(ty)}" class="d-num">${d}</text>`; }
+    }
+    for (const [v, t] of [[15, 'öncü'], [45, 'sabit'], [75, 'değişken']]) { const [x, y] = P(v, R3 - 16); s += `<text x="${f(x)}" y="${f(y)}" class="d-mod">${t}</text>`; }
+    for (const v of [0, 30, 60]) { const [a, b] = P(v, R3), [x, y] = P(v, R1); s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-hair"/>`; }
+    if (ptr != null) {
+      const [a, b] = P(ptr, R1 + 2), [x, y] = P(ptr + 45, R1 + 2), [c1, c2] = P(ptr + 22.5, R1 - 4), [d1, d2] = P(ptr + 67.5, R1 - 4);
+      s += `<line x1="${f(c1)}" y1="${f(c2)}" x2="${f(d1)}" y2="${f(d2)}" class="d-ptr2"/><line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-ptr"/><circle cx="${f(a)}" cy="${f(b)}" r="4" class="d-dot"/>`;
+    }
+    const items = F.map(x => ({ k: x.key, lon: (C.norm(x.lon) % 90) * 4, v: C.norm(x.lon) % 90 }));
+    for (const it of spread(items, 9)) {
+      const v = it.v, hit = ptr != null && Math.abs(C.dmod(v, ptr, 45)) <= orb;
+      const [a, b] = P(v, R1), [c, d] = P(v, R1 - 7), [x, y] = P(it.d / 4, R2);
+      const ab = URA_AB[it.k] || (it.k === 'AriesPoint' ? null : null);
+      const lab = it.k === 'AriesPoint' ? C.SIGN_GLYPH[0] : URA_AB[it.k] || C.GLYPH[it.k];
+      s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(c)}" y2="${f(d)}" class="d-lead"/>`;
+      s += `<g class="d-f${hit ? ' hit' : ''}" data-ura="${it.k}" tabindex="0" role="button" aria-label="${uN(it.k)} ${dialPos(it.v)}"><title>${uN(it.k)} · kadranda ${dialPos(it.v)}</title><circle cx="${f(x)}" cy="${f(y)}" r="13" fill="transparent"/><text x="${f(x)}" y="${f(y)}" class="${ab ? 'ab' : ''}${C.URA_PERSONAL.includes(it.k) ? ' pers' : ''}">${lab}</text></g>`;
+    }
+    return s + '</svg>';
+  }
+  function renderUranyen() {
+    if (!$('#ura-dial')) return;
+    const F = C.uranianFactors(N, URA_ST.tnp);
+    URA_ST.F = F;
+    const fk = k => F.find(x => x.key === k);
+    if (URA_ST.ptr == null) { const m = fk(URA_ST.key) || fk('MC'); URA_ST.ptr = C.norm(m.lon) % 90; }
+    const orb = URA_ST.orb, M = 45;
+    $('#ura-dial').innerHTML = dialSvg(F, URA_ST.ptr, orb);
+    $('#ura-pt').value = String(Math.round(URA_ST.ptr * 4) / 4);
+    $('#ura-ptv').textContent = `${dialPos(URA_ST.ptr)} (${modName(URA_ST.ptr)})${URA_ST.key ? ' · ' + uN(URA_ST.key) : ''}`;
+    // ağaç
+    const tree = C.midpointTree(F, URA_ST.ptr, orb, M, URA_ST.key);
+    $('#ura-tree-h').innerHTML = URA_ST.key ? `${uG(URA_ST.key)}${uN(URA_ST.key)} = …` : `${dialPos(URA_ST.ptr)} = …`;
+    const rows = tree.direct.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.key)}${uN(x.key)}${URA_ST.key ? ` <span class="muted">(${ASP8(C.sdiff(fk(x.key).lon, fk(URA_ST.key).lon))})</span>` : ''}</span></div>`)
+      .concat(tree.mids.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.a)}${uN(x.a)}/${uG(x.b)}${uN(x.b)}<br><span class="muted" style="font-size:15px">${esc(Y.uraTheme(x.a, x.b))}</span></span></div>`));
+    $('#ura-tree').innerHTML = rows.length ? `<div class="tree">${rows.join('')}</div>` : '<p class="muted">Bu noktada orb içinde başka etken ya da orta nokta yok.</p>';
+    // kişisel resimler
+    const pics = C.uranianPictures(F, orb, M);
+    const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
+    const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p></article>`;
+    $('#ura-pers').innerHTML = pers.map(g => `<h4 style="font:600 21px var(--font-display);margin:16px 0 2px">${uG(g.c)}${uN(g.c)} <span class="muted" style="font:italic 400 15px var(--font-body)">${g.list.length} resim</span></h4>` + g.list.slice(0, 3).map(pic).join('') +
+      (g.list.length > 3 ? `<details><summary class="mini" style="margin:6px 0">${g.list.length - 3} resim daha</summary>${g.list.slice(3).map(pic).join('')}</details>` : '')).join('') || '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
+    // diğer resimler
+    const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
+    $('#ura-all').innerHTML = others.length ? `<table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${others.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Yok.</p>';
+    // etkenler
+    $('#ura-fac').innerHTML = `<table><thead><tr><th>Nokta</th><th>Zodyak</th><th>Kadran</th></tr></thead><tbody>${F.map(x => `<tr><td>${uG(x.key)}${uN(x.key)}</td><td>${posL(x.lon)}</td><td>${dialPos(x.lon)} <span class="muted">${modName(x.lon)}</span></td></tr>`).join('')}</tbody></table>`;
+    // güneş arkı
+    const sa = C.uranianArcEvents(N, F, NOW - 90, NOW + 365, M);
+    $('#ura-sa').innerHTML = sa.length ? sa.map(e => {
+      const t = e.kind === 'f' ? `${uG(e.dir)}${uN(e.dir)} → natal ${uG(e.key)}${uN(e.key)}` : `${uG(e.dir)}${uN(e.dir)} → natal ${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
+      return `<article class="entry pr-${e.kind === 'f' ? 2 : 1}${e.ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${fdxl(e.ut)}</time></header><p class="entry-p">${Y.uraArcText(e)}</p><p class="entry-n"><span class="sc">Uranyen · güneş arkı</span>${e.ut >= NOW - 1 ? jaddBtn(Object.assign({ tech: 'sa' }, e), plain(t), 'sa') : ''}</p></article>`;
+    }).join('') : '<p class="muted">Bu aralıkta tam temas yok.</p>';
+    // transit
+    const tr = C.uranianTransits(N, F, NOW, orb, M);
+    $('#ura-tr').innerHTML = tr.length ? tr.map(e => {
+      const tgt = e.kind === 'f' ? `${uG(e.key)}${uN(e.key)}` : `${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
+      return `<article class="entry pr-${e.kind === 'f' ? 2 : 1}"><header class="entry-h"><span class="entry-t">${G(e.body)}${SH(e.body)} → natal ${tgt}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(e.dev)} · ${e.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}</time></header><p class="entry-p">${Y.uraTransitText(e)}</p></article>`;
+    }).join('') : '<p class="muted">Şu an orb içinde temas yok.</p>';
+  }
+  function uraPick(k) {
+    const F = URA_ST.F || C.uranianFactors(N, URA_ST.tnp), x = F.find(f => f.key === k);
+    if (!x) return;
+    URA_ST.key = k; URA_ST.ptr = C.norm(x.lon) % 90; renderUranyen();
+  }
+
+  // ------------------------------------------------------------ akış
+  function scheduleEvents() {
+    EV = null; renderCalendar(); renderYearBlocks(); renderReport();
+    setTimeout(() => {
+      try { EV = C.allEvents(N, NOW - 0.5, NOW + 366); } catch (err) { EV = []; console.error(err); }
+      renderCalendar(); renderYearBlocks(); renderReport(); restoreSynth('y:12', $('#synth-year'));
+      try { renderBugun(); } catch (err) { console.error(err); }
+    }, 40);
+  }
+  function renderAll() {
+    renderHeader(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
+    URA_ST.ptr = null; URA_ST.key = 'MC';
+    for (const f of [renderHuber, renderUranyen, renderDataViews, renderBugun]) { try { f(); } catch (err) { console.error(err); } }
+    TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
+    if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
+    renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
+    scheduleEvents();
+  }
+  const TABS = ['genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'ayarlar', 'aciklamalar'];
+  const LAST_IN_GROUP = {};
+  function showTab(id) {
+    if (!TABS.includes(id)) id = 'genel';
+    const btn = $(`[role=tab][data-tab="${id}"]`), grp = btn ? btn.dataset.group : 'ozet';
+    LAST_IN_GROUP[grp] = id;
+    for (const b of $$('[role=tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.hidden = b.dataset.group !== grp; }
+    for (const g of $$('.groups [data-group]')) g.setAttribute('aria-pressed', String(g.dataset.group === grp));
+    for (const p of $$('.panel')) p.hidden = p.id !== 'tab-' + id;
+    if (btn) { const nav = btn.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, btn.offsetLeft - nav.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2); }
+    try {
+      if (id === 'test') renderTestPanel();
+      if (id === 'bugun') renderBugun();
+    } catch (err) { console.error(err); }
+  }
+  function wire() {
+    for (const b of $$('[role=tab]')) b.addEventListener('click', () => { if (location.hash.slice(1) !== b.dataset.tab) location.hash = b.dataset.tab; else showTab(b.dataset.tab); });
+    for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
+    $('#jform').addEventListener('submit', journalSubmit);
+    $('#jform').addEventListener('reset', () => { $('#j-err').textContent = ''; });
+    $('#j-list').addEventListener('click', journalAction);
+    $('#evform').addEventListener('submit', eventSubmit);
+    $('#ev-list').addEventListener('click', eventAction);
+    $('#t-run').addEventListener('click', runTest);
+    $('#rx-run').addEventListener('click', runRect);
+    $('#gsform').addEventListener('submit', runElect);
+    $('#pform').addEventListener('submit', partnerSubmit);
+    $('#p-list').addEventListener('click', partnerAction);
+    $('#bg-copy').addEventListener('click', copyBulletin);
+    $('#ura-dial').addEventListener('click', ev => { const g = ev.target.closest('[data-ura]'); if (g) uraPick(g.dataset.ura); });
+    $('#ura-dial').addEventListener('keydown', ev => { const g = ev.target.closest('[data-ura]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); uraPick(g.dataset.ura); } });
+    $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % 90, URA_ST.ptr, 90)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
+    $('#ura-tnp').addEventListener('change', ev => { URA_ST.tnp = ev.target.checked; if (URA_ST.key && C.TNP.includes(URA_ST.key) && !URA_ST.tnp) { URA_ST.key = 'MC'; URA_ST.ptr = null; } renderUranyen(); });
+    $('#ura-orb').addEventListener('change', ev => { URA_ST.orb = +ev.target.value; renderUranyen(); });
+    $('#bk-export').addEventListener('click', exportBackup);
+    $('#bk-file').addEventListener('change', importBackup);
+    window.addEventListener('hashchange', () => { showTab(location.hash.slice(1)); const bar = $('.tabs-bar'); if (window.scrollY > bar.offsetTop) window.scrollTo({ top: bar.offsetTop }); });
+    $('#cal-chips').addEventListener('click', ev => {
+      const b = ev.target.closest('.chip'); if (!b) return;
+      const g = b.dataset.g; if (CAL.on.has(g)) CAL.on.delete(g); else CAL.on.add(g);
+      renderCalendar();
+    });
+    $('#cal-min').addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      CAL.min = +b.dataset.min;
+      for (const x of $$('#cal-min button')) x.setAttribute('aria-pressed', String(x === b));
+      if (CAL.min === 0) CAL.on.add('fast');
+      renderCalendar();
+    });
+    $('#qform').addEventListener('submit', ev => { ev.preventDefault(); renderQuery(qDateToUt()); });
+    $('#qform').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-jump]'); if (!b) return;
+      const j = b.dataset.jump, u = j === 'today' ? C.utFromDate(new Date()) : qDateToUt() + Number(j);
+      setQInputs(u); renderQuery(u);
+    });
+    document.addEventListener('click', ev => {
+      const ja = ev.target.closest('[data-jadd]');
+      if (ja) { try { prefillJournal(JSON.parse(ja.dataset.jadd)); } catch (e) { /* bozuk veri */ } location.hash = 'gunluk'; return; }
+      if (ev.target.closest('[data-bk="export"]')) { exportBackup(); return; }
+      const sb = ev.target.closest('[data-synth]');
+      if (sb) {
+        const kind = sb.dataset.synth;
+        if (kind === 'year') runSynth('year', 'y:12', $('#synth-year'));
+        else if (kind === 'month') runSynth('month', 'm:' + sb.dataset.key, $('#synth-m-' + sb.dataset.key));
+        else runSynth('date', 'd:' + dayKey(Q_UT), $('#synth-date'));
+        return;
+      }
+      const act = ev.target.closest('[data-act]');
+      if (act) {
+        const box = act.closest('.synth'); if (!box) return;
+        const key = box.dataset.key, kind = box.dataset.kind;
+        if (act.dataset.act === 'stop' && RUNNING.has(key)) RUNNING.get(key).abort();
+        if (act.dataset.act === 'redo') runSynth(kind, key, box, true);
+        if (act.dataset.act === 'close') { box.hidden = true; box.dataset.closed = '1'; }
+      }
+    });
+    $('#sform').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const r = readForm();
+      if (r.err) { $('#f-err').textContent = r.err; return; }
+      S = Object.assign({}, S, r.o);
+      store.set(KEY, prefsOf(S));
+      Q_UT = null; compute(); renderAll();
+      $('#f-err').textContent = 'Hesaplandı.';
+    });
+    $('#rp-dl').addEventListener('click', downloadReport);
+    $('#rp-print').addEventListener('click', () => { try { window.print(); } catch (e) { $('#rp-msg').textContent = 'Bu görünümde yazdırma kapalı; raporu indirip açtıktan sonra yazdır.'; } });
+    $('#rp-name').addEventListener('change', renderReport);
+    $('#f-reset').addEventListener('click', () => { S = Object.assign({}, DEFAULTS); store.del(KEY); Q_UT = null; compute(); renderAll(); });
+  }
+
+  try {
+    compute(); initDataForms(); wire(); showTab(location.hash.slice(1)); renderAll(); initSample(); initDb();
+    (async () => { try { if (window.claude && window.claude.use) DL = await window.claude.use('downloads'); } catch (e) { DL = null; } })();
+  } catch (err) {
+    console.error(err);
+    $('#lords').innerHTML = `<p class="err-line">Hesaplama sırasında bir hata oluştu: ${esc(err.message)}. Ayarlar’daki doğum verisini kontrol et ya da “Varsayılana dön”ü dene.</p>`;
+    try { wire(); } catch (e) { /* zaten bağlı */ }
+  }
+})();

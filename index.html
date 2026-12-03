@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semaname</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%98%89%E2%98%BD%E2%98%BF%E2%99%80%E2%99%82%E2%99%83%E2%99%84%E2%99%85%E2%99%86%E2%99%87%E2%99%88%E2%99%89%E2%99%8A%E2%99%8B%E2%99%8C%E2%99%8D%E2%99%8E%E2%99%8F%E2%99%90%E2%99%91%E2%99%92%E2%99%93%E2%98%8A%E2%98%8B%E2%98%8C%E2%98%8D%E2%9A%B7%E2%9A%B8%E2%9A%B9%E2%96%A1%E2%96%B3%E2%97%86%E2%97%87%E2%96%A0&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Basılı almanak: serin beyaz kâğıt, siyah mürekkep, tek kırmızı (rubrik).
+     Düzen: künye → zaman lordu cetveli → bölümler; metin sütunu ve kenar notu. Tek tema, bilinçli olarak. */
+  --paper: #F6F7F5;
+  --paper-2: #ECEEEA;
+  --ink: #151515;
+  --ink-2: #3D3D3A;
+  --muted: #72726C;
+  --hair: #CDCEC8;
+  --rubric: #A8241A;
+  --rubric-wash: #F2DDD8;
+  --font-display: 'Cormorant Garamond', 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --font-body: 'EB Garamond', Garamond, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-glyph: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 var(--font-body); font-variant-numeric: oldstyle-nums; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--rubric); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sc { font-variant-caps: all-small-caps; letter-spacing: 0.09em; }
+.gl { font-family: var(--font-glyph); font-weight: 400; font-variant-emoji: text; font-size: 0.92em; }
+.num, table, time, .lnum { font-variant-numeric: lining-nums tabular-nums; }
+.muted { color: var(--muted); }
+.red { color: var(--rubric); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+
+/* künye */
+.mast { padding: 22px 0 0; }
+.mast-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--ink-2); }
+.mast h1 { font: 600 clamp(38px, 6.4vw, 66px)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.14em; text-align: center; margin: 14px 0 12px; }
+.mast h1 span { color: var(--rubric); }
+.double { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); height: 5px; }
+.mast-meta { text-align: center; font-size: 16px; color: var(--ink-2); padding: 9px 0 10px; border-bottom: 1px solid var(--hair); }
+.mast-meta a { font-style: italic; }
+
+/* zaman lordu cetveli */
+.lords-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 20px 0 8px; flex-wrap: wrap; }
+.lords-h h2 { font: 600 15px var(--font-body); font-variant-caps: all-small-caps; letter-spacing: 0.12em; color: var(--rubric); }
+.lords-h span { font-size: 15px; font-style: italic; color: var(--muted); }
+.lords { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.lord { padding: 12px 16px 14px; border-left: 1px solid var(--hair); display: grid; gap: 3px; align-content: start; }
+.lord:first-child { border-left: 0; padding-left: 0; }
+.lord .lab { font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.1em; color: var(--rubric); }
+.lord .main { font: 600 21px/1.2 var(--font-display); }
+.lord .sub { font-size: 15px; font-style: italic; color: var(--muted); line-height: 1.35; }
+.lord .next { font-size: 15px; line-height: 1.4; margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--hair); }
+.lord .next b { color: var(--rubric); font-weight: 600; }
+.lord.soon .lab::after { content: ' · yakında'; color: var(--ink); }
+
+/* sekmeler */
+.tabs-bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--hair); margin-top: 18px; }
+.tabs { display: flex; justify-content: center; gap: 4px 22px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 11px 0 9px; cursor: pointer; color: var(--ink-2); font-size: 17px; font-variant-caps: all-small-caps; letter-spacing: 0.1em; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--rubric); border-bottom-color: var(--rubric); }
+.tabs button:hover { color: var(--rubric); }
+main { padding: 26px 0 80px; }
+.panel { display: grid; gap: 40px; }
+.panel[hidden] { display: none; }
+
+/* yazı düzeni */
+.kicker { font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.12em; color: var(--rubric); display: block; margin-bottom: 4px; }
+.sec-h { font: 600 32px/1.12 var(--font-display); }
+.sec-h + .deck { margin-top: 6px; }
+.deck { font-style: italic; color: var(--ink-2); max-width: 64ch; font-size: 17px; }
+.spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 30px 52px; align-items: start; }
+.spread.narrow-aside { grid-template-columns: minmax(0, 1fr) 270px; }
+@media (max-width: 960px) { .spread, .spread.narrow-aside { grid-template-columns: 1fr; } }
+.col { display: grid; gap: 26px; min-width: 0; align-content: start; }
+.prose { max-width: 66ch; display: grid; gap: 12px; }
+.prose p { hyphens: auto; }
+.dropcap::first-letter { float: left; font: 600 3.4em/0.82 var(--font-display); color: var(--rubric); padding: 6px 8px 0 0; }
+.block { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--ink); }
+.block h3 { font: 600 23px/1.2 var(--font-display); }
+.block > *, .col > * { min-width: 0; }
+.block h3 .gl { font-size: 0.85em; }
+.block .meta { font-size: 15px; color: var(--muted); font-style: italic; }
+.note { font-size: 16px; font-style: italic; color: var(--ink-2); border-left: 2px solid var(--rubric-wash); padding-left: 12px; }
+.aside-note { font-size: 15px; color: var(--ink-2); display: grid; gap: 4px; }
+.aside-note .sc { color: var(--rubric); }
+
+/* levha (çark) */
+.plate { margin: 0; display: grid; gap: 8px; }
+.plate figcaption { font-size: 15px; font-style: italic; color: var(--muted); text-align: center; max-width: 52ch; margin: 0 auto; }
+.wheel-svg { width: 100%; height: auto; display: block; max-width: 600px; margin: 0 auto; }
+.w-bg { fill: var(--paper); }
+.w-line { fill: none; stroke: var(--ink); stroke-width: 0.9; }
+.w-line.fine { stroke-width: 0.5; }
+.w-line.hair { stroke: var(--hair); stroke-width: 0.8; }
+.w-sep { stroke: var(--ink); stroke-width: 0.6; }
+.w-sg { font-family: var(--font-glyph); font-size: 20px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.w-tick { stroke: var(--ink); stroke-width: 0.5; }
+.w-cusp { stroke: var(--ink); stroke-width: 0.45; opacity: 0.7; }
+.w-axis { stroke: var(--ink); stroke-width: 1.4; }
+.w-hn { font: italic 500 13px var(--font-display); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.w-ax-l { font: 600 13px var(--font-body); font-variant-caps: all-small-caps; letter-spacing: 0.08em; fill: var(--rubric); text-anchor: middle; dominant-baseline: central; }
+.w-pl { font-family: var(--font-glyph); font-size: 19px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.w-pl.lot { fill: var(--rubric); font-size: 15px; }
+.w-deg { font: italic 12px var(--font-display); fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; }
+.w-tr { fill: var(--rubric); }
+.w-trdeg { fill: var(--rubric); }
+.w-lead { stroke: var(--ink); stroke-width: 0.5; }
+.w-lead.tr { stroke: var(--rubric); }
+.asp-l { fill: none; }
+.asp-hard { stroke: var(--rubric); stroke-width: 0.9; }
+.asp-soft { stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 3 2.5; }
+
+/* tetikleyici kaydı */
+.entries { display: grid; }
+.entry { display: grid; gap: 5px; padding: 14px 0 16px; border-top: 1px solid var(--hair); }
+.entry:first-child { border-top: 0; }
+.entry-h { display: flex; align-items: baseline; gap: 8px; }
+.entry-t { font: 600 19px/1.3 var(--font-display); }
+.pr-1 .entry-t { font-weight: 500; }
+.leader { flex: 1; border-bottom: 1px dotted var(--ink-2); transform: translateY(-5px); min-width: 24px; }
+.entry-h time { color: var(--rubric); font-size: 17px; white-space: nowrap; font-style: italic; }
+.entry-p { max-width: 70ch; }
+.entry-c { font-size: 16px; font-style: italic; color: var(--ink-2); max-width: 70ch; }
+.entry-n { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.entry-n .sc { color: var(--ink-2); }
+.pr { color: var(--rubric); font-size: 11px; letter-spacing: 2px; font-family: var(--font-glyph); }
+.pr .off { color: var(--hair); }
+.entry.past { opacity: 0.6; }
+/* on iki ay: bağlam notu kenar sütununa */
+@media (min-width: 1080px) {
+  .months .entry { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 48px; }
+  .months .entry-h { grid-column: 1 / -1; }
+  .months .entry-p, .months .entry-n { grid-column: 1; }
+  .months .entry-c { grid-column: 2; grid-row: 2 / span 2; align-self: start; font-size: 15px; border-left: 1px solid var(--hair); padding-left: 14px; }
+}
+td.d { white-space: nowrap; }
+.chip-lord { color: var(--rubric); font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-size: 14px; border: 1px solid var(--rubric); padding: 0 6px; border-radius: 2px; }
+.pk, .lb { font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-size: 14px; padding: 0 5px; border-radius: 2px; white-space: nowrap; }
+.pk { border: 1px solid var(--rubric); color: var(--rubric); }
+.pk.p10 { background: var(--rubric); color: var(--paper); }
+.lb { border: 1px dashed var(--ink-2); color: var(--ink-2); }
+.asp { font-family: var(--font-glyph); font-weight: 400; }
+.a-hard { color: var(--rubric); }
+.wait { font-style: italic; color: var(--muted); padding: 12px 0; }
+
+/* takvim */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: baseline; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.chip { border: 0; background: none; padding: 2px 0; cursor: pointer; color: var(--muted); font-size: 16px; }
+.chip::before { content: '□ '; font-family: var(--font-glyph); font-size: 13px; }
+.chip[aria-pressed="true"] { color: var(--ink); }
+.chip[aria-pressed="true"]::before { content: '■ '; color: var(--rubric); }
+.chip .c { font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; gap: 14px; font-size: 16px; }
+.seg button { border: 0; background: none; padding: 2px 0; cursor: pointer; color: var(--muted); border-bottom: 1px solid transparent; font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+.seg button[aria-pressed="true"] { color: var(--rubric); border-bottom-color: var(--rubric); }
+.months { display: grid; gap: 46px; }
+.month { display: grid; gap: 6px; }
+.month-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: end; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.month-h::before { content: ''; grid-column: 1 / -1; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); height: 4px; margin-bottom: 8px; }
+.month-h h2 { font: 600 30px/1.1 var(--font-display); }
+.month-th { grid-column: 1 / -1; font-style: italic; color: var(--ink-2); font-size: 17px; }
+.month-th b { font-style: normal; font-weight: 600; color: var(--ink); }
+.dens { height: 3px; background: var(--paper-2); width: 140px; justify-self: end; align-self: center; }
+.dens span { display: block; height: 100%; background: var(--rubric); }
+.month-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 15px; color: var(--muted); }
+
+/* derin sentez */
+.btn { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); padding: 5px 14px 6px; cursor: pointer; font-size: 16px; font-variant-caps: all-small-caps; letter-spacing: 0.09em; min-height: 36px; }
+.btn:hover { border-color: var(--rubric); color: var(--rubric); }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.solid:hover { background: var(--rubric); border-color: var(--rubric); color: var(--paper); }
+.btn[hidden] { display: none; }
+.synth { border: 1px solid var(--ink); background: #FBFBFA; padding: 16px 20px 18px; display: grid; gap: 10px; max-width: 78ch; }
+.synth[hidden] { display: none; }
+.synth-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--hair); padding-bottom: 6px; }
+.synth-h .sc { color: var(--rubric); font-size: 15px; }
+.synth-h .tools { display: flex; gap: 12px; font-size: 15px; }
+.synth-h .tools button { background: none; border: 0; padding: 0; color: var(--ink-2); cursor: pointer; font-style: italic; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.synth-b { display: grid; gap: 10px; }
+.synth-b h4 { font: 600 20px/1.2 var(--font-display); margin-top: 6px; }
+.synth-b ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.synth-b .err { color: var(--rubric); font-style: italic; }
+
+/* tablolar */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th { text-align: left; font-weight: 600; font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--ink-2); padding: 6px 8px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tr.cur td { background: var(--rubric-wash); }
+tr.past td { color: var(--muted); }
+td.r, th.r { text-align: right; }
+.dg { font-size: 13px; font-variant-caps: all-small-caps; letter-spacing: 0.06em; padding: 0 4px; margin-right: 3px; border: 1px solid var(--hair); white-space: nowrap; }
+.dg.minus { border-color: var(--rubric); color: var(--rubric); }
+.dg.plus { border-color: var(--ink); }
+.score.minus { color: var(--rubric); font-weight: 600; }
+.score.plus { font-weight: 600; }
+
+/* sorgu */
+.qbar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.qbar label, .form label { display: grid; gap: 3px; font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--ink-2); }
+input[type=date], input[type=time], input[type=text], select { border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 5px 2px; min-height: 36px; font-size: 17px; font-variant-caps: normal; letter-spacing: 0; color: var(--ink); border-radius: 0; }
+select { cursor: pointer; }
+.lord-rows { display: grid; }
+.lord-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--hair); }
+.lord-row:first-child { border-top: 0; }
+.lord-row > .sc { color: var(--rubric); font-size: 15px; padding-top: 2px; }
+.lord-row .txt { display: grid; gap: 5px; }
+.lord-row .txt .head { font-weight: 600; }
+@media (max-width: 620px) { .lord-row { grid-template-columns: 1fr; } }
+
+/* dönemler */
+.zr-life { display: grid; gap: 22px; }
+.track-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+.track-h strong { font: 600 20px var(--font-display); }
+.track { position: relative; height: 38px; border: 1px solid var(--ink); background: var(--paper); }
+.seg-b { position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 15px; overflow: hidden; white-space: nowrap; }
+.seg-b.pk-10 { background: var(--rubric); color: var(--paper); }
+.seg-b.pk-1, .seg-b.pk-7 { background: var(--rubric-wash); }
+.seg-b.pk-4 { background: repeating-linear-gradient(135deg, var(--rubric-wash) 0 3px, transparent 3px 7px); }
+.seg-b.cur { box-shadow: inset 0 0 0 2px var(--ink); }
+.nowline { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.axis { position: relative; height: 20px; font-size: 13px; color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); }
+.prof-grid { display: grid; grid-template-columns: repeat(12, minmax(34px, 1fr)); min-width: 480px; font-size: 15px; border-top: 1px solid var(--ink); }
+.prof-grid .h { text-align: center; padding: 6px 1px; border-bottom: 1px solid var(--ink); line-height: 1.25; font-size: 14px; }
+.prof-grid .h small { display: block; color: var(--muted); font-style: italic; font-size: 13px; }
+.prof-grid .a { text-align: center; padding: 3px 0; color: var(--muted); border-bottom: 1px solid var(--paper-2); }
+.prof-grid .a.cur { background: var(--rubric); color: var(--paper); font-weight: 600; }
+.prof-grid .a.next { color: var(--rubric); font-weight: 600; }
+.legend-z { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--ink-2); font-style: italic; }
+.legend-z i { display: inline-block; width: 18px; height: 11px; border: 1px solid var(--ink); vertical-align: -1px; margin-right: 6px; }
+
+/* ayarlar */
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 22px; }
+.form-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.err-line { color: var(--rubric); font-style: italic; font-size: 16px; }
+.method ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+
+/* iki katmanlı gezinme */
+.groups { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 26px; padding-top: 10px; }
+.groups button { background: none; border: 0; padding: 4px 0 2px; cursor: pointer; color: var(--muted); font: 600 15px var(--font-body); font-variant-caps: all-small-caps; letter-spacing: 0.14em; }
+.groups button[aria-pressed="true"] { color: var(--ink); }
+.groups button[aria-pressed="true"]::after { content: ''; display: block; height: 1px; background: var(--ink); margin-top: 2px; }
+.groups button:hover { color: var(--rubric); }
+.tabs button[hidden] { display: none; }
+@media (max-width: 760px) { .groups { gap: 0 16px; padding-top: 6px; } .groups button { white-space: nowrap; font-size: 14px; letter-spacing: 0.1em; } .mast h1 { font-size: 34px; letter-spacing: 0.07em; } }
+
+/* formlar (ek) */
+textarea { font: inherit; font-size: 16px; font-variant-caps: normal; letter-spacing: 0; color: var(--ink); background: transparent; border: 1px solid var(--hair); border-bottom-color: var(--ink); padding: 6px 8px; border-radius: 0; resize: vertical; width: 100%; }
+textarea.plain { font: 14px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: #FBFBFA; margin-top: 10px; }
+.form.one { grid-template-columns: 1fr; }
+.form.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.form .wide { grid-column: 1 / -1; }
+label.check { display: flex !important; align-items: center; gap: 8px; font-variant-caps: normal !important; letter-spacing: 0 !important; font-size: 16px !important; color: var(--ink) !important; }
+label.inline { display: inline-flex !important; align-items: center; gap: 8px; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--rubric); }
+fieldset.techs { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+fieldset.techs legend { font-size: 14px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--ink-2); padding: 0; margin-bottom: 4px; }
+#j-techs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#j-techs label { display: inline-flex; gap: 6px; align-items: center; font-size: 16px; font-variant-caps: normal; letter-spacing: 0; color: var(--ink); }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mini { background: none; border: 0; padding: 0; color: var(--rubric); cursor: pointer; font-size: 14px; font-style: italic; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mini:hover { color: var(--ink); }
+
+/* öngörü günlüğü */
+.jcard { display: grid; gap: 6px; padding: 14px 0 16px; border-top: 1px solid var(--hair); }
+.jcard:first-child { border-top: 0; }
+.jcard h4 { font: 600 20px/1.25 var(--font-display); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.jcard .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 2px 12px; font-size: 16px; }
+.jcard .row > .sc { color: var(--rubric); font-size: 14px; padding-top: 2px; }
+@media (max-width: 620px) { .jcard .row { grid-template-columns: 1fr; } }
+.st { font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-size: 14px; padding: 0 6px; border: 1px solid var(--ink-2); border-radius: 2px; white-space: nowrap; font-family: var(--font-body); font-weight: 500; }
+.st-tuttu { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.st-kismen { border-style: dashed; }
+.st-tutmadi { border-color: var(--rubric); color: var(--rubric); }
+.st-retro { border-color: var(--hair); color: var(--muted); }
+.lock { font-size: 13px; color: var(--muted); font-style: italic; font-family: var(--font-body); font-weight: 400; }
+.jres { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; padding-top: 6px; }
+.jres label { display: grid; gap: 2px; font-size: 13px; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--ink-2); }
+.warn-box { border: 1px solid var(--rubric); padding: 10px 14px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* test ve rektifikasyon */
+.pv { font-weight: 600; }
+.pv.sig { color: var(--rubric); }
+.verdict { font-size: 15px; font-style: italic; color: var(--ink-2); }
+.chart-svg { width: 100%; height: auto; display: block; }
+.rx-chart { max-width: 900px; }
+.c-axis { stroke: var(--ink); stroke-width: 0.8; }
+.c-grid { stroke: var(--hair); stroke-width: 0.6; }
+.c-line { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.c-part { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 2; }
+.c-band { fill: var(--paper-2); }
+.c-zero { stroke: var(--rubric); stroke-width: 1; stroke-dasharray: 4 3; }
+.c-best { fill: var(--rubric); }
+.c-lab { font: 13px var(--font-body); fill: var(--ink-2); }
+.c-lab.r { fill: var(--rubric); }
+.c-lab.m { text-anchor: middle; }
+.c-lab.e { text-anchor: end; }
+
+/* uranyen kadran */
+.dial-svg { width: 100%; height: auto; display: block; max-width: 560px; margin: 0 auto; touch-action: manipulation; }
+.d-ring { fill: none; stroke: var(--ink); stroke-width: 0.9; }
+.d-hair { fill: none; stroke: var(--hair); stroke-width: 0.8; }
+.d-tick { stroke: var(--ink); stroke-width: 0.5; }
+.d-num { font: 12px var(--font-body); fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; font-variant-numeric: lining-nums; }
+.d-mod { font: italic 13px var(--font-display); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.d-f { cursor: pointer; }
+.d-f text { font-family: var(--font-glyph); font-size: 18px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.d-f text.ab { font: 600 12px var(--font-body); letter-spacing: 0.04em; }
+.d-f text.pers { fill: var(--ink); font-weight: 700; }
+.d-f.hit text { fill: var(--rubric); }
+.d-f:hover text { fill: var(--rubric); }
+.d-lead { stroke: var(--ink); stroke-width: 0.5; }
+.d-ptr { stroke: var(--rubric); stroke-width: 1.6; }
+.d-ptr2 { stroke: var(--rubric); stroke-width: 0.8; stroke-dasharray: 4 3; opacity: 0.7; }
+.d-dot { fill: var(--rubric); }
+.tree { display: grid; gap: 4px; font-size: 16px; }
+.tree .row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 3px 0; border-top: 1px dotted var(--hair); }
+.tree .row:first-child { border-top: 0; }
+.tree .dv { color: var(--rubric); font-style: italic; font-variant-numeric: lining-nums tabular-nums; }
+.wide-range input[type=range] { width: 220px; accent-color: var(--rubric); }
+/* gün seç */
+.heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; font-size: 13px; }
+.heat .hd { text-align: center; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: 0.06em; padding-bottom: 2px; }
+.heat .c { aspect-ratio: 1.15; border: 1px solid var(--hair); display: grid; place-items: center; position: relative; cursor: default; line-height: 1.1; text-align: center; }
+.heat .c small { display: block; font-size: 11px; opacity: 0.8; }
+.heat .c.blank { border: 0; }
+.heat .c.top { outline: 2px solid var(--ink); outline-offset: -2px; }
+.legend-h { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+.legend-h i { display: inline-block; width: 16px; height: 12px; border: 1px solid var(--hair); vertical-align: -1px; }
+.why { font-size: 15px; display: grid; gap: 2px; }
+.why .p::before { content: '+ '; color: var(--ink); font-weight: 600; }
+.why .m::before { content: '− '; color: var(--rubric); font-weight: 600; }
+.why .m { color: var(--ink-2); }
+
+/* yaş noktası */
+.ap-clock { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.ap-age { font: italic 500 13px var(--font-display); fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; }
+.ap-hand { stroke: var(--rubric); stroke-width: 2; }
+.ap-dot { fill: var(--rubric); }
+.ap-lp { fill: var(--ink); }
+tr.ap-cur td { background: var(--rubric-wash); }
+
+/* bugün */
+.today-list { display: grid; gap: 4px; font-size: 16px; }
+.today-list .t { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 4px 0; border-top: 1px dotted var(--hair); }
+.today-list .t:first-child { border-top: 0; }
+.today-list time { color: var(--rubric); font-style: italic; }
+.kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; font-size: 16px; }
+.kv > .sc { color: var(--rubric); font-size: 14px; padding-top: 2px; }
+@media (max-width: 620px) { .kv { grid-template-columns: 1fr; } }
+.j-add { margin-left: auto; }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 16px; }
+  .lords { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .lord { flex: 0 0 76%; scroll-snap-align: start; }
+  .lord:first-child { padding-left: 4px; }
+  .tabs { justify-content: flex-start; gap: 4px 20px; }
+  .entry-h { flex-wrap: wrap; }
+  .entry-h .leader { display: none; }
+  .entry-h time { order: -1; width: 100%; font-size: 16px; }
+  .month-h h2 { font-size: 26px; }
+  .sec-h { font-size: 27px; }
+}
+
+/* rapor */
+.rp-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.rp { display: grid; gap: 28px; }
+.rp-slide { background: #FFFFFF; border: 1px solid var(--ink); padding: 34px 40px 30px; min-height: 520px; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; break-inside: avoid; page-break-after: always; box-shadow: 6px 6px 0 var(--paper-2); }
+.rp-slide header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.rp-slide header h2 { font: 600 34px/1.1 var(--font-display); }
+.rp-slide header span { font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--rubric); font-size: 15px; white-space: nowrap; }
+.rp-slide footer { font-size: 13px; color: var(--muted); font-style: italic; display: flex; justify-content: space-between; gap: 10px; }
+.rp-cover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rp-cover header { border-color: var(--paper); } .rp-cover header span { color: #E8A39B; }
+.rp-cover .big { font: 600 clamp(36px, 5vw, 58px)/1.05 var(--font-display); }
+.rp-cover .w { background: var(--paper); border-radius: 50%; padding: 6px; max-width: 360px; justify-self: end; width: 100%; }
+.rp-cover footer { color: #BFBFB8; }
+.rp-grid { display: grid; gap: 22px; align-items: start; }
+.rp-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rp-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .rp-g2, .rp-g3 { grid-template-columns: 1fr; } .rp-slide { padding: 24px 20px; min-height: 0; } .rp-cover .w { justify-self: center; max-width: 260px; } }
+.rp-card { border-top: 3px solid var(--ink); padding-top: 10px; display: grid; gap: 6px; }
+.rp-card.red { border-color: var(--rubric); }
+.rp-card .k { font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--rubric); font-size: 15px; }
+.rp-card .v { font: 600 28px/1.1 var(--font-display); }
+.rp-card p { font-size: 17px; }
+.rp-quote { font: 500 30px/1.25 var(--font-display); max-width: 30ch; }
+.rp-quote b { color: var(--rubric); font-weight: 600; }
+.rp-list { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+.rp-list li { padding-left: 22px; position: relative; }
+.rp-list li::before { content: '◆'; position: absolute; left: 0; color: var(--rubric); font-family: var(--font-glyph); font-size: 12px; top: 5px; }
+.rp-list.soft li::before { content: '◇'; color: var(--ink); }
+.rp-tone { font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 14px; padding: 0 6px; border: 1px solid currentColor; white-space: nowrap; }
+.rp-tone.zor { color: var(--rubric); } .rp-tone.destek { color: var(--ink); } .rp-tone.yogun { color: var(--muted); }
+.rp-hbar { display: grid; grid-template-columns: 150px 1fr 34px; gap: 10px; align-items: center; font-size: 16px; margin: 6px 0; }
+.rp-hbar .t { height: 14px; background: var(--paper-2); } .rp-hbar .t span { display: block; height: 100%; background: var(--ink); } .rp-hbar.hi .t span { background: var(--rubric); }
+.rp svg { max-width: 100%; height: auto; display: block; }
+@page { size: A4 landscape; margin: 9mm; }
+.rp-fit { position: absolute; left: -10000px; top: 0; width: 279mm; visibility: hidden; }
+.rp-fit .rp-slide { box-shadow: none; min-height: 0; height: 190mm; overflow: hidden; padding: 7mm 9mm 6mm; margin: 0; font-size: var(--pfs, 13px); gap: 0.8em; border: 1px solid var(--ink); display: grid; grid-template-rows: auto 1fr auto; }
+.rp-fit .rp-slide header h2 { font-size: 2.05em; }
+.rp-fit .rp-slide header span, .rp-fit .rp-card .k { font-size: 0.92em; }
+.rp-fit .rp-card p, .rp-fit .rp-list li, .rp-fit .rp-slide td, .rp-fit .rp-slide th, .rp-fit .rp-hbar, .rp-fit .rp-slide p { font-size: 1em; line-height: 1.36; }
+.rp-fit .rp-card .v { font-size: 1.7em; }
+.rp-fit .rp-quote { font-size: 1.8em !important; }
+.rp-fit .rp-cover .big { font-size: 3.2em; }
+.rp-fit .rp-cover .w { max-width: 105mm; }
+.rp-fit .rp-grid { gap: 0.95em; }
+.rp-fit .rp-list { gap: 0.4em; }
+.rp-fit .rp-card { gap: 0.35em; }
+.rp-fit .rp-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.rp-fit .rp-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.rp-fit .rp-slide svg:not(.wheel-svg) { max-height: 88mm; width: auto; max-width: 100%; }
+.rp-fit .rp-tone { font-size: 0.82em; }
+.rp-fit .rp-hbar { margin: 0.15em 0 !important; }
+.rp-fit .rp-slide td, .rp-fit .rp-slide th { padding: 0.25em 0.5em; }
+.rp-fit .rp-slide .tbl-wrap { overflow: visible; }
+.rp-fit .rp-slide footer { font-size: 0.85em; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #FFFFFF; }
+  .mast, .lords-h, #lords, .tabs-bar, .panel:not(#tab-rapor), #tab-rapor > div:first-child, .rp-bar, .rp-fit { display: none !important; }
+  main, .wrap, .rp-doc { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  #tab-rapor { display: block !important; }
+  .rp { display: block; }
+  .rp-slide { box-shadow: none; min-height: 0; height: 190mm; overflow: hidden; padding: 7mm 9mm 6mm; margin: 0; font-size: var(--pfs, 13px); gap: 0.8em; border: 1px solid var(--ink); display: grid; grid-template-rows: auto 1fr auto; }
+  .rp-slide header h2 { font-size: 2.05em; }
+  .rp-slide header span,   .rp-card .k { font-size: 0.92em; }
+  .rp-card p,   .rp-list li,   .rp-slide td,   .rp-slide th,   .rp-hbar,   .rp-slide p { font-size: 1em; line-height: 1.36; }
+  .rp-card .v { font-size: 1.7em; }
+  .rp-quote { font-size: 1.8em !important; }
+  .rp-cover .big { font-size: 3.2em; }
+  .rp-cover .w { max-width: 105mm; }
+  .rp-grid { gap: 0.95em; }
+  .rp-list { gap: 0.4em; }
+  .rp-card { gap: 0.35em; }
+  .rp-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .rp-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .rp-slide svg:not(.wheel-svg) { max-height: 88mm; width: auto; max-width: 100%; }
+  .rp-tone { font-size: 0.82em; }
+  .rp-hbar { margin: 0.15em 0 !important; }
+  .rp-slide td,   .rp-slide th { padding: 0.25em 0.5em; }
+  .rp-slide .tbl-wrap { overflow: visible; }
+  .rp-slide footer { font-size: 0.85em; }
+  .rp-slide { break-after: page; page-break-after: always; break-inside: avoid; }
+  .rp-slide:last-child { break-after: auto; page-break-after: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { .tabs button, .btn { transition: color .15s, border-color .15s, background-color .15s; } }
+</style>
+</head>
+<body>
+<header class="mast wrap">
+  <div class="mast-top"><span class="sc">Kişisel almanak · hesap ve yorum</span><span id="mast-date"></span></div>
+  <h1>Se<span>mana</span>me</h1>
+  <div class="double"></div>
+  <p class="mast-meta" id="who"></p>
+</header>
+
+<section class="wrap" aria-labelledby="lords-title">
+  <div class="lords-h"><h2 id="lords-title">Şu anki zaman lordları</h2><span id="lords-note"></span></div>
+  <div class="lords" id="lords"><p class="wait" id="boot">Hesaplanıyor…</p></div>
+</section>
+
+<div class="tabs-bar">
+  <div class="wrap">
+    <nav class="groups" aria-label="Bölüm grupları">
+      <button type="button" data-group="ozet" data-first="genel" aria-pressed="false">Özet</button>
+      <button type="button" data-group="takvimg" data-first="takvim" aria-pressed="false">Takvim</button>
+      <button type="button" data-group="harita" data-first="natal" aria-pressed="false">Harita</button>
+      <button type="button" data-group="iliski" data-first="sinastri" aria-pressed="false">İlişki</button>
+      <button type="button" data-group="dogrulama" data-first="gunluk" aria-pressed="false">Doğrulama</button>
+      <button type="button" data-group="raporg" data-first="rapor" aria-pressed="false">Rapor</button>
+      <button type="button" data-group="ayarlarg" data-first="ayarlar" aria-pressed="false">Ayarlar</button>
+    </nav>
+    <nav class="tabs" role="tablist" aria-label="Bölümler">
+      <button role="tab" id="t-genel" data-tab="genel" data-group="ozet" aria-controls="tab-genel" aria-selected="false">Genel bakış</button>
+      <button role="tab" id="t-bugun" data-tab="bugun" data-group="ozet" aria-controls="tab-bugun" aria-selected="false">Bugün</button>
+      <button role="tab" id="t-takvim" data-tab="takvim" data-group="takvimg" aria-controls="tab-takvim" aria-selected="false">On iki ay</button>
+      <button role="tab" id="t-ay" data-tab="ay" data-group="takvimg" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
+      <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="takvimg" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
+      <button role="tab" id="t-natal" data-tab="natal" data-group="harita" aria-controls="tab-natal" aria-selected="false">Natal harita</button>
+      <button role="tab" id="t-donemler" data-tab="donemler" data-group="harita" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
+      <button role="tab" id="t-huber" data-tab="huber" data-group="harita" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
+      <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="harita" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
+      <button role="tab" id="t-sorgu" data-tab="sorgu" data-group="harita" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
+      <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="iliski" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
+      <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="dogrulama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
+      <button role="tab" id="t-test" data-tab="test" data-group="dogrulama" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
+      <button role="tab" id="t-rapor" data-tab="rapor" data-group="raporg" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayarlarg" aria-controls="tab-ayarlar" aria-selected="false">Ayarlar ve yedek</button>
+      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-group="ayarlarg" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- GENEL BAKIŞ -->
+  <section class="panel" id="tab-genel" role="tabpanel" aria-labelledby="t-genel">
+    <div class="spread">
+      <div class="col">
+        <div><span class="kicker">Önümüzdeki on iki ay</span><h2 class="sec-h">Bu yılın anlatısı</h2><p class="deck" id="ov-deck"></p></div>
+        <div class="prose" id="ov-year"></div>
+        <div class="block">
+          <span class="kicker">Konverjans</span>
+          <h3>Tekniklerin buluştuğu alanlar</h3>
+          <p class="meta">Her ev için, ona değen farklı tekniklerin en güçlü katkıları toplanır; tek bir teknikten gelen çok sayıda olay tek katkı sayılır.</p>
+          <div id="ov-themes"></div>
+          <div class="month-tools"><button class="btn solid synth-btn" type="button" data-synth="year" hidden>Yılı Claude ile yorumla</button></div>
+          <div class="synth" id="synth-year" hidden></div>
+        </div>
+        <div class="block">
+          <span class="kicker">Tarih sırasıyla</span>
+          <h3>Yaklaşan güçlü tetikleyiciler</h3>
+          <div class="entries" id="ov-up"></div>
+          <p style="margin-top:6px"><a href="#takvim">On iki ayın tamamı</a></p>
+        </div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="ov-wheel"></div><figcaption id="ov-cap"></figcaption></figure>
+        <div class="block"><span class="kicker">Bugün orb içinde</span><h3>Etkin temaslar</h3><div class="entries" id="ov-active"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NATAL -->
+  <section class="panel" id="tab-natal" role="tabpanel" aria-labelledby="t-natal" hidden>
+    <div class="spread">
+      <div class="col">
+        <div><span class="kicker">Doğum haritası</span><h2 class="sec-h">Haritanın özü</h2></div>
+        <div class="prose" id="nat-sum"></div>
+        <div id="nat-planets" class="col"></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil açılarıdır.</figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Ev başlangıçları</h3><div class="tbl-wrap" id="nat-houses"></div></div>
+      </div>
+    </div>
+    <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Dignity puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, peregrin −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
+    <div class="block"><span class="kicker">Cetvel</span><h3>Açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5° (açılarda ×0,75, düğümde ×0,5).</p><div class="tbl-wrap" id="nat-asp"></div></div>
+  </section>
+
+  <!-- TAKVİM -->
+  <section class="panel" id="tab-takvim" role="tabpanel" aria-labelledby="t-takvim" hidden>
+    <div><span class="kicker">Almanak</span><h2 class="sec-h">On iki ay</h2><p class="deck">Her kayıt bir tekniğin kesinleştiği an ve onun haritandaki anlamıdır. Ayın teması, o aya değen tekniklerin buluştuğu evlerdir. Öncelik işaretleri mekanik bir ağırlıktır: tekniğin gücü, hedef noktanın önemi ve yıl lorduna değip değmediği.</p></div>
+    <div class="filters">
+      <div class="chips" id="cal-chips" role="group" aria-label="Teknik filtresi"></div>
+      <div class="seg" id="cal-min" role="group" aria-label="Öncelik eşiği">
+        <button type="button" data-min="5" aria-pressed="false">Yüksek</button>
+        <button type="button" data-min="3" aria-pressed="true">Orta ve üstü</button>
+        <button type="button" data-min="0" aria-pressed="false">Tümü</button>
+      </div>
+    </div>
+    <div class="months" id="cal-list"></div>
+  </section>
+
+  <!-- SORGU -->
+  <section class="panel" id="tab-sorgu" role="tabpanel" aria-labelledby="t-sorgu" hidden>
+    <div><span class="kicker">Herhangi bir an</span><h2 class="sec-h" id="q-title">Tarih sorgula</h2><p class="deck">Geçmişteki bir dönüm noktasını ya da gelecekteki bir günü seç: o anda etkin olan zaman lordlarını, transitleri ve progresyonları yorumuyla gösterir.</p></div>
+    <form class="qbar" id="qform">
+      <label for="qdate">Tarih<input type="date" id="qdate" required></label>
+      <label for="qtime">Saat<input type="time" id="qtime" value="12:00"></label>
+      <button class="btn solid" type="submit">Göster</button>
+      <button class="btn" type="button" data-jump="today">Bugün</button>
+      <button class="btn" type="button" data-jump="-30">−1 ay</button>
+      <button class="btn" type="button" data-jump="30">+1 ay</button>
+      <button class="btn" type="button" data-jump="365">+1 yıl</button>
+      <button class="btn synth-btn" type="button" data-synth="date" hidden>Bu tarihi Claude ile yorumla</button>
+    </form>
+    <div class="synth" id="synth-date" hidden></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Zaman lordları</span><h3>O anın çerçevesi</h3><div class="lord-rows" id="q-lords"></div></div>
+        <div class="block"><span class="kicker">Transit</span><h3>Orb içindeki temaslar</h3><div class="entries" id="q-tr"></div></div>
+        <div class="block"><span class="kicker">Progresyon ve güneş arkı</span><h3>Yavaş saatler</h3><div class="entries" id="q-prog"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="q-wheel"></div><figcaption>İç halka doğum haritası, dış halkada kırmızıyla seçilen tarihin transitleri.</figcaption></figure>
+        <div class="block"><span class="kicker">Güneş dönüşü</span><h3 id="q-sr-h">Geçerli dönüş haritası</h3><div id="q-sr"></div></div>
+        <div class="block"><span class="kicker">İlerletilmiş güneş dönüşü</span><h3>Yılın saati</h3><p class="meta">Solar Fire yöntemi: dönüş haritası, dönüşten sonraki her yıl bir gün ilerletilir; açılar günde yaklaşık 1° döner. Konum dönüş yerine göredir.</p><div id="q-psr"></div></div>
+        <div class="block"><span class="kicker">Konumlar</span><h3>Transit ve ilerletilmiş</h3><div class="tbl-wrap" id="q-pos"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DÖNEMLER -->
+  <section class="panel" id="tab-donemler" role="tabpanel" aria-labelledby="t-donemler" hidden>
+    <div><span class="kicker">Hayat boyu</span><h2 class="sec-h">Uzun dönemler</h2><p class="deck">Zodyakal salınım hayatı bölümlere ayırır: Ruh Noktası eylem ve kariyer anlatısını, Talih Noktası beden ve koşullar anlatısını açar.</p></div>
+    <div class="zr-life" id="zr-life"></div>
+    <div class="legend-z"><span><i style="background:var(--rubric)"></i>Talih’ten 10.: zirve</span><span><i style="background:var(--rubric-wash)"></i>Talih’ten 1. ve 7.</span><span><i style="background:repeating-linear-gradient(135deg,var(--rubric-wash) 0 3px,transparent 3px 7px)"></i>Talih’ten 4.</span><span><i style="background:var(--ink);width:2px"></i>bugün</span></div>
+    <div class="spread">
+      <div class="col" id="zr-texts"></div>
+      <div class="col">
+        <div class="block"><span class="kicker">Ruh</span><h3>Şu anki bölümün alt dönemleri</h3><div class="tbl-wrap" id="zr-l2-s"></div></div>
+        <div class="block"><span class="kicker">Talih</span><h3>Şu anki bölümün alt dönemleri</h3><div class="tbl-wrap" id="zr-l2-f"></div></div>
+      </div>
+    </div>
+    <div class="spread">
+      <div class="col"><div class="block"><span class="kicker">Firdar</span><h3>Pers dönemleri</h3><div class="prose" id="fird-text"></div><div class="tbl-wrap" id="fird"></div></div></div>
+      <div class="col"><div class="block"><span class="kicker">Profeksiyon</span><h3>Yaşların evleri</h3><p class="meta">Her yaş, Yükselen’den başlayarak bir burç ilerler; o burcun yöneticisi yılın lordudur.</p><div class="tbl-wrap" id="prof-grid"></div></div></div>
+    </div>
+  </section>
+
+  <!-- AY DÖNGÜSÜ -->
+  <section class="panel" id="tab-ay" role="tabpanel" aria-labelledby="t-ay" hidden>
+    <div><span class="kicker">Önümüzdeki on iki ay</span><h2 class="sec-h">Yeni Ay, Dolunay ve tutulmalar</h2><p class="deck">Her Yeni Ay bir başlangıç, her Dolunay bir doruk anıdır. Haritadaki hangi eve düştükleri hangi hayat alanının etkilendiğini, natal noktalara değip değmedikleri ne kadar güçlü hissedileceğini gösterir. Tutulmalar bu döngünün en güçlü anlarıdır.</p></div>
+    <div class="months" id="lun-list"></div>
+  </section>
+
+  <!-- BUGÜN -->
+  <section class="panel" id="tab-bugun" role="tabpanel" aria-labelledby="t-bugun" hidden>
+    <div><span class="kicker">Günlük</span><h2 class="sec-h" id="bg-title">Bugün</h2><p class="deck">Sabah bülteninin özü: Ay’ın durumu, gün içinde kesinleşen temaslar, etkin zaman lordları ve önümüzdeki yedi gün.</p></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
+        <div class="block"><span class="kicker">Gün içinde kesinleşen</span><h3>Ay’ın ve gezegenlerin temasları</h3><div id="bg-today"></div></div>
+        <div class="block"><span class="kicker">Sürmekte olan</span><h3>Yavaş transitler</h3><div class="entries" id="bg-slow"></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
+        <div class="block"><span class="kicker">Yedi gün içinde</span><h3>Yaklaşanlar</h3><div id="bg-next"></div></div>
+        <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>
+          <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
+          <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GÜN SEÇ -->
+  <section class="panel" id="tab-gunsec" role="tabpanel" aria-labelledby="t-gunsec" hidden>
+    <div><span class="kicker">Seçim astrolojisi</span><h2 class="sec-h">Gün seç</h2><p class="deck">Bir iş için uygun gün ve saati arar. Ay’ın boşlukta olup olmadığı, geri giden gezegenler, tutulmalar, Ay’ın evresi ve burcu, Ay’ın sıradaki açısı, seçim haritasının köşeleri ve Ay’ın senin haritana değdiği yerler puanlanır. Hesap Ayarlar’daki dönüş yerine (bulunduğun yer) göre yapılır.</p></div>
+    <form class="qbar" id="gsform">
+      <label for="gs-p">Amaç<select id="gs-p"></select></label>
+      <label for="gs-start">Başlangıç<input type="date" id="gs-start" required></label>
+      <label for="gs-days">Süre<select id="gs-days"><option value="30">30 gün</option><option value="60" selected>60 gün</option><option value="90">90 gün</option></select></label>
+      <label for="gs-hours">Saatler<select id="gs-hours"><option value="8-20">08.00–20.00</option><option value="9-17">09.00–17.00 (mesai)</option><option value="6-23">06.00–23.00</option></select></label>
+      <label for="gs-tz">UTC farkı<select id="gs-tz"><option value="3" selected>+3 (Türkiye)</option><option value="2">+2</option><option value="1">+1</option><option value="0">0</option></select></label>
+      <button class="btn solid" type="submit">Ara</button>
+      <span class="muted" id="gs-msg" role="status"></span>
+    </form>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">En uygun günler</span><h3 id="gs-h">Henüz arama yapılmadı</h3><div class="entries" id="gs-top"><p class="muted">Amacı ve tarih aralığını seçip “Ara”ya bas.</p></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Isı haritası</span><h3>Günlerin puanı</h3><div id="gs-heat"></div></div>
+        <div class="block"><span class="kicker">Kaçınılacaklar</span><h3>En zayıf günler</h3><div class="entries" id="gs-bad"></div></div>
+        <p class="note">Puanlar geleneksel seçim kurallarının toplamıdır; mekanik bir sıralamadır, garanti değildir. Ay boşluktayken başlatılan işler gelenekte “sonuçsuz kalır” sayılır; bu yüzden en ağır cezayı o alır. Sağlık işlemlerinde son karar her zaman hekimindir.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- YAŞ NOKTASI -->
+  <section class="panel" id="tab-huber" role="tabpanel" aria-labelledby="t-huber" hidden>
+    <div><span class="kicker">Huber yöntemi</span><h2 class="sec-h">Yaş noktası</h2><p class="deck">Bruno ve Louise Huber’in hayat saati: Yükselen’den başlayıp her evde altı yıl kalarak haritayı 72 yılda dolaşan nokta. Evler Koch sistemiyle bölünür; nokta geniş evlerde hızlı, dar evlerde yavaş ilerler.</p></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Şu an</span><h3 id="ap-h">Yaş noktası</h3><div class="prose" id="ap-now"></div></div>
+        <div class="block"><span class="kicker">Eşikler</span><h3>Yaş noktası takvimi</h3><p class="meta">Geçen üç yıl ve gelecek altı yıl: ev başlangıçları, denge ve düşük noktalar, natal noktalara açılar. Etki tam tarihten önce ve sonra birkaç ay hissedilir.</p><div class="entries" id="ap-ev"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="ap-clock"></div><figcaption>Hayat saati. İç halkada Koch evleri ve her evin başladığı yaş; noktalı işaretler düşük noktalar, kırmızı ibre bugünkü yaş noktası.</figcaption></figure>
+        <div class="block"><span class="kicker">Altı yıllık bölümler</span><h3>Evler ve yaşlar</h3><div class="tbl-wrap" id="ap-tbl"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- URANYEN -->
+  <section class="panel" id="tab-uranyen" role="tabpanel" aria-labelledby="t-uranyen" hidden>
+    <div><span class="kicker">Hamburg Okulu</span><h2 class="sec-h">Uranyen kadran</h2><p class="deck">90° kadranda zodyak dörde katlanır: kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı çizgiye düşer. Uranyen astroloji haritayı burada, orta noktalar ve gezegen resimleri (A/B = C) üzerinden okur. Kadranda bir noktaya dokunarak işaretçiyi oraya getir.</p></div>
+    <div class="qbar" id="ura-bar">
+      <label class="check" for="ura-tnp"><input type="checkbox" id="ura-tnp" checked> Varsayımsal noktalar</label>
+      <label for="ura-orb">Orb<select id="ura-orb"><option value="0.5">0,5°</option><option value="1" selected>1°</option><option value="1.5">1,5°</option></select></label>
+      <label for="ura-pt" class="wide-range">İşaretçi<input type="range" id="ura-pt" min="0" max="89.75" step="0.25" value="0"></label>
+      <span id="ura-ptv" class="muted"></span>
+    </div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Kişisel noktalar</span><h3>Gezegen resimleri ve yorumları</h3><p class="meta">Koç noktası, MC, Yükselen, Güneş, Ay ve Ay düğümü Hamburg Okulu’nun altı kişisel noktasıdır. Bunlara değen resimler karakterin kalıcı parçası sayılır; bu noktalara gelen her transit ya da güneş arkı aynı resmi yeniden canlandırır.</p><div class="entries" id="ura-pers"></div></div>
+        <div class="block"><span class="kicker">Güneş arkı</span><h3>Önümüzdeki on iki ay</h3><p class="meta">Uranyen okulun ana zamanlama tekniği. Güneş arkıyla ilerleyen noktaların kişisel noktalara, MC ile Güneş’in de orta noktalara 45° modülde tam temasları. Bir derece yaklaşık bir yıldır; etki tam tarihten birkaç ay önce başlar.</p><div class="entries" id="ura-sa"></div></div>
+        <div class="block"><span class="kicker">Transit</span><h3>Şu an kadranda</h3><p class="meta">Jüpiter’den Plüton’a transitlerin kişisel noktalara ve kişisel noktalı orta noktalara orb içindeki temasları.</p><div class="entries" id="ura-tr"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="ura-dial"></div><figcaption>90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
+        <div class="block"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Diğer resimler</h3><div class="tbl-wrap" id="ura-all"></div></div>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><div class="tbl-wrap" id="ura-fac"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SİNASTRİ -->
+  <section class="panel" id="tab-sinastri" role="tabpanel" aria-labelledby="t-sinastri" hidden>
+    <div><span class="kicker">İlişki</span><h2 class="sec-h">Sinastri ve kompozit</h2><p class="deck">Sinastri iki haritayı üst üste koyar: senin gezegenlerinin onunkilerle yaptığı açılar ve birinin gezegenlerinin öbürünün evlerine düşüşü. Kompozit harita iki haritanın orta noktalarından kurulur ve ilişkinin kendisini anlatır.</p></div>
+    <div class="spread narrow-aside">
+      <form class="col" id="pform">
+        <div class="form">
+          <label for="p-name">Ad<input type="text" id="p-name" required></label>
+          <label for="p-date">Doğum tarihi<input type="date" id="p-date" required></label>
+          <label for="p-time">Doğum saati, yerel<input type="time" id="p-time" value="12:00"></label>
+          <label for="p-tz">UTC farkı, saat<input type="text" id="p-tz" inputmode="decimal" value="3"></label>
+          <label for="p-place">Doğum yeri<input type="text" id="p-place"></label>
+          <label for="p-lat">Enlem<input type="text" id="p-lat" required></label>
+          <label for="p-lon">Boylam<input type="text" id="p-lon" required></label>
+          <label class="check" for="p-notime"><input type="checkbox" id="p-notime"> Doğum saati bilinmiyor</label>
+        </div>
+        <div class="form-actions">
+          <button class="btn solid" type="submit">Kaydet ve karşılaştır</button>
+          <span class="err-line" id="p-err" role="alert"></span>
+        </div>
+      </form>
+      <div class="col aside-note">
+        <span class="sc">Kayıtlı kişiler</span>
+        <div id="p-list"></div>
+        <p class="muted">Başkasının doğum verisi kişisel veridir. Yalnızca bu cihazda ve yedek dosyanda saklanır, rapora girmez.</p>
+      </div>
+    </div>
+    <div id="syn-out"></div>
+  </section>
+
+  <!-- ÖNGÖRÜ GÜNLÜĞÜ -->
+  <section class="panel" id="tab-gunluk" role="tabpanel" aria-labelledby="t-gunluk" hidden>
+    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Öngörü günlüğü</h2><p class="deck">Öngörüyü olaydan önce, neyin “tuttu” sayılacağıyla birlikte yaz. Bir gün sonra pencere ve ölçüt kilitlenir; sonuç gelince yalnızca durumu işaretlersin. Hangi tekniğin gerçekten işe yaradığı zamanla burada görünür.</p></div>
+    <div id="j-warn"></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Kayıtlar</span><h3>Öngörüler</h3><div id="j-list"></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">İsabet</span><h3>Teknik başına sonuç</h3><div id="j-stats"></div></div>
+        <form class="block" id="jform">
+          <span class="kicker">Yeni kayıt</span><h3>Öngörü ekle</h3>
+          <div class="form one">
+            <label for="j-title">Ne olacak<input type="text" id="j-title" required placeholder="ör. yeni iş teklifi gelir"></label>
+            <fieldset class="techs"><legend>Dayandığı teknik</legend><div id="j-techs"></div></fieldset>
+            <div class="form two">
+              <label for="j-w0">Pencere başı<input type="date" id="j-w0" required></label>
+              <label for="j-w1">Pencere sonu<input type="date" id="j-w1" required></label>
+              <label for="j-c0">Çekirdek başı (isteğe bağlı)<input type="date" id="j-c0"></label>
+              <label for="j-c1">Çekirdek sonu<input type="date" id="j-c1"></label>
+            </div>
+            <label for="j-crit">Tuttu sayılması için<textarea id="j-crit" rows="2" required placeholder="Gözlenebilir, tek anlamlı bir ölçüt yaz"></textarea></label>
+            <label for="j-part">Kısmen sayılır<textarea id="j-part" rows="2"></textarea></label>
+            <label for="j-excl">Değerlendirme dışı<textarea id="j-excl" rows="2"></textarea></label>
+            <label for="j-note">Not<input type="text" id="j-note"></label>
+            <label class="check" for="j-retro"><input type="checkbox" id="j-retro"> Geriye dönük kayıt (sonuç zaten biliniyor; istatistiğe katılmaz)</label>
+          </div>
+          <div class="form-actions"><button class="btn solid" type="submit">Kaydet</button><button class="btn" type="reset">Temizle</button><span class="err-line" id="j-err" role="alert"></span></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- OLAYLAR VE TEST -->
+  <section class="panel" id="tab-test" role="tabpanel" aria-labelledby="t-test" hidden>
+    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olaylar ve test</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Arşiv</span><h3>Olaylar</h3><div class="tbl-wrap" id="ev-list"></div></div>
+        <form class="block" id="evform">
+          <span class="kicker">Yeni olay</span><h3>Olay ekle</h3>
+          <div class="form">
+            <label for="ev-date">Tarih<input type="date" id="ev-date" required></label>
+            <label for="ev-prec">Kesinlik<select id="ev-prec"><option value="gun">Gün</option><option value="hafta">Hafta (±3 gün)</option><option value="ay">Ay</option></select></label>
+            <label for="ev-cat">Alan<select id="ev-cat"></select></label>
+            <label for="ev-val">Yön<select id="ev-val"><option value="+">Olumlu</option><option value="-">Olumsuz</option><option value="±">Karışık</option></select></label>
+            <label for="ev-title" class="wide">Olay<input type="text" id="ev-title" required></label>
+          </div>
+          <div class="form-actions"><button class="btn solid" type="submit">Ekle</button><span class="err-line" id="ev-err" role="alert"></span></div>
+        </form>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Permütasyon testi</span><h3>Teknikler şanstan iyi mi?</h3>
+          <p class="meta">Her teknik için olayların ortalama değeri, aynı kesinlikte rastgele seçilmiş 2000 tarih kümesiyle karşılaştırılır. Test sayısı kadar Bonferroni düzeltmesi uygulanır.</p>
+          <div class="form-actions"><button class="btn solid" id="t-run" type="button">Testi çalıştır</button><span class="muted" id="t-msg" role="status"></span></div>
+          <p class="meta">İlk çalıştırmada hayat boyu günlük seriler kurulur; bu birkaç saniye sürebilir.</p></div>
+      </div>
+    </div>
+    <div class="block" id="t-block" hidden><span class="kicker">Sonuç</span><h3>Permütasyon testi</h3><div id="t-out"></div></div>
+    <div class="block"><span class="kicker">Rektifikasyon</span><h3>Doğum saati kesinliği</h3>
+      <div class="spread">
+        <div class="col"><p class="meta">Kayıtlı saat birkaç dakika kayarsa neler değişir? Aşağıdaki eşikler dakika dakika hesaplanır; listede olmayan her şey ±60 dakika boyunca aynı kalır.</p><div class="tbl-wrap" id="rx-sens"></div></div>
+        <div class="col"><p class="meta">Arşivdeki olaylar, ±60 dakikalık aralıkta 4 dakikalık adımlarla her saat adayının açılarına (Yükselen ve MC) karşı sınanır. Aynı işlem rastgele tarihlerle 200 kez tekrarlanır.</p>
+          <div class="form-actions"><button class="btn solid" id="rx-run" type="button">Saat adaylarını sına</button><span class="muted" id="rx-msg" role="status"></span></div>
+          <div id="rx-out"></div></div>
+      </div>
+      <div id="rx-chart" class="rx-chart"></div>
+    </div>
+  </section>
+
+  <!-- RAPOR -->
+  <section class="panel" id="tab-rapor" role="tabpanel" aria-labelledby="t-rapor" hidden>
+    <div><span class="kicker">Paylaşmak için</span><h2 class="sec-h">Rapor</h2><p class="deck">Ayarlar’da girili olan harita için teknik terimsiz, sunum biçiminde bir özet. Bir arkadaşının raporunu hazırlamak için önce onun doğum bilgilerini Ayarlar’a gir, sonra buradan raporu indirip yalnızca o dosyayı gönder; sayfanın kendisi ve senin verilerin dosyada yer almaz.</p></div>
+    <div class="rp-bar">
+      <label for="rp-name" class="sc" style="display:grid;gap:3px;font-size:14px">Raporda görünen ad<input type="text" id="rp-name"></label>
+      <button class="btn solid" type="button" id="rp-dl">Raporu indir (HTML)</button>
+      <button class="btn" type="button" id="rp-print">Yazdır / PDF</button>
+      <span class="muted" id="rp-msg" style="font-style:italic;font-size:15px"></span>
+    </div>
+    <div class="rp" id="rp-root"></div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section class="panel" id="tab-ayarlar" role="tabpanel" aria-labelledby="t-ayarlar" hidden>
+    <div class="spread narrow-aside">
+      <div class="col">
+        <div><span class="kicker">Girdi</span><h2 class="sec-h">Doğum verisi ve ayarlar</h2><p class="deck">Koordinatları “41°01′K”, “41 01 K” ya da “41.02” biçiminde gir; güney ve batı için G/B ya da eksi işareti kullan. UTC farkı doğum anındaki yerel saate göredir: Türkiye 2016 öncesi kışın +2, yazın +3.</p></div>
+        <form id="sform">
+          <div class="form">
+            <label for="f-name">Ad<input type="text" id="f-name"></label>
+            <label for="f-date">Doğum tarihi<input type="date" id="f-date" required></label>
+            <label for="f-time">Doğum saati, yerel<input type="time" id="f-time" required></label>
+            <label for="f-tz">UTC farkı, saat<input type="text" id="f-tz" inputmode="decimal" required></label>
+            <label for="f-place">Doğum yeri<input type="text" id="f-place"></label>
+            <label for="f-lat">Enlem<input type="text" id="f-lat" required></label>
+            <label for="f-lon">Boylam<input type="text" id="f-lon" required></label>
+            <label for="f-srplace">Güneş dönüşü yeri<input type="text" id="f-srplace"></label>
+            <label for="f-srlat">Dönüş enlemi<input type="text" id="f-srlat" required></label>
+            <label for="f-srlon">Dönüş boylamı<input type="text" id="f-srlon" required></label>
+            <label for="f-hsys">Ev sistemi<select id="f-hsys"><option value="P">Placidus</option><option value="K">Koch</option><option value="W">Burç evleri</option><option value="O">Porphyry</option></select></label>
+            <label for="f-node">Ay düğümü<select id="f-node"><option value="true">Gerçek düğüm</option><option value="mean">Ortalama düğüm</option></select></label>
+            <label for="f-zr">ZR yıl uzunluğu<select id="f-zr"><option value="360">360 gün (Valens)</option><option value="365.2422">365,24 gün</option></select></label>
+            <label for="f-orb">Transit orbu<select id="f-orb"><option value="1">1°</option><option value="1.5">1,5°</option><option value="2">2°</option></select></label>
+          </div>
+          <div class="form-actions">
+            <button class="btn solid" type="submit">Hesapla</button>
+            <button class="btn" type="button" id="f-reset">Varsayılana dön</button>
+            <span class="err-line" id="f-err" role="alert"></span>
+          </div>
+          <p class="note" style="margin-top:14px">Burada girdiğin başka birinin doğum bilgileri saklanmaz: sayfa her açılışta senin haritanla gelir. Yalnızca ev sistemi, düğüm, salınım yılı ve orb tercihleri hatırlanır.</p>
+        </form>
+      </div>
+      <div class="col aside-note">
+        <span class="sc">Derin sentez</span>
+        <p id="synth-status">Durum kontrol ediliyor…</p>
+      </div>
+    </div>
+    <div class="block" id="backup">
+      <span class="kicker">Yedek</span><h3>Günlük, olaylar ve kişiler</h3>
+      <p class="meta">Öngörü günlüğü, olay arşivi ve sinastri kişileri yalnızca bu tarayıcıda saklanır; tarayıcı verisi silinirse kaybolur. Düzenli yedek al. Yedek dosyası doğum verilerini ve kişisel kayıtlarını içerir: kimseyle paylaşma.</p>
+      <div class="form-actions">
+        <button class="btn solid" id="bk-export" type="button">Yedeği indir</button>
+        <label class="btn" for="bk-file">Yedekten yükle</label><input class="vh" type="file" id="bk-file" accept="application/json,.json">
+        <label for="bk-mode" class="inline">Yükleme biçimi <select id="bk-mode"><option value="merge">Birleştir</option><option value="replace">Yerine koy</option></select></label>
+        <span class="err-line" id="bk-msg" role="status"></span>
+      </div>
+      <p class="muted" id="bk-last"></p>
+    </div>
+    <div class="spread narrow-aside method">
+      <div class="col prose">
+        <div><span class="kicker">Yöntem</span><h2 class="sec-h">Nasıl hesaplanır, nasıl yorumlanır</h2></div>
+        <p class="dropcap">Sayfa üç katmandan oluşur. Hesap katmanı konumları ve zaman lordlarını bulur. Yorum katmanı her tetikleyiciyi gezegenin doğası, açının niteliği, natal noktanın anlamı, o noktanın evi ve yönettiği evler, dignity ve sekt üzerinden haritana göre kurar; aynı veri her zaman aynı metni üretir. Derin sentez katmanı ise hesaplanan verileri Claude’a göndererek bir ay, bir yıl ya da bir tarih için bütünlüklü bir yorum yazdırır; her seferinde biraz farklı çıkar.</p>
+        <p>Metinler eğilim dilindedir, hüküm değildir. İsabet ölçümü Doğrulama bölümündedir: öngörü günlüğü önceden kaydedilen öngörülerin sonucunu, olay testi ise geçmiş dönüm noktalarının rastgele tarihlerle karşılaştırmasını tutar.</p>
+        <h3 class="sec-h" style="font-size:24px;margin-top:10px">Hesap doğruluğu</h3>
+        <p>Konumlar tarayıcıda astronomy-engine ile hesaplanır (görünür geosentrik konum, gerçek ekinoks). 1900–2100 arasından seçilen 41 rastgele an ve yerde Swiss Ephemeris 2.10 ile karşılaştırıldı: gezegenlerde en büyük fark 0,33′, Ay’da 1,2′, düğümlerde 0,46′, Yükselen, MC, Placidus ve Koch başlangıçlarında 0,05′, Lilith’te 7′.</p>
+        <h3 class="sec-h" style="font-size:24px;margin-top:10px">Teknikler</h3>
+        <ul>
+          <li><b>Profeksiyon:</b> burç evleriyle; yıl doğum gününden doğum gününe, aylık profeksiyon yılın eşit on ikide biri.</li>
+          <li><b>Zodyakal salınım:</b> Ruh ve Talih noktalarından; Valens yılları (Oğlak 27, Kova 30), 360 günlük yıl, L2 30 gün, L3 2,5 gün, L4 5 saat birimi; bağın çözülmesi ve Talih’e göre köşeler işaretli.</li>
+          <li><b>Firdar:</b> Ebu Ma’şer sırası, düğümler sonda; gezegen dönemleri yedi eşit alt döneme bölünür (Keldani sırası); 365,2425 günlük yıl.</li>
+          <li><b>Transitler:</b> Jüpiter, Satürn, Uranüs, Neptün, Plüton ve Mars’ın natal gezegenlere ve açılara Ptolemaik açıları; düğüm için kavuşum ve karşıt; Talih ve Ruh için kavuşum. Retro döngüsündeki geçişler tek seri olarak numaralanır.</li>
+          <li><b>İkincil progresyon:</b> bir gün bir tropikal yıl; ilerletilmiş MC güneş arkıyla, ilerletilmiş Yükselen doğum enleminde ondan türetilir. <b>Güneş arkı:</b> ilerletilmiş Güneş ile natal Güneş arasındaki fark tüm noktalara eklenir.</li>
+          <li><b>Konverjans:</b> her olay ilgili evlere (hedefin evi, hedefin ve transit gezegenin yönettiği evler, profeksiyon ve salınım burçlarının evleri) ağırlıkla dağıtılır; her ev için teknik başına en güçlü katkı alınıp toplanır.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- AÇIKLAMALAR -->
+  <section class="panel" id="tab-aciklamalar" role="tabpanel" aria-labelledby="t-aciklamalar" hidden>
+    <div><span class="kicker">Astrolojiyle ilk kez karşılaşanlar için</span><h2 class="sec-h">Teknik açıklamalar</h2><p class="deck">Bu sayfada geçen her terimin sade bir anlatımı. Yukarıdan aşağı okunursa, temelden zamanlama tekniklerine doğru ilerler.</p></div>
+    <div class="spread narrow-aside">
+      <div class="col prose glossary">
+        <h3 class="sec-h" style="font-size:25px">Temeller</h3>
+        <p class="dropcap"><b>Doğum haritası.</b> Doğduğun an ve yerde gökyüzünün bir fotoğrafıdır: Güneş, Ay ve gezegenlerin o anda gökyüzünün hangi noktasında olduğunu gösterir. Sayfadaki daire (çark) bu fotoğrafın çizimidir. Astroloji, bu yerleşimlerin kişiliği ve hayatın akışını sembolik olarak anlattığını varsayar.</p>
+        <p><b>Gezegenler.</b> Her biri hayatın bir ilkesini temsil eder: Güneş kimlik ve irade, Ay duygular ve beden, Merkür zihin ve söz, Venüs sevgi ve değer, Mars eylem ve öfke, Jüpiter büyüme ve şans, Satürn sorumluluk ve sınır. Uranüs, Neptün ve Plüton modern astrolojiye sonradan eklendi; ani değişim, hayal ve köklü dönüşümle ilişkilendirilir.</p>
+        <p><b>Burçlar.</b> Gökyüzündeki on iki eşit dilim (Koç’tan Balık’a). Gezegenin “nasıl” davrandığını anlatır: Mars Koç’ta atılgan, Terazi’de diplomatik işler gibi.</p>
+        <p><b>Evler.</b> Haritanın on iki hayat alanına bölünmesi: 1. ev beden ve kimlik, 2. ev para, 4. ev ev ve aile, 7. ev ortaklıklar, 10. ev kariyer gibi. Gezegenin “nerede”, hangi alanda çalıştığını söyler. Evler doğum saatine çok duyarlıdır; birkaç dakikalık hata evleri kaydırabilir.</p>
+        <p><b>Yükselen (Asc) ve MC.</b> Yükselen, doğum anında doğu ufkundan yükselen burç ve derecedir; kişinin dışa dönük tavrını ve bedeni temsil eder. MC, gökyüzünün en tepe noktasıdır; kariyer ve toplumsal yerle ilişkilendirilir. Karşılarındaki noktalar Alçalan (Dsc, ilişkiler) ve IC’dir (ev, kökler).</p>
+        <p><b>Ev sistemi.</b> Evlerin sınırlarını hesaplamanın farklı yöntemleri vardır. Placidus en yaygın modern sistemdir; Koch ona benzer; burç evleri (whole sign) her burcu bir ev sayan antik yöntemdir.</p>
+        <p><b>Açılar.</b> İki gezegen arasındaki belirli açısal mesafeler. Kavuşum (0°) birleşme, karşıt (180°) karşılaşma, kare (90°) sürtünme, üçgen (120°) akış, sekstil (60°) fırsat olarak okunur. Tam açıdan birkaç derece sapmaya izin verilir; buna orb denir.</p>
+        <p><b>Geri hareket (retro).</b> Dünya’dan bakınca bir gezegenin bir süre geriye gidiyormuş gibi görünmesi. Gezegen fiilen geri gitmez; gelenekte bu dönemler gözden geçirme ve gecikmeyle ilişkilendirilir. Gezegenin durup yön değiştirdiği güne istasyon denir.</p>
+        <p><b>Ay düğümleri.</b> Ay’ın yörüngesinin Güneş’in yolunu kestiği iki nokta. Tutulmalar bu noktaların yakınında olur. Kuzey Düğüm büyüme, Güney Düğüm bırakma ile ilişkilendirilir.</p>
+        <p><b>Sekt.</b> Gündüz mü gece mi doğduğun. Antik astrolojide bu, hangi gezegenin daha yardımsever, hangisinin daha zorlayıcı çalışacağını belirler. Gece doğanlar için Ay ve Venüs öne çıkar, Satürn en zorlayıcı gezegendir.</p>
+        <p><b>Dignity (onur).</b> Bir gezegenin bulunduğu burçta ne kadar “rahat” olduğu. Kendi burcunda (ev sahibi) güçlü, karşı burcunda (zarar) zorlanır; yücelim ve düşüş de benzer bir güç ölçüsüdür. Peregrin, hiçbir güç kaynağı olmayan gezegen demektir. Sayfadaki puanlar 17. yüzyıl astroloğu William Lilly’nin ölçeğini kullanır.</p>
+        <p><b>Talih ve Ruh noktaları.</b> Gezegen değil, hesaplanan noktalardır: Güneş ile Ay arasındaki mesafe Yükselen’den ölçülür. Talih Noktası beden ve koşulları, Ruh Noktası irade ve mesleği temsil eder. Zodyakal salınım bu iki noktadan başlar.</p>
+
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Zamanlama teknikleri</h3>
+        <p><b>Transit.</b> Gökyüzündeki gezegenlerin bugünkü konumlarının doğum haritandaki noktalarla açı yapması. Örneğin bugünkü Satürn doğumdaki Yükselen’in karşısına geldiğinde “transit Satürn Yükselen’e karşıt” denir. Yavaş gezegenlerin (Jüpiter’den Plüton’a) transitleri haftalar ya da aylar sürer; geri hareket yüzünden aynı noktadan üç kez geçebilirler.</p>
+        <p><b>İkincil progresyon.</b> Doğumdan sonraki her günün, hayatın bir yılına karşılık geldiği sembolik bir saat. Otuz yaşındaysan, doğumundan otuz gün sonraki gökyüzüne bakılır. En hızlı hareket eden ilerletilmiş Ay’dır; yaklaşık iki buçuk yılda bir burç değiştirir.</p>
+        <p><b>Güneş arkı.</b> İlerletilmiş Güneş’in doğumdan bu yana katettiği mesafe (yılda yaklaşık 1°) haritadaki tüm noktalara eklenir. Böylece bütün harita yavaşça ve aynı hızda ilerler.</p>
+        <p><b>Güneş dönüşü.</b> Güneş’in her yıl doğumdaki tam konumuna döndüğü an; doğum gününe denk gelir. O anın haritası yeni yaşın temalarını okumak için kullanılır ve bulunduğun şehre göre hesaplanır.</p>
+        <p><b>Tutulmalar.</b> Güneş ve Ay tutulmaları yılda birkaç kez olur. Doğum haritandaki önemli bir noktaya denk geldiğinde, o alanda bir başlangıç (Güneş tutulması) ya da doruk ve kapanış (Ay tutulması) olarak okunur.</p>
+        <p><b>Profeksiyon.</b> Antik ve çok basit bir yıllık takvim: doğduğun yıl 1. evdesin, her doğum gününde bir ev ilerlersin, on iki yılda tur tamamlanır. O yılın evini yöneten gezegene “yılın lordu” denir; o yıl en çok onun transitleri ve durumu önem taşır.</p>
+        <p><b>Zodyakal salınım.</b> Antik astrolog Vettius Valens’ten kalma bir dönem sistemi. Talih ya da Ruh noktasının burcundan başlayarak hayatı burç burç bölümlere ayırır; her burcun belirli bir yıl sayısı vardır (ör. Oğlak 27, Koç 15). Ana bölümler (L1) on yıllar sürer, içlerinde aylar süren alt bölümler (L2), haftalar süren evreler (L3) vardır. Talih Noktası’na göre köşe burçlarına denk gelen dönemler “zirve” sayılır. Alt bölümler bir turu tamamlayıp karşı burca atladığında buna “bağın çözülmesi” denir ve yön değişimiyle ilişkilendirilir.</p>
+        <p><b>Firdar.</b> Ortaçağ Pers astrolojisinden gelen bir dönem sistemi. Hayat, sırayla gezegenlerin yönettiği 7–13 yıllık ana dönemlere, her ana dönem de yedi alt döneme bölünür. Gündüz ve gece doğanlar için sıra farklıdır.</p>
+
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Bu sayfaya özgü kavramlar</h3>
+        <p><b>Öncelik işaretleri (◆◆◆).</b> Her tetikleyicinin mekanik ağırlığı: tekniğin gücü (ör. Satürn transiti Mars transitinden ağır), hedef noktanın önemi (Güneş, Ay, Yükselen, MC daha ağır) ve yılın lorduna değip değmediği. Bir yorum ya da iyi-kötü ölçüsü değildir.</p>
+        <p><b>Konverjans ve “Ayın teması”.</b> Aynı hayat alanına (eve) farklı tekniklerin aynı dönemde değmesi. Astrologlar tek bir göstergeden çok, birkaç tekniğin üst üste bindiği anlara güvenir. Sayfa bunu her ev için sayar.</p>
+        <p><b>Sayfa içi yorum ve derin sentez.</b> Sayfadaki metinler hazır yapı taşlarından (gezegenin anlamı, açının niteliği, evin konusu) kurulur ve her zaman aynı veriye aynı metni verir. Derin sentez ise hesaplanan verileri Claude’a gönderip serbest bir yorum yazdırır; yalnızca sayfa Claude içinde açıldığında çalışır.</p>
+
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Ek teknikler</h3>
+        <p><b>Kiron.</b> 1977’de keşfedilen, Satürn ile Uranüs arasında dolanan küçük bir gök cismi. Modern astrolojide yarayı ve o yaradan doğan şifa becerisini temsil eder. Sayfada haritada ve tablolarda görünür; transitlerde yalnızca kavuşum, kare ve karşıtı 1° orbla gösterilir.</p>
+        <p><b>Ay evreleri ve boşlukta Ay.</b> Ay’ın Güneş’ten uzaklığı sekiz evreye bölünür: Yeni Ay, Hilal, İlk dördün, Şişkin Ay, Dolunay, Yayılan Ay, Son dördün ve Balsamik Ay. Ay, bulunduğu burçta gezegenlere son açısını yaptıktan sonra burç değiştirene kadar “boşlukta” sayılır; gelenekte bu saatlerde başlatılan işlerin sonuçsuz kaldığı düşünülür.</p>
+        <p><b>Huber yaş noktası.</b> İsviçreli astrologlar Bruno ve Louise Huber’in yöntemi. Hayat 72 yıllık bir saat gibi düşünülür: nokta doğumda Yükselen’de başlar ve her evde altı yıl kalır. Her evin altın oran noktası (0,618) “düşük nokta”dır: dış atılımın yavaşladığı, iç değerlendirmenin başladığı evre. 0,382 noktası “denge noktası”dır. Noktanın natal gezegenlere yaptığı açılar o gezegenin konusunu birkaç ay boyunca bilinç düzeyine çıkarır.</p>
+        <p><b>İlerletilmiş güneş dönüşü.</b> Solar Fire programındaki yöntem: yıllık güneş dönüşü haritası, dönüşten sonraki her gün için yaklaşık bir derece döndürülür (gerçek bir yıl, ilerletilmiş bir güne karşılık gelir). Böylece Yükselen ve MC yıl boyunca bütün haritayı dolaşır; natal ya da dönüş gezegenlerine değdikleri günler o yılın kısa vurgularıdır.</p>
+        <p><b>Sinastri.</b> İki kişinin haritalarının karşılaştırılması: birinin gezegenlerinin öbürününkilerle yaptığı açılar ve öbürünün evlerine düşüşü. Güneş–Ay, Venüs–Mars ve Yükselen temasları ilişkilerin en bilinen imzalarıdır.</p>
+        <p><b>Kompozit harita.</b> İki haritadaki aynı gezegenlerin orta noktalarından kurulan üçüncü bir harita; ilişkiyi ayrı bir varlık gibi anlatır. Evler, iki MC’nin orta noktasından ve iki doğum yerinin ortalama enleminden türetilir.</p>
+        <p><b>Seçim astrolojisi (elektif).</b> Bir işe başlamak için en uygun anı seçme sanatı. Sayfa Ay’ın durumuna, geri giden gezegenlere, tutulmalara, seçilen saatin haritasının köşelerine ve o günün senin haritanla ilişkisine puan verir.</p>
+
+        <p><b>Uranyen astroloji ve 90° kadran.</b> 1920’lerde Alfred Witte’nin Hamburg’da kurduğu okul. Harita 90° kadrana katlanır; böylece kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı çizgiye düşer ve tek bakışta görülür. Temel birim orta noktadır: iki gezegenin tam ortası. Üçüncü bir nokta bu orta noktaya değdiğinde “gezegen resmi” oluşur ve A/B = C diye yazılır: C, A ile B’nin birleşiminin konusunu taşır. Okul altı kişisel nokta kullanır: Koç noktası (0° Koç, dış dünya), MC (ben), Yükselen (çevre), Güneş, Ay ve Ay düğümü. Zamanlama çoğunlukla güneş arkıyla yapılır.</p>
+        <p><b>Varsayımsal noktalar.</b> Hamburg Okulu sekiz “Neptün ötesi” nokta da kullanır: Kupido, Hades, Zeus, Kronos, Apollon, Admetos, Vulkanus, Poseidon. Bunlar gözlenmiş gök cisimleri değildir; Witte ve Sieggrün’ün geçmiş olaylardan türettiği yörünge varsayımlarıdır. Sayfadaki konumları Swiss Ephemeris’in bu noktalar için kullandığı öğelerden alınır. Kozmobiyoloji (Ebertin) aynı kadranı bu noktalar olmadan kullanır; kadrandaki kutuyu kapatarak o görünüme geçebilirsin.</p>
+
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Doğrulama araçları</h3>
+        <p><b>Öngörü günlüğü.</b> Bir öngörüyü olaydan önce, neyin “tuttu” sayılacağını da yazarak kaydetmek. Sonradan yorumu olaya uydurmayı (geriye dönük uydurma) engeller. Kayıt bir gün sonra kilitlenir. Sonuç bilindikten sonra yazılan kayıtlar “geriye dönük” işaretlenir ve isabet oranına katılmaz.</p>
+        <p><b>Permütasyon testi ve p değeri.</b> Olayların gerçek tarihleri ile aynı sayıda rastgele tarih karşılaştırılır; bu binlerce kez tekrarlanır. p değeri, rastgele tarihlerin gerçek tarihler kadar iyi ya da daha iyi sonuç verme sıklığıdır. Küçük p (ör. 0,01) “şansla açıklamak zor”, büyük p “şanstan ayırt edilemiyor” demektir.</p>
+        <p><b>Bonferroni düzeltmesi.</b> Çok sayıda teknik birlikte sınanınca bazıları şans eseri “anlamlı” çıkar. Düzeltme, her p değerini test sayısıyla çarparak bu yanılgıyı önler.</p>
+        <p><b>Rektifikasyon.</b> Doğum saatini bilinen olaylara bakarak düzeltme denemesi. Olay sayısı az, aday saat çoksa her zaman “en iyi” bir saat bulunur; bu yüzden sayfa aynı işlemi rastgele tarihlerle de yapar ve bulunan tepenin şanstan ayırt edilip edilemediğini gösterir. Resmî kayıttaki saat, güçlü bir kanıt olmadıkça değiştirilmemelidir.</p>
+
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Dürüst bir not</h3>
+        <p>Gezegen konumları kesindir: sayfa Swiss Ephemeris ile karşılaştırılarak doğrulanmıştır. Ama bu konumların olayları öngördüğüne dair kontrollü çalışmalarda güçlü bir kanıt bulunmamıştır. Bu haritanın sahibinin hayatındaki dokuz tarihi belli dönüm noktası üzerinde yaptığımız testte de hiçbir teknik rastlantıdan ayrışmadı. Bu yüzden sayfadaki her öngörü kanıtlanmış bir bilgi değil, test edilmeyi bekleyen bir hipotezdir. Doğrulama bölümündeki öngörü günlüğü ve olay testi bu sınamayı kayıt altında tutar.</p>
+      </div>
+      <div class="col aside-note">
+        <span class="sc">Okuma sırası önerisi</span>
+        <p>Önce Temeller’i oku, sonra Genel bakış’taki metne dön. Zamanlama teknikleri bölümü, takvimdeki etiketlerin (Transit, Progresyon, Salınım, Firdar…) ne anlama geldiğini açıklar.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="engine.js"></script>
+<script src="yorum.js"></script>
+<script src="lab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
