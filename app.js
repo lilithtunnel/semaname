@@ -3045,6 +3045,20 @@
     s += `<line x1="${X(ny)}" x2="${X(ny)}" y1="${pt}" y2="${H - pb}" stroke="var(--rubric)" stroke-dasharray="3 3"/><circle cx="${X(ny)}" cy="${Y(cur)}" r="4.5" fill="var(--rubric)"/></svg>`;
     return s;
   }
+  const cvCar = html => `<div class="cv-car"><div class="cv-bar"><span class="cv-cnt muted"></span><span><button type="button" class="btn" data-cv="-1" aria-label="Önceki">‹ Önceki</button> <button type="button" class="btn" data-cv="1" aria-label="Sonraki">Sonraki ›</button></span></div><div class="cv-track" tabindex="0">${html}</div></div>`;
+  function cvWire() {
+    for (const car of $$('.cv-car')) {
+      if (car._w) continue; car._w = 1;
+      const tr = $('.cv-track', car), cnt = $('.cv-cnt', car), cards = () => [...tr.children];
+      const cur = () => { const L = tr.scrollLeft, cs = cards(); let b = 0, d = 1e9; cs.forEach((c, i) => { const x = Math.abs(c.offsetLeft - tr.offsetLeft - L); if (x < d) { d = x; b = i; } }); return b; };
+      const upd = () => { const i = cur(); cnt.textContent = (i + 1) + ' / ' + cards().length; };
+      const go = k => { const cs = cards(), i = Math.max(0, Math.min(cs.length - 1, (tr._p != null ? tr._p : cur()) + k)); tr._p = i; tr.scrollTo({ left: cs[i].offsetLeft - tr.offsetLeft, behavior: 'smooth' }); };
+      car.addEventListener('click', ev => { const b = ev.target.closest('[data-cv]'); if (b) go(+b.dataset.cv); });
+      tr.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } });
+      tr.addEventListener('scroll', () => { clearTimeout(tr._t); tr._t = setTimeout(() => { tr._p = null; upd(); }, 120); }, { passive: true });
+      upd();
+    }
+  }
   const cvBlock = (name, per, head, meta, text, myth, area) => `<div class="block cv-card"><h3>${name} <span class="cv-per">${per}</span></h3><p class="cv-head">${head}</p><p class="meta">${meta}</p><div class="prose"><p>${text}</p></div>${myth}<p class="meta">${area}</p></div>`;
   function renderCevrim() {
     const g = $('#cv-genel'); if (g) {
@@ -3059,7 +3073,7 @@
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
       g.innerHTML = `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`
-        + `<div class="cv-grid">${slide(CV_PAIRS[0])}${venus()}${CV_PAIRS.slice(1).map(slide).join('')}</div>`;
+        + `${cvCar(slide(CV_PAIRS[0]) + venus() + CV_PAIRS.slice(1).map(slide).join(''))}`;
     }
     const k = $('#cv-kisisel'); if (k) {
       if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
@@ -3069,7 +3083,7 @@
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
       const v = cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, CV_VEN[vi][1] + ' · şimdi gökyüzünde Venüs ' + (vnow + 1) + '. evrede (' + CV_VEN[vnow][0] + ')', CV_VEN[vi][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir.');
-      k.innerHTML = `<div class="cv-grid">${one(CV_PAIRS[0])}${v}${CV_PAIRS.slice(1).map(one).join('')}</div><p class="meta">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p>`;
+      k.innerHTML = `${cvCar(one(CV_PAIRS[0]) + v + CV_PAIRS.slice(1).map(one).join(''))}<p class="meta">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p>`;
     }
   }
   const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
@@ -3098,7 +3112,7 @@
       if (id === 'an') renderAn();
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
-      if (id === 'cevrim' || id === 'cevrimkisisel') renderCevrim();
+      if (id === 'cevrim' || id === 'cevrimkisisel') { renderCevrim(); cvWire(); }
     } catch (err) { console.error(err); }
   }
   function wire() {
