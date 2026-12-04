@@ -513,16 +513,17 @@
   }
 
   // ------------------------------------------------------------ natal
+  const natalCardHtml = (n, k) => {
+    const p = n.pts[k], d = n.dig[k];
+    const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
+    return `<div class="block pl-card" data-pl="${k}"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
+  };
   function renderNatal() {
     const n = N;
     const sum = Y.natalSummary(n);
     $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
     const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
-    $('#nat-planets').innerHTML = keys.map(k => {
-      const p = n.pts[k], d = n.dig[k];
-      const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
-      return `<div class="block pl-card" data-pl="${k}"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
-    }).join('');
+    $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
@@ -1334,7 +1335,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k';
+    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, #zq-h, #zq-s, #zq-t, #zq-d';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1352,7 +1353,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #cv-deck-g, #cv-deck-k')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
@@ -3325,13 +3326,66 @@
     for (const k of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Earth']) hel[k] = C.norm(C.helioLon(k, N.ut) - fa);
     return { noT, ay, keys, trop, sid, dra, hel, dr };
   }
+
+  /* Dört katman: 2×2 yorum destesi (sol üst Heliosentrik, sağ üst Sidereal, sol alt Tropikal, sağ alt Drakonik).
+     Tropikal, Doğum haritan sekmesindeki kartların aynısıdır; diğerleri aynı biçimde, kendi katmanlarının anlamıyla yazılır. */
+  function zqCard(layer, k, h3, meta, text) {
+    return `<div class="block pl-card" data-dk="zq|${layer}|${k}"><h3>${h3}</h3><p class="meta">${meta}</p><div class="prose"><p>${text}</p></div></div>`;
+  }
+  function zodQuad(Z) {
+    const SG_ = i => Y.SIGN[i], PL10 = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+    const KAT = Object.fromEntries(MT.KATMAN.map(x => [x.k, x]));
+    const intro = (layer, extra) => { const x = KAT[layer]; return zqCard(layer, 'giris', x.ad + ' zodyak', `${x.katman} katmanı · ${x.duzey}`, x.not + (extra ? ' ' + extra : '')); };
+    // Heliosentrik
+    const HB = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], hs = i => C.signOf(Z.hel[i]);
+    const hCards = [intro('helio', `Doğduğun anda Dünya ${C.SIGNS[hs('Earth')]} burcunda, Güneş’in tam karşısındaydı. Burada Güneş ve Ay yoktur; her kart bir gezegenin Güneş’ten görünen, gözlemciden bağımsız konumunu okur.`)];
+    for (const k of HB) {
+      const sg = hs(k), nm = k === 'Earth' ? 'Dünya' : NM(k), hasAsp = k !== 'Earth' ? C.aspectOf(Z.hel[k], Z.hel.Earth, 1) : null;
+      const geo = k === 'Earth' ? C.norm(N.pts.Sun.lon + 180) : N.pts[k].lon, gs = C.signOf(geo);
+      const core = k === 'Earth' ? 'Dünya, heliosentrik haritanın merkezindeki gözlemcinin durduğu yerdir: bu hayatta ayakta durduğun zemin ve bilinçli benliğinin sahnesi.' : Y.P[k].core;
+      const same = gs === sg ? `Dünya’dan görünen tropikal konumu da aynı burçta (${C.SIGNS[gs]}): bilinç katmanı ile gündelik kişilik bu konuda aynı çizgide.` : `Dünya’dan görünen tropikal konumu ${C.SIGNS[gs]} burcunda: gündelik kişilikte ${SG_(gs).light} görünen bu ilke, bilinç düzeyinde ${SG_(sg).light} bir çizgiye çağrılıyor.`;
+      const asp = hasAsp ? ` Dünya ile ${AN_TR[hasAsp.asp.key] || aspN(hasAsp.asp.key)} (${n1(hasAsp.dev)}°) kurması, bu ilkenin bilinçli benlikle doğrudan konuştuğunu gösterir.` : '';
+      hCards.push(zqCard('helio', k, `${G(k)}${nm}`, `${C.SIGNS[sg]} ${dms(Z.hel[k]).t} · Güneş’ten bakış`,
+        `${core} Güneş’ten bakıldığında ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${same}${asp} Gelenek bu konumu ilkenin filtresiz hâli ve yüksek benliğin yönü olarak okur; bir gözlem hipotezidir.`));
+    }
+    // Sidereal
+    const noT = Z.noT, sAsc = noT ? 0 : C.norm(N.houses.asc - Z.ay), hOf = lon => Math.floor(C.norm(lon - sAsc) / 30) + 1;
+    const moved = PL10.filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
+    const sCards = [intro('sidereal', `${C.AYANAMSA[ZS_ST.ay].ad} ayanamşasıyla ${n1(Z.ay)}° geri kayılır; ${moved.length ? moved.map(k => NM(k)).join(', ') + ' bir önceki burca düşer.' : 'hiçbir gezegen burç değiştirmez.'}`)];
+    for (const k of PL10) {
+      const sg = C.signOf(Z.sid[k]), ts = C.signOf(Z.trop[k]), nk = k === 'Moon' ? naksOf(Z.sid.Moon) : null, h = noT ? null : hOf(Z.sid[k]);
+      const shift = sg !== ts ? `Tropikalde ${C.SIGNS[ts]} burcundaydı: kişilikte ${SG_(ts).light} yaşanan bu ilke, ruh düzeyinde ${SG_(sg).light} bir çizgiye doğru olgunlaşıyor.` : `Tropikaldeki burcunu korudu (${C.SIGNS[ts]}): kişilik ve ruh katmanı bu konuda aynı çizgiyi paylaşıyor.`;
+      const nks = nk ? ` Hint astrolojisinde Ay’ın menzili en çok bakılan ayrıntıdır: Ay ${MT.NAKSHATRA[nk.i]} nakshatrasının ${nk.pada}. padasında.` : '';
+      const hs_ = h ? ` Eşit evlerle ${h}. evde (${Y.HOUSE[h].short}): ruhun bu ilkeyi ${Y.HOUSE[h].topic} alanında tamamlamak istediği okunur.` : '';
+      sCards.push(zqCard('sidereal', k, `${G(k)}${NM(k)}`, `${C.SIGNS[sg]} ${dms(Z.sid[k]).t}${N.pts[k].retro ? ', geri' : ''} · tropikalde ${C.SIGNS[ts]}${nk ? ' · ' + MT.NAKSHATRA[nk.i] : ''}${h ? ' · ' + h + '. ev' : ''}`,
+        `${Y.P[k].core} Sidereal zodyakta ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${shift}${nks}${hs_} Hint (Jyotish) geleneği bu katmanı karmanın tamamlanması olarak okur; bir gözlem hipotezidir.`));
+    }
+    // Tropikal: Doğum haritan kartlarının aynısı
+    const tKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => N.pts[k]);
+    const tCards = tKeys.map(k => natalCardHtml(N, k));
+    // Drakonik
+    const D = Z.dr, as = C.draconicNatalAspects(N, D, Z.noT), paras = Y.draconicReading(N, D, as, Z.noT), byName = {};
+    for (const t of paras) { const m = t.match(/^<b>Draconic ([^<·.]+?)(?: · [^<]*)?\.<\/b> ?([\s\S]*)$/); if (m) (byName[m[1].trim()] = byName[m[1].trim()] || []).push(m[2]); }
+    const dCards = [intro('draconic', (paras[0] || '').replace(/^<b>[^<]*<\/b> ?/, ''))];
+    for (const k of PL10) {
+      const q = D.pts[k], txt = byName[(Y.NAME && Y.NAME[k]) || NM(k)]; if (!q || !txt) continue;
+      dCards.push(zqCard('draconic', k, `${G(k)}${NM(k)}`, `${C.SIGNS[q.sign]} ${dms(q.lon).t} · doğumda ${C.SIGNS[C.signOf(q.nat)]}${Z.noT ? '' : ' · doğum haritanın ' + q.onNatal + '. evine düşer'}`, txt.join(' ')));
+    }
+    const cell = (id, cls, kick, title, cards) => `<div class="zq-cell"><span class="kicker">${kick}</span><h3>${title}</h3><div id="${id}" class="zq-deck">${cards.join('')}</div></div>`;
+    return `<div class="zq">`
+      + cell('zq-h', 'h', 'Güneş katmanı · bilinç', 'Heliosentrik', hCards)
+      + cell('zq-s', 's', 'Uzay katmanı · ruh', 'Sidereal', sCards)
+      + cell('zq-t', 't', 'Zaman katmanı · kişilik', 'Tropikal', tCards)
+      + cell('zq-d', 'd', 'Ay katmanı · soy ve sözleşmeler', 'Drakonik', dCards)
+      + `</div>`;
+  }
   function zodOv() {
     const Z = zodLayers(), cell = v => v == null ? '<span class="muted">—</span>' : posL(v);
     const rows = Z.keys.map(k => `<tr><td>${G(k)}${zNm(k)}</td><td>${cell(Z.hel[k])}</td><td>${cell(Z.sid[k])}</td><td>${cell(Z.trop[k])}</td><td>${cell(Z.dra[k])}</td></tr>`).join('') + `<tr><td>${G('Earth')}Dünya</td><td>${cell(Z.hel.Earth)}</td><td colspan="3"><span class="muted">Güneş’in karşısı</span></td></tr>`;
     const lay = MT.KATMAN.map(x => `<tr><td><b>${x.ad}</b><br><span class="muted">${x.katman} katmanı</span></td><td>${x.duzey}</td><td>${x.not}</td></tr>`).join('');
     const shifted = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
     const sunLine = `Güneş’in burcu tropikalde ${SG(C.signOf(Z.trop.Sun))} <b>${C.SIGNS[C.signOf(Z.trop.Sun)]}</b>, siderealde ${SG(C.signOf(Z.sid.Sun))} <b>${C.SIGNS[C.signOf(Z.sid.Sun)]}</b>, drakonikte ${SG(C.signOf(Z.dra.Sun))} <b>${C.SIGNS[C.signOf(Z.dra.Sun)]}</b>. Heliosentrik haritada Güneş yok; Dünya ${posL(Z.hel.Earth)}.`;
-    return `<div class="block"><span class="kicker">Dört katman</span><h3>Hangi katman neyi anlatır</h3><div class="tbl-wrap"><table><thead><tr><th>Zodyak</th><th>Bilinç düzeyi</th><th>Nasıl hesaplanır</th></tr></thead><tbody>${lay}</tbody></table></div></div>`
+    return zodQuad(Z) + `<div class="block"><span class="kicker">Dört katman</span><h3>Hangi katman neyi anlatır</h3><div class="tbl-wrap"><table><thead><tr><th>Zodyak</th><th>Bilinç düzeyi</th><th>Nasıl hesaplanır</th></tr></thead><tbody>${lay}</tbody></table></div></div>`
       + `<div class="block"><span class="kicker">Doğum anın</span><h3>Aynı noktalar, dört konum</h3><p>${sunLine}</p><p class="meta">Tropikalden sideriale ${n1(Z.ay)}° (${C.AYANAMSA[ZS_ST.ay].ad} ayanamşası) geri kayılır; ${shifted.length ? shifted.map(k => NM(k)).join(', ') + ' burç değiştirdi' : 'hiçbir gezegen burç değiştirmedi'}${Z.noT ? ' (saat bilinmediği için Yükselen ve MC yok)' : ''}.</p><div class="tbl-wrap"><table class="zod-cmp"><thead><tr><th>Nokta</th><th>Heliosentrik</th><th>Sidereal</th><th>Tropikal</th><th>Drakonik</th></tr></thead><tbody>${rows}</tbody></table></div><p class="meta">Dört katman aynı anda okunur: kişilik tropikalde, ruhun tamamlanması siderealde, soy ve sözleşmeler drakonikte, bilinç heliosentrikte. Her katman kendi başına bir hipotezdir.</p></div>`;
   }
   function renderZodOv() { const el = $('#zod-ov'); if (!el) return; if (!gateOk()) { el.innerHTML = ''; return; } el.innerHTML = zodOv(); }
