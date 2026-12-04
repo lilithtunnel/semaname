@@ -2471,7 +2471,9 @@
     sel.innerHTML = PER.map(c => `<option value="${c.persona}"${c.persona === PER_ST.k ? ' selected' : ''}>${Y.PERSONA[c.persona].n} · ${fdl(c.ut)}</option>`).join('');
     const c = PER.find(x => x.persona === PER_ST.k);
     $('#per-h').textContent = `${Y.PERSONA[c.persona].n} · ${fdl(c.ut)}`;
-    el.innerHTML = Y.personaText(c, c.persona, fdl(c.ut)).map(t => `<p>${t}</p>`).join('');
+    const pa = C.personaNatalAspects(N, c, 3, S.noTime === '1').slice(0, 14);
+    const paHead = pa.length ? `<b>Doğum haritanla temaslar.</b> ${Y.PERSONA[c.persona].n} haritasındaki noktalar, doğum haritandaki noktalarla 3° orb içinde kavuşum, karşıt ya da kare yapıyor: ${pa.length} temas, en sıkısı başta. Bunlar bu iç sesin, senin geri kalanınla nerede birleştiğini, nerede karşı durduğunu ve nerede sürtündüğünü gösterebilir.` : `<b>Doğum haritanla temaslar.</b> Bu persona haritasında doğum haritandaki noktalarla 3° orb içinde kavuşum, karşıt ya da kare yapan nokta yok; bu iç ses doğum haritandan görece bağımsız çalışıyor olabilir.`;
+    el.innerHTML = Y.personaText(c, c.persona, fdl(c.ut)).concat([paHead], pa.map(x => Y.personaAspectText(c, x))).map(t => `<p>${t}</p>`).join('');
     const slow = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].includes(c.persona);
     $('#per-note').textContent = `Persona haritasının Yükselen’i ve evleri doğum saatine çok duyarlıdır: Güneş’in bir gezegenin konumuna geldiği an, o gezegenin doğum konumundaki küçük bir farkla saatlerce kayar. ${slow ? 'Bu persona yavaş bir gezegene dayandığı için kayma küçüktür.' : 'Bu persona hızlı bir gezegene dayandığı için doğum saatin dakikasına kadar doğru değilse Yükselen ve evler değişebilir.'}${S.noTime === '1' ? ' Doğum saatini bilmediğin için Yükselen ve evleri okuma.' : ''}`;
     $('#per-wheel').innerHTML = wheel(c, null, `${Y.PERSONA[c.persona].n} çarkı`);

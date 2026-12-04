@@ -1557,6 +1557,16 @@
     Neptune: { n: 'Neptün personası', who: 'hayal eden, sezen, kaçmak ya da karışıp kaybolmak isteyen iç ses', ask: 'Hayalin ne zaman sana yol gösteriyor, ne zaman gerçeklikten kaçmanın yolu oluyor?' },
     Pluto: { n: 'Plüton personası', who: 'kontrol, kayıp, güç ve yeniden doğuşla uğraşan, en derindeki yoğun iç ses', ask: 'Hayatında bırakmakta en çok zorlandığın şey ne ve onu tutmak sana ne kazandırıyor?' }
   };
+  const PN_ASP = {
+    conj: ['kavuşum', 'Bu iç ses, doğum haritandaki bu konuyla iç içe çalışıyor; ikisini birbirinden ayırmak zor olabilir.'],
+    opp: ['karşıt', 'Bu iç ses, doğum haritandaki bu konuya karşı taraftan bakıyor; ikisi arasında gidip gelebilir, birini öbürüne karşı tutabilirsin.'],
+    sq: ['kare', 'Bu iç ses, doğum haritandaki bu konuyla sürtünüyor; bu gerilim çoğu zaman seni harekete geçiren, bazen yoran bir çaba üretir.']
+  };
+  function personaAspectText(c, x) {
+    const [an, tail] = PN_ASP[x.asp];
+    const theme = (URA[x.a] && URA[x.b]) ? uraTheme(x.a, x.b) : `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) ile ${HKEY(x.b)} (${KEY[x.b] || 'bir nokta'}) aynı konuda karşılaşıyor.`;
+    return `<b>Persona ${HKEY(x.a)} · doğum ${HKEY(x.b)} · ${an}.</b> ${PERSONA[c.persona].n} haritasındaki ${HKEY(x.a)}, doğum haritandaki ${HKEY(x.b)} ile ${an} yapıyor (${fm(x.dev, 1)}° sapma). ${theme} ${tail}`;
+  }
   function personaText(c, k, dateTxt) {
     const p = PERSONA[k];
     const sw = t => t.replace(/\s*Gözlem sorusu:.*$/s, '').replace('Senin haritanda', 'Bu iç sesin haritasında');
@@ -1575,6 +1585,6 @@
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
-    HARM, harmonicIntro, harmonicPair, PERSONA, personaText
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText
   };
 });
