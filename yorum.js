@@ -1802,6 +1802,45 @@
     return res;
   }
   const lcFirst = t => t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1);
+  // ---- Açı yorumunun 2. ve 4. seviyesi (bible 2.8): burç çiftinin element ve niteliği, açının kendi dinamiği.
+  const EL_NAME = ['ateş', 'toprak', 'hava', 'su'], MOD_NAME = ['öncü', 'sabit', 'değişken'];
+  // anahtar: küçük element no + büyük element no (0 ateş, 1 toprak, 2 hava, 3 su)
+  const ELEMENT_PAIR = {
+    '00': 'ikisi de ateş burcunda: tepki hızlı ve istekli, ama ikisi de beklemeyi sevmez',
+    '01': 'ateş ile toprak: biri harekete geçmek, öteki somut sonuç görmek ister',
+    '02': 'ateş ile hava: fikir ile istek birbirini kolayca besler, yeter ki biri diğerini söndürmesin',
+    '03': 'ateş ile su: biri hızla atılır, öteki hissederek ilerler; ikisi arasında bir ritim aranır',
+    '11': 'ikisi de toprak burcunda: sağlam ve yavaş, ama değişime geç açılır',
+    '12': 'toprak ile hava: biri uygulamak, öteki düşünmek ister; fikir ile pratik arasında köprü gerekir',
+    '13': 'toprak ile su: duygu ile emek birbirini besler, kolayca derinleşir',
+    '22': 'ikisi de hava burcunda: düşünce ve söz öne çıkar, hissetmek geri planda kalabilir',
+    '23': 'hava ile su: biri mesafeden düşünür, öteki derinden hisseder',
+    '33': 'ikisi de su burcunda: duygu geçişkendir, sınırı çizmek zorlaşabilir'
+  };
+  const MODALITY_PAIR = {
+    '00': 'ikisi de öncü burçta: başlatmak kolay, sürdürmek zor olabilir',
+    '01': 'öncü ile sabit: biri başlatır, öteki tutunur',
+    '02': 'öncü ile değişken: biri yön verir, öteki uyum sağlar',
+    '11': 'ikisi de sabit burçta: iç tartışma kolay yumuşamayabilir, ikisi de fikrini zor değiştirir',
+    '12': 'sabit ile değişken: biri direnir, öteki esner',
+    '22': 'ikisi de değişken burçta: uyum güçlü, ama odak dağılabilir'
+  };
+  const ASPECT_DYN = {
+    conj: 'Kavuşumda iki ilke ayrı iki ses gibi değil, tek bir ses gibi çalışır.',
+    sext: 'Sekstilde iki ilke kolayca el sıkışır, ama fırsat kendiliğinden kullanılmaz.',
+    sq: 'Karede iki ilke birbirini sürtünmeyle harekete geçirir.',
+    tri: 'Üçgende iki ilke sürtünmesiz akar; bu kolaylık fark edilmeden geçip gidebilir.',
+    opp: 'Karşıtlıkta iki ilke birbirinin aynası olur; denge, ikisini de görmekten geçer.',
+    qx: 'Kuinkunksta iki ilke birbirini doğrudan anlamaz; ince ayar gerekir.'
+  };
+  function signLevel(n, a, b) {
+    const sa = n.pts[a] && n.pts[a].sign, sb = n.pts[b] && n.pts[b].sign;
+    if (sa == null || sb == null) return '';
+    if (sa === sb) return `${NAME[a]} ile ${NAME[b]} aynı burçta: aynı dili konuştukları için kolay anlaşırlar, ama birbirinin kör noktasını görmeyebilirler.`;
+    const key = f => { const x = [f(sa), f(sb)].sort((u, v) => u - v); return '' + x[0] + x[1]; };
+    const e = ELEMENT_PAIR[key(v => v % 4)], m = MODALITY_PAIR[key(v => v % 3)];
+    return e && m ? `${NAME[a]} ile ${NAME[b]} arasında burç düzeyinde ${e}; ${m}.` : '';
+  }
   // ---- Açı yorumunun 5–7. seviyesi (bible 2.8, 2.9a; kaynak: Blaschke, bkz. bible 10)
   // Hız sırası: soldaki hızlı (klasik Keldani sıra). Düğüm ve Kiron ortalama hızlarına göre araya girer; Yükselen ve MC referans (yavaş) uçtur.
   const SPEED_ORDER = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter', 'NorthNode', 'Saturn', 'Chiron', 'Uranus', 'Neptune', 'Pluto', 'ASC', 'MC'];
@@ -1848,6 +1887,7 @@
     const ph = aspectPhase(n, a);
     if (!ph) return '';
     const o = [];
+    { const sa = n.pts[a.a].sign, sb = n.pts[a.b].sign; if (sa != null && sb != null) o.push(`(2) ${C.SIGNS[sa]} ve ${C.SIGNS[sb]}: ${EL_NAME[sa % 4]}${EL_NAME[sa % 4] === EL_NAME[sb % 4] ? '' : ' ile ' + EL_NAME[sb % 4]}, ${MOD_NAME[sa % 3]}${MOD_NAME[sa % 3] === MOD_NAME[sb % 3] ? '' : ' ile ' + MOD_NAME[sb % 3]}`); }
     if (a.applying != null) o.push(`(5) ${a.applying ? 'Yaklaşan' : 'Ayrılan'}, tam açıya ${num(a.dev)}°`);
     o.push(`(6) ${ph.waxing ? 'Artan' : 'Azalan'} evre, ${PHASE8_NAME[ph.p8]}: yavaş gezegen ${NAME[ph.slow]}, hızlı gezegen ${NAME[ph.fast]}, ileri ayrım ${num(ph.sep)}°`);
     const r = [a.a, a.b].filter(k => n.pts[k] && n.pts[k].retro && !['NorthNode', 'ASC', 'MC'].includes(k));
@@ -1896,7 +1936,7 @@
       : HOUSE[h].long.replace(/^\d+\. ev /, `${h}. ev `).replace(/^(\d+)\. ev /, `$1. evde; bu ev `));
     // 3. sıkı açılar: orb < 1° paragraf, 1–4° kısa cümle; her çift yalnız önce gelen kartta anlatılır (bible 2.3)
     const asps = n.aspects.filter(a => (a.a === k || a.b === k) && a.dev <= 4).sort((x, y) => x.dev - y.dev);
-    let para = '', shorts = [], paraA = null;
+    let para = '', shorts = [], paraA = null, paraRebuild = null, paraParts = null;
     for (const a of asps) {
       const o = a.a === k ? a.b : a.a;
       const mine = pos(o) > ci;
@@ -1904,7 +1944,16 @@
       const t = mine ? pairTx(k, o, a.asp) : '';
       if (a.dev < 1) {
         if (!mine) { shorts.push(`${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°) ${NAME[o]} kartında anlatıldı.`); continue; }
-        if (!para) { const dyn = dynamicLine(n, a); para = `${nm}, haritanın ana temalarından biri. ${t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}${dyn ? ' ' + dyn : ''}`; paraA = a; continue; }
+        if (!para) {
+          const dyn = dynamicLine(n, a), base = t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.';
+          // Yedi seviye modülleri: 1 (çift metni) + 4 (açı dinamiği) + 2 (burç çifti) + 5–7 (dinamik cümle); 120 kelimeyi aşarsa önce 2, sonra 4 düşer (bible 2.6, 2.8)
+          const wc = x => x.split(/\s+/).filter(Boolean).length;
+          const parts = { dn: (ASPECT_DYN[a.asp] || '').replace('iki ilke', `${NAME[k]} ile ${NAME[o]}`), sg: signLevel(n, k, o), dyn: dyn || '' };
+          const build = () => `${nm}, haritanın ana temalarından biri. ${[parts.dn, base, parts.sg, parts.dyn].filter(Boolean).join(' ')}`;
+          if (wc(build()) > 120) parts.sg = '';
+          if (wc(build()) > 120) parts.dn = '';
+          para = build(); paraA = a; paraRebuild = () => { para = build(); return para; }; paraParts = parts; continue;
+        }
       }
       if (!mine) continue;
       shorts.push(t ? `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${firstSent(t)}` : `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${cap(KEY[k])} ile ${KEY[o]} ${ASPECT[a.asp].verb}.`);
@@ -1942,6 +1991,16 @@
     if (asps.length) out.why.push('Açılar: ' + asps.map(a => `${NAME[a.a === k ? a.b : a.a]} ${ASP_REF[a.asp]} ${num(a.dev)}°`).join(', ') + '.');
     if (P[k].core) out.why.push('Genel tanım: ' + (P[k].core.match(/^.+?[.!?](?=\s)(?:\s.+?[.!?](?=\s|$))?/) || [P[k].core])[0]);
     if (out.spill) { out.why.push('Ayrıntı: ' + out.spill.join(' ')); delete out.spill; }
+    // Sıkı açı paragrafı varsa gövde tek cümleye iner (bible 2.6: kart ≤ 170 kelime); ev tanımı açılışta zaten var, uzun hâli gerekçeye gider.
+    if (ranked && cls === 'main' && para && out.body.length > 1) { out.why.push('Ayrıntı: ' + out.body.slice(1).join(' ')); out.body = out.body.slice(0, 1); }
+    // Kart 170 kelimeyi aşıyorsa önce 2. seviye (burç çifti), sonra 4. seviye cümlesi paragraftan çıkar; ikisi de gerekçe katmanında listelenir (bible 2.6, 2.8).
+    if (ranked && cls === 'main' && paraRebuild) {
+      const total = () => [out.lead, ...out.body, out.pair, out.cond, out.ask].join(' ').split(/\s+/).filter(Boolean).length;
+      const hold = [];
+      if (total() > 170 && paraParts.sg) { hold.push(paraParts.sg); paraParts.sg = ''; out.pair = paraRebuild(); }
+      if (total() > 170 && paraParts.dn) { hold.push(paraParts.dn); paraParts.dn = ''; out.pair = paraRebuild(); }
+      if (hold.length) out.why.push('Ayrıntı: ' + hold.join(' '));
+    }
     // Sınıfa göre kısaltma (bible 2.7). Hiçbir şey silinmez: kartta susan metin gerekçe katmanına iner.
     if (ranked && cls !== 'main') {
       const dropped = [...out.body, out.cond, cls === 'detail' ? out.pair : ''].filter(Boolean);
@@ -2959,7 +3018,7 @@
 
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
-    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
+    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, ELEMENT_PAIR, MODALITY_PAIR, ASPECT_DYN, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
