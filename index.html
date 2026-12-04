@@ -1277,6 +1277,7 @@ body { zoom: var(--zoom, 1); }
       <div class="col">
         <figure class="plate"><div id="dw-wheel"></div><figcaption id="dw-cap"></figcaption></figure>
         <label class="dw-place" for="dw-city">Harita yeri<select id="dw-city"></select></label>
+        <div class="block" id="stz-sab-b" hidden><span class="kicker">Gözlem hipotezi</span><h3>Sıkı açıların derece sembolü</h3><p class="meta">Bir açıyı kuran iki gezegenin arasındaki ayrım derecesine bir sembol atanır. Bu, Blaschke’nin önerdiği sekizinci seviyedir; sınanmış bir yöntem değil, bir okuma denemesidir. Metinler Semaname için özgün yazıldı. Yalnızca orbu 1° altındaki açılar için gösterilir.</p><div class="prose" id="stz-sab"></div></div>
         <div class="block"><span class="kicker">Cetvel</span><h3>Konumlar</h3><div class="tbl-wrap" id="dw-pos"></div></div>
         <div class="block"><span class="kicker">Gün akışı</span><h3>Bugün gökyüzünde</h3><div id="dw-flow"></div></div>
         <div class="block"><span class="kicker">Ay</span><h3 id="dw-moon-h">Ay</h3><div id="dw-moon"></div></div>
@@ -2050,6 +2051,7 @@ body { zoom: var(--zoom, 1); }
 <script src="lib/astronomy.browser.min.js"></script>
 <script src="engine.js"></script>
 <script src="yorum.js"></script>
+<script src="sabian.js"></script>
 <script src="rapor.js"></script>
 <script src="lab.js"></script>
 <script src="cities.js"></script>

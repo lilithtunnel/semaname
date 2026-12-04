@@ -2710,6 +2710,19 @@
     let h = `<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
     for (const r of res) h += `<tr><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`;
     $('#stz-tbl').innerHTML = h + '</tbody></table>';
+    renderSabian();
+  }
+  // Ayrım derecesi sembolleri (bible 2.9b): yalnız orb < 1° açılar
+  function renderSabian() {
+    const box = $('#stz-sab'), blk = $('#stz-sab-b'); if (!box || !blk || !window.SABIAN) return;
+    const rows = [];
+    for (const a of N.aspects.filter(x => x.dev < 1).sort((x, y) => x.dev - y.dev)) {
+      const ph = Y.aspectPhase(N, a); if (!ph) continue;
+      const d = SABIAN.index(ph.sep), t = SABIAN.text(d);
+      const dg = Math.floor(ph.sep), mn = Math.floor((ph.sep - dg) * 60);
+      rows.push(`<p><b>${Y.NAME[a.a]} ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} ${Y.NAME[a.b]}</b> (orb ${n1(a.dev, 1)}°), ${Y.NAME[ph.slow]}’den ${Y.NAME[ph.fast]}’e ayrım ${dg}°${String(mn).padStart(2, '0')}’, derece ${d} (${SABIAN.label(d)}). ${t || '<span class="muted">Bu derecenin metni henüz yazılmadı.</span>'}</p>`);
+    }
+    blk.hidden = !rows.length; box.innerHTML = rows.join('');
   }
 
   // ------------------------------------------------------------ draconic
