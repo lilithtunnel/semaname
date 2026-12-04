@@ -871,6 +871,33 @@ body { zoom: var(--zoom, 1); }
   .bnav button { font-size: 11px; letter-spacing: 0; padding-left: 0; padding-right: 0; }
   .home-link { display: inline-block; padding: 9px 0; }
 }
+
+/* ---- Mobil rahatlık (kart, alt çubuk ve çerçeve kuralları aynen korunur) ---- */
+.panel:focus, .panel:focus-visible { outline: none; }
+.dk-host.entries[data-dk-mode="card"] { border: 0; padding: 0; }
+.chip, .mini { position: relative; }
+.chip::after, .mini::after { content: ''; position: absolute; inset: -10px -6px; }
+#tab-rapor, #rp-root, .rp, .rp-slide { min-width: 0; max-width: 100%; }
+#tab-rapor { overflow-x: clip; }
+@media (max-width: 760px) {
+  .mast { padding-top: 8px; }
+  .mast-top { font-size: 12px; }
+  .mast h1 { font-size: 27px; margin: 4px 0 2px; }
+  .mast .logline { font-size: 12px; margin: 0 0 6px; }
+  .panel .sec-h { font-size: 28px; letter-spacing: -0.02em; }
+  .panel .deck { font-size: 15.5px; }
+  input, select, textarea { font-size: 16px; }
+  .bnav button { font-size: 10px; letter-spacing: .02em; gap: 3px; }
+  .bnav button svg { width: 21px; height: 21px; }
+  .dk-nav { gap: 6px; padding-top: 6px; }
+  .dk-nav .rd-btn { min-height: 44px; padding: 4px 14px; }
+  .dk-nav .rd-btn .s { -webkit-line-clamp: 1; }
+  .rp-slide { padding: 22px 18px 20px; min-height: 0; box-shadow: none; grid-template-columns: minmax(0, 1fr); }
+  .rp-slide header { flex-wrap: wrap; }
+  .rp-slide header h2 { font-size: 25px; overflow-wrap: anywhere; }
+  .rp-slide * { min-width: 0; overflow-wrap: anywhere; }
+  .dk-nav .rd-segs, .dk-nav .rd-seg { height: 14px; }
+}
 </style>
 </head>
 <body>
