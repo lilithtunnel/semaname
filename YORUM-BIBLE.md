@@ -2,6 +2,8 @@
 
 Semaname'deki bütün yorum metinlerinin (doğum haritası kartları, transitler, dönüşler, zaman lordları, deneysel katmanlar) nasıl yazılacağını tanımlar. Metin yazan ya da düzelten herkes (Claude modelleri dahil) önce bunu okur, işi bitince `tools/yorum-denetim.js` ile ölçer.
 
+**Güncel durum, karara bağlanan sorular ve ölçüm tabanı için `YORUM-DURUM.md`'ye bak; bu belgeyle çelişirse o geçerlidir.**
+
 Karar geçmişi için ayrıca Claude Project'teki `karar-defteri.md`'ye bakılır. Bu belge onunla çelişirse karar defterindeki daha yeni karar geçerlidir ve bu belge güncellenir.
 
 ---
