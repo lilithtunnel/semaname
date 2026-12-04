@@ -989,7 +989,12 @@ body { zoom: var(--zoom, 1); }
 .geo-near-i:first-child { border-top: 0; }
 .geo-chip { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--hair); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: 500 14px var(--font-body); cursor: pointer; }
 .geo-chip[aria-pressed="false"] { opacity: .45; }
-#geo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.geo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.geo-chip.lay { font-weight: 600; }
+.geo-sub { font: 600 15px var(--font-display); margin: 14px 0 4px; }
+.geo-map .g-l.a { stroke-width: 1; opacity: .75; stroke-dasharray: 2 3; }
+.geo-map .g-par { stroke: var(--muted); stroke-width: 0.8; vector-effect: non-scaling-stroke; opacity: .45; stroke-dasharray: 1 4; }
+.geo-map .g-x { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .geo-plate { margin: 0 0 18px; }
 .geo-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
 </style>
@@ -1042,7 +1047,7 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
-      <button role="tab" id="t-cografya" data-tab="cografya" data-group="cografya" aria-controls="tab-cografya" aria-selected="false">Coğrafi astroloji</button>
+      <button role="tab" id="t-cografya" data-tab="cografya" data-group="cografya" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
@@ -1232,12 +1237,13 @@ body { zoom: var(--zoom, 1); }
   </section>
 
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
-    <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Çizgilerin yorumu gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
+    <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Üstteki katmanlarla ana hatların yanında açı hatlarını (gezegenin MC ve Yükselen’e 60°, 90°, 120° yaptığı yerler), iki çizginin kesiştiği noktaları ve parans enlemlerini de açabilirsin. Yorumlar gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
     <div class="qbar" id="geo-bar">
       <label for="geo-city">Yer<select id="geo-city"></select></label>
       <div class="geo-zoom" role="group" aria-label="Yakınlaştırma"><button class="btn" type="button" id="geo-in" aria-label="Yakınlaştır">+</button><button class="btn" type="button" id="geo-out" aria-label="Uzaklaştır">−</button><button class="btn" type="button" id="geo-reset">Dünya</button></div>
     </div>
-    <div class="chips" id="geo-chips" role="group" aria-label="Gezegen filtresi"></div>
+    <div id="geo-layers" class="geo-chips" role="group" aria-label="Katmanlar"></div>
+    <div class="chips geo-chips" id="geo-chips" role="group" aria-label="Gezegen filtresi"></div>
     <figure class="plate geo-plate"><svg id="geo-map" class="geo-map" role="img" aria-label="Dünya haritası ve gezegen çizgileri" tabindex="0"></svg><figcaption>Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, bir yere dokunarak seç. Düz çizgi: Yükselen (As) ve MC. Kesikli çizgi: Alçalan (Ds) ve IC. Çizgiler gezegenin ekliptik enlemini sıfır sayar; Ay için birkaç derecelik sapma olabilir.</figcaption></figure>
     <div class="spread">
       <div class="col">

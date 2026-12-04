@@ -788,89 +788,138 @@
   }
 
 
-  // ------------------------------------------------------------ coğrafi astroloji (sade harita, çizgiler, taşınma haritası)
-  const GEO = { w: 360, cx: 0, cy: -8, sel: null, off: new Set(), sig: null, lines: null, drag: null, moved: false, wired: false };
+  // ------------------------------------------------------------ coğrafi astroloji (sade harita, çizgiler, açı hatları, kesişim ve parans)
+  const GEO = { w: 360, cx: 0, cy: -8, sel: null, off: new Set(), on: new Set(['main']), sig: null, lines: null, cross: null, drag: null, moved: false, wired: false };
   const GEO_PL = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
   const GEO_COL = { Sun: '#C28A1B', Moon: '#6B7B8C', Mercury: '#5E8C7B', Venus: '#C2607A', Mars: '#C2301F', Jupiter: '#3F6FB5', Saturn: '#55554F', Uranus: '#1F9BA6', Neptune: '#6A5BB5', Pluto: '#7A3E2E' };
   const GEO_ANG = { ASC: 'Yükselen', MC: 'MC', DSC: 'Alçalan', IC: 'IC' };
+  const GEO_ABR = { ASC: 'As', MC: 'MC', DSC: 'Ds', IC: 'IC' };
+  const GEO_ASPS = [[60, 'sext'], [90, 'sq'], [120, 'tri']];
   const GEO_TONE = { Sun: 'canlandırır ve görünür kılar', Moon: 'duyarlılığı ve bağlılığı artırır', Mercury: 'zihni ve konuşmayı hareketlendirir', Venus: 'yumuşatır, çeker ve keyif katar', Mars: 'hız, rekabet ve gerilim getirir', Jupiter: 'genişletir, fırsat ve cömertlik açar', Saturn: 'ciddiyet, sınır ve sınav getirir', Uranus: 'beklenmedik değişim ve özgürlük getirir', Neptune: 'sınırları bulanıklaştırır; ilham da yanılsama da getirebilir', Pluto: 'yoğunlaştırır ve dönüştürür' };
+  const GEO_ANGSUBJ = { ASC: 'kişiliğin ve görünüşün', MC: 'iş hayatın ve toplumsal yerin', DSC: 'ilişkilerin ve ortaklıkların', IC: 'evin, ailen ve iç dünyan' };
   const geoText = (k, a) => {
     const ar = AREA[k] || '';
     const s = a === 'ASC' ? `${ar} konusu kişiliğinin önüne geçer; insanlar seni bu renkle tanır.` : a === 'MC' ? `${ar} konusu iş hayatında ve toplumsal görünürlükte belirginleşir.` : a === 'DSC' ? `${ar} konusu karşılaştığın insanlar ve ortaklıklar üzerinden gelir.` : `${ar} konusu ev, aile ve iç dünyanda köklenir.`;
     return `${cap(s)} Etkisi genelde ${GEO_TONE[k]}.`;
   };
-  const wrap180 = x => { x = ((x + 180) % 360 + 360) % 360 - 180; return x; };
+  const geoAspText = L => {
+    const A = C.ASP[L.asp], hard = A.kind === 'hard';
+    return `${cap(AREA[L.k] || '')} konusu ${GEO_ANGSUBJ[L.a]} ile ${hard ? 'gerilimli bir açı kurar: hareket ve zorlanma getirir, emekle verim alınır' : 'uyumlu bir açı kurar: akışı kolaylaştırır'}. Doğrudan çizgiden daha hafif, daha dolaylı bir etkidir.`;
+  };
+  const wrap180 = x => ((x + 180) % 360 + 360) % 360 - 180;
+  function geoMake(k, lonE, asp, which, ctx) {
+    const R = Math.PI / 180, E = ctx.eps * R;
+    const ra = C.raFromEcl(lonE, ctx.eps), dec = Math.asin(Math.sin(E) * Math.sin(lonE * R)) / R;
+    const lm = wrap180(ra - ctx.g15), out = [];
+    if (which.includes('MC')) out.push({ k, a: 'MC', asp, segs: [[[lm, -85], [lm, 85]]], lon: lm });
+    if (which.includes('IC')) out.push({ k, a: 'IC', asp, segs: [[[wrap180(lm + 180), -85], [wrap180(lm + 180), 85]]], lon: wrap180(lm + 180) });
+    for (const [a, sgn] of [['ASC', -1], ['DSC', 1]]) {
+      if (!which.includes(a)) continue;
+      const segs = []; let cur = [], prev = null;
+      for (let lat = -84; lat <= 84; lat += 1) {
+        const x = -Math.tan(lat * R) * Math.tan(dec * R);
+        if (Math.abs(x) > 1) { if (cur.length > 1) segs.push(cur); cur = []; prev = null; continue; }
+        const lon = wrap180(ra + sgn * Math.acos(x) / R - ctx.g15);
+        if (prev != null && Math.abs(lon - prev) > 180) { if (cur.length > 1) segs.push(cur); cur = []; }
+        cur.push([lon, lat]); prev = lon;
+      }
+      if (cur.length > 1) segs.push(cur);
+      out.push({ k, a, asp, segs, ra, dec, sgn, g15: ctx.g15 });
+    }
+    return out;
+  }
   function geoLines() {
-    const h0 = C.houses(N.ut, 0, 0, 'O'), g15 = h0.ramc, eps = h0.eps, E = eps * Math.PI / 180, R = Math.PI / 180;
-    const out = [];
+    const h0 = C.houses(N.ut, 0, 0, 'O'), ctx = { g15: h0.ramc, eps: h0.eps }, main = [], asps = [];
     for (const k of GEO_PL) {
       const p = N.pts[k]; if (!p) continue;
-      const ra = C.raFromEcl(p.lon, eps), dec = Math.asin(Math.sin(E) * Math.sin(p.lon * R)) / R;
-      const lm = wrap180(ra - g15);
-      out.push({ k, a: 'MC', segs: [[[lm, -85], [lm, 85]]], lon: lm });
-      out.push({ k, a: 'IC', segs: [[[wrap180(lm + 180), -85], [wrap180(lm + 180), 85]]], lon: wrap180(lm + 180) });
-      for (const [a, sgn] of [['ASC', -1], ['DSC', 1]]) {
-        const segs = []; let cur = [], prev = null; const f = {};
-        for (let lat = -84; lat <= 84; lat += 1) {
-          const x = -Math.tan(lat * R) * Math.tan(dec * R);
-          if (Math.abs(x) > 1) { if (cur.length > 1) segs.push(cur); cur = []; prev = null; continue; }
-          const H = sgn * Math.acos(x) / R, lon = wrap180(ra + H - g15);
-          f[lat] = lon;
-          if (prev != null && Math.abs(lon - prev) > 180) { if (cur.length > 1) segs.push(cur); cur = []; }
-          cur.push([lon, lat]); prev = lon;
+      main.push(...geoMake(k, p.lon, 0, ['MC', 'IC', 'ASC', 'DSC'], ctx));
+      for (const [ang, key] of GEO_ASPS) for (const sg of [1, -1]) asps.push(...geoMake(k, C.norm(p.lon + sg * ang), key, ['MC', 'ASC'], ctx).map(L => Object.assign(L, { ang: sg * ang })));
+    }
+    return { main, asps };
+  }
+  // çizginin verilen enlemdeki boylamı (dikey çizgilerde sabit)
+  function geoLonAt(L, lat) {
+    if (L.a === 'MC' || L.a === 'IC') return L.lon;
+    const R = Math.PI / 180, x = -Math.tan(lat * R) * Math.tan(L.dec * R);
+    if (Math.abs(x) > 1) return NaN;
+    return wrap180(L.ra + L.sgn * Math.acos(x) / R - L.g15);
+  }
+  function geoDist(L, lat, lon) {
+    const c = Math.max(0.2, Math.cos(lat * Math.PI / 180)), lo = geoLonAt(L, lat);
+    return Number.isNaN(lo) ? 99 : Math.abs(wrap180(lon - lo)) * c;
+  }
+  // iki gezegenin çizgilerinin kesiştiği noktalar (aynı anda iki açıda: parans enlemleri de bunlardır)
+  function geoCross(lines) {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const A = lines[i], B = lines[j]; if (A.k === B.k) continue;
+      const va = A.a === 'MC' || A.a === 'IC', vb = B.a === 'MC' || B.a === 'IC';
+      if (va && vb) continue;
+      let prev = null;
+      for (let lat = -80; lat <= 80; lat += 0.5) {
+        const la = geoLonAt(A, lat), lb = geoLonAt(B, lat);
+        if (Number.isNaN(la) || Number.isNaN(lb)) { prev = null; continue; }
+        const d = wrap180(la - lb);
+        if (prev && Math.abs(d) < 60 && Math.abs(prev.d) < 60 && (d === 0 || prev.d * d < 0)) {
+          const t = Math.abs(prev.d) / (Math.abs(prev.d) + Math.abs(d)), ll = prev.lat + t * 0.5;
+          out.push({ A, B, lat: ll, lon: wrap180(geoLonAt(A, ll)) });
         }
-        if (cur.length > 1) segs.push(cur);
-        out.push({ k, a, segs, ra, dec, sgn, g15 });
+        prev = { d, lat };
       }
     }
     return out;
   }
-  // bir noktanın bir çizgiye uzaklığı (derece, boylam farkı enlemle daraltılmış)
-  function geoDist(L, lat, lon) {
-    const c = Math.max(0.2, Math.cos(lat * Math.PI / 180));
-    if (L.a === 'MC' || L.a === 'IC') return Math.abs(wrap180(lon - L.lon)) * c;
-    const R = Math.PI / 180, x = -Math.tan(lat * R) * Math.tan(L.dec * R);
-    if (Math.abs(x) > 1) return 99;
-    const lo = wrap180(L.ra + L.sgn * Math.acos(x) / R - L.g15);
-    return Math.abs(wrap180(lon - lo)) * c;
-  }
-  const geoPlace = () => {
-    if (GEO.sel) return GEO.sel;
-    return { name: 'Doğum yerin', lat: N.lat, lon: N.lon, birth: true };
-  };
+  const geoPlace = () => GEO.sel || { name: 'Doğum yerin', lat: N.lat, lon: N.lon, birth: true };
+  const GEO_NAME = L => `${NM(L.k)} · ${L.asp ? C.ASP[L.asp].name + ' ' : ''}${GEO_ANG[L.a]}`;
   function geoSelect(lat, lon, name) {
     if (!name) { let best = null, bd = 99; for (const c of CITIES) { const d = Math.hypot((c[1] - lat), (c[2] - lon) * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = c; } } if (best && bd < Math.max(0.6, GEO.w / 90)) { lat = best[1]; lon = best[2]; name = best[0]; } }
     GEO.sel = { name: name || `${n1(lat, 1)}°, ${n1(lon, 1)}°`, lat, lon };
-    const sel = $('#geo-city'); if (sel) sel.value = GEO.sel.name in GEO_OPT ? GEO.sel.name : '__pt';
+    const sel = $('#geo-city'); if (sel) sel.value = name && cityOf(name) ? name : '__pt';
     geoDraw(); geoInfo();
   }
-  let GEO_OPT = {};
   function geoInfo() {
-    const P = geoPlace(); GEO.sel = GEO.sel || null;
+    const P = geoPlace();
     const M = C.chart({ ut: N.ut, lat: P.lat, lon: P.lon, hsys: S.hsys });
     $('#geo-kick').textContent = P.birth ? 'Doğum yerin' : 'Seçilen yer';
-    $('#geo-h').textContent = P.name + (P.birth ? '' : '');
+    $('#geo-h').textContent = P.name;
     const rows = GEO_PL.filter(k => M.pts[k]).map(k => { const nh = N.pts[k].house, mh = M.pts[k].house; return `<tr><td>${G(k)}${SH(k)}</td><td class="r">${nh}</td><td class="r">${mh}${nh !== mh ? ' <span class="muted">değişti</span>' : ''}</td></tr>`; }).join('');
     $('#geo-now').innerHTML = `<p>${P.birth ? 'Burada harita senin doğum haritanla aynı.' : `Burada Yükselen <b>${C.SIGNS[C.signOf(M.houses.asc)]}</b>, MC <b>${C.SIGNS[C.signOf(M.houses.mc)]}</b> olur (doğumda Yükselen ${C.SIGNS[C.signOf(N.houses.asc)]}, MC ${C.SIGNS[C.signOf(N.houses.mc)]}).`}</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th class="r">Doğum evi</th><th class="r">Bu yerde</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    const near = GEO.lines.map(L => ({ L, d: geoDist(L, P.lat, P.lon) })).filter(x => x.d <= 4).sort((x, y) => x.d - y.d);
-    $('#geo-near').innerHTML = near.length ? near.map(({ L, d }) => `<div class="geo-near-i"><span><span class="geo-sw" style="background:${GEO_COL[L.k]}"></span><b>${NM(L.k)} · ${GEO_ANG[L.a]}</b> <span class="muted">çizgiye ${d < 0.3 ? 'çok yakın' : '~' + Math.round(d * 111 / 10) * 10 + ' km'}</span></span><span>${geoText(L.k, L.a)}</span></div>`).join('') : '<p class="muted">Bu yerin 4° (yaklaşık 450 km) çevresinde çizgi geçmiyor; harita doğum haritanla aynı karakterde okunur.</p>';
+    const km = d => d < 0.3 ? 'çok yakın' : '~' + Math.max(10, Math.round(d * 111 / 10) * 10) + ' km';
+    const more = (arr, n) => arr.length > n ? `<p class="muted">+${arr.length - n} çizgi daha (haritadaki filtrelerle daralt).</p>` : '';
+    const vis = L => !GEO.off.has(L.k);
+    const near = GEO.lines.main.filter(vis).map(L => ({ L, d: geoDist(L, P.lat, P.lon) })).filter(x => x.d <= 4).sort((x, y) => x.d - y.d);
+    let h = near.length ? near.slice(0, 8).map(({ L, d }) => `<div class="geo-near-i"><span><span class="geo-sw" style="background:${GEO_COL[L.k]}"></span><b>${GEO_NAME(L)}</b> <span class="muted">${km(d)}</span></span><span>${geoText(L.k, L.a)}</span></div>`).join('') + more(near, 8) : '<p class="muted">Bu yerin 4° (yaklaşık 450 km) çevresinde ana çizgi geçmiyor; harita doğum haritanla aynı karakterde okunur.</p>';
+    const an = GEO.lines.asps.filter(vis).map(L => ({ L, d: geoDist(L, P.lat, P.lon) })).filter(x => x.d <= 2).sort((x, y) => x.d - y.d);
+    h += `<h4 class="geo-sub">Açı hatları <span class="muted">(2° içinde)</span></h4>` + (an.length ? an.slice(0, 6).map(({ L, d }) => `<div class="geo-near-i"><span><span class="geo-sw" style="background:${GEO_COL[L.k]}"></span><b>${GEO_NAME(L)}</b> <span class="muted">${km(d)}</span></span><span>${geoAspText(L)}</span></div>`).join('') + more(an, 6) : '<p class="muted">Yakında açı hattı yok.</p>');
+    const cr = GEO.cross.filter(x => vis(x.A) && vis(x.B)).map(x => ({ x, d: Math.hypot(x.lat - P.lat, wrap180(x.lon - P.lon) * Math.cos(P.lat * Math.PI / 180)) })).filter(o => o.d <= 4).sort((p, q) => p.d - q.d);
+    h += `<h4 class="geo-sub">Kesişimler <span class="muted">(4° içinde)</span></h4>` + (cr.length ? cr.slice(0, 6).map(({ x, d }) => `<div class="geo-near-i"><span><span class="geo-sw" style="background:${GEO_COL[x.A.k]}"></span><span class="geo-sw" style="background:${GEO_COL[x.B.k]}"></span><b>${NM(x.A.k)} ${GEO_ABR[x.A.a]} × ${NM(x.B.k)} ${GEO_ABR[x.B.a]}</b> <span class="muted">${km(d)}</span></span><span>${cap(AREA[x.A.k])} ile ${AREA[x.B.k]} konuları bu noktada iç içe geçer; iki çizginin renkleri birbirine karışır.</span></div>`).join('') + more(cr, 6) : '<p class="muted">Yakında kesişim yok.</p>');
+    const pr = GEO.cross.filter(x => vis(x.A) && vis(x.B)).map(x => ({ x, d: Math.abs(x.lat - P.lat) })).filter(o => o.d <= 1).sort((p, q) => p.d - q.d);
+    h += `<h4 class="geo-sub">Parans <span class="muted">(enlem ±1° içinde)</span></h4><p class="muted" style="margin:0 0 4px">Parans: iki gezegenin gün içinde aynı anda açılarda olduğu enlem. Bu enlemde yaşayan herkes, boylamdan bağımsız olarak, bu çiftin birleşik etkisini gün içinde bir an yaşar.</p>` + (pr.length ? pr.slice(0, 6).map(({ x, d }) => `<div class="geo-near-i"><span><span class="geo-sw" style="background:${GEO_COL[x.A.k]}"></span><span class="geo-sw" style="background:${GEO_COL[x.B.k]}"></span><b>${NM(x.A.k)} ${GEO_ABR[x.A.a]} · ${NM(x.B.k)} ${GEO_ABR[x.B.a]}</b> <span class="muted">${n1(Math.abs(x.lat), 1)}°${x.lat >= 0 ? 'K' : 'G'}</span></span></div>`).join('') + more(pr, 6) : '<p class="muted">Bu enlemde parans yok.</p>');
+    $('#geo-near').innerHTML = h;
   }
   function geoDraw() {
-    const svg = $('#geo-map'); if (!svg || !window.SEM_GEO) return;
+    const svg = $('#geo-map'); if (!svg || !window.SEM_GEO || !GEO.lines) return;
     const w = GEO.w, h = w / 2; GEO.cx = Math.max(-180 + w / 2, Math.min(180 - w / 2, GEO.cx)); GEO.cy = Math.max(-90 + h / 2, Math.min(90 - h / 2, GEO.cy));
     svg.setAttribute('viewBox', `${GEO.cx - w / 2} ${GEO.cy - h / 2} ${w} ${h}`);
     const px = (svg.clientWidth || 600), u = w / px;
     let s = `<path class="g-land" d="${window.SEM_GEO.land}"/><path class="g-bord" d="${window.SEM_GEO.borders}"/>`;
     for (let lo = -180; lo <= 180; lo += 30) s += `<line class="g-grid" x1="${lo}" x2="${lo}" y1="-90" y2="90"/>`;
     for (let la = -60; la <= 60; la += 30) s += `<line class="g-grid" x1="-180" x2="180" y1="${-la}" y2="${-la}"/>`;
-    const fs = (11 * u).toFixed(2);
-    for (const L of GEO.lines) {
-      if (GEO.off.has(L.k)) continue;
-      const d = L.segs.map(sg => 'M' + sg.map(p => p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join('L')).join('');
-      s += `<path class="g-l${L.a === 'IC' || L.a === 'DSC' ? ' d' : ''}" stroke="${GEO_COL[L.k]}" d="${d}"><title>${NM(L.k)} · ${GEO_ANG[L.a]}</title></path>`;
-      const lab = L.a === 'MC' || L.a === 'IC' ? [L.lon, GEO.cy > 0 ? 70 : 74] : (() => { const sg = L.segs[0]; if (!sg) return null; const q = sg[Math.floor(sg.length * 0.6)]; return q; })();
-      if (lab && (w < 200 || L.a === 'MC' || L.a === 'IC') && Math.abs(lab[0] - GEO.cx) < w / 2 + 5) s += `<text class="g-t" x="${lab[0].toFixed(2)}" y="${(-lab[1]).toFixed(2)}" font-size="${fs}" text-anchor="middle">${GEO_GL(L.k).trim()}${L.a === 'ASC' ? 'As' : L.a === 'DSC' ? 'Ds' : L.a}</text>`;
+    const fs = (11 * u).toFixed(2), vis = L => !GEO.off.has(L.k);
+    if (GEO.on.has('parans')) {
+      const seen = new Set();
+      for (const x of GEO.cross) { if (!vis(x.A) || !vis(x.B)) continue; const key = Math.round(x.lat * 4); if (seen.has(key)) continue; seen.add(key); s += `<line class="g-par" x1="-180" x2="180" y1="${(-x.lat).toFixed(2)}" y2="${(-x.lat).toFixed(2)}"><title>Parans ${n1(Math.abs(x.lat), 1)}°${x.lat >= 0 ? 'K' : 'G'}: ${NM(x.A.k)} ${GEO_ABR[x.A.a]} · ${NM(x.B.k)} ${GEO_ABR[x.B.a]}</title></line>`; }
     }
+    const drawL = (L, cls, label) => {
+      const d = L.segs.map(sg => 'M' + sg.map(p => p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join('L')).join('');
+      s += `<path class="g-l${L.a === 'IC' || L.a === 'DSC' ? ' d' : ''}${cls}" stroke="${GEO_COL[L.k]}" d="${d}"><title>${GEO_NAME(L)}</title></path>`;
+      if (!label) return;
+      const lab = L.a === 'MC' || L.a === 'IC' ? [L.lon, GEO.cy > 0 ? 70 : 74] : (() => { const sg = L.segs[0]; return sg ? sg[Math.floor(sg.length * 0.6)] : null; })();
+      if (lab && Math.abs(lab[0] - GEO.cx) < w / 2 + 5) s += `<text class="g-t" x="${lab[0].toFixed(2)}" y="${(-lab[1]).toFixed(2)}" font-size="${fs}" text-anchor="middle">${GEO_GL(L.k).trim()}${L.asp ? C.ASP[L.asp].glyph : ''}${GEO_ABR[L.a]}</text>`;
+    };
+    if (GEO.on.has('asp')) for (const L of GEO.lines.asps) if (vis(L)) drawL(L, ' a', w < 120);
+    if (GEO.on.has('main')) for (const L of GEO.lines.main) if (vis(L)) drawL(L, '', w < 200 || L.a === 'MC' || L.a === 'IC');
+    if (GEO.on.has('cross')) for (const x of GEO.cross) if (vis(x.A) && vis(x.B)) s += `<circle class="g-x" cx="${x.lon.toFixed(2)}" cy="${(-x.lat).toFixed(2)}" r="${(3 * u).toFixed(3)}" fill="${GEO_COL[x.A.k]}" stroke="${GEO_COL[x.B.k]}"><title>${NM(x.A.k)} ${GEO_ABR[x.A.a]} × ${NM(x.B.k)} ${GEO_ABR[x.B.a]} · ${n1(Math.abs(x.lat), 1)}°${x.lat >= 0 ? 'K' : 'G'}</title></circle>`;
     const big = w < 140;
     for (const c of CITIES) {
       if (!(c[3] ? big : (w < 260 || ['İstanbul', 'Londra', 'New York', 'Tokyo', 'Los Angeles', 'Moskova', 'Dubai', 'Pekin', 'Paris'].includes(c[0])))) continue;
@@ -907,17 +956,18 @@
     $('#geo-reset').addEventListener('click', () => { GEO.w = 360; GEO.cx = 0; GEO.cy = -8; geoDraw(); });
     window.addEventListener('resize', () => { if (!$('#tab-cografya').hidden) geoDraw(); });
     $('#geo-city').addEventListener('change', ev => { const v = ev.target.value; if (v === '__birth') { GEO.sel = null; geoDraw(); geoInfo(); return; } if (v === '__pt') return; const c = cityOf(v); if (c) { GEO.cx = c[2]; GEO.cy = -c[1]; if (GEO.w > 120) GEO.w = 120; geoSelect(c[1], c[2], c[0]); } });
-    $('#geo-chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (GEO.off.has(k)) GEO.off.delete(k); else GEO.off.add(k); b.setAttribute('aria-pressed', String(!GEO.off.has(k))); geoDraw(); });
+    $('#geo-chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (GEO.off.has(k)) GEO.off.delete(k); else GEO.off.add(k); b.setAttribute('aria-pressed', String(!GEO.off.has(k))); geoDraw(); geoInfo(); });
+    $('#geo-layers').addEventListener('click', ev => { const b = ev.target.closest('button[data-l]'); if (!b) return; const l = b.dataset.l; if (GEO.on.has(l)) GEO.on.delete(l); else GEO.on.add(l); b.setAttribute('aria-pressed', String(GEO.on.has(l))); geoDraw(); });
   }
   function renderCografya() {
     if (!window.SEM_GEO) return;
     const sig = chartSig();
     geoWire();
     if (GEO.sig !== sig) {
-      GEO.sig = sig; GEO.sel = null; GEO.lines = geoLines();
-      GEO_OPT = {}; for (const c of CITIES) GEO_OPT[c[0]] = 1;
+      GEO.sig = sig; GEO.sel = null; GEO.lines = geoLines(); GEO.cross = geoCross(GEO.lines.main);
       $('#geo-city').innerHTML = `<option value="__birth">Doğum yerin</option><option value="__pt" hidden>Haritada seçilen nokta</option><optgroup label="Türkiye">${CITIES.filter(c => c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup><optgroup label="Dünya">${CITIES.filter(c => !c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup>`;
       $('#geo-chips').innerHTML = GEO_PL.map(k => `<button type="button" class="geo-chip" data-k="${k}" aria-pressed="${!GEO.off.has(k)}"><span class="geo-sw" style="background:${GEO_COL[k]}"></span>${NM(k)}</button>`).join('');
+      $('#geo-layers').innerHTML = [['main', 'Ana hatlar'], ['asp', 'Açı hatları'], ['cross', 'Kesişimler'], ['parans', 'Parans enlemleri']].map(([l, t]) => `<button type="button" class="geo-chip lay" data-l="${l}" aria-pressed="${GEO.on.has(l)}">${t}</button>`).join('');
       $('#geo-city').value = '__birth';
     }
     geoDraw(); geoInfo();
