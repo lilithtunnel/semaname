@@ -3186,7 +3186,7 @@
     const isO = key[0] === 'o', v = +key.slice(1), here = [];
     for (const s of sets) for (const k of SQ.PL) {
       const lon = s.lons[k]; if (!Number.isFinite(lon)) continue;
-      if (isO ? SQ.mansionOf(lon) === v : SQ.decanOf(lon) === v) here.push(`${G(k)}${NM(k)} ${pos(lon)}${s.tag ? ` <span class="muted">(${s.tag})</span>` : ''}${!isO && SQ.decanRuler(v) === k ? ' · <b class="red">kendi yüzünde</b>' : ''}`);
+      if (isO ? SQ.mansionOf(lon) === v : SQ.decanOf(lon) === v) here.push(`${SQ.PIECE[k]} · ${G(k)}${NM(k)} ${pos(lon)}${s.tag ? ` <span class="muted">(${s.tag})</span>` : ''}${!isO && SQ.decanRuler(v) === k ? ' · <b class="red">kendi yüzünde</b>' : ''}`);
     }
     let h, body;
     if (isO) {
@@ -3198,13 +3198,14 @@
       h = `${SG(sg)} ${C.SIGNS[sg]} ${k + 1}. dekan`;
       body = `<p>Yönetici ${G(ru)}${NM(ru)}. Aralık ${pos(sg * 30 + k * 10)} – ${pos(sg * 30 + k * 10 + 10)}, on derecelik dilim.</p>`;
     }
+    body = `<p>Satranç karesi: <b>${SQ.squareName(key)}</b>.</p>` + body;
     body += here.length ? `<p>Bu karede: ${here.join('; ')}.</p>` : '<p class="muted">Bu karede şu an gezegen yok.</p>';
     return [h, body];
   }
   function sqRank(isDay, phs, city) {
-    const P = SQ.PIECE, cell = (k, on) => `<div${on ? ' class="on"' : ''}><span class="g">${C.GLYPH[k]}</span>${P[k]}<br>${NM(k)}</div>`;
+    const P = SQ.PIECE, cell = (k, on) => `<div${on ? ' class="on"' : ''}><span class="g">${SQ.CHESS[k]}</span><span class="p">${C.GLYPH[k]}</span>${P[k]}<br>${NM(k)}</div>`;
     const L = ['Saturn', 'Mercury', 'Jupiter', 'Sun'], R = ['Moon', 'Venus', 'Mercury', 'Mars'];
-    const pawn = SQ_PH.map((n, i) => { const on = phs.some(p => p.i === i && !p.hol), gh = phs.some(p => p.i === i && p.hol); return `<div class="${on ? 'on' : ''}${gh ? ' ghost' : ''}"><span class="g">${i + 1}</span>${n}</div>`; });
+    const pawn = SQ_PH.map((n, i) => { const on = phs.some(p => p.i === i && !p.hol), gh = phs.some(p => p.i === i && p.hol); return `<div class="${on ? 'on' : ''}${gh ? ' ghost' : ''}"><span class="g">${SQ.PAWN}</span><span class="p">${i + 1}</span>${n}</div>`; });
     return `<div class="sq-rank">${L.map(k => cell(k, isDay)).join('')}${R.map(k => cell(k, !isDay)).join('')}</div>`
       + `<p class="sq-key">Çerçeveli yarı haritanın sektidir: ${isDay ? 'gündüz haritası, Güneş ufkun üstünde; Güneş’in tarafı öne çıkar' : 'gece haritası, Güneş ufkun altında; Ay’ın tarafı öne çıkar'}${city ? ' · ' + esc(city) + ' için' : ''}.</p>`
       + `<div class="sq-rank sq-pawns">${pawn.join('')}</div>`
@@ -3214,7 +3215,7 @@
 <p>İçteki 36 kare dekandır: her burç 10°’lik üç dekana bölünür ve her sütunda iki burç alt alta durur. Yöneticiler klasik Keldani sırasıyla (Mars, Güneş, Venüs, Merkür, Ay, Satürn, Jüpiter) Koç’un ilk dekanından başlayıp kesintisiz akar. Bir gezegen kendi dekanındaysa “yüzünde” sayılır; bu, eski değer cetvelinin en küçük basamağıdır ve dairesi kırmızı halkayla çizilir.</p>
 <p>Taşlar: arka sıra yedi gezegenden kurulur (Merkür iki at olarak iki kez sayılır). Gündüz tarafı Satürn, Merkür, Jüpiter, Güneş; gece tarafı Ay, Venüs, Merkür, Mars. Sekiz piyon Ay’ın sekiz evresidir. ${who}</p>
 <p class="muted">Bu tahta bir konum haritasıdır, yorum değil: satranç oyununu etkilemez ve bir kareye ya da taşa kehanet bağlamaz. Menziller tropik 0° Koç’tan sayılır; menzil yöneticilerinin hafta günü sırasıyla atanması bu şemaya özgüdür, klasik kaynaklarda başka atamalar da vardır.</p>`;
-  function renderSatranc(which, focusKey) {
+  function renderSatranc(which, focusKey, focusBoard) {
     const g = which === 'g', P = '#sq' + which;
     if (!SQ || !$(P + '-board')) return;
     if (!g && (!HAS || !N)) return;
@@ -3223,16 +3224,17 @@
     let sets, isDay, city = null;
     if (g) {
       const c = dwCity(), M = C.chart({ ut, lat: c[1], lon: c[2], hsys: S.hsys });
-      sets = [{ lons: sqChartLons(M), tag: '', label: 'Şimdi' }]; isDay = M.isDay; city = c[0];
+      sets = [{ lons: sqChartLons(M), tag: '', label: 'Şimdi', side: 'w' }]; isDay = M.isDay; city = c[0];
     } else {
       sets = [];
-      if (st.mode !== 'now') sets.push({ lons: sqChartLons(N), tag: st.mode === 'both' ? 'doğumda' : '', label: 'Doğumda' });
-      if (st.mode !== 'natal') sets.push({ lons: sqNowLons(ut), hol: st.mode === 'both', tag: st.mode === 'both' ? 'şimdi' : '', label: 'Şimdi' });
+      if (st.mode !== 'now') sets.push({ lons: sqChartLons(N), tag: st.mode === 'both' ? 'doğumda' : '', label: 'Doğumda', side: 'w' });
+      if (st.mode !== 'natal') sets.push({ lons: sqNowLons(ut), hol: st.mode === 'both', tag: st.mode === 'both' ? 'şimdi' : '', label: 'Şimdi', side: 'b' });
       isDay = N.isDay;
     }
     const sel = st.sel || 'o' + SQ.mansionOf(sets[0].lons.Moon);
     $(P + '-board').innerHTML = SQ.board({ sets, glyph: sqGl(), nm: sqNm(), signs: C.SIGNS, signGlyph: C.SIGN_GLYPH, sel, label: g ? 'Şimdiki gökyüzü, satranç tahtası' : 'Doğum anı ve şimdiki gökyüzü, satranç tahtası' });
-    if (focusKey) { const e = $(P + '-board [data-sq="' + focusKey + '"]'); if (e) e.focus(); }
+    $(P + '-board2').innerHTML = SQ.boardChess({ sets, glyph: sqGl(), nm: sqNm(), sel, label: g ? 'Şimdiki gökyüzü, satranç taşlarıyla tahta' : 'Doğum anı ve şimdiki gökyüzü, satranç taşlarıyla tahta' });
+    if (focusKey) { const e = $(P + (focusBoard || '-board') + ' [data-sq="' + focusKey + '"]'); if (e) e.focus(); }
     const [h, body] = sqInfo(sel, sets);
     $(P + '-info-h').innerHTML = h; $(P + '-info').innerHTML = body;
     $(P + '-tbl').innerHTML = sqTable(sets);
@@ -3240,20 +3242,22 @@
     const nowL = sqNowLons(ut), mm = SQ.mansionOf(nowL.Moon), nx = sqMoonNext(ut, SQ.mansionStart(mm % 28 + 1));
     if (g) {
       $('#sqg-now').innerHTML = `${esc(F.long.format(nowD))} · ${hm(nowD)} · Ay şu an ${mm}. menzilde, ${esc(SQ.MN[mm - 1])}${nx ? `; ${fdt(nx)} dolayında ${mm % 28 + 1}. menzile geçer` : ''}. Sayfa dakikada bir yenilenir.`;
+      $('#sqg-cap2').textContent = 'Aynı konumlar satranç diliyle: Güneş Şah, Ay Vezir, Jüpiter ve Venüs Fil, Merkür At, Satürn ve Mars Kale; küçük sembol taşın hangi gezegen olduğunu söyler. Kare adları satranç koordinatıdır: 1. menzil a1, sağ üst köşe h8; ortadaki çerçeve 36 dekanı çevreler. Her gezegen yukarıdaki tahtadaki gibi hem menzil hem dekan karesinde durur, yani iki karede görünür.';
       $('#sqg-cap').textContent = 'Dış çerçeve: 28 Ay menzili, sol alt köşedeki 1’den saat yönünde; her karede yönetici gezegen. İç alan: 36 dekan, her sütunda iki burç. Dolu daire gezegen; kırmızı halka gezegenin kendi dekanında olduğunu gösterir. Bir kareye dokununca ayrıntısı açılır.';
       $('#sqg-how').innerHTML = SQ_HOW('Harita yeri, Bugün dünya sekmesindeki şehirdir; yalnızca gündüz ve gece ayrımını belirler, gezegen konumları herkes için aynıdır.');
     } else {
       const bn = SQ.mansionOf(N.pts.Moon.lon), same = bn === mm, ent = same ? null : sqMoonNext(ut, SQ.mansionStart(bn));
       $('#sqk-now').innerHTML = `Doğumda Ay ${bn}. menzildeydi, ${esc(SQ.MN[bn - 1])}. Şimdi ${mm}. menzilde. ${same ? 'Ay şu an senin doğum menzilinde.' : (ent ? `Ay yeniden doğum menzilinde ${fdt(ent)} dolayında olur.` : '')} Sayfa dakikada bir yenilenir.`;
+      $('#sqk-cap2').textContent = 'Beyaz taşlar doğum anındaki, siyah taşlar şimdiki gökyüzü; Güneş Şah, Ay Vezir, Jüpiter ve Venüs Fil, Merkür At, Satürn ve Mars Kale. Kare adları satranç koordinatıdır (1. menzil a1). Her gezegen hem menzil hem dekan karesinde durur, yani iki karede görünür.';
       $('#sqk-cap').textContent = 'Dolu daire doğum anındaki, içi boş daire şimdiki gezegen; kırmızı halka kendi dekanında olan gezegen. Ay’ın doğum menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli. Bir kareye dokununca ayrıntısı açılır.';
       $('#sqk-how').innerHTML = SQ_HOW('Doğum tarafı, doğum yerinde kurulan haritanın gündüz ya da gece olmasına göre belirlenir.');
     }
   }
   function sqWire() {
     if (SQ_WIRED) return; SQ_WIRED = true;
-    for (const w of ['g', 'k']) {
-      const el = $('#sq' + w + '-board'); if (!el) continue;
-      const pick = ev => { const c = ev.target.closest && ev.target.closest('[data-sq]'); if (!c) return false; SQ_ST[w].sel = c.dataset.sq; renderSatranc(w, ev.type === 'keydown' ? c.dataset.sq : null); return true; };
+    for (const w of ['g', 'k']) for (const suf of ['-board', '-board2']) {
+      const el = $('#sq' + w + suf); if (!el) continue;
+      const pick = ev => { const c = ev.target.closest && ev.target.closest('[data-sq]'); if (!c) return false; SQ_ST[w].sel = c.dataset.sq; renderSatranc(w, ev.type === 'keydown' ? c.dataset.sq : null, suf); return true; };
       el.addEventListener('click', pick);
       el.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && pick(ev)) ev.preventDefault(); });
     }

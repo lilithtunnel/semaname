@@ -10,6 +10,8 @@
   const norm = x => ((x % 360) + 360) % 360;
   const PL = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
   const PIECE = { Sun: 'Şah', Moon: 'Vezir', Mercury: 'At', Venus: 'Fil', Jupiter: 'Fil', Mars: 'Kale', Saturn: 'Kale' };
+  const CHESS = { Sun: '♚︎', Moon: '♛︎', Mercury: '♞︎', Venus: '♝︎', Jupiter: '♝︎', Mars: '♜︎', Saturn: '♜︎' };
+  const PAWN = '♟︎';
   const WEEK = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
   const FACE = ['Mars', 'Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter'];
   const MN = ['Şaratan', 'Butayn', 'Süreyya', 'Debaran', 'Hak’a', 'Hen’a', 'Zira’', 'Nesra', 'Tarf', 'Cebhe', 'Zübra', 'Sarfa', 'Avva', 'Simak', 'Gafr', 'Zübana', 'İklil', 'Kalb', 'Şevle', 'Naaim', 'Belda', 'Sa’d-ı Zabih', 'Sa’d-ı Bula', 'Sa’d-ı Su’ud', 'Sa’d-ı Ahbiye', 'Ferğ-i Mukaddem', 'Ferğ-i Muahhar', 'Batn-ı Hut'];
@@ -33,6 +35,9 @@
     const ci = COLS.findIndex(p => p.includes(sign)), pos = COLS[ci].indexOf(sign);
     return [pos * 3 + (ci % 2 === 0 ? 2 - k : k) + 1, ci + 1];
   }
+  const cellOfKey = key => key[0] === 'o' ? cellOfMansion(+key.slice(1)) : cellOfDecan(+key.slice(1));
+  /* Satranç koordinatı: sol alt a1 (1. menzil), sağ üst h8 */
+  const squareName = key => { const [r, c] = cellOfKey(key); return 'abcdefgh'[c] + (8 - r); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* o: { sets: [{ lons: {Sun: boylam, …}, hol: bool }], glyph, nm, signs, signGlyph, sel, label }
@@ -78,5 +83,40 @@
     return out + '</svg>';
   }
 
-  return { PL, PIECE, WEEK, FACE, MN, MSPAN, COLS, mansionOf, decanOf, mansionRuler, decanRuler, mansionStart, cellOfMansion, cellOfDecan, board };
+  /* İkinci tahta: aynı konumlar, tamamen satranç diliyle. Her kare bir satranç karesidir (a1–h8);
+     gezegenin taşı (Güneş Şah, Ay Vezir, Jüpiter ve Venüs Fil, Merkür At, Satürn ve Mars Kale) gezegenin
+     menzil karesinde ve dekan karesinde durur. side: 'w' beyaz, 'b' siyah taş. */
+  function boardChess(o) {
+    const CELL = 80, OFF = 8, W = CELL * 8 + OFF * 2;
+    const occ = {}, keyAt = {};
+    for (let m = 1; m <= 28; m++) { const [r, c] = cellOfMansion(m); keyAt[r + ',' + c] = 'o' + m; }
+    for (let d = 0; d < 36; d++) { const [r, c] = cellOfDecan(d); keyAt[r + ',' + c] = 'd' + d; }
+    for (const st of o.sets) for (const pl of PL) {
+      const lon = st.lons[pl]; if (!Number.isFinite(lon)) continue;
+      const it = { pl, side: st.side || 'w' };
+      for (const k of ['o' + mansionOf(lon), 'd' + decanOf(lon)]) (occ[k] = occ[k] || []).push(it);
+    }
+    const gl = k => o.glyph[k] || '';
+    let out = `<svg class="sq-board sq2" viewBox="0 0 ${W} ${W}" role="group" aria-label="${esc(o.label || 'Satranç taşlarıyla tahta')}">`;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const key = keyAt[r + ',' + c], x = OFF + c * CELL, y = OFF + r * CELL, list = occ[key] || [], n = list.length, name = 'abcdefgh'[c] + (8 - r);
+      let s = `<g class="sq-c sq2-${(r + c) % 2 ? 'd' : 'l'}${o.sel === key ? ' sq-sel' : ''}" data-sq="${key}" tabindex="0" role="button" aria-label="${esc(name + (n ? ': ' + list.map(i => PIECE[i.pl] + ' ' + o.nm[i.pl] + (i.side === 'b' ? ' (siyah)' : '')).join(', ') : ''))}">`;
+      s += `<rect class="sq2-cell" x="${x}" y="${y}" width="${CELL}" height="${CELL}"/>`;
+      s += `<rect class="sq-hl" x="${x + 1.5}" y="${y + 1.5}" width="${CELL - 3}" height="${CELL - 3}"/><rect class="sq-hs" x="${x + 5}" y="${y + 5}" width="${CELL - 10}" height="${CELL - 10}"/>`;
+      if (c === 0) s += `<text class="sq2-co" x="${x + 5}" y="${y + 14}">${8 - r}</text>`;
+      if (r === 7) s += `<text class="sq2-co" x="${x + CELL - 5}" y="${y + CELL - 6}" style="text-anchor:end">${'abcdefgh'[c]}</text>`;
+      const fs = n <= 1 ? 52 : n === 2 ? 38 : n === 3 ? 28 : n <= 6 ? 25 : 22, gap = n <= 1 ? 0 : n === 2 ? 36 : n === 3 ? 26 : n <= 6 ? 25 : 22;
+      const per = n <= 3 ? Math.max(n, 1) : n <= 6 ? 3 : 4, rows = Math.ceil(n / per);
+      list.forEach((it, i) => {
+        const row = Math.floor(i / per), idx = i % per, inRow = Math.min(per, n - row * per);
+        const cx = x + CELL / 2 + (idx - (inRow - 1) / 2) * gap, cy = y + (rows === 1 ? 44 : 34 + row * 25);
+        s += `<g class="sq2-p ${it.side === 'b' ? 'bk' : 'wh'}"><text class="sq2-pc" style="font-size:${fs}px" x="${cx.toFixed(1)}" y="${cy}">${CHESS[it.pl]}</text>${fs >= 28 ? `<text class="sq2-bd" x="${(cx + fs * 0.34).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}">${gl(it.pl)}</text>` : ''}</g>`;
+      });
+      out += s + '</g>';
+    }
+    out += `<rect class="sq2-frame" x="${OFF + CELL}" y="${OFF + CELL}" width="${CELL * 6}" height="${CELL * 6}"/>`;
+    return out + '</svg>';
+  }
+
+  return { CHESS, PAWN, squareName, boardChess, PL, PIECE, WEEK, FACE, MN, MSPAN, COLS, mansionOf, decanOf, mansionRuler, decanRuler, mansionStart, cellOfMansion, cellOfDecan, board };
 });

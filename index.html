@@ -1054,13 +1054,25 @@ body { zoom: var(--zoom, 1); }
 .sq-p.hol .sq-disc { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
 .sq-p.hol .sq-pg { fill: var(--ink); }
 .sq-p.own .sq-disc { stroke: var(--rubric); stroke-width: 3.5; }
+.sq-chess { margin-top: 26px; }
+.sq-chess .kicker { text-align: center; }
+.sq2-cell { stroke: none; }
+.sq2-l .sq2-cell { fill: var(--card); }
+.sq2-d .sq2-cell { fill: var(--hair); }
+.sq2-co { font: 600 12px var(--font-body); fill: var(--muted); pointer-events: none; }
+.sq2-frame { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: .4; pointer-events: none; }
+.sq2-pc { font-family: var(--font-glyph); text-anchor: middle; dominant-baseline: central; stroke-width: 1.5; paint-order: stroke fill; }
+.sq2-p.wh .sq2-pc { fill: #F8F8F4; stroke: #151515; }
+.sq2-p.bk .sq2-pc { fill: #1B1B19; stroke: #F8F8F4; }
+.sq2-bd { font-family: var(--font-glyph); font-size: 13px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); stroke: var(--paper); stroke-width: 3; paint-order: stroke fill; }
+.sq-rank .p { display: block; font: 13px/1.1 var(--font-glyph); color: var(--muted); }
 .sq-mode { margin: 4px 0 2px; }
 .sq-rank { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .sq-rank > div { border: 1px solid var(--hair); padding: 6px 1px 5px; font-size: 11.5px; line-height: 1.25; color: var(--ink-2); }
 .sq-rank > div.on { border-color: var(--ink); background: var(--card); color: var(--ink); }
 .sq-rank .g { display: block; font: 21px/1.2 var(--font-glyph); color: var(--ink); }
 .sq-pawns > div.on { border-color: var(--rubric); }
-.sq-pawns .g { font-size: 15px; }
+.sq-pawns .g { font-size: 20px; }
 .sq-pawns > div.on .g { color: var(--rubric); }
 .sq-pawns > div.ghost { border-style: dashed; border-color: var(--rubric); }
 .sq-key { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
@@ -1769,6 +1781,7 @@ body { zoom: var(--zoom, 1); }
     <div class="spread sq-spread">
       <div class="col">
         <figure class="plate"><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
+        <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
       </div>
       <div class="col">
         <div class="block"><span class="kicker" id="sqg-info-k">Seçili kare</span><h3 id="sqg-info-h">–</h3><div class="prose" id="sqg-info"></div></div>
@@ -1785,6 +1798,7 @@ body { zoom: var(--zoom, 1); }
     <div class="spread sq-spread">
       <div class="col">
         <figure class="plate"><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
+        <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
       </div>
       <div class="col">
         <div class="block"><span class="kicker" id="sqk-info-k">Seçili kare</span><h3 id="sqk-info-h">–</h3><div class="prose" id="sqk-info"></div></div>
