@@ -869,13 +869,13 @@
   function semReader(root, opt) {
     opt = opt || {};
     var KEY = 'semaname.okuma', doc = document, cur = 0, mode = 'slide', slides = [], first = true;
-    try { var sm = localStorage.getItem(KEY); mode = sm === 'scroll' ? 'scroll' : 'slide'; } catch (e) {}
+    mode = 'slide'; try { localStorage.removeItem(KEY); } catch (e) {}
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function off() { var tb = doc.querySelector('.tabs-bar'); return tb ? tb.offsetHeight : 0; }
     function titleOf(s) { var h = s.querySelector('h2'); return h ? h.textContent.trim() : 'Kapak'; }
     var head = doc.createElement('div'); head.className = 'rd-head';
-    head.innerHTML = '<span class="rd-ch" aria-live="polite"></span><div class="rd-mode" role="group" aria-label="Okuma biçimi"><button type="button" data-m="slide">Slayt</button><button type="button" data-m="scroll">Scroll</button></div>';
+    head.innerHTML = '<span class="rd-ch" aria-live="polite"></span>';
     var nav = doc.createElement('nav'); nav.className = 'rd-nav'; nav.setAttribute('aria-label', 'Rapor gezinme');
     nav.innerHTML = '<div class="rd-segs"></div><div class="rd-row"><button type="button" class="rd-btn prev" aria-label="Önceki slayt">‹ <span class="rd-lab">Önceki</span></button><button type="button" class="rd-btn next"><small></small><span class="t"></span><span class="s"></span></button></div>';
     root.parentNode.insertBefore(head, root);
@@ -959,7 +959,7 @@
       if (m === 'scroll' && slides[cur]) { var r = slides[cur].getBoundingClientRect(); window.scrollTo({ top: r.top + window.pageYOffset - off() - 12 }); }
       else { var r2 = head.getBoundingClientRect(); if (r2.top < off()) window.scrollTo({ top: r2.top + window.pageYOffset - off() - 8 }); }
     });
-    doc.addEventListener('semaname-okuma', function (e) { var m = e.detail === 'scroll' ? 'scroll' : 'slide'; if (m !== mode) { mode = m; render(); } });
+    
     bPrev.addEventListener('click', function () { go(cur - 1); });
     bNext.addEventListener('click', function () { if (cur >= slides.length - 1) go(0); else go(cur + 1); });
     var sx = 0, sy = 0, st = 0, track = false;
@@ -988,11 +988,11 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #ura-pers, #tab-sorgu .prose, #tab-sinastri .prose';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #cal-list, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
-    let mode = 'card';
-    try { if (localStorage.getItem(KEY) === 'scroll') mode = 'scroll'; } catch (e) {}
+    const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
+    try { localStorage.removeItem(KEY); } catch (e) {}
     let seen = new Set();
     try { seen = new Set(JSON.parse(localStorage.getItem(SEEN) || '[]')); } catch (e) {}
     let saveT = null;
@@ -1005,6 +1005,7 @@
     const NAMES = Object.entries(Y.NAME || {}).filter(([k, v]) => Y.P && Y.P[k] && Y.P[k].ask && v).sort((a, b) => b[1].length - a[1].length);
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
+      if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
       if (host.matches('.hr-grid, #zr-texts')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
@@ -1014,7 +1015,7 @@
     const clean = el => { const c = el.cloneNode(true); c.querySelectorAll('summary, button, .entry-tech, .entry-n, .meta, svg').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
     const cut = (t, n) => { t = t.replace(/[\s.,:;·–-]+$/, ''); if (t.length <= n) return t; const i = t.lastIndexOf(' ', n - 1); return t.slice(0, i > n * 0.5 ? i : n - 1).replace(/[\s.,:;·–-]+$/, '') + '…'; };
     const titleOf = u => {
-      for (const s of ['.entry-t', 'summary', 'h3', 'h4', '.sc']) { const t = u[0].querySelector(s); if (t && t.textContent.trim()) return cut(t.textContent.replace(/[▸▾]/g, '').replace(/\s+/g, ' ').trim(), 70); }
+      for (const s of ['.entry-t', 'summary', 'h2', 'h3', 'h4', '.sc']) { const t = u[0].querySelector(s); if (t && t.textContent.trim()) return cut(t.textContent.replace(/[▸▾]/g, '').replace(/\s+/g, ' ').trim(), 70); }
       const t = clean(u[0]); const m = t.match(/^.{12,}?[.!?](\s|$)/); return cut(m ? m[0] : t, 70);
     };
     const keyOf = u => u[0].dataset.dk || ('p|' + titleOf(u) + '|' + clean(u[0]).slice(0, 60));
@@ -1135,17 +1136,8 @@
       }
     }, { threshold: [0, 0.35, 0.7] });
     function watch(d) { d.units.forEach((u, i) => { u[0].dataset.dkKey = d.keys[i]; if (mode === 'card' && i !== d.cur) { io.unobserve(u[0]); const tm = timers.get(u[0]); if (tm) { clearTimeout(tm); timers.delete(u[0]); } } else io.observe(u[0]); }); }
-    function setMode(m) {
-      if (m === mode) return;
-      const anchor = [...decks.values()].find(d => d.host.getClientRects().length && d.host.getBoundingClientRect().bottom > off());
-      mode = m; try { localStorage.setItem(KEY, m); } catch (e) {}
-      decks.forEach(d => { render(d); watch(d); }); syncBtn();
-      if (anchor) { const t = m === 'scroll' ? (anchor.units[anchor.cur] || [])[0] : anchor.bar; if (t && t.getClientRects().length) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - off() - 12 }); }
-      try { document.dispatchEvent(new CustomEvent(EVT, { detail: m })); } catch (e) {}
-    }
     const btn = document.getElementById('read-btn');
     function syncBtn() { if (btn) { btn.setAttribute('aria-pressed', String(mode === 'card')); btn.title = mode === 'card' ? 'Kart okuma açık; düz liste için dokun' : 'Düz liste (scroll); kart okuma için dokun'; } }
-    if (btn) btn.addEventListener('click', () => setMode(mode === 'card' ? 'scroll' : 'card'));
     syncBtn();
     function build(d) {
       const prevKey = d.keys && d.keys[d.cur];
@@ -1202,7 +1194,6 @@
     let q = false;
     const sched = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; try { scan(); } catch (e) { console.error(e); } }); };
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
-    document.addEventListener(EVT, ev => { const m = ev.detail === 'scroll' ? 'scroll' : 'card'; if (m !== mode) { mode = m; decks.forEach(d => { render(d); watch(d); }); syncBtn(); } });
     document.addEventListener('keydown', e => {
       if (mode !== 'card' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
       const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
