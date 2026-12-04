@@ -3354,8 +3354,11 @@
   /* Dört katman: 2×2 yorum destesi (sol üst Heliosentrik, sağ üst Sidereal, sol alt Tropikal, sağ alt Drakonik).
      Tropikal, Doğum haritan sekmesindeki kartların aynısıdır; diğerleri aynı biçimde, kendi katmanlarının anlamıyla yazılır. */
   function zqCard(layer, k, h3, meta, text) {
-    return `<div class="block pl-card" data-dk="zq|${layer}|${k}"><h3>${h3}</h3><p class="meta">${meta}</p><div class="prose"><p>${text}</p></div></div>`;
+    return `<div class="block pl-card" data-dk="zq|${layer}|${k}"><h3>${h3}</h3><p class="meta">${meta}</p><div class="prose">${String(text).split('\n').map(t => `<p>${t}</p>`).join('')}</div></div>`;
   }
+  const PP = k => (Y.P[k] && Y.P[k].target) || 'bu ilkenin alanı';
+  const ZEL = ['ateş', 'toprak', 'hava', 'su'], ZMD = ['öncü', 'sabit', 'değişken'];
+  const zTone = sg => `${C.SIGNS[sg]} ${ZEL[sg % 4]} elementinde, ${ZMD[sg % 3]} niteliktedir`;
   function zodQuad(Z) {
     const SG_ = i => Y.SIGN[i], PL10 = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
     const KAT = Object.fromEntries(MT.KATMAN.map(x => [x.k, x]));
@@ -3370,7 +3373,7 @@
       const same = gs === sg ? `Dünya’dan görünen tropikal konumu da aynı burçta (${C.SIGNS[gs]}): bilinç katmanı ile gündelik kişilik bu konuda aynı çizgide.` : `Dünya’dan görünen tropikal konumu ${C.SIGNS[gs]} burcunda: gündelik kişilikte ${SG_(gs).light} görünen bu ilke, bilinç düzeyinde ${SG_(sg).light} bir çizgiye çağrılıyor.`;
       const asp = hasAsp ? ` Dünya ile ${AN_TR[hasAsp.asp.key] || aspN(hasAsp.asp.key)} (${n1(hasAsp.dev)}°) kurması, bu ilkenin bilinçli benlikle doğrudan konuştuğunu gösterir.` : '';
       hCards.push(zqCard('helio', k, `${G(k)}${nm}`, `${C.SIGNS[sg]} ${dms(Z.hel[k]).t} · Güneş’ten bakış`,
-        `${core} Güneş’ten bakıldığında ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${same}${asp} Gelenek bu konumu ilkenin filtresiz hâli ve yüksek benliğin yönü olarak okur; bir gözlem hipotezidir.`));
+        `${core} Güneş’ten bakıldığında ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${same}${asp}\n${k === 'Earth' ? '' : `Bu ilke ${zTone(sg)}; yani ${PP(k)} filtresiz hâlinde ${SG_(sg).zr} alanına yönelir. `}Gelenek heliosentrik konumu ilkenin süzülmemiş, gözlemciden bağımsız hâli ve yüksek benliğin yönü olarak okur; bu, deneyle doğrulanmamış bir gözlem hipotezidir. Doğrulamak için günlük yaşamda bu konu başlığı altında hangi eğilimin tekrar ettiğine bakmak yeterlidir.`));
     }
     // Sidereal
     const noT = Z.noT, sAsc = noT ? 0 : C.norm(N.houses.asc - Z.ay), hOf = lon => Math.floor(C.norm(lon - sAsc) / 30) + 1;
@@ -3382,7 +3385,7 @@
       const nks = nk ? ` Hint astrolojisinde Ay’ın menzili en çok bakılan ayrıntıdır: Ay ${MT.NAKSHATRA[nk.i]} nakshatrasının ${nk.pada}. padasında.` : '';
       const hs_ = h ? ` Eşit evlerle ${h}. evde (${Y.HOUSE[h].short}): ruhun bu ilkeyi ${Y.HOUSE[h].topic} alanında tamamlamak istediği okunur.` : '';
       sCards.push(zqCard('sidereal', k, `${G(k)}${NM(k)}`, `${C.SIGNS[sg]} ${dms(Z.sid[k]).t}${N.pts[k].retro ? ', geri' : ''} · tropikalde ${C.SIGNS[ts]}${nk ? ' · ' + MT.NAKSHATRA[nk.i] : ''}${h ? ' · ' + h + '. ev' : ''}`,
-        `${Y.P[k].core} Sidereal zodyakta ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${shift}${nks}${hs_} Hint (Jyotish) geleneği bu katmanı karmanın tamamlanması olarak okur; bir gözlem hipotezidir.`));
+        `${Y.P[k].core} Sidereal zodyakta ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${shift}\n${PP(k)} için bu konum ${zTone(sg)}; ${SG_(sg).zr} alanına işaret eder.${nks}${hs_} Hint (Jyotish) geleneği bu katmanı karmanın tamamlanması ve ruhun olgunlaşma yönü olarak okur; bir gözlem hipotezidir.`));
     }
     // Tropikal: Doğum haritan kartlarının aynısı
     const tKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => N.pts[k]);
@@ -3393,7 +3396,7 @@
     const dCards = [intro('draconic', (paras[0] || '').replace(/^<b>[^<]*<\/b> ?/, ''))];
     for (const k of PL10) {
       const q = D.pts[k], txt = byName[(Y.NAME && Y.NAME[k]) || NM(k)]; if (!q || !txt) continue;
-      dCards.push(zqCard('draconic', k, `${G(k)}${NM(k)}`, `${C.SIGNS[q.sign]} ${dms(q.lon).t} · doğumda ${C.SIGNS[C.signOf(q.nat)]}${Z.noT ? '' : ' · doğum haritanın ' + q.onNatal + '. evine düşer'}`, txt.join(' ')));
+      dCards.push(zqCard('draconic', k, `${G(k)}${NM(k)}`, `${C.SIGNS[q.sign]} ${dms(q.lon).t} · doğumda ${C.SIGNS[C.signOf(q.nat)]}${Z.noT ? '' : ' · doğum haritanın ' + q.onNatal + '. evine düşer'}`, txt.join(' ') + `\nDrakonik zodyak Kuzey Düğüm’den başlar: bu konum, ${PP(k)} için doğum haritasındaki kişilik katmanının altındaki ruhsal zemini ve ${zTone(q.sign)} bir sözleşmeyi anlatır. Doğumdaki konumla (${C.SIGNS[C.signOf(q.nat)]}) karşılaştırınca aradaki fark, dışarıda görünen ile içeride aranan arasındaki mesafedir; gözlem hipotezi olarak okunur.`));
     }
     const cell = (id, cls, kick, title, cards) => `<div class="zq-cell"><span class="kicker">${kick}</span><h3>${title}</h3><div id="${id}" class="zq-deck">${cards.join('')}</div></div>`;
     return `<div class="zq">`

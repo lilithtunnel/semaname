@@ -1040,12 +1040,12 @@ body { zoom: var(--zoom, 1); }
 }
 
 .cv-svg{width:100%;height:auto;color:var(--ink);display:block}
-.zq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 28px; margin: 6px 0 34px; align-items: start; }
+.zq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin: 6px 0 34px; align-items: start; }
+.zq-deck .prose p { max-width: none; font-size: 18px; }
 .zq-cell { min-width: 0; border-top: 1px solid var(--ink); padding-top: 10px; }
 .zq-cell > h3 { margin: 2px 0 6px; font-size: 22px; }
 .zq .dk-nav { position: static; margin-top: 10px; }
 .zq .dk-nav .rd-btn .s { display: none; }
-@media (max-width: 760px) { .zq { grid-template-columns: 1fr; } }
 .cv-story{font-size:18px;max-width:none;margin:0}
 .cv-why-btn{margin-top:12px}
 .cv-why{margin-top:8px}
