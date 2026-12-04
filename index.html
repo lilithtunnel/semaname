@@ -814,7 +814,7 @@ body { zoom: var(--zoom, 1); }
 .form input:not([type=checkbox]), .form select { box-sizing: border-box; min-width: 0; max-width: 100%; width: 100%; }
 @media (max-width: 620px) { .form.two { grid-template-columns: 1fr; } }
 /* harita yeri: haritanın hemen üstünde, küçük */
-.dw-place { display: flex; align-items: center; gap: 10px; font-size: 13px; text-transform: none; letter-spacing: 0; margin: 0 0 10px; }
+.dw-place { display: flex; align-items: center; gap: 10px; font-size: 13px; text-transform: none; letter-spacing: 0; margin: 4px 0 14px; }
 .dw-place select { min-height: 40px; width: auto; }
 /* bilgi kutusu düz yazı */
 .gate.mini, .gate.mini p { color: var(--ink-2); text-decoration: none; }
@@ -829,6 +829,15 @@ body { zoom: var(--zoom, 1); }
   .btn { min-height: 44px; }
 }
 .vrow[hidden] { display: none; }
+/* kart geçişi: kısa, hafif koyulaşma */
+@keyframes dk-dim { 0% { opacity: var(--dk-dim, .2); } 100% { opacity: 0; } }
+[data-theme="dark"] { --dk-dim: .5; }
+[data-dk-mode="card"] > .dk-on, .rp[data-mode="slide"] > .rp-slide.is-on { position: relative; }
+[data-dk-mode="card"] > .dk-on::after, .rp[data-mode="slide"] > .rp-slide.is-on::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2; animation: dk-dim .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { [data-dk-mode="card"] > .dk-on::after, .rp[data-mode="slide"] > .rp-slide.is-on::after { animation: none; } }
+@media print { [data-dk-mode="card"] > .dk-on::after, .rp > .rp-slide::after { display: none !important; } .rp > .rp-slide { min-height: 0 !important; } }
+/* sabit çerçeve: rapor slaytları en uzun slayta göre */
+.rp[data-mode="slide"] > .rp-slide.is-on { min-height: var(--rp-h, auto); }
 /* mobil */
 @media (max-width: 760px) {
   .groups { display: none; }
@@ -921,8 +930,8 @@ body { zoom: var(--zoom, 1); }
         <div class="block"><span class="kicker">Ay</span><h3 id="dw-moon-h">Ay</h3><div id="dw-moon"></div></div>
       </div>
       <div class="col">
-        <label class="dw-place" for="dw-city">Harita yeri<select id="dw-city"></select></label>
         <figure class="plate"><div id="dw-wheel"></div><figcaption id="dw-cap"></figcaption></figure>
+        <label class="dw-place" for="dw-city">Harita yeri<select id="dw-city"></select></label>
         <div class="block"><span class="kicker">Cetvel</span><h3>Konumlar</h3><div class="tbl-wrap" id="dw-pos"></div></div>
         <div class="dw-cta" id="dw-cta"></div>
       </div>
@@ -1307,6 +1316,7 @@ body { zoom: var(--zoom, 1); }
           </details>
           <div class="form-actions">
             <button class="btn solid" type="submit" id="f-go">Hesapla</button>
+            <button class="btn" type="button" data-random>Rastgele</button>
             <button class="btn" type="button" id="f-reset">Bilgilerimi sil</button>
             <span class="err-line" id="f-err" role="alert"></span>
           </div>

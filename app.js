@@ -316,11 +316,11 @@
   // ------------------------------------------------------------ künye ve cetvel
   function renderHeader() {
     { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerim' : 'Hesapla'; }
-    if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a>'; return; }
+    if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>'; return; }
     const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
     $('#mast-date').textContent = F.long.format(new Date());
-    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''} · <a href="#hesapla" class="calc-link">değiştir</a><span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm</span>${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
+    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''} · <a href="#hesapla" class="calc-link">değiştir</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a><span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm</span>${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
   }
   const zrShort = ch => ch.slice(0, 2).map(p => `L${p.level} ${SG(p.sign)} ${C.SIGNS[p.sign]} <span class="muted">(${SH(p.lord)})</span>${peak(p.peak)}${lbB(p.lb)}`).join('<br>');
   function renderLords() {
@@ -856,6 +856,23 @@
       root.classList.toggle('back', i < cur); cur = i; render();
       if (!quiet) { var r = head.getBoundingClientRect(), o = off() + 8; if (r.top < o || r.top > window.innerHeight * 0.5) window.scrollTo({ top: r.top + window.pageYOffset - o, behavior: reduce ? 'auto' : 'smooth' }); }
     }
+    var fitKey = '', fitH = 0, fitT = 0;
+    function fit() {
+      if (mode !== 'slide' || !slides.length) { root.style.removeProperty('--rp-h'); return; }
+      var w = Math.round(root.getBoundingClientRect().width); if (!w) return;
+      var key = w + '|' + slides.length;
+      if (key === fitKey && fitH) { root.style.setProperty('--rp-h', fitH + 'px'); return; }
+      var c = root.cloneNode(true);
+      c.setAttribute('data-mode', 'scroll'); c.removeAttribute('data-fit');
+      c.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;width:' + w + 'px';
+      root.parentNode.appendChild(c);
+      var max = 0;
+      try { Array.prototype.forEach.call(c.children, function (e) { if (e.classList.contains('rp-slide')) { e.classList.remove('is-on'); e.style.minHeight = '0px'; max = Math.max(max, e.getBoundingClientRect().height); } }); }
+      finally { c.parentNode.removeChild(c); }
+      fitKey = key; fitH = Math.ceil(max); root.style.setProperty('--rp-h', fitH + 'px');
+    }
+    function fitSoon() { if (fitT) return; fitT = requestAnimationFrame(function () { fitT = 0; try { fit(); } catch (e) {} }); }
+    if (window.ResizeObserver) { try { new ResizeObserver(fitSoon).observe(root); } catch (e) {} }
     function render() {
       root.setAttribute('data-mode', mode);
       var n = slides.length;
@@ -873,6 +890,7 @@
         sub.hidden = !sub.textContent;
       } else chEl.textContent = n ? n + ' bölüm' : '';
       if (opt.standalone && n) { try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) {} }
+      fitSoon();
     }
     function build() {
       segs.innerHTML = '';
@@ -892,7 +910,7 @@
       slides = Array.prototype.slice.call(root.children).filter(function (e) { return e.classList.contains('rp-slide'); });
       slides.forEach(function (s) { s.classList.remove('is-on'); Array.prototype.forEach.call(s.querySelectorAll('.rp-card'), function (c, i) { c.style.setProperty('--i', i); }); });
       if (first && opt.standalone) { var m = /^#s(\d+)$/.exec(location.hash || ''); if (m) cur = +m[1] - 1; }
-      first = false;
+      first = false; fitKey = '';
       cur = Math.max(0, Math.min(cur, slides.length - 1));
       build(); render();
       head.hidden = nav.hidden = !slides.length;
@@ -987,7 +1005,34 @@
     };
     const metaOf = u => [relOf(u), u[0].dataset.tone || ''].filter(Boolean).join(' · ');
     const prOf = u => { const m = u[0].className.match(/\bpr-(\d)\b/); return m ? +m[1] : 0; };
-    function clear(d) { for (const u of d.units) for (const el of u) el.classList.remove('dk-u', 'dk-on', 'dk-first', 'dk-rest'); d.host.removeAttribute('data-dk-mode'); d.host.classList.remove('back'); }
+    function clear(d) { for (const u of d.units) for (const el of u) el.classList.remove('dk-u', 'dk-on', 'dk-first', 'dk-rest'); d.host.removeAttribute('data-dk-mode'); d.host.classList.remove('back'); d.host.style.minHeight = ''; }
+    // Sabit çerçeve: kart destesinin yüksekliği en uzun karta göre ayarlanır, kartlar arası geçişte sayfa oynamaz.
+    // Ölçüm, canlı kartlara dokunmayan gizli bir kopyada yapılır (animasyon yeniden başlamaz).
+    function fit(d) {
+      const host = d.host;
+      if (mode !== 'card' || d.n < MIN || !host.getClientRects().length) { if (mode !== 'card') host.style.minHeight = ''; return; }
+      const w = Math.round(host.getBoundingClientRect().width);
+      if (!w) return;
+      const key = w + '|' + d.n;
+      if (d.fitKey === key && d.fitH) { host.style.minHeight = d.fitH + 'px'; return; }
+      const c = host.cloneNode(true);
+      c.style.cssText = `position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;min-height:0;width:${w}px`;
+      c.setAttribute('data-dk-mode', 'card'); c.classList.remove('back');
+      host.parentNode.appendChild(c);
+      let max = 0;
+      try {
+        const cu = unitsOf(c);
+        cu.forEach((u, i) => {
+          cu.forEach((v, j) => v.forEach((el, k) => { el.classList.add('dk-u'); el.classList.toggle('dk-on', j === i); el.classList.toggle('dk-first', k === 0); el.classList.toggle('dk-rest', k > 0); if (el.tagName === 'DETAILS') el.open = j === i; }));
+          max = Math.max(max, c.getBoundingClientRect().height);
+        });
+      } finally { c.remove(); }
+      d.fitKey = key; d.fitH = Math.ceil(max); host.style.minHeight = d.fitH + 'px';
+    }
+    let fitQ = new Set(), fitT = 0;
+    const fitSoon = d => { fitQ.add(d); if (fitT) return; fitT = requestAnimationFrame(() => { fitT = 0; const q = [...fitQ]; fitQ = new Set(); for (const x of q) { try { fit(x); } catch (e) { console.error(e); } } }); };
+    const fitRO = window.ResizeObserver ? new ResizeObserver(es => { for (const e of es) { const d = decks.get(e.target); if (d) fitSoon(d); } }) : null;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const d of decks.values()) { d.fitKey = null; fitSoon(d); } });
     // Sekmelerde ve grup düğmelerinde okunmamış kart sayısı
     let badgeT = 0;
     function badges() {
@@ -1038,6 +1083,7 @@
         d.next.setAttribute('aria-label', fu >= 0 ? 'Okunmamış karta git' : 'Başa dön');
       }
       s.hidden = !s.textContent;
+      fitSoon(d);
     }
     function go(d, i) {
       const n = d.units.length; i = Math.max(0, Math.min(n - 1, i)); if (i === d.cur) return;
@@ -1075,6 +1121,7 @@
       if (keep >= 0) d.cur = keep;
       else { const fu = d.keys.findIndex(k => !seen.has(k)); d.cur = fu >= 0 ? fu : 0; }
       d.segs.innerHTML = ''; d.segs.classList.toggle('dense', d.n > 28); d.segs.classList.toggle('many', d.n > 10);
+      d.fitKey = null;
       d.units.forEach((u, i) => {
         const b = mk('button', 'rd-seg'); b.type = 'button'; b.title = titleOf(u); b.setAttribute('aria-label', (i + 1) + '. ' + titleOf(u));
         const p = prOf(u); if (p) b.style.setProperty('--h', [0, 5, 9, 14][p] + 'px');
@@ -1105,10 +1152,10 @@
         const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
         if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 800) go(d, d.cur + (dx < 0 ? 1 : -1));
       }, { passive: true });
-      decks.set(host, d); build(d);
+      decks.set(host, d); build(d); if (fitRO) fitRO.observe(host);
     }
     function scan() {
-      for (const [host, d] of decks) if (!host.isConnected) { d.bar.remove(); d.nav.remove(); decks.delete(host); }
+      for (const [host, d] of decks) if (!host.isConnected) { d.bar.remove(); d.nav.remove(); decks.delete(host); if (fitRO) fitRO.unobserve(host); }
       for (const host of document.querySelectorAll(HOSTS)) {
         let d = decks.get(host);
         const bad = host.closest(SKIP) || (host.parentElement && host.parentElement.closest('[data-dk-mode], .dk-host'));
@@ -1236,7 +1283,7 @@
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
     $('#dw-cta').innerHTML = HAS ? `<div class="gate mini"><span class="kicker">Kişisel</span><p>Bu gökyüzünün sana nasıl dokunduğu <a href="#bugun">Bugün sen</a> sekmesinde.</p></div>`
-      : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><a class="btn solid" href="#hesapla">Hesapla</a></div>`;
+      : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><button class="btn" type="button" data-random>Rastgele</button></div></div>`;
   }
   // yıl taraması: burç geçişleri, istasyonlar, dış gezegen açıları
   let DY = null;
@@ -1364,7 +1411,7 @@
       p.classList.add('gated');
       if (!p.querySelector(':scope > .gate')) {
         const g = document.createElement('div'); g.className = 'gate';
-        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; yirmi saniye sürer. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="gate-demo" aria-hidden="true"><span class="sc">Örnek, senin haritan değil</span><div class="gd-card"><b>Moralin dalgalanıyor</b><small>Ay · Venüs ile kare · bugün</small><p>Akşama doğru küçük bir şeye gereğinden fazla takılabilirsin. Kararları yarına bırakmak iyi gelir.</p></div><div class="gd-card"><b>Hevesin hızlanıyor</b><small>Mars · Güneş ile üçgen · bu hafta</small><p>Ertelediğin bir işe başlamak için uygun bir pencere.</p></div></div><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
+        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; yirmi saniye sürer. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="gate-demo" aria-hidden="true"><span class="sc">Örnek, senin haritan değil</span><div class="gd-card"><b>Moralin dalgalanıyor</b><small>Ay · Venüs ile kare · bugün</small><p>Akşama doğru küçük bir şeye gereğinden fazla takılabilirsin. Kararları yarına bırakmak iyi gelir.</p></div><div class="gd-card"><b>Hevesin hızlanıyor</b><small>Mars · Güneş ile üçgen · bu hafta</small><p>Ertelediğin bir işe başlamak için uygun bir pencere.</p></div></div><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><button class="btn" type="button" data-random>Rastgele</button><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
         p.insertBefore(g, p.firstChild);
       }
     }
@@ -1549,6 +1596,17 @@
     const nt = $('#f-notime'); if (nt) { nt.checked = HAS && S.noTime === '1'; $('#f-time').disabled = nt.checked; }
     $('#f-err').textContent = ''; for (const el of $$('#sform [aria-invalid]')) el.removeAttribute('aria-invalid');
     const pi = $('#f-pinfo'); if (pi) { pi.className = 'place-info'; pi.textContent = ''; if (HAS) placeInfo(); }
+  }
+  // Rastgele harita: rastgele tarih (1950–2005), saat ve listeden bir yer; formu doldurup hesaplar.
+  function randomChart() {
+    if (!P || !P.all || !P.all.length) return;
+    if (HAS && !/^Rastgele/.test(S.name || '') && !confirm('Kayıtlı doğum bilgin silinip rastgele bir harita kurulacak. Devam edilsin mi?')) return;
+    const rnd = n => Math.floor(Math.random() * n), pad = x => String(x).padStart(2, '0');
+    const c = P.all[rnd(P.all.length)], y = 1950 + rnd(56), m = 1 + rnd(12), d = 1 + rnd(new Date(y, m, 0).getDate());
+    $('#f-name').value = 'Rastgele harita'; $('#f-date').value = `${y}-${pad(m)}-${pad(d)}`;
+    const nt = $('#f-notime'); nt.checked = false; $('#f-time').disabled = false; $('#f-time').value = `${pad(rnd(24))}:${pad(rnd(60))}`;
+    $('#f-place').value = c.name; $('#f-lat').value = fmtCoord(c.lat, true); $('#f-lon').value = fmtCoord(c.lon, false); pickTz(c); placeInfo();
+    const f = $('#sform'); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
   }
   function readForm() {
     const o = {};
@@ -2218,6 +2276,7 @@
     for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
     for (const h of $$('.home-link, .mini-brand')) h.addEventListener('click', ev => { ev.preventDefault(); if (location.hash.slice(1) !== 'bugun') location.hash = 'bugun'; else showTab('bugun'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#tab-select').addEventListener('change', ev => { location.hash = ev.target.value; });
+    document.addEventListener('click', ev => { const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
     $('#expert-btn').addEventListener('click', () => { EXPERT = !EXPERT; store.set('semaname-uzman', EXPERT); showTab(location.hash.slice(1)); });
     document.addEventListener('click', ev => { const tm = ev.target.closest('.term'); for (const o of $$('.term.open')) if (o !== tm) o.classList.remove('open'); if (tm) tm.classList.toggle('open'); });
     new MutationObserver(() => { clearTimeout(POLISH_T); POLISH_T = setTimeout(polish, 120); }).observe(document.body, { childList: true, subtree: true });
