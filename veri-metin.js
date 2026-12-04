@@ -136,7 +136,7 @@ window.SEM_METIN = (function () {
 
   /* Dört zodyak katmanı */
   const KATMAN = [
-    { k: 'helio', ad: 'Heliosentrik', katman: 'Güneş', duzey: 'Bilinç ve yüksek benlik', not: 'Gezegenlerin Güneş’ten görünen konumu; Dünya’dan görünen değil, sistemin merkezinden bakış. Ev ve açı yoktur; 0° Koç’tan başlayan bir dairedir.' },
+    { k: 'helio', ad: 'Heliosentrik', katman: 'Güneş', duzey: 'Bilinç ve yüksek benlik', not: 'Gezegenlerin Güneş’ten görünen konumu; Dünya’dan görünen değil, sistemin merkezinden bakış. Zodyak Fagan–Allen sidereal zodyağıdır; ev yoktur, daire 0° Koç’tan başlar.' },
     { k: 'sidereal', ad: 'Sidereal', katman: 'Uzay', duzey: 'Karmanın tamamlanması; ruh düzeyi', not: 'Burçlar sabit yıldızlara göre ölçülür, yani tropikal konumdan ayanamşa (şu an yaklaşık 24°) çıkarılır. Tropikalden çoğunlukla bir önceki burca kayar.' },
     { k: 'tropik', ad: 'Tropikal', katman: 'Zaman', duzey: 'Mevcut enkarnasyon; kişilik düzeyi', not: 'Batı astrolojisinin olağan zodyağı: 0° Koç, ilkbahar noktasında başlar. Eşit evler ya da bütün burç evleri nesnel koşulları, Plasidus ve Koch öznel bakışı anlatır.' },
     { k: 'draconic', ad: 'Drakonik', katman: 'Ay', duzey: 'Ruh sözleşmeleri; aile ve kalıtım düzeyi', not: 'Zodyak Kuzey Düğüm’den başlatılır; ruhun eğilimi olarak okunur ve tropikal katmanla karşılaştırılır.' }
