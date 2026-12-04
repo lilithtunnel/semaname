@@ -516,8 +516,20 @@
   const natalCardHtml = (n, k) => {
     const p = n.pts[k], d = n.dig[k];
     const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
-    return `<div class="block pl-card" data-pl="${k}"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
+    const head = `<h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p>`;
+    const pr = Y.natalPlanetParts ? Y.natalPlanetParts(n, k) : null;
+    if (!pr) return `<div class="block pl-card" data-pl="${k}">${head}<div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
+    const paras = [pr.lead, ...pr.body, pr.pair, pr.cond].filter(Boolean).map(t => `<p>${t}</p>`).join('');
+    const ask = pr.ask ? `<p><b>Gözlem sorusu.</b> ${pr.ask}</p>` : '';
+    const why = pr.why.length ? `<p><button type="button" class="stz-btn" aria-expanded="false">Gerekçeyi göster</button><span class="stz-why" hidden>${pr.why.join(' ')}</span></p>` : '';
+    return `<div class="block pl-card" data-pl="${k}" data-ask="${esc(pr.ask || '')}">${head}<div class="prose">${paras}${ask}${why}</div></div>`;
   };
+  // Doğum haritası kartlarındaki “Gerekçeyi göster” düğmesi (Sentez’in kendi dinleyicisi var; yalnız .pl-card içi)
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.pl-card .stz-btn'); if (!b) return;
+    const w = b.nextElementSibling; if (!w) return;
+    const open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster';
+  });
   function renderNatal() {
     const n = N;
     { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); }
@@ -1357,6 +1369,7 @@
     const askOf = u => {
       if (u[0].closest('#dw-read, #dy-read')) return '';
       const d = u[0].dataset;
+      if (d.ask) return d.ask;
       for (const k of [d.tg, d.bd]) if (k && Y.P && Y.P[k] && Y.P[k].ask) return Y.P[k].ask;
       if (d.hs && Y.HOUSE && Y.HOUSE[d.hs] && Y.HOUSE[d.hs].ask) return Y.HOUSE[d.hs].ask;
       if (d.dk) return '';

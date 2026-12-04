@@ -230,60 +230,60 @@
       'Şefkat, sezgi ve ruhsal anlam bolluğu büyüme alanındır. Sınırsızlık ve kaçış eğilimi dengelenmeli; yardım ederken kendini tüketme riski vardır.'
     ],
     Saturn: [
-      'Eylem ve inisiyatif konusunda temkin, korku ya da erteleme görülebilir; kendi başına başlatma gücü zamanla kazanılan bir olgunluktur.',
-      'Güvenlik, para ve değerler konusunda ciddi bir duruş vardır; sahip olduğunu koruma kaygısı taşırsın. Emekle kurulan kalıcı güvence ödülündür.',
-      'Düşünce ve ifade konusunda disiplin ve zaman zaman çekingenlik görülür; sözün ağırlığını bilirsin. Yavaş ama derin öğrenirsin.',
-      'Duygusal güvenlik ve aile konusunda sorumluluk yükü taşırsın; kendini bakıma muhtaç hissetmeyi zor kabul edersin. Zamanla duygusal olgunluk ve güvenilir bir yuva kurma kapasitesi gelişir.',
-      'Görünür olma ve onay konusunda iç baskı hissedilebilir; kendini sergilemek ciddi bir mesele gibi gelir. Yaratıcılığın zamanla ve disiplinle serbest kalır.',
-      'İşe, düzene ve sağlığa disiplinli bir yaklaşım vardır; mükemmeliyetçilik ve eleştirel bir iç ses eşlik edebilir. Ustalık zamanla gelir.',
-      'İlişkilerde adalet, sözleşme ve bağlılık konusunda ciddiyet vardır; bağlar geç ama kalıcı kurulur. Yük bir ilişkiyle paylaşıldığında hafifler.',
-      'Güç, güven ve yakınlık konularında derin bir temkin taşırsın; kayıp korkusu ve kontrol ihtiyacı sınanır. Duygusal olgunlukla derin, güvenilir bağlar kurulabilir.',
-      'İnanç ve anlam konusunda ciddi, sorgulayan bir tutum vardır; öğrenme disiplinle gelir. Şüphe ile inanç arasındaki yolculuk ustalığa dönüşebilir.',
-      'Sorumluluk, yapı ve uzun vadeli hedef duygusu güçlüdür; olgunluğu erken yaşta öğrenmiş olabilirsin. İş yükü ve kendine sertlik dengelenmelidir.',
-      'Topluluk, ilke ve sistemler üzerinde ciddi bir sorumluluk hissedersin; mesafeli ama güvenilirsin. Yeniliği disiplinle birleştirmek bu yerleşimin armağanıdır.',
-      'Belirsizlik, inanç ve kaygıyla ilişkide sınır ve yapı kurma çabası vardır; görünmeyen korkularla yüzleşme gündemdedir. Ruhsal bir disiplinle huzur bulunabilir.'
+      'Kendi başına harekete geçmek konusunda temkinli ya da ertelemeci olabilirsin; öfke ve inisiyatif hak edilmesi gereken şeyler gibi hissedilir. Zamanla kazanılan öz disiplin, başlatma gücünü kalıcı kılabilir.',
+      'Güvenlik, para ve sahip olduklarını koruma konusunda ciddi bir kaygı taşıyor olabilirsin; “yeterince sağlam değil” duygusu seni biriktirmeye iter. Emekle kurulan kalıcı bir güvence bu yerleşimin ödülü olabilir.',
+      'Düşünceni ve sözünü ölçerek kullanıyor, söylemeden önce tartıyor olabilirsin; yanlış anlaşılma ya da yetersiz bulunma korkusu seni susturabilir. Yavaş ama derin öğrenir, sözün zamanla ağırlık kazanır.',
+      'Duygusal güvenlik ve aile konusunda erken bir sorumluluk taşımış, yardıma muhtaç görünmeyi zor bulmuş olabilirsin. Zamanla kendi yuvanı ve güvenilir bir duygusal zemin kurma kapasiten gelişir.',
+      'Görünür olmak ve beğenilmek ciddi bir mesele gibi gelebilir; kendini gösterirken içindeki eleştirmenle yarışırsın. Yaratıcılığın disiplinle ve zamanla serbest kalır, onay beklemediğinde daha parlak olabilir.',
+      'İşe, düzene ve sağlığa titiz, bazen aşırı eleştirel bir iç sesle yaklaşıyor olabilirsin; yeterince iyi yapmama korkusu çalışma temponu yönetebilir. Ustalık zamanla gelir ve kalıcıdır.',
+      'İlişkide adalet, sözleşme ve bağlılık konusunda ciddi olabilirsin; bağları geç kurar ama kurduklarını uzun süre taşırsın. Yük bir ilişkiyle paylaşıldığında hafifler.',
+      'Güven, yakınlık ve kontrol konusunda derin bir temkin taşıyor olabilirsin; kayıp korkusu kapanmana yol açabilir. Olgunlukla kurulan bağlar derin ve güvenilir olabilir.',
+      'İnanç ve anlam konusunda ciddi, sorgulayan bir tutum taşıyor olabilirsin; öğrenmeyi disiplinle, bazen kuşkuyla yürütürsün. Şüphe ile inanç arasındaki yolculuk sağlam bir bilgeliğe dönüşebilir.',
+      'Sorumluluk, yapı ve uzun vadeli hedeflerde kendi alanındasın; olgunluğu erken yaşta öğrenmiş olabilirsin. Asıl sınav iş yükü ile kendine gösterdiğin sertlik arasında denge kurmak olabilir.',
+      'Topluluk, ilke ve sistemler konusunda ciddi bir sorumluluk hissediyor olabilirsin; mesafeli ama güvenilirsin. Yeniliği disiplinle birleştirmek bu yerleşimin armağanı olabilir.',
+      'Belirsizlik, inanç ve kaygıyla ilişkide sınır koymaya çalışıyor olabilirsin; görünmeyen korkularla yüzleşmek gündeme gelebilir. Ruhsal bir disiplin ya da düzenli bir iç pratik huzur getirebilir.'
     ],
     Uranus: [
-      'Bu kuşakta özgürlük arayışı doğrudan eyleme ve cesur başlangıçlara döner; bireysellik “ilk olma” cesaretiyle ilişkilidir.',
-      'Bu kuşakta değişim değerler, para ve doğayla ilişkide kendini gösterir; güvenlik tanımlarının sarsılması gündemdedir.',
-      'Bu kuşakta zihin, iletişim ve teknoloji alanında ani sıçramalar yaşanır; bilgiyi dolaşıma sokma biçimi yenilenir.',
-      'Bu kuşakta ev, aile ve aidiyet kavramı sorgulanır; kökler ile özgürlük arasındaki gerilim belirginleşir.',
-      'Bu kuşakta yaratıcılık, ifade ve liderlik kalıpları kırılır; kendini göstermenin yeni yolları aranır.',
-      'Bu kuşakta çalışma, sağlık ve gündelik düzen yeniden kurulur; verimlilik ve hizmet anlayışı dönüşür.',
-      'Bu kuşakta ilişki ve ortaklık biçimleri sarsılır; bağlılık ile bağımsızlık arasında yeni dengeler aranır.',
-      'Bu kuşakta güç, ortak kaynaklar ve yakınlık konularında ani yüzleşmeler yaşanır; saklı olan beklenmedik biçimde açığa çıkar.',
-      'Bu kuşakta inançlar, eğitim ve dünya görüşü sarsılır; ufku genişleten ani gelişmeler ve yeni anlam arayışları öne çıkar.',
-      'Bu kuşakta kurumlar, otorite ve toplumsal yapılar çatırdar; kökten yapısal yenilik zorunlu hâle gelir.',
-      'Bu kuşakta özgürlük, topluluk ve teknoloji doğal bir alanda buluşur; kolektif bir bilinçle yenilik çağrısı güçlüdür.',
-      'Bu kuşakta sezgi, ruhsallık ve ortak hayal gücü beklenmedik biçimde uyanır; sınırlar teknoloji ve ruhsallık arasında yeniden çizilir.'
+      'Bu burç yıllarca aynı kuşağa damgasını vurur: özgürlük arayışı doğrudan eyleme ve öncülüğe yönelir. Sende bu, kalıbı bozan ani atılımlar olarak belirebilir.',
+      'Bu kuşakta değişim değerlerde, parada ve doğayla ilişkide kendini gösterir; güvenlik tanımları sarsılır. Sende bu, neye sahip olduğun ve neye değer verdiğin konusunda ani yön değişikliklerine dönüşebilir.',
+      'Bu kuşakta zihin, iletişim ve teknoloji alanında sıçramalar yaşanır; bilginin dolaşım biçimi yenilenir. Sende bu, fikirlerin beklenmedik anlarda gelmesi ve alışılmış öğrenme yollarından sıkılmakla görünebilir.',
+      'Bu kuşakta ev, aile ve aidiyet kavramı sorgulanır; kökler ile özgürlük arasında bir gerilim belirir. Sende bu, nerede ve kiminle “evde” hissettiğini yeniden tanımlama isteği olarak görünebilir.',
+      'Bu kuşakta yaratıcılık, aşk ve kendini ifade etme kalıpları kırılır. Sende bu, alışılmış bir biçime sığmayan bir yaratıcılık ve ilişkide özgün bir tarz olarak belirebilir.',
+      'Bu kuşakta çalışma, sağlık ve gündelik düzen yeniden kurulur; verimlilik anlayışı dönüşür. Sende bu, rutinlere çabuk sıkılmak ve işi kendi yöntemlerinle yapma isteği olarak görünebilir.',
+      'Bu kuşakta ilişki ve ortaklık biçimleri sarsılır; bağlılık ile bağımsızlık arasında yeni dengeler aranır. Sende bu, ilişkide alan ve özgürlük ihtiyacı olarak belirebilir.',
+      'Bu kuşakta güç, ortak kaynaklar ve yakınlık konularında ani yüzleşmeler yaşanır; saklı olan beklenmedik biçimde açığa çıkar. Sende bu, yoğun duyguların birdenbire yüzeye çıkması olarak görünebilir.',
+      'Bu kuşakta inanç, eğitim ve dünya görüşü sarsılır; ufku genişleten ani gelişmeler öne çıkar. Sende bu, bir fikre ya da bir yere ani ilgi ve inanç değişimleri olarak belirebilir.',
+      'Bu kuşakta kurumlar, otorite ve toplumsal yapılar çatırdar; kökten yapısal yenilik gündeme gelir. Sende bu, otoriteyle ilişkide ve kariyer yönünde kalıp bozan tercihler olarak görünebilir.',
+      'Bu kuşakta özgürlük, topluluk ve teknoloji doğal bir yerde buluşur; kolektif bir yenilik çağrısı güçlüdür. Sende bu, arkadaş çevresinde ve ait olduğun gruplarda sıra dışı bir yer olarak belirebilir.',
+      'Bu kuşakta sezgi ve ruhsallık beklenmedik biçimde uyanır; sınırlar teknoloji ile ruhsallık arasında yeniden çizilir. Sende bu, iç dünyanda ani kavrayışlar ve sezgisel sıçramalar olarak görünebilir.'
     ],
     Neptune: [
-      'Bu kuşakta ortak hayal ve idealler cesur başlangıçlarla ilişkilidir; sezgi eyleme dökülmek ister.',
-      'Bu kuşakta değerler, maddi güvence ve doğa idealleştirilir; ortak hayal somut olana bağlanma çabasıyla yaşanır.',
-      'Bu kuşakta algı, iletişim ve bilgi akışı sezgiye ve imgeye açılır; gerçek ile hayal arasındaki çizgi bulanıklaşabilir.',
-      'Bu kuşakta ev, aile ve ruhsal köklerle ilgili ortak bir hayal, özlem ve duyarlılık vardır.',
-      'Bu kuşakta yaratıcılık, sanat ve romantik ideal, parıltı ile hayal kırıklığı arasında gidip gelir.',
-      'Bu kuşakta hizmet, şefkat ve şifa ideali güçlüdür; çalışma ve sağlık konusunda yanılsama ve ilham iç içedir.',
-      'Bu kuşakta ilişki ve ortaklıkta ideal beklentiler yüksektir; gerçek ile hayal arasında sınanma yaşanır.',
-      'Bu kuşakta güç, cinsellik ve ortak kaynaklar konusunda saklı olanı sezme gücü vardır; bulanıklık ve gizem derinleşir.',
-      'Bu kuşakta inanç, ruhsallık ve evrensel anlam arayışı öne çıkar; idealizm ve kafa karışıklığı yan yanadır.',
-      'Bu kuşakta kurumlara ve otoriteye duyulan inanç çözülür; yeni bir ortak ideal arayışı doğar.',
-      'Bu kuşakta topluluk, teknoloji ve insanlık ideali iç içe geçer; ortak hayal güçlü, ama sınır belirsiz olabilir.',
-      'Bu kuşakta sezgi, şefkat ve ruhsal arayış kendi burcunda genişler; ortak hayal sınırsız ama dağınık olabilir.'
+      'Bu kuşakta ortak hayal ve idealler cesur başlangıçlarla ilişkilidir; sezgi eyleme dökülmek ister. Sende bu, ilham aldığında hızla atılmak ama yönü sonradan netleştirmek olarak görünebilir.',
+      'Bu kuşakta değerler, maddi güvence ve doğa idealize edilir; ortak hayal somut olana bağlanmak ister. Sende bu, para ve güzellik konusunda sezgisel bir duyarlılık, ama bazen yanılsama olarak belirebilir.',
+      'Bu kuşakta algı ve bilgi akışı sezgiye ve imgeye açılır; gerçek ile hayal arasındaki çizgi bulanıklaşabilir. Sende bu, söylenenin ötesini sezmek ve bazen ayrıntıyı kaçırmak olarak görünebilir.',
+      'Bu kuşakta ev, aile ve ruhsal köklere dair ortak bir özlem ve duyarlılık vardır. Sende bu, çocukluğuna ve aileye dair hayalle gerçek arasında bir sis ya da derin bir şefkat olarak belirebilir.',
+      'Bu kuşakta yaratıcılık, sanat ve romantik ideal, parıltı ile hayal kırıklığı arasında gidip gelir. Sende bu, aşkı idealize etmek ve yaratıcı ilhamı kolay yakalamak olarak görünebilir.',
+      'Bu kuşakta hizmet, şefkat ve şifa ideali güçlüdür; çalışma ve sağlıkta yanılsama ile ilham iç içedir. Sende bu, başkaları için fazla yüklenmek ve bedenin duyarlılığı olarak belirebilir.',
+      'Bu kuşakta ilişkide ideal beklentiler yüksektir; gerçek ile hayal arasında sınanma yaşanır. Sende bu, karşındakini olmasını istediğin gibi görmek ve derin bir empati olarak görünebilir.',
+      'Bu kuşakta güç, yakınlık ve ortak kaynaklar konusunda saklı olanı sezme gücü artar; gizem derinleşir. Sende bu, derin duyguları sezgiyle okumak ve belirsiz bağlarda kaybolma riski olarak belirebilir.',
+      'Bu kuşakta inanç, ruhsallık ve evrensel anlam arayışı öne çıkar; idealizm ile kafa karışıklığı yan yanadır. Sende bu, geniş bir vizyon ve inançta sınır belirsizliği olarak görünebilir.',
+      'Bu kuşakta kurumlara ve otoriteye duyulan inanç çözülür; yeni bir ortak ideal arayışı doğar. Sende bu, kariyer yönünde belirsizlik ya da bir ideali temsil etme isteği olarak belirebilir.',
+      'Bu kuşakta topluluk, teknoloji ve insanlık ideali iç içe geçer; ortak hayal güçlü, ama sınır belirsizdir. Sende bu, arkadaşlık ve ideallerde güçlü bir aidiyet ve hayal kırıklığı olarak görünebilir.',
+      'Bu kuşakta sezgi, şefkat ve ruhsal arayış kendi burcunda genişler; ortak hayal sınırsız ama dağınık olabilir. Sende bu, derin bir duyarlılık ve sınırları korumakta güçlük olarak belirebilir.'
     ],
     Pluto: [
-      'Bu kuşakta güç ve dönüşüm temaları eylem, kimlik ve “ben” duygusu etrafında yoğunlaşır.',
-      'Bu kuşakta güç, değerler ve maddi kaynaklar etrafında köklü bir yeniden yapılanma yaşanır.',
-      'Bu kuşakta bilgi, iletişim ve söz üzerinden güç mücadeleleri ve yeniden biçimlenme belirginleşir.',
-      'Bu kuşakta aile, ev ve ulus kavramları etrafında derin bir dönüşüm ve duygusal yoğunluk yaşanır.',
-      'Bu kuşakta kişisel güç, liderlik ve yaratıcı ifade etrafında yoğun bir yeniden doğuş yaşanır.',
-      'Bu kuşakta çalışma, sağlık ve hizmet sistemleri köklü biçimde yeniden yapılanır; verimlilik ve kusursuzluk takıntısı sorgulanır.',
-      'Bu kuşakta ilişki, evlilik ve ortaklık anlayışı derinden dönüşür; güç dengesi ve adalet temaları yoğunlaşır.',
-      'Bu kuşakta güç, yakınlık ve ortak kaynaklar en yoğun hâlinde yaşanır; ölüm, kriz ve yeniden doğuş temaları belirginleşir.',
-      'Bu kuşakta inanç, eğitim ve dünya görüşü etrafında köklü sorgulamalar yaşanır; kolektif anlam sistemleri değişir.',
-      'Bu kuşakta kurumlar, devlet ve toplumsal otorite yapıları köklü bir sınavdan geçer; güç ve sorumluluk yeniden tanımlanır.',
-      'Bu kuşakta topluluk, teknoloji ve kolektif güç temaları dönüşür; birey ile toplum arasındaki denge yeniden kurulur.',
-      'Bu kuşakta sezgi, ruhsallık ve kolektif bilinçaltı derinden yeniden yapılanır; sınırlar ve kimlikler çözülüp yeniden kurulur.'
+      'Bu kuşakta güç ve dönüşüm temaları eylem, kimlik ve “ben” duygusu etrafında yoğunlaşır. Sende bu, hayatının bir noktasında kendini sıfırdan kurma cesareti olarak belirebilir.',
+      'Bu kuşakta güç, değerler ve maddi kaynaklar etrafında köklü bir yeniden yapılanma yaşanır. Sende bu, para ve sahip olunan şeylerle ilişkide yoğun, bazen sahiplenici bir tutum olarak görünebilir.',
+      'Bu kuşakta bilgi, iletişim ve söz üzerinden güç mücadeleleri belirginleşir. Sende bu, düşüncelerini derinleştirme, konuların dibine inme ve sözün etkisini bilme olarak belirebilir.',
+      'Bu kuşakta aile, ev ve ulus kavramları etrafında derin bir dönüşüm ve duygusal yoğunluk yaşanır. Sende bu, ailede gizli bir yük ya da kökleri yeniden yapılandırma ihtiyacı olarak görünebilir.',
+      'Bu kuşakta kişisel güç, liderlik ve yaratıcı ifade etrafında yoğun bir yeniden doğuş yaşanır. Sende bu, kendini ifade ederken tamamen içten ve tutkulu olma isteği olarak belirebilir.',
+      'Bu kuşakta çalışma, sağlık ve hizmet sistemleri köklü biçimde yeniden yapılanır; kusursuzluk takıntısı sorgulanır. Sende bu, işe ve bedene adanmış bir titizlik ve dönüştürücü bir emek olarak görünebilir.',
+      'Bu kuşakta ilişki, evlilik ve ortaklık anlayışı derinden dönüşür; güç dengesi ve adalet temaları yoğunlaşır. Sende bu, yakın ilişkilerde yoğun bir bağlanma ve güç gerilimi olarak belirebilir.',
+      'Bu kuşakta güç, yakınlık ve ortak kaynaklar en yoğun hâlinde yaşanır; kriz ve yeniden doğuş temaları belirginleşir. Sende bu, derin duyguları taşımak ve krizlerden güçlenerek çıkmak olarak görünebilir.',
+      'Bu kuşakta inanç, eğitim ve dünya görüşü etrafında köklü sorgulamalar yaşanır. Sende bu, inançlarını zaman zaman baştan kurmak ve bir anlam arayışında ısrarcı olmak olarak belirebilir.',
+      'Bu kuşakta kurumlar, devlet ve otorite yapıları köklü bir sınavdan geçer; güç ve sorumluluk yeniden tanımlanır. Sende bu, otorite ve kariyer konularında güçlü bir etki ve kontrol gerilimi olarak görünebilir.',
+      'Bu kuşakta topluluk, teknoloji ve kolektif güç temaları dönüşür; birey ile toplum arasındaki denge yeniden kurulur. Sende bu, gruplar içinde dönüştürücü bir rol olarak belirebilir.',
+      'Bu kuşakta sezgi, ruhsallık ve kolektif bilinçaltı derinden yeniden yapılanır; sınırlar ve kimlikler çözülüp yeniden kurulur. Sende bu, iç dünyada yoğun dönüşümler ve gizli olanı sezme gücü olarak görünebilir.'
     ]
   };
 
@@ -569,23 +569,92 @@
   };
 
   // ------------------------------------------------------------------ natal bağlam yardımcıları
+  // ------------------------------------------------------------------ gezegene özgü onur, geri hareket ve sekt metinleri (okur katmanı, olasılık kipi)
+  // dignityTxt bunları “X Y burcunda ” + metin biçiminde kullanır.
+  const DOM_TXT = {
+    Sun: 'kendi evinde: kendini ortaya koymak ve yön vermek sana çaba gerektirmeyebilir; içten bir güven taşıyor olabilirsin.',
+    Moon: 'kendi evinde: duygularını tanımak, bakım vermek ve almak konusunda doğal bir sezgin olabilir; yuva ve yakın çevre sana dinginlik verir.',
+    Mercury: 'kendi evinde: düşüncelerini toplamak, anlatmak ve ayrıntıları ayıklamak sana rahat gelebilir; zihin kendi koşullarında çalışır.',
+    Venus: 'kendi evinde: neyi sevdiğini ve neye değer verdiğini bilmek sana kolay gelebilir; ilişkide ve zevkte doğal bir uyum kurabilirsin.',
+    Mars: 'kendi evinde: harekete geçmek ve istediğin şey için ısrar etmek sana doğal gelebilir; gücünü kullanırken tereddüdün az olabilir.',
+    Jupiter: 'kendi evinde: iyimserlik, öğrenme ve cömertlik için geniş bir alan bulur; destek ve fırsatlar çevrende kolay oluşabilir.',
+    Saturn: 'kendi evinde: sorumluluk, yapı ve sabır sana yabancı gelmeyebilir; önceliklerini ve sınırlarını kendi kurallarınla koymaya yatkın olabilirsin.'
+  };
+  const EXALT_TXT = {
+    Sun: 'yücelimde: iradenin ve cesaretin çevrende karşılık bulmasına yatkın; öne çıkmak seni çoğu zaman besliyor olabilir.',
+    Moon: 'yücelimde: duygusal dengeni beden, güvenli bir düzen ve duyularla kurmaya yatkınsın; sakinleştirici bir istikrar taşıyor olabilirsin.',
+    Mercury: 'yücelimde: analiz ve ayırt etme gücün desteklenmiş; hatayı yakalama, düzene sokma ve açık anlatma becerin öne çıkabilir.',
+    Venus: 'yücelimde: sevgi şefkate ve bağışlayıcılığa yakın; yakınlığı yumuşak ve sınırları geçirgen biçimde yaşıyor olabilirsin.',
+    Mars: 'yücelimde: gücün disiplinle birleşir; uzun soluklu bir hedefe sabırla yüklenmek ve baskı altında soğukkanlı kalmak konusunda yetenekli olabilirsin.',
+    Jupiter: 'yücelimde: büyüme duygusal güvenlik ve bakımla beslenir; aileden, evden ya da yakın çevreden gelen destek güçlü olabilir.',
+    Saturn: 'yücelimde: ciddiyet adalet ve denge duygusuyla birleşir; sözleşmelere ve bağlılıklara dayanıklı bir yapı kurma becerin olabilir.'
+  };
+  const DETR_TXT = {
+    Sun: 'zararında: kendini gösterirken topluluğun ya da başkalarının gözünün gölgesinde kalabilirsin; parlamak için bilinçli bir çaba gerekebilir.',
+    Moon: 'zararında: duygularını göstermekte ölçülü ya da çekingen olabilirsin; ihtiyaç duymayı yük saymak rahatlamayı geciktirebilir.',
+    Mercury: 'zararında: zihin ayrıntıdan çok bütüne ya da sezgiye kayabilir; söylemek istediğini bulmak, belge ve ayrıntıları toparlamak ek dikkat isteyebilir.',
+    Venus: 'zararında: sevgi ve çekim sabırsız ya da fazla yoğun yaşanabilir; yumuşak ve dengeli bir yakınlık kurmak bilinçli çaba isteyebilir.',
+    Mars: 'zararında: harekete geçmek ve “hayır” demek zorlayıcı olabilir; öfke dolaylı ya da gecikmeli ifade edilir, isteğini açıkça söylemek öğrenilen bir beceri olabilir.',
+    Jupiter: 'zararında: büyüme ayrıntıda ya da dağınık bilgide boğulabilir; büyük anlamı küçük işlerin içinde görmek bilinçli çaba isteyebilir.',
+    Saturn: 'zararında: sorumluluk duygusal ihtiyaçlarla ya da görünürlükle çatışabilir; kendine yumuşak davranmak ve yükü paylaşmak bilinçli çaba isteyebilir.'
+  };
+  const FALL_TXT = {
+    Sun: 'düşüşte: kimliğin çoğu zaman ilişkinin içinde şekilleniyor olabilir; “ben ne istiyorum” sorusu geç ve emekle netleşir, netleştiğinde ise sahici bir güç verir.',
+    Moon: 'düşüşte: duygular yoğun ve çoğu zaman kapalı yaşanıyor olabilir; rahatlamak kolay gelmeyebilir, ama emekle kurulan güven derin ve kalıcıdır.',
+    Mercury: 'düşüşte: zihin mantık sırasından çok imge ve sezgiyle çalışabilir; düşünceni netleştirmek ve dışarı aktarmak zaman alabilir, karşılığında ince bir sezgi taşırsın.',
+    Venus: 'düşüşte: sevgide kusursuzluk beklentisi ya da çekingenlik öne çıkabilir; kendini ve yakınını eleştirmeden sevmek zamanla gelişen bir beceri olabilir.',
+    Mars: 'düşüşte: öfke ve istek doğrudan söylenmek yerine korumacı ya da dolaylı biçimde çıkabilir; sınır koymak emek ister, ama gerektiğinde güçlü bir koruyuculuk taşırsın.',
+    Jupiter: 'düşüşte: iyimserlik ciddiyet ve kuşkuyla sınanabilir; fırsatlar kolay gelmeyebilir, ama emekle kurulan şey kalıcı olma eğilimindedir.',
+    Saturn: 'düşüşte: inisiyatif almak ve tek başına durmak ağır gelebilir; sabrı ve öz disiplini zamanla kazandığında güçlü bir olgunluğa dönüşebilir.'
+  };
+  const RETRO_TXT = {
+    Mercury: 'Doğumda geri harekette: düşünceyi söze dökmeden önce içinde uzun uzun çeviriyor olabilirsin.',
+    Venus: 'Doğumda geri harekette: neyi sevdiğini ve neye değer verdiğini zamanla, yeniden düşünerek netleştiriyor olabilirsin.',
+    Mars: 'Doğumda geri harekette: öfkeni ve isteğini hemen dışa vurmak yerine içinde tartıyor olabilirsin.',
+    Jupiter: 'Doğumda geri harekette: inanç ve anlam arayışın dışarıdan öğretilenden çok kendi iç sorgulamanla şekilleniyor olabilir.',
+    Saturn: 'Doğumda geri harekette: sorumluluğu ve sınırları dışarıdan gelen kurallardan çok kendi iç sesinle kuruyor olabilirsin.',
+    Uranus: 'Doğumda geri harekette: özgürleşme isteğin dışa vurulmadan önce içte olgunlaşıyor olabilir.',
+    Neptune: 'Doğumda geri harekette: sezgin ve hayal gücün dışa vurulmadan önce içte işleniyor olabilir.',
+    Pluto: 'Doğumda geri harekette: dönüşüm ve güç temaları dışarıdan çok içeride yaşanıyor olabilir.',
+    Chiron: 'Doğumda geri harekette: yaranın izi dışarıda çok görünmeden içeride işleniyor olabilir.'
+  };
+  // Gezegenin doğduğu evde kendini en çok nerede gösterdiğini söyleyen okur cümlesi; {t} = evin konu alanı
+  const FOCUS = {
+    Sun: 'Kendini en çok {t} alanında sahneye koyuyor ve sınıyor olabilirsin.',
+    Moon: 'Duygusal güvenliği en çok {t} alanında arıyor, bazen de orada kaybediyor olabilirsin.',
+    Mercury: 'Düşünce, söz ve merak en çok {t} alanında yoğunlaşıyor olabilir.',
+    Venus: 'Sevgi ve değer duygun en çok {t} alanında kendini gösteriyor olabilir.',
+    Mars: 'İstek ve mücadele gücün en çok {t} alanında harekete geçiyor olabilir.',
+    Jupiter: 'Büyüme ve destek en çok {t} alanından gelebilir.',
+    Saturn: 'Sorumluluk ve emek en çok {t} alanında ağırlık kazanıyor olabilir.',
+    Uranus: 'Beklenmedik değişimler ve özgürleşme isteği en çok {t} alanında belirebilir.',
+    Neptune: 'Hayal ve belirsizlik en çok {t} alanında hissedilebilir.',
+    Pluto: 'Dönüşüm ve güç temaları en çok {t} alanında yoğunlaşabilir.',
+    Chiron: 'En hassas noktan {t} alanında olabilir; şifa becerin de oradan doğabilir.'
+  };
+  // Sekt (gündüz/gece) cümleleri: iyicil = iyilik getiren, kötücül = emek isteyen. Hiyerarşi için bible 2.4.
   const SECT = {
     night: {
-      Moon: 'Gece haritasında sekt ışığı Ay’dır: hayatın yönünü en çok o belirler.',
-      Venus: 'Sekt içindeki benefiktir: iyiliği en kolay ve en güvenilir biçimde getiren gezegen.',
-      Mars: 'Sekt içindeki malefiktir: zorluk getirir, ama yönetilebilir ve yapıcı biçimde.',
-      Jupiter: 'Sekt dışındaki benefiktir: iyilik getirir, ama daha koşullu ve dalgalı.',
-      Saturn: 'Sekt dışındaki malefiktir: haritadaki en zorlayıcı etki; sınırları ve yükleri daha sert hissettirebilir.',
-      Sun: 'Gece haritasında Güneş ikinci plandadır: kimlik meseleleri Ay’ın gündelik ritmi üzerinden yaşanır.'
+      Moon: 'Gece doğduğun için haritanın ana ışığı Ay: duygusal ritmine kulak verdiğinde işler kolaylaşabilir.',
+      Venus: 'Venüs bu haritada iyicil (iyilik getiren) gezegenlerin en güvenilir olanı: destek en kolay oradan gelebilir.',
+      Mars: 'Mars bu haritada kötücül (emek isteyen) gezegenlerin yönetilebilir olanı: gücünü doğru kullandığında yapıcı olabilir.',
+      Jupiter: 'Jüpiter iyicil sayılır, ama bu haritada ana ışığın dışında: destek getirir, yalnız daha koşullu olabilir.',
+      Saturn: 'Satürn bu haritada ana ışığın dışındaki kötücül: en çok emek isteyen alan onun gösterdiği yer olabilir; yük ağır ama taşınabilir.',
+      Sun: 'Gece haritasında Güneş ikinci planda: kimlik meseleleri Ay’ın ritmi üzerinden yaşanıyor olabilir.'
     },
     day: {
-      Sun: 'Gündüz haritasında sekt ışığı Güneş’tir: hayatın yönünü en çok o belirler.',
-      Jupiter: 'Sekt içindeki benefiktir: iyiliği en kolay ve en güvenilir biçimde getiren gezegen.',
-      Saturn: 'Sekt içindeki malefiktir: zorluk getirir, ama yönetilebilir ve yapıcı biçimde.',
-      Venus: 'Sekt dışındaki benefiktir: iyilik getirir, ama daha koşullu ve dalgalı.',
-      Mars: 'Sekt dışındaki malefiktir: haritadaki en zorlayıcı etki; çatışmayı ve aceleciliği daha sert hissettirebilir.',
-      Moon: 'Gündüz haritasında Ay ikinci plandadır: duygusal ihtiyaçlar Güneş’in hedefleri içinde şekillenir.'
+      Sun: 'Gündüz doğduğun için haritanın ana ışığı Güneş: hedeflerin doğrultusunda ilerlediğinde işler kolaylaşabilir.',
+      Jupiter: 'Jüpiter bu haritada iyicil (iyilik getiren) gezegenlerin en güvenilir olanı: büyüme ve destek en kolay oradan gelebilir.',
+      Saturn: 'Satürn bu haritada kötücül (emek isteyen) gezegenlerin yönetilebilir olanı: sınır getirir, ama yapı kurmana da yardım eder.',
+      Venus: 'Venüs iyicil sayılır, ama bu haritada ana ışığın dışında: uyum getirir, yalnız daha koşullu olabilir.',
+      Mars: 'Mars bu haritada ana ışığın dışındaki kötücül: en çok emek isteyen alan onun gösterdiği yer olabilir; yük ağır ama taşınabilir.',
+      Moon: 'Gündüz haritasında Ay ikinci planda: duygusal ihtiyaçlar Güneş’in hedefleri içinde şekilleniyor olabilir.'
     }
+  };
+  // Dignity güçlüyken (kendi ev, yücelim) “ana ışık dışı kötücül” cümlesinin başına konan bağlaç için sekt ağırlığı: -1 emek isteyen/dış, +1 destekleyici
+  const SECT_W = {
+    night: { Moon: 1, Venus: 1, Mars: 0, Jupiter: 0, Saturn: -1, Sun: 0 },
+    day: { Sun: 1, Jupiter: 1, Saturn: 0, Venus: 0, Mars: -1, Moon: 0 }
   };
   function rulesHouses(n, p) {
     const out = [];
@@ -593,6 +662,14 @@
     return out;
   }
   const housesTxt = hs => hs.length === 1 ? `${hs[0]}. evi` : `${joinTr(hs.map(h => h + '.'))} evleri`;
+  function dignityClause(p, d) {
+    if (!d) return '';
+    if (d.domicile) return DOM_TXT[p] || '';
+    if (d.exalt) return EXALT_TXT[p] || '';
+    if (d.detriment) return DETR_TXT[p] || '';
+    if (d.fall) return FALL_TXT[p] || '';
+    return '';
+  }
   function dignityTxt(n, p) {
     const d = n.dig[p];
     if (!d) return '';
@@ -600,6 +677,8 @@
     const minor = [];
     if (d.trip) minor.push('üçlük'); if (d.term) minor.push('sınır'); if (d.face) minor.push('dekan');
     const minorTxt = minor.length ? ` ${minor.length === 1 ? cap(minor[0]) : cap(joinTr(minor))} yöneticiliğinden kısmi destek alır.` : '';
+    const cl = dignityClause(p, d);
+    if (cl) return `${NAME[p]} ${sg} burcunda ${cl}${(d.detriment || d.fall) ? minorTxt : ''}`;
     if (d.domicile) return `${NAME[p]} ${sg} burcunda kendi evinde: güçlü ve kaynaklarına sahip, işlerini kendi koşullarında yürütür.`;
     if (d.exalt) return `${NAME[p]} ${sg} burcunda yücelimde: onurlandırılmış ve desteklenen bir konumda.`;
     if (d.detriment) return `${NAME[p]} ${sg} burcunda zararında: kendi doğasına ters bir ortamda çalışır, çaba ve uyum ister.${minorTxt}`;
@@ -607,7 +686,7 @@
     if (d.peregrine) return `${NAME[p]} ${sg} burcunda gezgin (peregrin) konumda, yani bu burçtan belirgin bir güç almıyor: yolunu burcun yöneticisi ${NAME[C.RULER[pt.sign]]} üzerinden bulur.`;
     return `${NAME[p]} ${sg} burcunda belirgin bir burç gücü taşımaz.${minorTxt}`;
   }
-  function angularity(h) {
+    function angularity(h) {
     if ([1, 4, 7, 10].includes(h)) return 'köşe ev olduğu için güçlü ve görünür';
     if ([2, 5, 8, 11].includes(h)) return 'ardıl ev olduğu için orta güçte';
     return 'düşen ev olduğu için etkisi daha dolaylı';
@@ -846,46 +925,727 @@
     return parts.join(' ');
   }
 
-  // ------------------------------------------------------------------ natal yorum
-  function natalPlanet(n, k) {
+  // ------------------------------------------------------------------ gözlem soruları: gezegen × burç (tek soru, 10–22 kelime)
+  const ASK = {
+    Sun: [
+      'Bir şeye karar vermeden önce bekleyebildiğin son an neydi, ve beklemek sana ne öğretti?',
+      'Sana gerçekten ait hissettiren şey ile alıştığın şey arasındaki fark nerede başlıyor?',
+      'Hangi konuyu merak ettiğin için öğreniyorsun, hangisini başkaları anlasın diye?',
+      'Kendini güvende hissettiğin yerlerin dışına çıktığında hâlâ kendin gibi hissediyor musun?',
+      'Seni en çok parlatan işte alkış duymasan da devam eder miydin?',
+      'Yaptığın bir işe “yeterince iyi” demek için neye ihtiyacın var?',
+      'Bir kararı verirken kendi isteğini karşındakinin isteğinden ne zaman ayırabiliyorsun?',
+      'Kendine bile açıklamadığın, ama hayatını yönlendirdiğini hissettiğin bir şey var mı?',
+      'Seni bugünkü işinden daha uzak bir yere çağıran hangi soru ya da inanç var?',
+      'Kendine koyduğun hedeflerin hangisi senin, hangisi ailenin ya da çevrenin senden beklediği?',
+      'Bir gruba ait olmakla kendin kalmak arasında hangi tarafı daha sık seçiyorsun?',
+      'Kendini başkasının duygusundan ayırabildiğin bir an hatırlıyor musun, ve nasıl hissettirdi?'
+    ],
+    Moon: [
+      'Bir duygu geldiğinde onu eyleme çevirmeden önce kaç saniye durabiliyorsun?',
+      'Senin için gerçekten sakinleştirici olan üç şey ne, ve bunlara en son ne zaman zaman ayırdın?',
+      'Hissettiğin şeyi söze döktüğünde mi rahatlıyorsun, yoksa bir tartışmaya girdiğinde mi?',
+      'Kendine bakım veriyor musun, yoksa yalnızca başkalarına mı veriyorsun?',
+      'İncindiğinde bunu gösterir misin, yoksa gururun araya mı girer?',
+      'Endişelendiğinde çözüm üretmek mi, yoksa kendine şefkat göstermek mi sana daha zor geliyor?',
+      'Çevrendeki gerginliği yatıştırırken kendi ihtiyacını ne kadar erteliyorsun?',
+      'Güvendiğin birine açılmak için ne kadar zamana ihtiyaç duyuyorsun, ve neden?',
+      'Yakınlık seni ne zaman sıkıştırıyor, ne zaman besliyor?',
+      'İhtiyaç duymak sana zayıflık gibi geldiğinde, kimden öğrendin bunu?',
+      'Yakın olmakla özgür kalmak arasında bir dengeyi nasıl tutuyorsun?',
+      'Bir ortamdan çıktığında kimin duygusunu taşıdığını ayırt edebiliyor musun?'
+    ],
+    Mercury: [
+      'İlk içgüdünle söylediğin ve sonradan tekrar düşündüğün bir cümle hangisiydi?',
+      'Bir fikre karar vermen için ne kadar zamana ve hangi somut örneğe ihtiyacın var?',
+      'Aynı anda kaç konuya merak duyuyorsun, ve hangisinde derinleşmeyi seçerdin?',
+      'Bir şeyi anlamak için önce hissetmen mi gerekiyor, yoksa önce düşünmen mi?',
+      'Fikrine itiraz edildiğinde bunu kendine yönelmiş gibi mi yoksa bir bilgi olarak mı karşılıyorsun?',
+      'Eleştirel zihnin kendi fikirlerine ne kadar acımasız davranıyor?',
+      'Karar vermeden önce iki tarafı tartarken ne kadar bekliyorsun?',
+      'Söylenenin altındaki asıl nedeni sezdiğinde bunu dile getirir misin, yoksa içinde mi tutarsın?',
+      'Büyük resmi görürken hangi ayrıntıyı atladığını fark ettiğin oldu mu?',
+      'Konuşmadan önce kaç kez tartıyorsun, ve bu seni korumuyor mu, yoksa susturuyor mu?',
+      'Fikirlerini anlatırken kimin seni anlamadığını fark ettiğinde ne yapıyorsun?',
+      'Mantıkla anlatamadığın bir sezgiyi nasıl dışarı çıkarıyorsun?'
+    ],
+    Venus: [
+      'Birine çekildiğinde ilk adımı atar mısın, yoksa beklemeyi mi tercih edersin?',
+      'Sana sevgiyi hissettiren somut şey nedir: dokunuş, zaman, hediye ya da güvenilirlik mi?',
+      'Seni gerçekten çeken kişi, sana ilginç mi gelir yoksa güvende mi hissettirir?',
+      'Sevdiğin birine bakım verirken kendi ihtiyacını nereye koyuyorsun?',
+      'Sevildiğini bilmek için kanıt arıyor musun, ve bu kimi yoruyor?',
+      'Sevdiğine kusurlarıyla birlikte sahip çıkabiliyor musun, yoksa onu düzeltmeye mi çalışıyorsun?',
+      'İlişkide kendi isteğini söylemeyi son kez ne zaman denedin?',
+      'Tamamen bağlanmak ile kendini korumak arasındaki dengeyi nerede kuruyorsun?',
+      'Seni ilham veren biri varsa, ona bağlanmak mı yoksa onunla büyümek mi senin için daha doğal?',
+      'Duygunu göstermek yerine ilişkide bir yapı kurmak sana neden daha kolay geliyor?',
+      'İlişkinde arkadaşlık ile yakınlık arasında nerede duruyorsun?',
+      'Birini idealleştirdiğini fark ettiğin son an neydi, ve gerçek ne gösterdi?'
+    ],
+    Mars: [
+      'Bir şeye kızdığında hemen mi hareket edersin, yoksa önce mi susarsın?',
+      'Yavaş başladığın ama bırakmadığın bir şey ne, ve onu ne kadar sürdürebildin?',
+      'Öfkeni söze mi, işe mi, yoksa bir tartışmaya mı çeviriyorsun?',
+      'Sevdiklerini korurken kendi sınırlarını ne kadar açık söyleyebiliyorsun?',
+      'Takdir edilmek ile bir şeyi içten yapmak arasında bugün hangisi seni harekete geçirdi?',
+      'Kendine yönelttiğin eleştiri seni daha verimli mi yapıyor, yoksa yoruyor mu?',
+      'Bir çatışmayı doğrudan konuşmak yerine kaçındığın son an neydi?',
+      'Bir hedefe odaklandığında dinlenmeyi ne zaman bilirsin?',
+      'Büyük bir hedef seni harekete geçirdiğinde ayrıntıyı ne zaman kaçırdığını fark ettin?',
+      'Hırsını uzun vadeli bir yapıya çevirirken kendine ne kadar yük bindiriyorsun?',
+      'Bir ilke ya da topluluk için mücadele ederken yakınlarını ne kadar yoruyorsun?',
+      'Doğrudan istemek yerine dolaylı yoldan anlatmaya ne zaman başlıyorsun?'
+    ],
+    Jupiter: [
+      'Bir fırsatı gördüğünde ne kadar hızlı atılıyorsun, ve takip etmek sana ne kadar zor geliyor?',
+      'Hangi konforu bırakıp büyümeye değer buluyorsun, hangisini korumak istiyorsun?',
+      'Çok şey öğrendiğini hissettiğinde hangisinin derinine inmek isterdin?',
+      'Seni gerçekten büyüten destek, aile ve yakın çevreden mi geliyor, yoksa yalnız mısın?',
+      'Cömertlik ve gösteriş arasındaki çizgiyi senin için ne belirliyor?',
+      'İyimserliğin ile titizliğin ne zaman birbirini sınıyor?',
+      'Bir ortaklık senin için hangi fırsatı açtı ve hangi yönünü gölgede bıraktı?',
+      'Zor bir dönemi anlamlandırdığında bundan ne öğrendin?',
+      'Bugün neye inanıyorsun ve bu inancın en son ne zaman sınandı?',
+      'İyimserliğin gerçekle sınandığında ne yapıyorsun?',
+      'Bir ideali savunurken yakınındaki birini ihmal ettiğin oldu mu?',
+      'Yardım ederken kendi ihtiyacını tükettiğini fark ettiğin son an neydi?'
+    ],
+    Saturn: [
+      'Kendi başına başlatmaktan korktuğun ve eninde sonunda yaptığın bir şey ne?',
+      'Güvence arayışın seni neleri biriktirmeye ve neleri kaçırmaya itiyor?',
+      'Söylemekten çekindiğin ama söylediğinde ağırlığı olan bir şey var mı?',
+      'Yardıma ihtiyaç duyduğunda bunu kime söyleyebiliyorsun?',
+      'Beğenilmek için mi yoksa kendin için mi göstermeye çalışıyorsun?',
+      'Yeterince iyi yapıp yapmadığını ölçen iç sesin kime ait?',
+      'Bir ilişkide yükü paylaşmayı en son ne zaman denedin?',
+      'Kaybetme korkun yakınlığını nasıl biçimlendiriyor?',
+      'Bir inancı sorgularken şüphe ile ustalık arasında nerede duruyorsun?',
+      'Hangi sorumluluğu çok erken yüklendin, ve bugün hâlâ taşıman gerekiyor mu?',
+      'Bir ilke için gösterdiğin ciddiyet seni insanlara yaklaştırıyor mu, uzaklaştırıyor mu?',
+      'Görünmeyen bir kaygıyı adlandırabildiğin bir an oldu mu?'
+    ],
+    Uranus: [
+      'Hayatında kalıbı bozup bir şeye ilk başlayan sen olduğun an hangisiydi?',
+      'Değer verdiğin bir şeyi bırakmak zorunda kaldığında yerine ne koydun?',
+      'Bir fikir birdenbire geldiğinde onu ne kadar sürede uygulamaya dökebiliyorsun?',
+      'Kendini ait hissettiğin yer ile özgür hissettiğin yer aynı mı?',
+      'Alışılmış bir kalıba sığmadığını hissettiğinde bunu nasıl ifade ediyorsun?',
+      'Rutini sıkıcı bulduğunda onu bozmak mı, yenilemek mi seni daha çok besliyor?',
+      'İlişkide alan ihtiyacını karşındakine nasıl söylüyorsun?',
+      'Yoğun bir duygu birdenbire yüzeye çıktığında ne yapıyorsun?',
+      'Bir inancın ani biçimde değiştiği an hayatını nasıl etkiledi?',
+      'Otoriteye karşı çıktığında bunu hangi bedelle ödedin ya da ödemek istersin?',
+      'Gruplarda sıra dışı yerin sana ne kazandırıyor, ne kaybettiriyor?',
+      'İçinden gelen ani bir sezgiyi ne zaman dinledin ve ne oldu?'
+    ],
+    Neptune: [
+      'İlham geldiğinde hemen mi atılırsın, yoksa önce mi doğrulamaya çalışırsın?',
+      'Para ve güzellik konusundaki sezgin seni ne zaman yanıltmıştı, ne zaman doğrulamıştı?',
+      'Söylenenin ötesini sezdiğin bir an oldu mu, ve haklı çıktın mı?',
+      'Aileyle ilgili hangi hayali ya da özlemi hâlâ taşıyorsun?',
+      'Aşkı idealize ettiğini fark ettiğin son an neydi?',
+      'Başkaları için yüklenirken kendi bedeninin sinyallerini ne kadar dinliyorsun?',
+      'Karşındakini olmasını istediğin gibi mi, olduğu gibi mi görüyorsun?',
+      'Sezgiyle okuduğun bir duygunun sonradan doğru çıktığı bir an var mı?',
+      'Geniş bir inanç ile günlük hayatın arasındaki mesafeyi nasıl kapatıyorsun?',
+      'Kariyerinde bir ideali mi temsil etmek istiyorsun, yoksa yönünü mü arıyorsun?',
+      'Bir toplulukta aidiyet ile hayal kırıklığı arasında en son ne zaman gidip geldin?',
+      'Sınırlarını koruyabildiğin ve koruyamadığın ortamlar arasındaki fark ne?'
+    ],
+    Pluto: [
+      'Hayatında kendini sıfırdan kurduğun an hangisiydi, ve seni ne bunun için hazırladı?',
+      'Sahip olduğun şeylerle ilişkin seni özgürleştiriyor mu, yoksa sıkıştırıyor mu?',
+      'Bir konunun dibine inmek seni ne zaman aydınlattı, ne zaman takıntıya soktu?',
+      'Ailede konuşulmayan bir şey, bugün sana ne gösteriyor?',
+      'Kendini tamamen ifade ettiğin, hiçbir şeyi saklamadığın bir an oldu mu?',
+      'Titizlik ve emek ne zaman seni dönüştürdü, ne zaman tükenmişliğe taşıdı?',
+      'Yakın bir ilişkide güç dengesini fark ettiğin an neydi?',
+      'Bir krizden güçlenerek çıktığın an sana ne öğretti?',
+      'Bir inancını baştan kurmak zorunda kaldığında ne tuttun, ne bıraktın?',
+      'Otorite ve etki konusunda hangi gücü taşımak istiyorsun, hangisini bırakmak?',
+      'Bir grup içinde dönüştürücü bir rol aldığında bunu nasıl hissettin?',
+      'İçinde yoğun bir değişim yaşarken bunu kimseyle paylaşabildin mi?'
+    ]
+  };
+
+  // ------------------------------------------------------------------ doğum haritasında iki gezegen arası sıkı açı (orb < 1°)
+  // NATAL_PAIR[a][b] = { conj, hard, soft }; a, b’den önce gelen gezegen (Güneş…Plüton sırası). hard = kare ve karşıt, soft = sekstil ve üçgen.
+  // Her metin: ilişkinin gündelik görünüşü (olasılık kipi) + “Armağanı …; gölgesi …”. Aynı çiftin üç türü aynı kelimelerle başlamaz.
+  const NATAL_PAIR = {
+    Sun: {
+      Moon: {
+        conj: 'Ne olmak istediğin ile nasıl hissettiğin aynı yönü gösteriyor olabilir: isteklerinle ihtiyaçlarını ayırmak yerine tek parça yaşarsın. Armağanı içtenlik ve bütünlük; gölgesi, başkasının farklı hissedebileceğini unutup kendi duygusal hâlini ölçü saymaktır.',
+        hard: 'İsteklerinle ihtiyaçların farklı yönlere çekiyor olabilir: kafan “şunu yapmalıyım” derken içinden başka bir şey gelir. Armağanı kendi içinde müzakere etmeyi öğrenmiş bir olgunluk; gölgesi bir tarafı bastırıp öbürünü yüksek sesle yaşamaktır.',
+        soft: 'Hedeflerinle duyguların arasında kolay bir akış olabilir; iç dengen çoğu zaman uyumlu işler. Armağanı kendiyle barışık bir duruş; gölgesi bu kolaylığı fark etmeyip kendini gerektiğinden az sınamaktır.'
+      },
+      Mercury: {
+        conj: 'Kimliğin ile düşünme biçimin iç içe geçmiş olabilir: fikirlerini “ben” gibi taşır, bir görüşe itiraz edildiğinde kendine itiraz edilmiş gibi hissedebilirsin. Armağanı net ve içten bir ifade; gölgesi kendi bakışından çıkıp başkasınınkine geçmenin zorlaşmasıdır.',
+        hard: 'Ne düşündüğün ile kim olduğun arasında ara sıra bir gerilim yaşıyor olabilirsin: sözün kimliğine ters düşer ya da düşündüğünü söylemek cesaret ister. Armağanı kendi görüşünü sınama alışkanlığı; gölgesi sürekli iç tartışmadır.',
+        soft: 'Fikirlerini kendin gibi, rahat ve açık ifade etmek sana kolay gelebilir. Armağanı doğal bir anlatım gücü; gölgesi kolay anlaşıldığını varsayıp ayrıntıyı atlamaktır.'
+      },
+      Venus: {
+        conj: 'Kim olduğun ile neyi sevdiğin birbirine yakın olabilir: çekim ve keyif kimliğinin açık bir parçası. Armağanı çekicilik ve uyum; gölgesi onaylanma ihtiyacının kimliği yönlendirmesidir.',
+        hard: 'Kendin olmak ile sevilmek bazen birbirine zıt görünüyor olabilir: uyum için kendinden bir şey vermen gerektiğini hissedebilirsin. Armağanı ilişkide dengeyi bilinçle kurmak; gölgesi sevilme uğruna kendinden ödün vermektir.',
+        soft: 'Sevgi, zevk ve güzellik duygun kimliğinle rahat bir uyum içinde olabilir. Armağanı yumuşak bir çekim; gölgesi hoşa giden yoldan ayrılmayıp zor bir kararı geciktirmektir.'
+      },
+      Mars: {
+        conj: 'İraden ve harekete geçme gücün aynı noktada toplanmış olabilir: ne istediğini bilir ve peşinden gidersin. Armağanı kararlılık ve cesaret; gölgesi sabırsızlık, çabuk alevlenen bir öfke ve her şeyi kendi hızında istemektir.',
+        hard: 'Kim olduğunu kanıtlama isteği çevrendekilerle sürtüşmeye dönüşüyor olabilir: rekabet, itiraz ya da kendi içinde bir “yetmedi” baskısı. Armağanı zorlukta güçlenen bir irade; gölgesi gücü gereksiz yere savaşa çevirmektir.',
+        soft: 'İsteğin ile eylemin arasında akıcı bir bağ olabilir: ne istediğini bildiğinde harekete geçmek zor gelmez. Armağanı gücünü verimli kullanmak; gölgesi çabuk kazanılan şeyi sınamadan ilerlemektir.'
+      },
+      Jupiter: {
+        conj: 'Kimliğin iyimserlik, cömertlik ve inançla büyümüş olabilir: kendini geniş bir çerçevede ve şanslı hissedersin. Armağanı yaygın bir güven; gölgesi ölçüyü kaçırmak, kendinden fazlasını vaat etmektir.',
+        hard: 'Büyük hedeflerin ile gerçek imkânların arasında bir gerilim olabilir: fazlasını isteyip üstlenir, sonra yetişmeye çalışırsın. Armağanı sınırlarını zorlayan bir hırs; gölgesi abartı ve taşınamayacak vaatlerdir.',
+        soft: 'İnanç ve fırsat çoğu zaman sana kolay ulaşıyor olabilir; çevren seni destekleme eğiliminde. Armağanı doğal bir güven; gölgesi bu desteği kendiliğinden sürecekmiş gibi karşılamaktır.'
+      },
+      Saturn: {
+        conj: 'Kimliğin sorumluluk, ciddiyet ve ölçüyle yoğrulmuş olabilir: kendini ancak emek verdiğinde “hak etmiş” sayarsın. Armağanı güvenilirlik ve dayanıklılık; gölgesi kendine karşı acımasız olmak ve parlamayı erteleyip durmaktır.',
+        hard: 'Kendini gösterme isteğin ile “yeterli değilim” sesi arasında bir sürtünme olabilir: otorite figürleri ya da kendi iç eleştirmenin hep bir adım önünde gibi görünür. Armağanı emekle kazanılan kalıcı bir özgüven; gölgesi başlamadan vazgeçmektir.',
+        soft: 'Sorumluluk almak ve sabırla ilerlemek kimliğine doğal olarak oturuyor olabilir. Armağanı güvenilir, planlı bir ilerleme; gölgesi riski gereğinden fazla ölçüp fırsatı kaçırmaktır.'
+      },
+      Uranus: {
+        conj: 'Kimliğin bağımsızlık ve farklı olma ihtiyacıyla özdeşleşmiş olabilir: kalıba sığmamak sana “ben” hissi verir. Armağanı özgün bir duruş; gölgesi ani kopuşlar ve istikrarı baştan şüpheli görmektir.',
+        hard: 'Özgürlüğe duyduğun ihtiyaç ile ait olma isteği çatışıyor olabilir: bir ilişkiyi ya da düzeni sıkıcı bulup sarsabilir, sonra yalnız kalmaktan çekinebilirsin. Armağanı yenilik cesareti; gölgesi öngörülemezliktir.',
+        soft: 'Farklı olmak sana sancısız gelebilir: kendi yolunu çizmek ve yeni olana açık kalmak kimliğinle uyumlu. Armağanı özgün ama uyumlu bir tavır; gölgesi bu özgürlüğü bedelsiz sanmaktır.'
+      },
+      Neptune: {
+        conj: 'Kimlik sınırların yumuşak olabilir: başkalarının duygusunu ve havasını kolayca üstlenir, kim olduğunu bazen belirsiz hissedersin. Armağanı sezgi, şefkat ve hayal gücü; gölgesi kaybolmak ve idealize ettiğin kişilerde erimektir.',
+        hard: 'Ne olmak istediğin ile ne olabileceğin arasında bir sis olabilir: yön duygusu bulanıklaşır, kendine ya da başkasına dair ideallerin sınanır. Armağanı hayalini somutlaştırma çabası; gölgesi kaçış ve kendini kandırmadır.',
+        soft: 'Hayal gücün ve sezgin kimliğini besliyor olabilir: sanat, şefkat ya da ruhsal alan sana kolay açılır. Armağanı ilham veren bir duruş; gölgesi hayalin gerçekle sınanmamasıdır.'
+      },
+      Pluto: {
+        conj: 'Kimliğinin altında yoğun bir güç ve yenilenme ihtiyacı olabilir: dönüm noktalarında kendini yeniden kurarsın. Armağanı derin bir irade ve sahicilik; gölgesi kontrolü bırakamamak ve “her şeyi ya da hiçbir şeyi” demektir.',
+        hard: 'Güç ve kontrol konularında kendini sınayan bir gerilim olabilir: güçlü figürlerle karşılaşma ya da bir rolü bırakma zorunluluğu. Armağanı krizden güçlü çıkma kapasitesi; gölgesi mücadeleyi kimliğin ana teması hâline getirmektir.',
+        soft: 'Dönüşüm ve derinlik kimliğine sakin biçimde işleyebilir: zorluklardan sessizce güçlenerek çıkarsın. Armağanı sade bir içsel güç; gölgesi bu gücü kullanmadan beklemektir.'
+      }
+    },
+    Moon: {
+      Mercury: {
+        conj: 'Düşünce ve duygu iç içe olabilir: ne hissettiğini söze dökmek rahatlatır, bir şeyi anlamak için önce hissetmen gerekebilir. Armağanı duygusal zekâ ve sözde sıcaklık; gölgesi duyguyla gerçeği karıştırmak, söylenenin her zaman kişisel alınmasıdır.',
+        hard: 'Aklın ile kalbin farklı şeyler söylüyor olabilir: mantıklı bulduğun şey seni rahatlatmaz ya da hissettiğin şeyi anlatamazsın. Armağanı iki bakışı bir arada tutma becerisi; gölgesi duyguyu açıklamaya ve savunmaya çevirmektir.',
+        soft: 'Hissettiklerini düşünmek ve söylemek sana kolay gelebilir; sohbet, yazı ya da anlatma bir tür duygusal rahatlama olabilir. Armağanı içten bir iletişim; gölgesi derin duyguları hafif bir konuşmayla geçiştirmektir.'
+      },
+      Venus: {
+        conj: 'Güvende hissetmek ile sevilmek aynı kapıdan geçiyor olabilir: yakınlık, ev ve zevk seni besler. Armağanı sıcaklık ve uyum yeteneği; gölgesi çatışmadan kaçınıp kendi ihtiyacını erteleyen bir tatlılıktır.',
+        hard: 'Ne hissettiğin ile ne istediğin ilişkide uyuşmuyor olabilir: sevildiğini hissetmek için bir şey yapman gerektiğini düşünür ya da yakınlığın bedelini sorgularsın. Armağanı ilişkide dürüst bir arayış; gölgesi duygusal tatmini harcamada ya da onay almada aramaktır.',
+        soft: 'Duygusal ihtiyaçların ile sevgi anlayışın birbirini destekliyor olabilir: yakınlık kolay, uyum doğal gelir. Armağanı yumuşak bir sevecenlik; gölgesi rahatlığı bozmamak için gerekli sözü söylememektir.'
+      },
+      Mars: {
+        conj: 'Duygu ve harekete geçme isteği hızla birleşiyor olabilir: hissettiğin anda tepki verirsin. Armağanı doğrudan, canlı bir içtenlik; gölgesi çabuk alevlenen alınganlık ve duygusal tepkilerin sonradan pişmanlığa dönmesidir.',
+        hard: 'Güvende hissetmek ile istediğini söylemek arasında sürtünme olabilir: öfke ve incinme birbirine karışır, yakınında kimseyi kırmadan ihtiyacını söylemek zor gelir. Armağanı kendini savunma gücü; gölgesi sürtüşmeyi duygusal ortam hâline getirmektir.',
+        soft: 'Duygularını harekete çevirmek sana kolay gelebilir: bir şey seni rahatsız ettiğinde ne yapacağını sezersin. Armağanı sağlıklı bir sınır koyma becerisi; gölgesi bunu bildiğin için hiç sorgulamamaktır.'
+      },
+      Jupiter: {
+        conj: 'Duygusal dünyan geniş ve cömert olabilir: iyimserlik, ev ve yakın çevreden gelen destek seni besler. Armağanı sıcak bir güven; gölgesi duyguları büyütmek, rahatlık için fazlasına yönelmektir.',
+        hard: 'Duygusal ihtiyacın abartıya kayabilir: ya fazla verir ya fazla bekler, ev ya da yemek, harcama gibi alanlarda ölçü kaçabilir. Armağanı büyük bir yürek; gölgesi dolmayan bir boşluğu büyüterek doldurmaya çalışmaktır.',
+        soft: 'Duygusal güven ve inanç birbirini besliyor olabilir: umutlu kalmak ve destek bulmak sana doğal gelir. Armağanı rahat bir iyimserlik; gölgesi zor duyguyu “her şey yoluna girer” diyerek geçiştirmektir.'
+      },
+      Saturn: {
+        conj: 'Duygularını ciddiyet ve kontrol altında taşıyor olabilirsin: yardım istemek ya da yumuşamak “hak edilmesi gereken” bir şey gibi görünür. Armağanı zor zamanda dağılmayan bir dayanıklılık; gölgesi ihtiyacını kimseye söylememek ve kendine soğuk davranmaktır.',
+        hard: 'Rahatlamak ile sorumluluk arasında bir sürtünme olabilir: yorgunken bile bir yükü bırakamaz, sevgiyi kazanmak zorundaymış gibi hissedersin. Armağanı sözünde duran bir güvenilirlik; gölgesi duygusal ihtiyaçları ertelemektir.',
+        soft: 'Duygularını sakin ve ölçülü taşımak sana doğal gelebilir: sıkıntıda toparlanmak kolaydır. Armağanı güvenilir bir duygusal zemin; gölgesi hassasiyeti kendine bile fazla göstermemektir.'
+      },
+      Uranus: {
+        conj: 'Duygusal tepkilerin beklenmedik ve hızlı olabilir: yakınlık ile özgürlük ihtiyacı aynı anda devrede. Armağanı özgün bir duygusal zekâ; gölgesi çabuk kopan, sürprizlerle dolu bir iç iklimdir.',
+        hard: 'Güvenli olan ile özgür olan birbirine tezat oluşturuyor olabilir: ev ya da yakın bir bağ bir anda sıkışma, ardından kopma isteği doğurur. Armağanı sarsıntıda esneme gücü; gölgesi yakınlığı sınamak için uzaklaşmaktır.',
+        soft: 'Duygusal alanda yenilik ve bağımsızlık sana rahatsızlık vermeden gelebilir: farklı yaşam biçimlerine açıksın. Armağanı hafif ve esnek bir yakınlık; gölgesi derin bağı hafif tutup geçiştirmektir.'
+      },
+      Neptune: {
+        conj: 'Duygusal gözeneklerin çok açık olabilir: çevrendeki ruh hâlini içine çeker, sezgiyle hissedersin. Armağanı şefkat ve ince bir duyarlılık; gölgesi sınırları kaybetmek ve başkasının yükünü kendininmiş gibi taşımaktır.',
+        hard: 'Ne hissettiğin ile gerçeğin ne olduğu arasında bir sis olabilir: kaygı, belirsiz bir hüzün ya da bir ilişkinin idealleştirilip sonra hayal kırıklığına dönüşmesi. Armağanı derin bir empati; gölgesi duygusal kaçış ve kendini feda etmektir.',
+        soft: 'Sezgin ve duygularının arasında yumuşak bir akış olabilir: müzik, doğa ve yalnız kalma seni iyileştirir. Armağanı yaratıcı bir duyarlılık; gölgesi hayalde dinlenirken pratik olanı ihmal etmektir.'
+      },
+      Pluto: {
+        conj: 'Duygusal dünyan yoğun ve derin olabilir: güven kolay verilmez, bağlandığında tam bağlanırsın. Armağanı sarsıldıktan sonra yeniden doğabilme gücü; gölgesi kontrolü elde tutmak ve geçmiş kırgınlıkları saklamaktır.',
+        hard: 'Güvende hissetme ihtiyacın ile kontrol ve kayıp korkusu birbirine dolanıyor olabilir: yakın ilişkilerde güç gerilimleri ya da ailede gizli bir yük. Armağanı duygusal derinlik; gölgesi tepkiyi bastırıp sonra patlamaktır.',
+        soft: 'Duygusal derinlik sana ağır gelmeden, sakin bir içgörü olarak işleyebilir: kayıplardan ve krizlerden güçlenerek çıkarsın. Armağanı sessiz bir iç güç; gölgesi yoğun duyguyu kimseyle paylaşmamaktır.'
+      }
+    },
+    Mercury: {
+      Venus: {
+        conj: 'Söz ve zevk iç içe olabilir: nazik, çekici ve ikna edici bir dil kurarsın. Armağanı sözde uyum ve estetik; gölgesi hoş görünmek için gerçeği yumuşatmaktır.',
+        hard: 'Söylediklerin ile hissettiklerin arada uyuşmuyor olabilir: sevgiyi dile getirmekte zorlanır ya da düşünerek ilişki kurmaya çalışırsın. Armağanı sözü özenle seçmek; gölgesi duyguyu analiz ederek uzaklaşmaktır.',
+        soft: 'İletişim ve yakınlık kolay akıyor olabilir: sohbet, yazı ya da müzik yoluyla bağ kurarsın. Armağanı zarif bir anlatım; gölgesi derin bir konuyu güzel sözle geçiştirmektir.'
+      },
+      Mars: {
+        conj: 'Zihin ve eylem aynı hızda çalışıyor olabilir: düşündüğünü hemen söyler, tartışmaktan çekinmezsin. Armağanı keskin ve cesur bir ifade; gölgesi sivri söz, acele karar ve gereksiz itirazdır.',
+        hard: 'Söz ve öfke birbirine karışıyor olabilir: tartışmalar çabuk gerilir, düşünmeden söylenen bir cümle sonradan sorun olur. Armağanı net ve açık konuşma cesareti; gölgesi kazanmak için tartışmak, anlamak için dinlememektir.',
+        soft: 'Düşündüğünü harekete çevirmek ve savunmak sana kolay gelebilir: fikrini ortaya koyarken kendinden emin olursun. Armağanı hızlı ve net bir zihin; gölgesi rakip olmayan kişiyle de yarışmaktır.'
+      },
+      Jupiter: {
+        conj: 'Zihin büyük resme yöneliyor olabilir: fikirler geniş, merak coşkulu ve anlatım cömert. Armağanı ilham veren bir anlatı gücü; gölgesi ayrıntıyı atlayıp fazla söz vermektir.',
+        hard: 'Düşünce ile inanç arasında bir gerilim olabilir: aşırı iyimser planlar kurar, sonradan ayrıntıların seni yakaladığını görürsün. Armağanı büyük düşünme cesareti; gölgesi sözleşmeyi, rakamı ve ayrıntıyı hafife almaktır.',
+        soft: 'Öğrenmek ve anlatmak sana genişleyen bir keyif verebilir: bilgi ve fırsat birlikte gelir. Armağanı doğal bir öğretme yeteneği; gölgesi yüzeyde kalıp derine inmemektir.'
+      },
+      Saturn: {
+        conj: 'Zihin ciddi, planlı ve temkinli çalışıyor olabilir: konuşmadan önce tartar, söylediklerin ağırlık taşır. Armağanı derinlik ve güvenilirlik; gölgesi kendini fazla eleştirmek ve fikrini söylemeyi ertelemektir.',
+        hard: 'Düşünce ile korku ya da kuşku arasında bir sürtünme olabilir: kendine “yanlış mı söylerim” diye sorar, konuşmak yerine susarsın. Armağanı titiz ve sağlam bir zihin; gölgesi olumsuz senaryoların zihni doldurmasıdır.',
+        soft: 'Düşünceni derli toplu ve düzenli ifade edebilirsin: planlamak, çalışmak ve yazmak sana güç verir. Armağanı sabırlı bir üretkenlik; gölgesi esnekliği ve kendiliğindenliği geri plana atmaktır.'
+      },
+      Uranus: {
+        conj: 'Zihin hızlı, özgün ve beklenmedik bağlantılar kurabilir: fikirler aniden gelir. Armağanı yenilikçi bir bakış; gölgesi sabırsızlık ve düşünceyi kimseye anlatamamaktır.',
+        hard: 'Sıra dışı fikirlerin ile çevrenin beklentisi arasında gerilim olabilir: alışılmış bir görüşe itiraz edince tepki alırsın. Armağanı kalıbın dışında düşünebilmek; gölgesi karşı çıkmak için karşı çıkmaktır.',
+        soft: 'Yeni fikirler ve ani kavrayışlar sana zorlanmadan gelebilir: teknoloji ve farklı bakış açıları ilgini çeker. Armağanı esnek bir zihin; gölgesi fikri uygulamaya dökmeden bırakmaktır.'
+      },
+      Neptune: {
+        conj: 'Zihin sezgiyle, imgeyle ve müzikle çalışıyor olabilir: düşünce kolayca hayale dalar. Armağanı ince bir sezgi ve yaratıcı dil; gölgesi ayrıntıyı, tarihi ve belgeyi karıştırmak, belirsiz konuşmaktır.',
+        hard: 'Ne düşündüğün ile gerçeğin ne olduğu arasında bir sis olabilir: yanlış anlaşılma, söylenenin farklı duyulması ya da kendini kandırma. Armağanı soyut ve derin düşünce; gölgesi önemli bilgiyi atlamak ya da gerçeği yumuşatmaktır.',
+        soft: 'Sezgi ve mantık birbirine yumuşak biçimde karışabilir: hayal gücü düşünceyi besler. Armağanı şiirsel ve empatik bir anlatım; gölgesi netlik gereken yerde belirsiz kalmaktır.'
+      },
+      Pluto: {
+        conj: 'Zihin bir konunun dibine inmek isteyebilir: gizli olanı, nedenleri ve güç ilişkilerini ararsın. Armağanı keskin bir içgörü ve ikna gücü; gölgesi takıntılı düşünce ve şüphedir.',
+        hard: 'Söz ve güç konuları birbirine dolanıyor olabilir: bir sır ya da ikna savaşı zihni meşgul eder; söylenen bir söz hayatında beklenenden büyük bir etki yaratabilir. Armağanı gerçeğe ulaşma ısrarı; gölgesi manipülasyon ya da paranoyadır.',
+        soft: 'Derin düşünmek ve araştırmak sana ağır gelmeden, sürekli bir merak olarak sürebilir. Armağanı sakin bir içgörü; gölgesi öğrendiğini paylaşmayıp elinde tutmaktır.'
+      }
+    },
+    Venus: {
+      Mars: {
+        conj: 'Çekim ve arzu birbirine yakın olabilir: sevdiğine yönelir, istediğin için harekete geçersin. Armağanı canlı bir tutku; gölgesi sabırsız beklenti ve ilişkiyi kazanmak istediğin bir mücadeleye çevirmektir.',
+        hard: 'Sevgi ile istek arasında bir sürtünme olabilir: yakınlık ve bağımsızlık, uyum ve öfke aynı ilişkide birlikte belirir. Armağanı canlı bir ilişki dinamiği; gölgesi sürtüşmeyle yakınlık sanmaktır.',
+        soft: 'Sevgi ve arzu birbirine uyumlu işleyebilir: çekimini harekete çevirmek sana doğal gelir. Armağanı sıcak bir cazibe; gölgesi kolay kazanılan ilgiyi derinleştirmeden bırakmaktır.'
+      },
+      Jupiter: {
+        conj: 'Sevgi, cömertlik ve bolluk duygusu birbirini büyütüyor olabilir: ilişkide, zevkte ve parada rahat bir akış. Armağanı sıcaklık ve çekim; gölgesi aşırıya kaçmak ve “biraz daha”nın hiç bitmemesidir.',
+        hard: 'Zevk ve ölçü arasında bir gerilim olabilir: harcama, yemek ya da ilişkide fazlalığa yöneliş. Armağanı büyük bir kalp; gölgesi kısa süreli keyfi uzun vadeli denge pahasına seçmektir.',
+        soft: 'Sevgi ve fırsatlar çoğu zaman sana kolay gelir: ilişkilerde ve güzel şeylerde şans seninle olabilir. Armağanı rahat bir cömertlik; gölgesi bu bolluğu hak edilmiş sanıp özen göstermemektir.'
+      },
+      Saturn: {
+        conj: 'Sevgi ciddiyet ve zamanla kanıtlanan bir şey olabilir: bağlanmak ağır, ama bağlandığında kalıcı. Armağanı sadakat ve güvenilirlik; gölgesi sevilmeyi hak etmediğini düşünmek ve duyguyu göstermeyi ertelemektir.',
+        hard: 'Sevgi ile sorumluluk ve ret korkusu arasında bir gerilim olabilir: ilişkide soğukluk, mesafe ya da yük hissi. Armağanı olgun bir bağlanma biçimi; gölgesi kendini sevgiden esirgemektir.',
+        soft: 'Sevgiyi emek ve zamanla kurmak sana doğal gelebilir: ilişkide dengeli, güvenilir bir yapı oluşur. Armağanı sabırlı bir bağlılık; gölgesi duygusal sıcaklığı hesaplı tutmaktır.'
+      },
+      Uranus: {
+        conj: 'İlişkide özgürlük ve çekim bir arada olabilir: ani aşklar, ilginç insanlar, alışılmadık bağlar. Armağanı canlı ve özgün bir çekim; gölgesi bağlanmakla bağımsızlık arasında gidip gelmek, ilişkiyi aniden bitirmektir.',
+        hard: 'Yakınlık ile bağımsızlık ihtiyacı çatışıyor olabilir: bağlandığında sıkışır, uzaklaştığında yalnız hissedersin. Armağanı ilişkide yenilenme cesareti; gölgesi kararsız ya da öngörülemez bir tavırdır.',
+        soft: 'Sevgide özgürlüğü ve yeniliği korumak sana kolay gelebilir: arkadaşlık temelli, esnek ilişkiler doğal akar. Armağanı hafif ve özgür bir yakınlık; gölgesi derin bağı sürekli ertelemektir.'
+      },
+      Neptune: {
+        conj: 'Sevgi romantik, fedakâr ve idealize edici olabilir: sanat, müzik ve ruhsal yakınlık seni çeker. Armağanı şefkat ve hayal gücü; gölgesi karşındakini olduğu gibi değil olmasını istediğin gibi görmektir.',
+        hard: 'Sevgide ideal ile gerçek arasında bir sis olabilir: hayal kırıklığı, belirsiz bağlar ya da kendini feda etme. Armağanı derin bir sevgi kapasitesi; gölgesi kurtarıcı rolü ya da aldanmaktır.',
+        soft: 'Sevgi ve şefkat yumuşak bir akışla gelebilir: sanatsal ve ruhsal alan seni besler. Armağanı incelikli bir duyarlılık; gölgesi gerçek ihtiyaçları hayale ertelemektir.'
+      },
+      Pluto: {
+        conj: 'Sevgi yoğun ve tamamlayıcı olabilir: bağlanma derin, kıskançlık ve kontrol de bu yoğunluğun yanındadır. Armağanı dönüştüren bir yakınlık; gölgesi sevgiyi sahiplenme ya da güç mücadelesine çevirmektir.',
+        hard: 'Çekim ve kontrol aynı yerde buluşuyor olabilir: ilişkilerde yoğun çekim, güç oyunları ya da bir bağın yeniden yapılanması. Armağanı derin dürüstlük; gölgesi vermemek ya da kaybetmemek için kontrol etmektir.',
+        soft: 'Yakınlık derinleştikçe seni korkutmayabilir: bağlanmak ve kaybetmek gibi konulara sakin bir olgunlukla yaklaşırsın. Armağanı sade ama derin bir bağlılık; gölgesi yoğun hislerini ketlemektir.'
+      }
+    },
+    Mars: {
+      Jupiter: {
+        conj: 'Eylem ve inanç aynı yönde olabilir: büyük hedefler seni harekete geçirir. Armağanı cesur bir girişim; gölgesi fazla iddialı başlayıp ölçüyü kaçırmaktır.',
+        hard: 'Hırs ile ölçü arasında bir gerilim olabilir: çok fazla işe girişir, sonra yetişemezsin ya da bir inancı savunurken fazla ileri gidersin. Armağanı sınırları zorlayan bir cesaret; gölgesi abartı ve kibirdir.',
+        soft: 'Cesaretin ve iyimserliğin birbirini destekler: girişimlerin çoğu zaman beklediğinden kolay ilerler. Armağanı verimli bir heves; gölgesi kolaylığa güvenip özeni elden bırakmaktır.'
+      },
+      Saturn: {
+        conj: 'Hareket etme isteğin ile fren birbirine karışıyor olabilir: harekete geçerken kendini denetler, öfkeni tutarsın. Armağanı disiplinli ve sabırlı bir güç; gölgesi bastırılmış öfke ve kendine sertliktir.',
+        hard: 'Gaz ve fren aynı anda basılıyor olabilir: ne zaman harekete geçeceğini bilemez, engellenmiş hissedersin ya da öfke birikir. Armağanı zorluğa dayanan bir irade; gölgesi tükenmek ya da öfkeyi yanlış anda boşaltmaktır.',
+        soft: 'Güç ve disiplin birbirine yakışır: bir hedefe sabırla yüklenmek, planlı biçimde ilerlemek sana doğal gelebilir. Armağanı verimli bir dayanıklılık; gölgesi çalışmayı dinlenmeden sürdürmektir.'
+      },
+      Uranus: {
+        conj: 'Eylem ani ve özgün olabilir: bir fikir geldiği anda harekete geçersin. Armağanı hızlı ve cesur bir inisiyatif; gölgesi sabırsızlık, kaza ya da ani öfkedir.',
+        hard: 'Sabırsızlık ile bağımsızlık ihtiyacı gerginlik doğuruyor olabilir: kurallara ve otoriteye itiraz, aniden başlayıp aniden bırakmak. Armağanı kalıp kırma cesareti; gölgesi öngörülemez bir öfke ve plansız hareketlerdir.',
+        soft: 'Yenilik ve girişim sana kolay gelebilir: farklı bir şey denemek ve hızlı hareket etmek seni canlandırır. Armağanı özgün bir atılım; gölgesi bir şeyi bitirmeden yenisine geçmektir.'
+      },
+      Neptune: {
+        conj: 'Eylem ilham ve sezgiyle beslenebilir ama yönün bulanık da kalabilir: ne istediğini bilmediğinde gücün dağılır. Armağanı ilhamla harekete geçmek; gölgesi kararsızlık ve kaçınmadır.',
+        hard: 'İsteğin ile yön duygun arasında bir sis olabilir: doğrudan hareket etmek yerine dolaylı yollar seçer, ne istediğini söylemekte zorlanırsın. Armağanı şefkatle güçlenen bir irade; gölgesi pasif saldırganlık ya da kaçıştır.',
+        soft: 'Güç ve hayal gücü birbirini destekleyebilir: yaratıcı ya da şefkatli bir amaç uğruna emek harcamak sana iyi gelir. Armağanı ilhamla çalışmak; gölgesi gücü bir hayale yatırıp gerçeğe dökmemektir.'
+      },
+      Pluto: {
+        conj: 'İraden yoğun ve ısrarcı olabilir: bir hedefe kilitlendiğinde kolay vazgeçmezsin. Armağanı olağanüstü bir dayanma gücü; gölgesi kontrol, öfke ve “kazanmak zorunda” hissidir.',
+        hard: 'Güç mücadelelerine sürükleniyor olabilirsin: bir otorite ya da rakiple yoğun bir gerilim, bastırılmış öfke. Armağanı krizde ayakta kalmak; gölgesi gücü yok edici biçimde kullanmak ya da başkasına bastırmaktır.',
+        soft: 'Derin bir irade sana sessizce eşlik edebilir: sabırlı, stratejik ve ısrarlı hareket edersin. Armağanı dingin bir güç; gölgesi gücü saklayıp gerektiğinde kullanmamaktır.'
+      }
+    },
+    Jupiter: {
+      Saturn: {
+        conj: 'Genişleme ile sınır, umut ile gerçekçilik aynı noktada buluşuyor olabilir: büyümek istersin ama ölçüyü de bilirsin. Armağanı emekle kurulan kalıcı büyüme; gölgesi iyimserlik ile kaygı arasında gidip gelmektir.',
+        hard: 'Büyüme isteği ile temkin birbirini frenliyor olabilir: umut ettiğinde bir engel çıkar ya da temkinliyken fırsatı kaçırırsın. Armağanı gerçekçi bir iyimserlik; gölgesi ya hep “olmaz” ya hep “olur” demektir.',
+        soft: 'Umut ve gerçekçilik uyum içinde olabilir: sabırla ve planla büyümek sana doğal gelir. Armağanı sağlam temelli bir genişleme; gölgesi riski gereğinden fazla ölçmektir.'
+      },
+      Uranus: {
+        conj: 'İnanç ve yenilik aynı yerde olabilir: ufku genişleten ani fırsatlar ve özgürlük fikirleri. Armağanı cesur bir vizyon; gölgesi aşırı iddia ve ani yön değişikliğidir.',
+        hard: 'Fırsat ve değişim arasında bir gerilim olabilir: büyük bir fırsat beklenmedik bir kopuşla gelir ya da yön değişimi inançlarını sorgulatır. Armağanı yeni bir yol açma cesareti; gölgesi radikal kararlardır.',
+        soft: 'Fırsatlar ve yeni fikirler çoğu zaman sürpriz bir kolaylıkla gelebilir: özgürlük ve genişleme uyum içinde. Armağanı açık ve esnek bir inanç; gölgesi her yeni şeye atılıp derin bir şeyde kalmamaktır.'
+      },
+      Neptune: {
+        conj: 'İnanç ve hayal gücü iç içe olabilir: ruhsal bir arayış, geniş bir şefkat ya da ideal. Armağanı ilham verici bir vizyon; gölgesi gerçekle bağın zayıflaması ve fazla güvenmektir.',
+        hard: 'İdeallerin ile gerçek imkânlar arasında bir sis olabilir: fazla güvenip aldanmak ya da bir inancın sorgulanması. Armağanı derin bir anlam arayışı; gölgesi hayalleri sınamadan büyütmektir.',
+        soft: 'İnanç ve sezgi birbirini destekliyor olabilir: ruhsal bir bakış ve cömertlik sana doğal gelir. Armağanı yumuşak bir bilgelik; gölgesi gerçek dünyada pratik adım atmamaktır.'
+      },
+      Pluto: {
+        conj: 'İnanç ve güç yan yana olabilir: büyük hedefler, derin bir ikna gücü ve dönüştürücü bir anlam arayışı. Armağanı kitleleri ya da kendini dönüştüren bir vizyon; gölgesi bir ideal uğruna her şeyi göze almaktır.',
+        hard: 'Anlam arayışı ve güç mücadelesi çakışıyor olabilir: inançların sarsılır, büyük bir hedef bir krizle sınanır. Armağanı yeniden doğan bir inanç; gölgesi hırs ve bir fikre körü körüne bağlanmaktır.',
+        soft: 'Derin bir inanç ve dönüşüm gücü birbirini destekleyebilir: zorlukları bir anlama bağlamak sana kolay gelir. Armağanı sabırlı bir vizyon; gölgesi büyük hedefi küçük adıma bölmemektir.'
+      }
+    },
+    Saturn: {
+      Uranus: {
+        conj: 'Yapı ile özgürlük aynı noktada olabilir: düzeni korumak ile onu yıkmak arasında gerilim. Armağanı kalıcı bir yenilik; gölgesi katılık ile isyan arasında gidip gelmektir.',
+        hard: 'Kural ile özgürlük çatışıyor olabilir: geleneksel bir yapı ile yenilik isteği birbirini zorlar. Armağanı yapıyı yenileyen bir esneklik; gölgesi her iki uca da sert davranmaktır.',
+        soft: 'Düzen ve yenilik birbirini destekliyor olabilir: kuralları esneterek ilerlemek sana doğal gelir. Armağanı yenilikçi bir disiplin; gölgesi radikal bir değişimi gereğinden fazla ertelemektir.'
+      },
+      Neptune: {
+        conj: 'Hayal ile gerçek arasındaki sınır sorgulanıyor olabilir: ideallerini somut bir yapıya dökmek ya da bir hayal kırıklığını taşımak. Armağanı hayali gerçeğe çevirme sabrı; gölgesi belirsizlik ve kaygıdır.',
+        hard: 'İdeal ile gerçeklik arasında bir gerilim olabilir: bir hayalin sınanması, belirsiz bir korku ya da sorumluluk ile ilham arasında sıkışma. Armağanı ideali sağlam kılmak; gölgesi karamsarlık ya da kaçıştır.',
+        soft: 'Hayal gücü ve disiplin birbirini tamamlıyor olabilir: bir fikri sabırla biçimlendirmek sana doğal gelir. Armağanı yapıcı bir hayal gücü; gölgesi hayalleri ertelemektir.'
+      },
+      Pluto: {
+        conj: 'Yapı ve dönüşüm birbirine yakın olabilir: sert bir sınav ya da kalıcı bir yeniden kuruluş. Armağanı sarsılmaz bir dayanıklılık; gölgesi kontrol, katılık ve ağır bir iç baskıdır.',
+        hard: 'Sorumluluk ve güç aynı yerde sınanıyor olabilir: bir yapının çözülmesi ya da bir otoriteyle zorlu yüzleşme. Armağanı yıkımdan kalıcı bir yapı kurmak; gölgesi sertlik ve kontrolü bırakamamaktır.',
+        soft: 'Yapı ve dönüşüm gücü uyum içinde olabilir: uzun vadeli, derin bir emek sana doğal gelir. Armağanı kalıcı bir güç; gölgesi kontrolü elden bırakmamaktır.'
+      }
+    },
+    Uranus: {
+      Neptune: {
+        conj: 'Yenilik ve hayal gücü aynı noktada buluşuyor olabilir: aynı kuşakla paylaşılan bir ideal ve vizyon. Armağanı ilham veren bir yenilik; gölgesi gerçekle bağın kopmasıdır.',
+        hard: 'Kuşağın ortak ideali ile bireysel özgürlük arasında bir gerilim olabilir: yenilik ve ruhsallık birbirini zorlar. Armağanı yeni bir bakış; gölgesi dağınıklık ve belirsizliktir.',
+        soft: 'Yenilik ve sezgi birbirini destekliyor olabilir: kuşakla paylaşılan bir ilham sana doğal gelir. Armağanı ortak bir vizyonu hissedebilmek; gölgesi pratik adımı atmamaktır.'
+      },
+      Pluto: {
+        conj: 'Kuşağın ortak dönüşüm teması senin haritanda birleşiyor olabilir: köklü bir yenilik ve yeniden doğuş. Armağanı toplumsal bir değişimin içinde kendini bulmak; gölgesi aşırı radikal tutumdur.',
+        hard: 'Özgürlük ve güç temaları birbirini zorlayabilir: kuşağın sarsıntıları ve bireysel değişim ihtiyacı aynı anda belirir. Armağanı köklü bir yenilenme; gölgesi kopuş ve yıkım eğilimidir.',
+        soft: 'Yenilik ve dönüşüm uyum içinde olabilir: kuşağının köklü değişimlerine uyum sağlamak sana doğal gelir. Armağanı dönüşüme açıklık; gölgesi değişimi izleyip içinde yer almamaktır.'
+      }
+    },
+    Neptune: {
+      Pluto: {
+        conj: 'Uzun dönemli ortak bir kuşak teması: ideal ve dönüşüm iç içe. Armağanı derin bir ruhsal yenilenme; gölgesi toplumsal bir hayalin kontrol ya da yanılsamaya dönüşmesidir.',
+        hard: 'Kuşağın ortak idealleri ile derin dönüşüm teması birbirini zorlayabilir. Armağanı yeniden doğuşa açık bir ruh; gölgesi kayıp ve yanılsamayı karıştırmaktır.',
+        soft: 'Hayal ve dönüşüm uyum içinde olabilir: ruhsal bir derinlik sana sakin biçimde işler. Armağanı kuşağın ortak ilhamını taşımak; gölgesi bunu kişisel hayata dökmemektir.'
+      }
+    }
+  };
+
+  // Yükselen ve MC ile sıkı açı (orb < 1°): ANGLE_PAIR[nokta][gezegen] = { conj, hard, soft }
+  const ANGLE_PAIR = {
+    ASC: {
+      Sun: {
+        conj: 'Güneş Yükselen’in tam üzerinde: insanlar seni ilk tanıdıklarında kimliğini ve iradeni hemen fark ediyor olabilir. Armağanı görünür bir canlılık; gölgesi her ortamda öne çıkma beklentisidir.',
+        hard: 'Kim olduğun ile dünyaya nasıl göründüğün arasında bir sürtünme olabilir: kendini göstermek ile uyum sağlamak aynı anda istenir. Armağanı bu gerilimle netleşen bir kimlik; gölgesi rol yapmaya kaymaktır.',
+        soft: 'İçindeki ben ile dışarıya yansıyan ben birbirine yakın olabilir: kendini doğal ve rahat sunarsın. Armağanı tutarlı bir duruş; gölgesi bu rahatlığı kendiliğinden sürecek sanmaktır.'
+      },
+      Moon: {
+        conj: 'Ay Yükselen’de: duygu hâlin yüzüne ve tavrına hemen yansıyor olabilir; insanlar ruh hâlini çabuk okur. Armağanı doğal bir sıcaklık; gölgesi dış dünyanın ruh hâlini fazla üstlenmektir.',
+        hard: 'İçinde hissettiğin ile dışarı verdiğin arasında bir ayrılık olabilir: duygunu saklayıp başka bir yüz sunarsın. Armağanı kendini koruma esnekliği; gölgesi gerçek ihtiyacı kimseye göstermemektir.',
+        soft: 'Duygusal dünyan ile dış görünüşün uyumlu olabilir: insanlar yakınlığını rahatça hisseder. Armağanı güven veren bir yumuşaklık; gölgesi çevrenin ruh hâline fazla uyum sağlamaktır.'
+      },
+      Mercury: {
+        conj: 'Merkür Yükselen’de: konuşma ve düşünme biçimin ilk izlenimin olabilir; insanlar seni önce sözünden tanır. Armağanı canlı bir iletişim; gölgesi dikkatin dağılması ve fazla konuşmaktır.',
+        hard: 'Ne düşündüğün ile nasıl göründüğün farklı olabilir: kendini ifade ederken yanlış anlaşıldığını hissedersin. Armağanı kendini anlatma çabası; gölgesi savunmacı ya da aşırı açıklayıcı bir dildir.',
+        soft: 'Kendini ifade etmek ve ilk izlenim bırakmak sana kolay gelebilir. Armağanı rahat bir sohbet tarzı; gölgesi yüzeyde kalan bir ilişkidir.'
+      },
+      Venus: {
+        conj: 'Venüs Yükselen’de: çekici, yumuşak ve uyumlu bir ilk izlenim bırakıyor olabilirsin. Armağanı doğal bir cazibe; gölgesi herkes tarafından sevilmek isteyip net bir şey söyleyememektir.',
+        hard: 'Sevilmek isteği ile kendini olduğu gibi göstermek arasında bir sürtünme olabilir: hoş görünmek için bir şey saklarsın. Armağanı incelik; gölgesi ilişkide ödün verip birikmesine izin vermektir.',
+        soft: 'İlişki kurmak ve uyum sağlamak sana doğal gelir; insanlar seni kolayca benimser. Armağanı zarif bir yaklaşım; gölgesi hoşa gitmeyi gerçeği söylemenin önüne koymaktır.'
+      },
+      Mars: {
+        conj: 'Mars Yükselen’de: doğrudan, hızlı ve cesur bir ilk izlenim bırakıyor olabilirsin. Armağanı girişkenlik; gölgesi sabırsızlık, sert bir ton ve çabuk alevlenmedir.',
+        hard: 'Hızlı hareket etme isteğin ile dış koşullar arasında gerginlik olabilir: itiraz, rekabet ya da bedende sıkışmış bir gerginlik. Armağanı kendini savunma gücü; gölgesi kavgacı bir tavra kaymaktır.',
+        soft: 'Cesaretin ve doğrudanlığın seni dışarıda iyi temsil ediyor olabilir: girişimler ve ilk adımlar kolay gelir. Armağanı güvenle öne çıkmak; gölgesi karşısındakini dinlemeden ilerlemektir.'
+      },
+      Jupiter: {
+        conj: 'Jüpiter Yükselen’de: sıcak, iyimser ve cömert bir hava taşıyor olabilirsin; insanlar sana güvenir. Armağanı yayılan bir güven; gölgesi gösterişe ve fazla vaat etmeye kaymaktır.',
+        hard: 'Kendini büyük göstermek ile gerçek imkânların arasında bir gerilim olabilir: abartı ya da fazla yüklenme. Armağanı geniş bir bakış; gölgesi ölçüyü kaçırmak ve ağırlaşmaktır.',
+        soft: 'Fırsatlar ve destek, dışarıya yansıttığın havayla kolay çekiliyor olabilir. Armağanı rahat bir güven; gölgesi bunu hak edilmiş saymaktır.'
+      },
+      Saturn: {
+        conj: 'Satürn Yükselen’de: ciddi, ölçülü ve mesafeli görünüyor olabilirsin; gerçekte olduğundan daha yaşlı ya da sorumlu hissettirebilirsin. Armağanı güven veren bir ağırbaşlılık; gölgesi kendini açmaktan çekinmektir.',
+        hard: 'Kendini dünyaya sunarken bir engel ya da çekingenlik hissediyor olabilirsin: yeterince iyi görünüp görünmediğin sorusu. Armağanı zamanla gelen sağlam bir otorite; gölgesi sertlik ve geri çekilmedir.',
+        soft: 'Ağırbaşlı ve güvenilir bir ilk izlenim bırakmak sana doğal gelebilir. Armağanı sabırlı bir duruş; gölgesi fazla temkinli ve mesafeli kalmaktır.'
+      },
+      Uranus: {
+        conj: 'Uranüs Yükselen’de: özgün, farklı ve biraz öngörülemez bir havan olabilir; insanlar seni sıra dışı bulabilir. Armağanı bağımsız bir kimlik; gölgesi ani değişimler ve yakınlık kurmakta zorluktur.',
+        hard: 'Kendini sunarken bir yanın uyum sağlamaya çalışırken öbür yanın isyan ediyor olabilir. Armağanı kalıpları sorgulayan bir cesaret; gölgesi gergin ve ani tepkilerdir.',
+        soft: 'Farklı olmak ve kendi tarzını sergilemek sana zorlanmadan gelebilir. Armağanı özgün bir ilk izlenim; gölgesi her ortamda “farklı” kalmaya çalışmaktır.'
+      },
+      Neptune: {
+        conj: 'Neptün Yükselen’de: belirsiz, yumuşak ve ilham veren bir havan olabilir; insanlar seni farklı farklı algılayabilir. Armağanı sezgi ve empati; gölgesi kendini tanımlamakta zorlanmak ve çevreye fazla uyum sağlamaktır.',
+        hard: 'Kim olduğun ve nasıl göründüğün konusunda bir sis olabilir: kendi sınırlarını netleştirmek zor gelir. Armağanı çok yönlü bir duyarlılık; gölgesi kimliğin bulanıklaşması ve kaçıştır.',
+        soft: 'Yumuşak ve sezgisel bir havan olabilir: insanlar sana rahatça açılır. Armağanı empatik bir yakınlık; gölgesi çevrenin hayallerini üstlenmektir.'
+      },
+      Pluto: {
+        conj: 'Plüton Yükselen’de: yoğun, etkileyici ve derin bir ilk izlenim bırakıyor olabilirsin. Armağanı sarsılıp yeniden doğma gücü; gölgesi kontrol ve sırların etrafında bir mesafedir.',
+        hard: 'Kendini sunarken bir güç gerilimi yaşıyor olabilirsin: karşındakini etkilemek ya da kendini korumak. Armağanı yoğun bir irade; gölgesi korunma amaçlı sertlik ve gizlenmedir.',
+        soft: 'Yoğun ve derin bir hava sana ağır gelmeden, doğal bir çekim olarak yansıyabilir. Armağanı sakin bir güç; gölgesi içini kimseye göstermemektir.'
+      }
+    },
+    MC: {
+      Sun: {
+        conj: 'Güneş MC’de: kimliğin ve kariyerin iç içe olabilir; yaptığın işte “ben buradayım” demek sana önemli gelir. Armağanı görünür bir hedef; gölgesi tanınma ve onay arayışının işi yönlendirmesidir.',
+        hard: 'Kim olduğun ile toplumdaki yerin arasında bir gerilim olabilir: istenilen rol ile kendi yönün çatışabilir. Armağanı emekle şekillenen bir yol; gölgesi onay için kendinden ödün vermektir.',
+        soft: 'Kimliğin ile mesleki yön uyumlu işleyebilir: yaptığın işte kendin olabilirsin. Armağanı kendini ifade eden bir kariyer; gölgesi bu rahatlığı sorgulamamaktır.'
+      },
+      Moon: {
+        conj: 'Ay MC’de: duygusal ihtiyaçların ve halkla ilişkin kariyerinde öne çıkıyor olabilir; bakım, hizmet ya da halkı ilgilendiren alanlar çekici. Armağanı insanlara dokunan bir iş; gölgesi duygusal dalgalanmaların itibara yansımasıdır.',
+        hard: 'Ev ya da aile ile kariyer arasında bir gerilim olabilir: biri öncelik kazanınca öbürü ihmal edilmiş hissedilir. Armağanı iki alanı bilinçle dengelemek; gölgesi suçluluk ve kendini bölmektir.',
+        soft: 'Duygusal sezgin kariyerini destekliyor olabilir: insanların ne istediğini sezmek işine yarar. Armağanı doğal bir ilgi ve bakım; gölgesi duygusal tatmini işte aramaktır.'
+      },
+      Mercury: {
+        conj: 'Merkür MC’de: iletişim, yazı, ticaret ya da öğretme mesleki yönünde belirgin olabilir. Armağanı ifade becerisi ve esneklik; gölgesi çok işe dağılmak ve imza atmamaktır.',
+        hard: 'Düşüncelerin ile mesleki beklentiler arasında bir gerilim olabilir: sözünün yanlış anlaşılması ya da bir iş yükünün zihni yorması. Armağanı kendini sürekli geliştirmek; gölgesi aşırı çalışmaktır.',
+        soft: 'Zihinsel becerilerin kariyerini destekliyor olabilir: anlatmak, yazmak ve bağlantı kurmak işine yarar. Armağanı çok yönlülük; gölgesi derinleşmeden yüzeyde kalmaktır.'
+      },
+      Venus: {
+        conj: 'Venüs MC’de: estetik, ilişki ya da uyum gerektiren bir alan kariyerinde çekici olabilir. Armağanı çekicilik ve diplomasi; gölgesi çatışmadan kaçınıp net karar vermemektir.',
+        hard: 'Sevgi ya da zevk ile kariyer arasında bir gerilim olabilir: hoş görünmek ve istediğini yapmak arasında seçim. Armağanı işi güzelleştirme çabası; gölgesi onay için ödün vermektir.',
+        soft: 'İlişki kurmak ve uyum sağlamak kariyerine yardımcı olabilir: insanlar seninle çalışmaktan hoşlanır. Armağanı doğal bir cazibe; gölgesi kolay kabulle yetinmektir.'
+      },
+      Mars: {
+        conj: 'Mars MC’de: girişkenlik, rekabet ve mücadele kariyerinde belirgin olabilir; hızlı hareket etmeyi ve liderlik almayı seversin. Armağanı kararlı bir girişim; gölgesi sabırsızlık ve otoriteyle sürtüşmedir.',
+        hard: 'Mesleki yönde sürtüşme ya da engeller olabilir: bir otoriteyle çatışma, rekabet ya da aşırı yüklenme. Armağanı zorlukta güçlenen bir irade; gölgesi öfke ve tükenmişliktir.',
+        soft: 'Girişkenliğin ve cesaretin kariyerinde işine yarıyor olabilir: harekete geçmek sana kolay gelir. Armağanı verimli bir tempo; gölgesi rekabeti gereksiz yere büyütmektir.'
+      },
+      Jupiter: {
+        conj: 'Jüpiter MC’de: kariyerinde büyüme, fırsat ve itibar eğilimi olabilir; öğretme, hukuk, yayın ya da yurtdışı bağlantılar çekici. Armağanı geniş bir vizyon; gölgesi abartı ve ölçüsüz üstlenmedir.',
+        hard: 'Kariyer hedeflerin ile imkânlar arasında bir gerilim olabilir: fazla iddialı hedefler ya da fırsatı kullanırken ölçüyü kaçırma. Armağanı büyük düşünmek; gölgesi taşınamayacak sorumluluk almaktır.',
+        soft: 'Fırsatlar ve destek mesleki yolunda kolay açılıyor olabilir: bir yardım eli ya da uygun bir zamanlama. Armağanı iyimser bir ilerleme; gölgesi kendiliğinden gelecek diye beklemektir.'
+      },
+      Saturn: {
+        conj: 'Satürn MC’de: kariyerin ciddi, sorumluluk yüklü ve yavaş ama kalıcı kurulan bir yapı olabilir. Armağanı uzun vadeli bir otorite; gölgesi iş yükünün ve “yeterli olamama” baskısının ağırlaşmasıdır.',
+        hard: 'Mesleki yönde engeller, gecikmeler ya da otorite figürleriyle gerilim olabilir: ilerlemek için fazla emek gerekir. Armağanı sabırla kazanılan bir saygınlık; gölgesi başarıyı hak etmediğini düşünmektir.',
+        soft: 'Disiplinli ve düzenli çalışma kariyerine kalıcı bir zemin sağlıyor olabilir. Armağanı güvenilir bir itibar; gölgesi iş ile hayatı dengelemeyi ertelemektir.'
+      },
+      Uranus: {
+        conj: 'Uranüs MC’de: kariyerin sıra dışı, değişken ve özgün olabilir; sabit bir kalıba sığmamak istersin. Armağanı yenilikçi bir yol; gölgesi ani iş değişiklikleri ve istikrarsızlıktır.',
+        hard: 'Mesleki yönde beklenmedik değişimler olabilir: bir işin aniden bitmesi ya da yönünü değiştirmek isteme. Armağanı yenilenme cesareti; gölgesi kurumsal yapıya uyumsuzluktur.',
+        soft: 'Farklı ve yenilikçi bir yol kariyerine kolay açılıyor olabilir: teknoloji ya da toplumsal bir alan. Armağanı özgür bir iş biçimi; gölgesi bir şeyi sonuna kadar götürmemektir.'
+      },
+      Neptune: {
+        conj: 'Neptün MC’de: kariyerin sanat, şefkat, ruhsallık ya da belirsiz sınırlı bir alanla ilişkili olabilir; yönün bazen net olmayabilir. Armağanı ilham veren bir iş; gölgesi hedef belirsizliği ve idealize edilen bir rolde kaybolmaktır.',
+        hard: 'Mesleki yönde bir sis olabilir: ne yapmak istediğini bilmemek ya da bir hayal kırıklığı. Armağanı derin bir anlam arayışı; gölgesi kaçış ve kararsızlıktır.',
+        soft: 'Yaratıcılık ve sezgi kariyerini yumuşakça besliyor olabilir. Armağanı ilham veren bir yol; gölgesi hayalleri pratik adımlara dökmemektir.'
+      },
+      Pluto: {
+        conj: 'Plüton MC’de: kariyerinde güç, dönüşüm ve derinlik teması olabilir; araştırma, kriz yönetimi ya da yeniden yapılandırma çekici. Armağanı etkili ve dönüştürücü bir rol; gölgesi güç mücadeleleri ve kontrol ihtiyacıdır.',
+        hard: 'Mesleki yönde yoğun güç gerilimleri olabilir: bir yapıdan çıkmak ya da otorite ile sert bir yüzleşme. Armağanı krizden yeniden doğma; gölgesi güç kavgasında kendini aşındırmaktır.',
+        soft: 'Derin bir irade ve dönüştürme gücü kariyerine sessizce eşlik ediyor olabilir. Armağanı sabırlı bir etki; gölgesi gücü kullanmaktan kaçınmaktır.'
+      }
+    }
+  };
+
+  // Kuzey Düğüm ve Kiron ile sıkı açı (orb < 1°): NODE_PAIR[nokta][gezegen] = { conj, hard, soft }
+  const NODE_PAIR = {
+    NorthNode: {
+      Sun: {
+        conj: 'Kimliğin ve iraden büyüme yönünün taşıyıcısı olabilir: kendin olmayı ne kadar cesaretle sürdürürsen yol o kadar açılır. Armağanı yönünü tanıyan bir özgüven; gölgesi alıştığın rolde kalıp çağrıyı ertelemektir.',
+        hard: 'Bildiğin ve konforlu olduğun kimlik ile seni çağıran yön arasında bir sürtünme olabilir. Armağanı bu gerilimle netleşen bir hedef; gölgesi eski role son bir kez daha sarılmaktır.',
+        soft: 'Kim olduğun ile gitmek istediğin yön arasında bir uyum olabilir; ilerlemek zorlanmadan gelebilir. Armağanı doğal bir yönelim; gölgesi bu kolaylığı sınamadan kullanmaktır.'
+      },
+      Moon: {
+        conj: 'Duygusal ihtiyaçların büyüme yönünle iç içe olabilir: bakım vermek, bağ kurmak ve ait olmak seni çağıran alanın parçası. Armağanı sıcak bir bağ yeteneği; gölgesi geçmişin duygusal alışkanlıklarına dönmektir.',
+        hard: 'Alışılmış duygusal güvenlik ile gitmen gereken yön birbirini zorluyor olabilir: rahat olan seni durdurur, çağıran ise huzursuz eder. Armağanı duygusal olgunlaşma; gölgesi eski güvenliğe geri çekilmektir.',
+        soft: 'Duygusal sezgin seni doğru yöne yumuşakça taşıyor olabilir. Armağanı iç sesine güvenmek; gölgesi çağrıyı fark etmeden akıp gitmektir.'
+      },
+      Mercury: {
+        conj: 'Düşünme ve anlatma biçimin büyüme yönünün parçası olabilir: öğrenmek, yazmak ve bağlantı kurmak seni ileri taşır. Armağanı sözün yönlendirici gücü; gölgesi konuşmayı yapmanın yerine koymaktır.',
+        hard: 'Bildiğin ve ustalaştığın düşünce kalıpları ile seni çağıran yeni bakış birbirini zorluyor olabilir. Armağanı kendini sorgulayan bir zihin; gölgesi eski fikre inatla tutunmaktır.',
+        soft: 'Fikirlerin ve iletişimin büyüme yönünü destekliyor olabilir; doğru insanlarla doğru sözü bulmak kolay gelir. Armağanı akıcı bir yönelim; gölgesi sözle yetinip adım atmamaktır.'
+      },
+      Venus: {
+        conj: 'Sevgi, değer ve uyum büyüme yönünle iç içe olabilir: ilişkiler ve güzellik seni ileri taşır. Armağanı yönünü sevgiyle bulmak; gölgesi uyum uğruna kendi yönünü ertelemektir.',
+        hard: 'Bildiğin sevgi kalıpları ile seni çağıran yön arasında bir gerilim olabilir: rahat ilişkiler büyütmez, büyüten ilişki rahatsız eder. Armağanı değer duygunu yeniden kurmak; gölgesi bildik olana geri dönmektir.',
+        soft: 'İlişkilerin ve zevklerin seni doğru yöne taşıyor olabilir. Armağanı yumuşak bir ilerleyiş; gölgesi hoş olanı büyütenle karıştırmaktır.'
+      },
+      Mars: {
+        conj: 'Cesaret ve girişim büyüme yönünle birleşiyor olabilir: harekete geçtiğin yerde yol açılır. Armağanı yönünü eylemle bulmak; gölgesi acele edip kendi yerine başkasının yolunda koşmaktır.',
+        hard: 'Eylem tarzın ile seni çağıran yön birbirini zorluyor olabilir: alışık olduğun savaş biçimi artık seni büyütmez. Armağanı gücü yeni bir amaca çevirmek; gölgesi eski mücadelede ısrar etmektir.',
+        soft: 'Harekete geçme gücün büyüme yönünle uyumlu olabilir; doğru yöne atılmak zor gelmez. Armağanı yönlü bir cesaret; gölgesi kolaylığa güvenip hedefi netleştirmemektir.'
+      },
+      Jupiter: {
+        conj: 'İnanç ve genişleme büyüme yönünün kendisi olabilir: öğrenmek, öğretmek ve ufku açmak seni çağırıyor. Armağanı anlamlı bir yön; gölgesi büyük hedeflere bakıp bugünü atlamaktır.',
+        hard: 'Bildiğin inançlar ile seni çağıran yön arasında bir gerilim olabilir: dünya görüşünün sorgulanması gerekebilir. Armağanı genişleyen bir bakış; gölgesi eski anlam sistemine tutunmaktır.',
+        soft: 'İnancın ve fırsatların seni doğru yöne taşıyor olabilir; destek geldiğinde ilerlemek kolay. Armağanı güvenli bir genişleme; gölgesi desteği hafife almaktır.'
+      },
+      Saturn: {
+        conj: 'Sorumluluk ve emek büyüme yönünün parçası olabilir: sabırla kurulan şey seni çağırdığın yere götürür. Armağanı olgunlaşan bir yön; gölgesi yükü fazla büyütüp adımı geciktirmektir.',
+        hard: 'Güvenli olan yapılar ile seni çağıran yön birbirini zorluyor olabilir: bildik disiplin artık yetmeyebilir. Armağanı yapıyı yenilemek; gölgesi korkuyla yerinde saymaktır.',
+        soft: 'Disiplin ve düzen büyüme yönünü destekliyor olabilir; sabırlı adımlar seni doğru yere taşır. Armağanı güvenilir bir ilerleme; gölgesi esnemeyi unutmaktır.'
+      },
+      Uranus: {
+        conj: 'Özgürlük ve yenilik büyüme yönünle birleşiyor olabilir: kalıbı bozduğun yerde yol açılır. Armağanı özgün bir yön; gölgesi sürekli değişimi büyümeyle karıştırmaktır.',
+        hard: 'Bağımsızlık isteğin ile seni çağıran yön arasında bir gerilim olabilir: ani kopuşlar gerekeni getirmez. Armağanı kalıbı bilinçle yenilemek; gölgesi her şeyi bir anda bırakmaktır.',
+        soft: 'Yenilik ve farklılık seni doğru yöne taşıyor olabilir. Armağanı esnek bir ilerleyiş; gölgesi yeniye atılıp derinleşmemektir.'
+      },
+      Neptune: {
+        conj: 'Sezgi ve ruhsal arayış büyüme yönünün parçası olabilir: şefkat ve hayal gücü seni çağırdığın yere götürür. Armağanı ilham veren bir yön; gölgesi yönü hayalde bırakıp somutlaştırmamaktır.',
+        hard: 'İdealler ile seni çağıran gerçek yön birbirini zorluyor olabilir: sis ve kaçış yolu bulandırır. Armağanı hayalini gerçekle sınamak; gölgesi belirsizlikte oyalanmaktır.',
+        soft: 'Sezgin ve şefkatin seni doğru yöne taşıyor olabilir. Armağanı ince bir yönelim; gölgesi sezgiyi eyleme dökmeden beklemektir.'
+      },
+      Pluto: {
+        conj: 'Dönüşüm ve güç büyüme yönünün kendisi olabilir: derin bir yeniden yapılanma seni çağırdığın yere götürür. Armağanı yoğun bir amaç duygusu; gölgesi kontrolü elde tutmaktır.',
+        hard: 'Bildiğin güç biçimleri ile seni çağıran yön arasında bir gerilim olabilir: eski yapı çözülür, yenisi henüz oturmaz. Armağanı krizden yön çıkarmak; gölgesi bırakmaya direnmektir.',
+        soft: 'Derin bir dönüşüm gücü büyüme yönünü destekliyor olabilir. Armağanı sakin bir yeniden doğuş; gölgesi dönüşümü ertelemektir.'
+      }
+    },
+    Chiron: {
+      Sun: {
+        conj: 'En hassas noktan kimlik ve özgüvenle iç içe olabilir: “yeterince ben olabildim mi” sorusu hayatın içinde yeniden belirir. Armağanı kendini bulmuş birinin başkalarına yol gösterebilmesi; gölgesi kırılganlığı güçle örtmektir.',
+        hard: 'Kendini gösterme isteğin ile eski bir yara birbirine değiyor olabilir: görünür olmak incinme riskini de getirir. Armağanı bu yarayı bilinçle taşımak; gölgesi saklanmak ya da fazla kanıtlamaya çalışmaktır.',
+        soft: 'Kimliğin ile hassas noktan arasında bir uyum olabilir: kırılganlığını kabul etmek sana daha kolay gelir. Armağanı sahici bir şefkat; gölgesi konuyu hiç açmamaktır.'
+      },
+      Moon: {
+        conj: 'Duygusal güvenlik hassas noktanla iç içe olabilir: bakım görmek ve vermek konusu eski bir yarayı hatırlatır. Armağanı başkalarının duygusunu anlamak; gölgesi ihtiyacını gizleyip bakım vermeye sığınmaktır.',
+        hard: 'Güvende hissetme ihtiyacın ile eski bir yara birbirini sınıyor olabilir: yakınlık hem çeker hem korkutur. Armağanı duygusal bir olgunluk; gölgesi tetiklendiğinde geri çekilmektir.',
+        soft: 'Duygusal dünyan hassas noktana yumuşak bir alan açıyor olabilir: kırılganlığını paylaşmak iyileştirir. Armağanı güven veren bir sıcaklık; gölgesi yaranın varlığını yok saymaktır.'
+      },
+      Mercury: {
+        conj: 'Söz ve düşünce hassas noktanla iç içe olabilir: anlaşılmama ya da yeterince “akıllı” bulunmama yarası. Armağanı şifa veren bir söz; gölgesi susmak ya da fazla açıklamaktır.',
+        hard: 'Düşündüklerin ile eski bir yara birbirini sınıyor olabilir: konuşmak ya da yazmak bir yerde tetikleyici. Armağanı yarayı dile dökmek; gölgesi söylemekten kaçınmaktır.',
+        soft: 'Anlatmak ve yazmak yaranı yumuşatabilir: kırılganlığını sözle işlemek sana iyi gelir. Armağanı iyileştirici bir iletişim; gölgesi derin olanı hafif bir dille geçmektir.'
+      },
+      Venus: {
+        conj: 'Sevgi ve öz değer hassas noktanla iç içe olabilir: sevilmeye değer görülmeme yarası ilişkilerde yeniden belirebilir. Armağanı başkasının değerini görmek; gölgesi sevilmek için fazla vermektir.',
+        hard: 'Sevgiye açılmak ile eski bir yara birbirini sınıyor olabilir: yakınlık istediğinde incinme korkusu araya girer. Armağanı ilişkide kendine şefkat; gölgesi geri çekilmek ya da fazla beklemektir.',
+        soft: 'Sevgi ve yakınlık yaranı yumuşatıyor olabilir: ilişkilerde kırılganlığını paylaşmak kolay gelir. Armağanı şefkatli bir bağ; gölgesi eski yarayı hiç konuşmamaktır.'
+      },
+      Mars: {
+        conj: 'Eylem ve öfke hassas noktanla iç içe olabilir: kendini savunma ya da harekete geçme yarası. Armağanı başkasının sınırını korumak; gölgesi öfkeyi içe çevirmek ya da yanlış kişiye yöneltmektir.',
+        hard: 'Harekete geçme isteğin ile eski bir yara çatışıyor olabilir: bir şey istediğinde geçmişteki bir sınanma yeniden tetiklenir. Armağanı yarayı bilerek eyleme geçmek; gölgesi öfke patlaması ya da donup kalmaktır.',
+        soft: 'Gücün ve cesaretin yaranı iyileştirmeye yardım ediyor olabilir: harekete geçmek kırılganlığı azaltır. Armağanı koruyucu bir güç; gölgesi güçle yaranın varlığını örtmektir.'
+      },
+      Jupiter: {
+        conj: 'İnanç ve anlam hassas noktanla iç içe olabilir: güvenin kırıldığı bir yer ya da “şansım yok” duygusu. Armağanı başkalarına umut vermek; gölgesi fazla vaat edip kendi yarasını küçümsemektir.',
+        hard: 'Büyüme isteğin ile eski bir yara birbirini sınıyor olabilir: umut ettiğin yerde kırgınlık da belirir. Armağanı yarayla birlikte genişlemek; gölgesi iyimserlikle derinliği geçiştirmektir.',
+        soft: 'İnanç ve fırsatlar yaranı yumuşatıyor olabilir: anlam bulmak iyileştirir. Armağanı geniş bir şefkat; gölgesi yarayı bir hikâyeye çevirip yaşamamaktır.'
+      },
+      Saturn: {
+        conj: 'Sorumluluk ve sınır hassas noktanla iç içe olabilir: “yeterli olamama” ya da erken yüklenmiş ağır bir yük. Armağanı yaradan doğan ustalık; gölgesi kendine karşı sertlik ve yardım istememektir.',
+        hard: 'Sorumluluklar ile eski bir yara birbirini sınıyor olabilir: yük arttığında yara da yeniden uyanır. Armağanı kendine daha merhametli bir yapı kurmak; gölgesi fazla yüklenip tükenmektir.',
+        soft: 'Disiplin ve düzen yaranı taşımayı kolaylaştırıyor olabilir. Armağanı yapıcı bir şifa; gölgesi duyguyu işlemeden sadece çalışmaktır.'
+      },
+      Uranus: {
+        conj: 'Farklılık ve özgürlük hassas noktanla iç içe olabilir: dışlanma ya da “fazla farklıyım” duygusu. Armağanı farklı olanlara yol göstermek; gölgesi kopuşla yarayı kapatmaya çalışmaktır.',
+        hard: 'Bağımsızlık isteğin ile eski bir yara çatışıyor olabilir: ani kopuşlar yarayı derinleştirebilir. Armağanı yarayla barışarak özgürleşmek; gölgesi yakınlıktan kaçmaktır.',
+        soft: 'Farklı olmak yaranı yumuşatıyor olabilir: kendi tarzını kabul etmek iyileştirir. Armağanı özgün bir şifa; gölgesi yakın bağı hep ertelemektir.'
+      },
+      Neptune: {
+        conj: 'Sezgi ve ruhsal duyarlılık hassas noktanla iç içe olabilir: sınırların bulanıklaştığı, kendini feda ettiğin ya da çaresiz kaldığın yer. Armağanı derin bir şefkat; gölgesi başkasının yarasında kaybolmaktır.',
+        hard: 'İdealler ile eski bir yara birbirini sınıyor olabilir: hayal kırıklığı yarayı yeniden açar. Armağanı yarayı sezgiyle anlamak; gölgesi kaçış ve yanılsamadır.',
+        soft: 'Şefkat ve sezgi yaranı yumuşatıyor olabilir: ruhsal bir pratik ya da sanat iyileştirir. Armağanı ince bir iyileştirici yeti; gölgesi sınır koymadan herkese şifa olmaya çalışmaktır.'
+      },
+      Pluto: {
+        conj: 'Güç ve dönüşüm hassas noktanla iç içe olabilir: yoğun bir kayıp, kontrol ya da güçsüzlük yarası. Armağanı derinden dönüştürücü bir şifa; gölgesi yarayı güçle bastırmaktır.',
+        hard: 'Güç ve kontrol konuları eski bir yarayı yeniden uyandırıyor olabilir. Armağanı krizden anlam çıkarmak; gölgesi kontrolü yaranın üstüne örtmektir.',
+        soft: 'Derin bir iç güç yaranı sakince dönüştürüyor olabilir. Armağanı sessiz bir iyileşme; gölgesi derinde olanı hiç açmamaktır.'
+      }
+    }
+  };
+
+  // ------------------------------------------------------------------ natal yorum (kart anatomisi: bible 4.1)
+  const CANON = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'];
+  const canonIdx = k => { const i = CANON.indexOf(k); return i < 0 ? 100 : i; };
+  const KIND_OF = { conj: 'conj', sq: 'hard', opp: 'hard', sext: 'soft', tri: 'soft' };
+  const ASP_REF = { conj: 'kavuşum', sext: 'sekstil', sq: 'kare', tri: 'üçgen', opp: 'karşıt açı', qx: 'kuinkunks' };
+  const firstSent = t => { const m = String(t).match(/^.+?[.!?](?=\s|$)/); return m ? m[0] : t; };
+  const lcFirst = t => t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1);
+  // a, b: ASPECT_KEYS sırasında (a önce). Metin yoksa boş döner.
+  function pairText(a, b, asp) {
+    const kind = KIND_OF[asp];
+    if (!kind) return '';
+    const e = (b === 'ASC' || b === 'MC') ? (ANGLE_PAIR[b] && ANGLE_PAIR[b][a]) : (b === 'NorthNode' || b === 'Chiron') ? (NODE_PAIR[b] && NODE_PAIR[b][a]) : (NATAL_PAIR[a] && NATAL_PAIR[a][b]);
+    return (e && e[kind]) || '';
+  }
+  function natalPlanetParts(n, k) {
+    const pt = n.pts[k];
+    if (!pt || CANON.indexOf(k) < 0) return null;
+    const sgName = C.SIGNS[pt.sign], h = pt.house, ci = canonIdx(k);
+    const out = { lead: '', body: [], pair: '', cond: '', ask: '', why: [] };
+    const earlier = f => CANON.filter(x => canonIdx(x) < ci && n.pts[x] && f(n.pts[x]));
+    // 1. açılış
+    if (k === 'NorthNode') {
+      const so = n.pts.SouthNode, h2 = so.house;
+      out.lead = `Kuzey Düğüm ${sgName} burcunda, ${h}. evde: büyüme yönün ${HOUSE[h].topic} alanından geçiyor olabilir. Güney Düğüm ${C.SIGNS[so.sign]} burcunda, ${h2}. evde: ${HOUSE[h2].topic} alanında artık seni büyütmeyen, fazla alışılmış bir kalıp bulunabilir.`;
+    } else {
+      const ps = PS[k] && PS[k][pt.sign] || '';
+      const fc = FOCUS[k] ? FOCUS[k].replace('{t}', HOUSE[h].topic) : '';
+      out.lead = [ps, fc].filter(Boolean).join(' ');
+    }
+    // 2. gövde: burç ve ev anlatımı ilk kartta tam, sonrakilerde kısa bağ (bible 2.1)
+    const sameSign = earlier(x => x.sign === pt.sign);
+    if (k !== 'NorthNode') {
+      out.body.push(sameSign.length
+        ? `${cap(joinTr(sameSign.map(x => NAME[x])))} ile aynı burçta olduğu için ${sgName} tarzı burada da geçerli olabilir; bu kez ${KEY[k]} konusunda.`
+        : `${sgName} burcunda ${KEY[k]} tarzın ${SIGN[pt.sign].light}; gölgede ${SIGN[pt.sign].shadow} olabilir.`);
+    }
+    const sameHouse = earlier(x => x.house === h);
+    out.body.push(sameHouse.length
+      ? `${cap(joinTr(sameHouse.map(x => NAME[x])))} ile aynı evde (${h}. ev, ${HOUSE[h].short}): bu alanda ikisi birlikte çalışıyor olabilir.`
+      : HOUSE[h].long.replace(/^\d+\. ev /, `${h}. ev `).replace(/^(\d+)\. ev /, `$1. evde; bu ev `));
+    // 3. sıkı açılar: orb < 1° paragraf, 1–4° kısa cümle; her çift yalnız önce gelen kartta anlatılır (bible 2.3)
+    const asps = n.aspects.filter(a => (a.a === k || a.b === k) && a.dev <= 4).sort((x, y) => x.dev - y.dev);
+    let para = '', shorts = [];
+    for (const a of asps) {
+      const o = a.a === k ? a.b : a.a;
+      const mine = canonIdx(o) > ci;
+      const nm = `${NAME[k]}–${NAME[o]} ${ASP_REF[a.asp]} (${num(a.dev)}°)`;
+      const t = mine ? pairText(k, o, a.asp) : '';
+      if (a.dev < 1) {
+        if (!mine) { shorts.push(`${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°) ${NAME[o]} kartında anlatıldı.`); continue; }
+        if (!para) { para = `${nm}, haritanın ana temalarından biri. ${t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}`; continue; }
+      }
+      if (!mine) continue;
+      shorts.push(t ? `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${firstSent(t)}` : `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${cap(KEY[k])} ile ${KEY[o]} ${ASPECT[a.asp].verb}.`);
+    }
+    out.pair = para || shorts.slice(0, 2).join(' ');
+    // 4. koşul cümlesi: onur, ana ışık (sekt), geri hareket, yöneticilik; hiyerarşi bible 2.4
+    const cond = [];
+    const d = n.dig[k];
+    const cl = dignityClause(k, d);
+    const dTxt = cl ? `${NAME[k]} bu burçta ${cl}` : '';
+    const sTxt = SECT[n.isDay ? 'day' : 'night'][k] || '';
+    const sw = (SECT_W[n.isDay ? 'day' : 'night'] || {})[k] || 0;
+    const strong = d && (d.domicile || d.exalt), weak = d && (d.detriment || d.fall);
+    if (dTxt) cond.push(dTxt);
+    if (sTxt) cond.push(strong && sw < 0 ? 'Yine de ' + sTxt : weak && sw > 0 ? 'Buna karşılık ' + (/^(Gece|Gündüz)/.test(sTxt) ? lcFirst(sTxt) : sTxt) : sTxt);
+    if (pt.retro && RETRO_TXT[k]) cond.push(RETRO_TXT[k]);
+    if (C.CLASSICAL.includes(k)) {
+      const rh = rulesHouses(n, k), own = rh.includes(h), others = rh.filter(x => x !== h);
+      if (own) cond.push(`${NAME[k]} kendi yönettiği evde durduğu için bu alanı doğrudan ve kendi koşullarında taşır.`);
+      else if (others.length && cond.length < 3) cond.push(`${others[0]}. evin (${HOUSE[others[0]].short}) yöneticisi olduğu için o alanın meseleleri de buraya karışıyor olabilir.`);
+    }
+    out.cond = cond.join(' ');
+    // 5. gözlem sorusu: gezegen × burç
+    out.ask = (ASK[k] && ASK[k][pt.sign]) || P[k].ask || '';
+    // 6. gerekçe katmanı
+    out.why.push(`${NAME[k]}, ${sgName} ${num(pt.deg, 0)}°, ${h}. ev (${angularity(h)}).`);
+    if (d) out.why.push(dignityTxt(n, k));
+    if (C.CLASSICAL.includes(k)) { const rh = rulesHouses(n, k); if (rh.length) out.why.push(`${cap(housesTxt(rh))} yönetir (${joinSemi(rh.map(x => HOUSE[x].short))}).`); }
+    if (asps.length) out.why.push('Açılar: ' + asps.map(a => `${NAME[a.a === k ? a.b : a.a]} ${ASP_REF[a.asp]} ${num(a.dev)}°`).join(', ') + '.');
+    if (P[k].core) out.why.push('Genel tanım: ' + (P[k].core.match(/^.+?[.!?](?=\s)(?:\s.+?[.!?](?=\s|$))?/) || [P[k].core])[0]);
+    return out;
+  }
+  // Geriye dönük uyumluluk (kalıcı metin): Persona ve diğer çağıranlar tek dize bekler.
+  function natalPlanetLegacy(n, k) {
     const pt = n.pts[k];
     const parts = [];
     parts.push(P[k].core);
-    if (k === 'NorthNode') {
-      const h2 = n.pts.SouthNode.house;
-      parts.push(`Senin haritanda Kuzey Düğüm ${C.SIGNS[pt.sign]} burcunda, ${pt.house}. evde: büyüme yönün ${HOUSE[pt.house].topic} alanından geçer. Güney Düğüm ${C.SIGNS[n.pts.SouthNode.sign]} burcunda, ${h2}. evde: ${HOUSE[h2].topic} alanında fazla alışılmış, bırakılması gereken bir kalıp.`);
-      return parts.join(' ');
-    }
     parts.push(`Senin haritanda ${C.SIGNS[pt.sign]} burcunda ${SIGN[pt.sign].light} bir nitelik kazanır; gölgede ${SIGN[pt.sign].shadow} olabilir.`);
     if (PS[k] && PS[k][pt.sign]) parts.push(PS[k][pt.sign]);
     parts.push(HOUSE[pt.house].long.replace(/^\d+\. ev /, `${pt.house}. evde; bu ev `));
     const dg = dignityTxt(n, k); if (dg) parts.push(dg);
     const st = SECT[n.isDay ? 'day' : 'night'][k]; if (st) parts.push(st);
-    if (C.CLASSICAL.includes(k)) {
-      const rh = rulesHouses(n, k);
-      if (rh.length) parts.push(`${cap(housesTxt(rh))} yönettiği için ${joinIle(rh.map(h => HOUSE[h].short))} konularını ${pt.house}. evin alanına taşır.`);
-    }
-    if (pt.retro) parts.push('Doğumda geri harekette: bu ilke içe dönük, düşünülerek ve zaman içinde olgunlaşarak işler.');
-    const asp = n.aspects.filter(a => (a.a === k || a.b === k) && a.dev <= 4).slice(0, 3).map(a => {
-      const o = a.a === k ? a.b : a.a;
-      return `${NAME[o]} ile ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} (${num(a.dev)}°): ${cap(KEY[k])} ile ${KEY[o]} arasında ${ASPECT[a.asp].rel}.`;
-    });
-    if (asp.length) parts.push('Öne çıkan açılar: ' + asp.join(' '));
     if (P[k].ask) parts.push('Gözlem sorusu: ' + P[k].ask);
     return parts.join(' ');
   }
+  function natalPlanet(n, k) {
+    const p = natalPlanetParts(n, k);
+    if (!p) return natalPlanetLegacy(n, k);
+    return [p.lead, p.body.join(' '), p.pair, p.cond, p.ask ? 'Gözlem sorusu: ' + p.ask : ''].filter(Boolean).join(' ');
+  }
   function natalSummary(n) {
-    const cr = n.chartRuler, crp = n.pts[cr];
+    const cr = n.chartRuler;
     const asc = n.pts.ASC;
     const s = [];
-    s.push(`Yükselen ${C.SIGNS[asc.sign]} burcunda: ${SIGN[asc.sign].light} bir duruş; gölgede ${SIGN[asc.sign].shadow} olabilir. Harita yöneticisi ${NAME[cr]} ${placement(n, cr)}; hayatın genel yönünü bu gezegenin durumu belirler. ${dignityTxt(n, cr)}`);
+    s.push(`Yükselen ${C.SIGNS[asc.sign]} burcunda: dünyaya ${SIGN[asc.sign].light} bir duruşla çıkıyor olabilirsin; gölgede ${SIGN[asc.sign].shadow} bir tarza kayabilir. Haritanın yöneticisi ${NAME[cr]} ${placement(n, cr)}; hayatının genel gidişatını ve bedeninin yönünü en çok bu gezegenin durumundan okuruz. ${dignityTxt(n, cr)}`.trim());
     s.push(n.isDay
-      ? 'Gündüz haritası: sekt ışığı Güneş. Jüpiter en güvenilir iyiliği, Satürn yönetilebilir zorluğu getirir; Mars haritanın en zorlayıcı etkisidir.'
-      : 'Gece haritası: sekt ışığı Ay. Venüs en güvenilir iyiliği, Mars yönetilebilir zorluğu getirir; Satürn haritanın en zorlayıcı etkisidir.');
-    s.push(`${P.Fortune.core} Senin Talih Noktan ${placement(n, 'Fortune')}. ${P.Spirit.core} Ruh Noktan ${placement(n, 'Spirit')}.`);
+      ? 'Gündüz haritası: haritanın dayandığı ana ışık Güneş. İyicil (iyilik getiren) gezegenlerin en güvenilir olanı Jüpiter; kötücül (emek isteyen) gezegenlerden Satürn daha yönetilebilir, Mars ise en çok emek isteyen alanı gösteriyor olabilir.'
+      : 'Gece haritası: haritanın dayandığı ana ışık Ay. İyicil (iyilik getiren) gezegenlerin en güvenilir olanı Venüs; kötücül (emek isteyen) gezegenlerden Mars daha yönetilebilir, Satürn ise en çok emek isteyen alanı gösteriyor olabilir.');
+    s.push(`Talih Noktan ${placement(n, 'Fortune')}: beden ve koşulların en rahat aktığı alan olabilir. Ruh Noktan ${placement(n, 'Spirit')}: iradenin ve mesleki yönelimin en çok görünür olduğu yer olabilir.`);
     return s;
   }
-
 
   // ------------------------------------------------------------------ ev yöneticileri: 12 × 12 kombinasyon
   const HR_ISSUE = [null, 'kimlik ve beden', 'para ve öz değer', 'iletişim ve yakın çevre', 'ev, aile ve kökler', 'yaratıcılık, aşk ve keyif', 'günlük düzen, iş ve sağlık',
@@ -1839,7 +2599,7 @@
 
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
-    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
+    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
