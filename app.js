@@ -252,35 +252,48 @@
   }
 
 
-  // ------------------------------------------------------------ gündelik dilde başlıklar (teknik gösterge ayrı satırda kalır)
-  const BTHEME = { Sun: 'canlılık ve görünürlük', Moon: 'ruh hâli', Mercury: 'iletişim ve düşünme', Venus: 'ilişkiler ve beğeniler', Mars: 'enerji ve çatışma', Jupiter: 'büyüme ve fırsatlar', Saturn: 'sorumluluk ve sınırlar', Uranus: 'değişim ve özgürlük', Neptune: 'hayaller ve belirsizlik', Pluto: 'derin dönüşümler', Chiron: 'hassas noktalar', NorthNode: 'yön duygusu' };
-  const ARENA = { Sun: 'Kendini ortaya koyma', Moon: 'Ruh hâli ve rahatlık', Mercury: 'Düşünme ve konuşma', Venus: 'İlişkiler ve beğeniler', Mars: 'Harekete geçme gücü', Jupiter: 'Büyüme ve umutlar', Saturn: 'Sorumluluklar', Uranus: 'Değişim ve özgürlük', Neptune: 'Hayaller ve belirsizlik', Pluto: 'Derin dönüşümler', Chiron: 'Hassas noktalar', ASC: 'Dışarıya görünen yüz', MC: 'İş ve toplumsal yer', NorthNode: 'Yön duygusu', Fortune: 'Rahatlık ve şans', Spirit: 'Amaç ve irade' };
-  const VERBS = {
-    Sun: ['öne çıkıyor', 'baskı altında kalıyor', 'ışık alıyor'], Moon: ['öne çıkıyor', 'geriliyor', 'rahatlıyor'],
-    Mercury: ['gündeme geliyor', 'karışabiliyor', 'netleşiyor'], Venus: ['ısınıyor', 'zorlanıyor', 'yumuşuyor'],
-    Mars: ['harekete geçiyor', 'gerginleşiyor', 'hız kazanıyor'], Jupiter: ['genişliyor', 'ölçü istiyor', 'kolaylaşıyor'],
-    Saturn: ['ağırlık kazanıyor', 'sınanıyor', 'sağlamlaşıyor'], Uranus: ['değişime açılıyor', 'sarsılıyor', 'yeni bir kapı buluyor'],
-    Neptune: ['belirsizleşiyor', 'bulanıklaşıyor', 'ilham alıyor'], Pluto: ['kökten değişiyor', 'yüzleşme istiyor', 'sessizce dönüşüyor'],
-    Chiron: ['hassaslaşıyor', 'kırılganlaşıyor', 'iyileşmeye açılıyor'], NorthNode: ['yön buluyor', 'yönünü sorguluyor', 'yöne doğru akıyor']
+  // ------------------------------------------------------------ gündelik dilde, piyasa haberi tadında başlıklar (teknik gösterge ayrı satırda)
+  // Özne: konunun kendisi ("Umutlar", "Motivasyon"); yüklem: etkileyen gezegenin havası. Her çift için sabit bir varyant seçilir.
+  const STHEME = { Sun: 'Özgüven', Moon: 'Ruh hâli', Mercury: 'Zihin trafiği', Venus: 'İlişkiler', Mars: 'Motivasyon', Jupiter: 'Umutlar', Saturn: 'Sorumluluklar', Uranus: 'Özgürlük arayışı', Neptune: 'Hayaller', Pluto: 'Köklü değişim beklentisi', Chiron: 'Hassas konular', ASC: 'Dışarıya verilen imaj', MC: 'Kariyer hedefleri', NorthNode: 'Yön arayışı', Fortune: 'Şans', Spirit: 'Hedef odağı' };
+  const MOVES = {
+    Saturn: [['ağırlaşıyor', 'yük altında'], ['baskı altında', 'frene basıyor'], ['sağlam zemine oturuyor', 'istikrar buluyor']],
+    Jupiter: [['yükselişte', 'genişliyor'], ['fazla şişiyor', 'ölçüyü kaçırıyor'], ['destek buluyor', 'rüzgâr alıyor']],
+    Mars: [['hızlanıyor', 'ivme kazanıyor'], ['geriliyor', 'sert dalgalanıyor'], ['ivmeleniyor', 'hız kazanıyor']],
+    Venus: [['ısınıyor', 'değer kazanıyor'], ['pürüzlü seyrediyor', 'zorlanıyor'], ['yumuşuyor', 'nefes alıyor']],
+    Mercury: [['gündemin başına geçiyor', 'öne çıkıyor'], ['karışıyor', 'gürültüye boğuluyor'], ['netleşiyor', 'rayına oturuyor']],
+    Sun: [['parlıyor', 'öne çıkıyor'], ['sınanıyor', 'baskı görüyor'], ['güç topluyor', 'toparlanıyor']],
+    Moon: [['öne çıkıyor', 'ön plana geçiyor'], ['dalgalanıyor', 'geriliyor'], ['sakinleşiyor', 'rahatlıyor']],
+    Uranus: [['sürprize açık', 'ani yön değiştiriyor'], ['sarsılıyor', 'ani dalgalanıyor'], ['için yeni kapılar aralanıyor', 'esneklik kazanıyor']],
+    Neptune: [['sise bürünüyor', 'muğlaklaşıyor'], ['bulanıklaşıyor', 'sis altında'], ['ilhamla yumuşuyor', 'hayal gücüyle destekleniyor']],
+    Pluto: [['kökten değişiyor', 'derin bir dönüşümde'], ['yüzleşmeye zorlanıyor', 'sert bir sınavda'], ['sessizce dönüşüyor', 'derinden değişiyor']],
+    Chiron: [['hassaslaşıyor', 'hassas bölgede'], ['kırılganlaşıyor', 'hassas bölgede'], ['iyileşmeye açılıyor', 'toparlanma sinyali veriyor']],
+    NorthNode: [['yön buluyor', 'yön buluyor'], ['yönünü sorguluyor', 'yönünü sorguluyor'], ['doğru yönde ilerliyor', 'doğru yönde ilerliyor']]
   };
+  const hashS = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   const capF = s => s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : s;
   function headTransit(body, target, asp) {
     const k = (C.ASP[asp] || {}).kind, i = k === 'conj' ? 0 : k === 'hard' ? 1 : k === 'soft' ? 2 : -1;
-    const ar = ARENA[target] || `${Y.NAME[target]} konusu`, v = VERBS[body];
-    return `${ar} ${v ? (i >= 0 ? v[i] : 'ince ayar istiyor') : 'gündemde'}`;
+    const subj = STHEME[target] || `${Y.NAME[target]} konusu`, m = MOVES[body];
+    if (!m) return `${subj} gündemde`;
+    if (i < 0) return `${subj} ince ayar bekliyor`;
+    return `${subj} ${m[i][hashS(body + target + asp) % m[i].length]}`;
   }
   const houseShort = h => (Y.HOUSE[h] || {}).short || `${h}. ev`;
   function lunHead(l) {
-    const s = houseShort(l.house);
-    return l.eclipse ? `${capF(s)} alanında büyük bir dönüm noktası` : l.type === 'new' ? `${capF(s)} alanında yeni bir başlangıç penceresi` : `${capF(s)} alanında bir konu olgunlaşıyor`;
+    const s = capF(houseShort(l.house));
+    return l.eclipse ? `${s}: büyük bir dönüm noktası` : l.type === 'new' ? `${s}: yeni bir sayfa açılıyor` : `${s}: bir konu doruğa çıkıyor`;
+  }
+  function skyMoonHead(body, asp) {
+    const v = ({ conj: 'etkiliyor', sext: 'yumuşatıyor', tri: 'yumuşatıyor', sq: 'geriyor', opp: 'geriyor' })[asp] || 'etkiliyor';
+    return `${STHEME[body] || 'Bir konu'} gün içinde ruh hâlini ${v}`;
   }
   function plainHead(e) {
     switch (e.tech) {
       case 'transit': case 'prog': case 'progAngle': case 'sa': return headTransit(e.body, e.target, e.asp);
-      case 'station': return `${capF(BTHEME[e.body] || 'bir konu')} ${e.dir === 'R' ? 'geriye dönüyor' : 'yeniden ilerliyor'}`;
-      case 'ingress': return `${capF(BTHEME[e.body] || 'bir konu')} yeni bir döneme geçiyor`;
-      case 'house': return `${capF(BTHEME[e.body] || 'bir konu')} ${houseShort(e.house)} alanına ${e.retro ? 'geri dönüyor' : 'geçiyor'}`;
-      case 'eclipse': return `${capF(houseShort(e.house))} alanında büyük bir dönüm noktası`;
+      case 'station': return `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'geri çekiliyor' : 'yeniden hız alıyor'}`;
+      case 'ingress': return `${STHEME[e.body] || 'Bir konu'} yeni bir döneme giriyor`;
+      case 'house': return `${STHEME[e.body] || 'Bir konu'} ${houseShort(e.house)} alanına ${e.retro ? 'geri dönüyor' : 'kayıyor'}`;
+      case 'eclipse': return `${capF(houseShort(e.house))}: büyük bir dönüm noktası`;
       default: return null;
     }
   }
@@ -1359,7 +1372,7 @@
     for (const c of L.moonContacts(N, u0, u1)) items.push({ ut: c.ut, h: headTransit('Moon', c.target, c.asp), t: `Ay natal ${Y.DAT[c.target]} ${c.asp === 'conj' ? 'kavuşur' : C.ASP[c.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapar'}`, k: 'natal' });
     const sky = [];
     for (const v of C.vocPeriods(u0 - 3, u1)) for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !sky.some(x => Math.abs(x.ut - a.ut) < 1e-4)) sky.push(a);
-    for (const a of sky) items.push({ ut: a.ut, h: `Ay, ${BTHEME[a.body] || 'bir konu'} alanına ${({ conj: 'dikkat çekiyor', sext: 'kolaylık getiriyor', tri: 'kolaylık getiriyor', sq: 'gerginlik katıyor', opp: 'gerginlik katıyor' })[a.asp] || 'dokunuyor'}`, t: `Gökyüzü: Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}`, k: 'sky' });
+    for (const a of sky) items.push({ ut: a.ut, h: skyMoonHead(a.body, a.asp), t: `Gökyüzü: Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}`, k: 'sky' });
     if (cur.end >= u0 && cur.end < u1) items.push({ ut: cur.end, h: 'Günün ruh hâli değişiyor', t: `Ay ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçer`, k: 'sky' });
     if (EV) for (const e of EV) if (e.ut >= u0 && e.ut < u1 && !['profMonth'].includes(e.tech)) items.push({ ut: e.ut, h: plainHead(e), t: plain(describe(e).t), k: 'ev' });
     items.sort((a, b) => a.ut - b.ut);
