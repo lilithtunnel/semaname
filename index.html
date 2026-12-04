@@ -78,7 +78,8 @@ button, input, select { font: inherit; color: inherit; }
 .tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 11px 0 9px; cursor: pointer; color: var(--ink-2); font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--rubric); border-bottom-color: var(--rubric); }
 .tabs button:hover { color: var(--rubric); }
-main { padding: 26px 0 80px; }
+main.wrap { padding-top: 32px; padding-bottom: 80px; }
+@media (max-width: 760px) { main.wrap { padding-top: 22px; } }
 .panel { display: grid; gap: 40px; }
 .panel[hidden] { display: none; }
 
