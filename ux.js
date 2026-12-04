@@ -74,20 +74,21 @@
     if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
   });
   const dbtn = $('#view-btn-d'); if (dbtn) dbtn.addEventListener('click', openSheet);
+  const mbtn = $('#view-btn-m'); if (mbtn) mbtn.addEventListener('click', openSheet);
 
   // ---- alt çubuk (mobil)
   const ICON = {
     dunya: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
     kisisel: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
     detay: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>',
-    gunsec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
+    sec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
     an: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     diger: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>',
     ayar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
     aa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
   };
   const bn = document.createElement('nav'); bn.className = 'bnav'; bn.setAttribute('aria-label', 'Ana bölümler');
-  const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['detay', 'Detay'], ['gunsec', 'Gün seç'], ['an', 'An seç'], ['diger', 'Araçlar'], ['aa', 'Ayarlar']];
+  const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['diger', 'Daha fazla']];
   bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
   document.body.appendChild(bn);
   bn.addEventListener('click', e => {

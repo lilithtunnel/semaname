@@ -865,7 +865,7 @@ body { zoom: var(--zoom, 1); }
 @media (max-width: 760px) {
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .groups [data-group] { display: none !important; }
-  .bnav { display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  .bnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
   .bnav button { background: none; border: 0; padding: 8px 2px 7px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 2px; font: 600 12px/1.1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; position: relative; }
   .bnav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .bnav button[aria-pressed=true] { color: var(--rubric); box-shadow: inset 0 3px 0 var(--rubric); }
@@ -886,6 +886,9 @@ body { zoom: var(--zoom, 1); }
 .vtoggle-d { display: none; }
 
 /* ===== UX teftiş düzeltmeleri ===== */
+.tabs button[data-sub] { color: var(--muted); }
+.tabs button[data-sub]::after { content: 'deneysel'; margin-left: 6px; padding: 1px 6px 0; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--hair); border-radius: 999px; vertical-align: 2px; }
+.tabs button[data-subfirst] { margin-left: 14px; padding-left: 18px; border-left: 1px solid var(--hair); }
 .mast-top { justify-content: flex-end; }
 /* Uzman / Kart üst çubuktan kalktı; Görünüm panelinde */
 #expert-btn, #read-btn { display: none !important; }
@@ -997,12 +1000,28 @@ body { zoom: var(--zoom, 1); }
 .geo-map .g-x { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .geo-plate { margin: 0 0 18px; }
 .geo-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+/* ===== telefon: kompakt sabit başlık, kart ilk ekranda ===== */
+.vtoggle-m { display: none; }
+@media (max-width: 760px) {
+  .mast-top { align-items: center; flex-wrap: nowrap; padding-top: 4px; }
+  .vtoggle-m { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 36px; margin: -6px -6px -6px 0; background: none; border: 1px solid var(--hair); border-radius: 999px; font: 600 14px var(--font-body); color: var(--ink-2); cursor: pointer; }
+  .mast h1 { font-size: 22px; margin: 2px 0 4px; letter-spacing: 0.14em; }
+  .mast .logline, .mast .double { display: none; }
+  .mast-meta { font-size: 13px; padding: 2px 0 6px; }
+  .ticker { display: none !important; }
+  .lords-fold > summary { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+  #lords-sum { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #lords-note { display: none; }
+  .lords-h h2 { font-size: 13px; }
+  .tabs-bar { position: static; }
+}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main-start">İçeriğe geç</a>
 <header class="mast wrap">
-  <div class="mast-top"><span id="mast-date"></span></div>
+  <div class="mast-top"><span id="mast-date"></span><button type="button" id="view-btn-m" class="vtoggle-m" aria-label="Görünüm ve ayarlar">Aa</button></div>
   <h1><a class="home-link" href="#" aria-label="Semaname, ana sayfa">Se<span>mana</span>me</a></h1>
   <p class="logline">Gökyüzünde Görünen Anlam</p>
   <div class="double"></div>
@@ -1027,11 +1046,8 @@ body { zoom: var(--zoom, 1); }
       <button type="button" data-group="dunya" data-first="dunya" aria-pressed="false">Genel</button>
       <button type="button" data-group="kisisel" data-first="bugun" aria-pressed="false">Kişisel</button>
       <button type="button" data-group="detay" data-first="sinastri" aria-pressed="false">Detay</button>
-      <button type="button" data-group="gunsec" data-first="gunsec" aria-pressed="false">Gün seç</button>
-      <button type="button" data-group="an" data-first="an" aria-pressed="false">An seç</button>
-      <button type="button" data-group="cografya" data-first="cografya" aria-pressed="false">Coğrafi</button>
-      <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Araçlar</button>
-      <button type="button" data-group="ayar" data-first="ayarlar" aria-pressed="false">Ayarlar</button>
+      <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
+      <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Daha fazla</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
       <button type="button" id="view-btn-d" class="expert vtoggle-d" title="Yazı boyutu, tema, okuma biçimi ve teknik sekmeler">Görünüm</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
@@ -1047,23 +1063,23 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
-      <button role="tab" id="t-cografya" data-tab="cografya" data-group="cografya" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
+      <button role="tab" id="t-cografya" data-tab="cografya" data-group="diger" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
-      <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="gunsec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
-      <button role="tab" id="t-an" data-tab="an" data-group="an" aria-controls="tab-an" aria-selected="false">An seç</button>
+      <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="sec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
+      <button role="tab" id="t-an" data-tab="an" data-group="sec" aria-controls="tab-an" aria-selected="false">An seç</button>
       <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="diger" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" id="t-huber" data-tab="huber" data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
       <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
-      <button role="tab" id="t-harmonik" data-tab="harmonik" data-group="detay" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
-      <button role="tab" id="t-persona" data-tab="persona" data-group="detay" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
+      <button role="tab" id="t-harmonik" data-tab="harmonik" data-sub="deneysel" data-subfirst data-group="detay" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
+      <button role="tab" id="t-persona" data-tab="persona" data-sub="deneysel" data-group="detay" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
       <button role="tab" id="t-sentez" data-tab="sentez" data-group="detay" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
       <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="diger" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" id="t-test" data-tab="test" data-expert data-group="diger" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
-      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayar" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
-      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="ayar" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
+      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
+      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
     </nav>
   </div>
 </div>
@@ -1263,20 +1279,20 @@ body { zoom: var(--zoom, 1); }
   <!-- BUGÜN -->
   <section class="panel" id="tab-bugun" role="tabpanel" aria-labelledby="t-bugun" hidden>
     <div class="news-lead">
-      <div class="news-meta"><span class="tag tag-red">Manşet</span><span class="tag tag-fact">Gözlem</span><time id="bg-date"></time></div>
+      <div class="news-meta"><span class="tag tag-red">Manşet</span><time id="bg-date"></time></div>
       <h2 class="news-h" id="bg-title">Bugün</h2>
       <p class="news-spot" id="bg-spot"></p>
     </div>
     <div class="spread">
       <div class="col">
-        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak.</p><div class="entries" id="bg-slow"></div></div>
-        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Gün akışı</h3><div id="bg-today"></div></div>
-        <div class="block"><span class="kicker"><span class="tag tag-ink">Yorum</span> Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
+        <div class="block"><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak.</p><div class="entries" id="bg-slow"></div></div>
+        <div class="block"><h3>Gün akışı</h3><div id="bg-today"></div></div>
+        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
         
       </div>
       <div class="col">
-        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
-        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
+        <div class="block"><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
+        <div class="block"><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
         <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
         <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>
           <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
@@ -1431,7 +1447,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- HARMONİK -->
   <section class="panel" id="tab-harmonik" role="tabpanel" aria-labelledby="t-harmonik" hidden>
-    <div><span class="kicker">John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonikler</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
+    <div><span class="kicker">Deneysel · John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonikler</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
     <div class="qbar" id="har-bar">
       <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
       <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
@@ -1451,7 +1467,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- PERSONA -->
   <section class="panel" id="tab-persona" role="tabpanel" aria-labelledby="t-persona" hidden>
-    <div><span class="kicker">Alt kişilikler</span><h2 class="sec-h">Persona haritaları</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
+    <div><span class="kicker">Deneysel · Alt kişilikler</span><h2 class="sec-h">Persona haritaları</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
     <div class="qbar"><label for="per-sel">Persona<select id="per-sel"></select></label></div>
     <div class="spread">
       <div class="col">
