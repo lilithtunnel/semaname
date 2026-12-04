@@ -1031,6 +1031,40 @@ body { zoom: var(--zoom, 1); }
 .cv-head{font-weight:600;color:var(--rubric)}
 .cv-myth{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:4px;font-size:15px;border-top:1px solid var(--hair)}
 .cv-plate-h{display:grid;gap:4px}
+
+/* ---- Satranç sekmeleri: 28 menzil + 36 dekan tahtası ---- */
+.sq-board { width: 100%; max-width: 660px; margin: 0 auto; display: block; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sq-c { cursor: pointer; outline: none; }
+.sq-cell { stroke: var(--hair); stroke-width: 1; fill: var(--card); }
+.sq-out .sq-cell { fill: var(--paper-2); }
+.sq-lit .sq-cell { fill: var(--rubric-wash); }
+.sq-moon .sq-cell { fill: var(--rubric); }
+.sq-moon2 .sq-cell { fill: var(--rubric-wash); }
+.sq-hl, .sq-hs { fill: none; stroke: none; pointer-events: none; }
+.sq-moon2 .sq-hl { stroke: var(--rubric); stroke-width: 3; }
+.sq-c:hover .sq-hs, .sq-c:focus-visible .sq-hs { stroke: var(--ink); stroke-width: 2; opacity: .55; }
+.sq-sel .sq-hs { stroke: var(--ink); stroke-width: 2.5; opacity: 1; }
+.sq-sel:hover .sq-hs { stroke: var(--ink); stroke-width: 2.5; opacity: 1; }
+.sq-n { font: 600 13.5px var(--font-body); fill: var(--muted); font-family: var(--font-glyph), var(--font-body); }
+.sq-r { font-family: var(--font-glyph); font-size: 19px; fill: var(--muted); text-anchor: end; opacity: .8; }
+.sq-moon .sq-n, .sq-moon .sq-r { fill: var(--paper); opacity: 1; }
+.sq-disc { fill: var(--ink); }
+.sq-pg { font-family: var(--font-glyph); fill: var(--paper); text-anchor: middle; dominant-baseline: central; }
+.sq-p.hol .sq-disc { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+.sq-p.hol .sq-pg { fill: var(--ink); }
+.sq-p.own .sq-disc { stroke: var(--rubric); stroke-width: 3.5; }
+.sq-mode { margin: 4px 0 2px; }
+.sq-rank { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.sq-rank > div { border: 1px solid var(--hair); padding: 6px 1px 5px; font-size: 11.5px; line-height: 1.25; color: var(--ink-2); }
+.sq-rank > div.on { border-color: var(--ink); background: var(--card); color: var(--ink); }
+.sq-rank .g { display: block; font: 21px/1.2 var(--font-glyph); color: var(--ink); }
+.sq-pawns > div.on { border-color: var(--rubric); }
+.sq-pawns .g { font-size: 15px; }
+.sq-pawns > div.on .g { color: var(--rubric); }
+.sq-pawns > div.ghost { border-style: dashed; border-color: var(--rubric); }
+.sq-key { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+.sq-tbl td, .sq-tbl th { white-space: normal; vertical-align: top; }
+@media (max-width: 760px) { .sq-rank > div { font-size: 10.5px; padding: 5px 0 4px; } .sq-rank .g { font-size: 18px; } }
 </style>
 </head>
 <body>
@@ -1102,6 +1136,8 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olaylar</button>
       <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
+      <button role="tab" hidden id="t-satranc" data-tab="satranc" data-group="diger" aria-controls="tab-satranc" aria-selected="false">Genel satranç</button>
+      <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-group="diger" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel satranç</button>
       <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
     </nav>
   </div>
@@ -1742,6 +1778,39 @@ body { zoom: var(--zoom, 1); }
       </div>
     </div>
   </section>
+  <!-- SATRANÇ: 28 menzil + 36 dekan -->
+  <section class="panel" id="tab-satranc" role="tabpanel" aria-labelledby="t-satranc" hidden>
+    <div><span class="kicker">Genel · herkes için · anlık</span><h2 class="sec-h">Genel satranç</h2><p class="deck">Gökyüzünün şu anki hâli satranç tahtasında: dış çerçevede 28 Ay menzili, içte 36 dekan. Yedi gezegen taş olarak, bulunduğu menzil ve dekan karesinde durur; Ay’ın menzili kırmızı yanar.</p></div>
+    <p class="meta" id="sqg-now"></p>
+    <div class="spread sq-spread">
+      <div class="col">
+        <figure class="plate"><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker" id="sqg-info-k">Seçili kare</span><h3 id="sqg-info-h">–</h3><div class="prose" id="sqg-info"></div></div>
+        <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
+        <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
+      </div>
+    </div>
+    <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
+  </section>
+  <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
+    <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel satranç</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
+    <div class="chips sq-mode" id="sqk-mode" role="group" aria-label="Gösterim"><button class="chip" type="button" data-mode="natal" aria-pressed="false">Doğum anın</button><button class="chip" type="button" data-mode="now" aria-pressed="false">Şimdi</button><button class="chip" type="button" data-mode="both" aria-pressed="true">İkisi birlikte</button></div>
+    <p class="meta" id="sqk-now"></p>
+    <div class="spread sq-spread">
+      <div class="col">
+        <figure class="plate"><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker" id="sqk-info-k">Seçili kare</span><h3 id="sqk-info-h">–</h3><div class="prose" id="sqk-info"></div></div>
+        <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
+        <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
+      </div>
+    </div>
+    <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqk-how"></div></div>
+  </section>
+
   <!-- AÇIKLAMALAR -->
   <section class="panel" id="tab-aciklamalar" role="tabpanel" aria-labelledby="t-aciklamalar" hidden>
     <div><span class="kicker">Astrolojiyle ilk kez karşılaşanlar için</span><h2 class="sec-h">Teknik açıklamalar</h2><p class="deck">Bu sayfada geçen her terimin sade bir anlatımı. Yukarıdan aşağı okunursa, temelden zamanlama tekniklerine doğru ilerler.</p></div>
@@ -1811,6 +1880,7 @@ body { zoom: var(--zoom, 1); }
 <script src="rapor.js"></script>
 <script src="lab.js"></script>
 <script src="cities.js"></script>
+<script src="satranc.js"></script>
 <script src="harita-veri.js"></script>
 <script src="app.js"></script>
 <script src="ux.js"></script>

@@ -16,6 +16,7 @@ Bu klasörü herhangi bir statik barındırmaya (GitHub Pages, Cloudflare Pages,
 - `engine.js`: hesap motoru (astronomy-engine tabanlı)
 - `yorum.js`: yorum metinleri
 - `lab.js`: doğrulama, permütasyon testi, rektifikasyon ve seçim katmanı
+- `satranc.js`: Genel ve Kişisel satranç sekmelerinin tahtası (28 Ay menzili + 36 dekan); saf hesap ve SVG
 - `app.js`: arayüz
 - `lib/`: astronomy-engine (MIT lisanslı) yerel kopyası
 
