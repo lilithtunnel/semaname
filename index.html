@@ -90,7 +90,7 @@ main.wrap { padding-top: 32px; padding-bottom: 80px; }
 .deck { font-style: normal; color: var(--ink-2); max-width: 64ch; font-size: 16px; }
 .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 30px 52px; align-items: start; }
 .spread.narrow-aside { grid-template-columns: minmax(0, 1fr) 270px; }
-@media (max-width: 960px) { .spread, .spread.narrow-aside { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .spread, .spread.narrow-aside { grid-template-columns: 1fr; } #tab-harmonik .spread > .col:last-child { display: contents; } #har-bar { order: -2; } #tab-harmonik .spread > .col:first-child { order: -1; } }
 .col { display: grid; gap: 26px; min-width: 0; align-content: start; }
 .prose { max-width: 66ch; display: grid; gap: 12px; }
 .prose p { hyphens: auto; }
@@ -230,6 +230,7 @@ td.r, th.r { text-align: right; }
 
 /* sorgu */
 .qbar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.qbar.qbar-r { justify-content: flex-end; border-top: 0; border-bottom: 0; padding: 0 0 2px; }
 .qbar label, .form label { display: grid; gap: 3px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
 input[type=date], input[type=time], input[type=text], select { border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 5px 2px; min-height: 36px; font-size: 16px; letter-spacing: 0; color: var(--ink); border-radius: 0; }
 select { cursor: pointer; }
@@ -894,7 +895,6 @@ body { zoom: var(--zoom, 1); }
 
 /* ===== UX teftiş düzeltmeleri ===== */
 .tabs button[data-sub] { color: var(--muted); }
-.tabs button[data-sub]::after { content: 'deneysel'; margin-left: 6px; padding: 1px 6px 0; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--hair); border-radius: 999px; vertical-align: 2px; }
 .tabs button[data-subfirst] { margin-left: 14px; padding-left: 18px; border-left: 1px solid var(--hair); }
 .mast-top { justify-content: flex-end; }
 /* Uzman / Kart üst çubuktan kalktı; Görünüm panelinde */
@@ -1155,8 +1155,8 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-adonus" data-tab="adonus" data-group="detay" aria-controls="tab-adonus" aria-selected="false">Ay dönüşü</button>
       <button role="tab" hidden id="t-huber" data-tab="huber" data-expert data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
       <button role="tab" hidden id="t-uranyen" data-tab="uranyen" data-expert data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
-      <button role="tab" hidden id="t-harmonik" data-tab="harmonik" data-expert data-sub="deneysel" data-subfirst data-group="deneysel" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
-      <button role="tab" hidden id="t-persona" data-tab="persona" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
+      <button role="tab" hidden id="t-harmonik" data-tab="harmonik" data-expert data-sub="deneysel" data-subfirst data-group="deneysel" aria-controls="tab-harmonik" aria-selected="false">Harmonik</button>
+      <button role="tab" hidden id="t-persona" data-tab="persona" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona</button>
       <button role="tab" hidden id="t-sentez" data-tab="sentez" data-expert data-group="deneysel" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
       <button role="tab" hidden id="t-cografya" data-tab="cografya" data-expert data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
       
@@ -1554,11 +1554,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- HARMONİK -->
   <section class="panel" id="tab-harmonik" role="tabpanel" aria-labelledby="t-harmonik" hidden>
-    <div><span class="kicker">Deneysel · John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonikler</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
-    <div class="qbar" id="har-bar">
-      <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
-      <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
-    </div>
+    <div><span class="kicker">John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonik</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Okuma</span><h3 id="har-h">Harmonik</h3><div class="prose" id="har-read"></div></div>
@@ -1566,6 +1562,10 @@ body { zoom: var(--zoom, 1); }
         <div class="block"><span class="kicker">Doğum haritanla</span><h3>Harmonik noktalar ve doğum haritası</h3><p class="meta" id="har-nat-m">Bu harmonikteki noktaların doğum haritandaki noktalara kavuşum, karşıt ya da kare yaptığı yerler (3° orb, en sıkısı başta).</p><div class="entries" id="har-nat"></div></div>
       </div>
       <div class="col">
+        <div class="qbar qbar-r" id="har-bar">
+          <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
+          <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
+        </div>
         <figure class="plate"><div id="har-wheel"></div><figcaption id="har-cap">Harmonik harita. Evler, harmonik Yükselen’in burcundan başlayan burç evleridir.</figcaption></figure>
         <div class="block"><span class="kicker">Cetvel</span><h3>Harmonik konumlar</h3><div class="tbl-wrap" id="har-tbl"></div></div>
       </div>
@@ -1574,7 +1574,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- PERSONA -->
   <section class="panel" id="tab-persona" role="tabpanel" aria-labelledby="t-persona" hidden>
-    <div><span class="kicker">Deneysel · Alt kişilikler</span><h2 class="sec-h">Persona haritaları</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
+    <div><span class="kicker">Alt kişilikler</span><h2 class="sec-h">Persona</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
     <div class="qbar"><label for="per-sel">Persona<select id="per-sel"></select></label></div>
     <div class="spread">
       <div class="col">
