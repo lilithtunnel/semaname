@@ -192,3 +192,35 @@
     window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
   }
 })();
+
+/* çember ve kadranlar: tıklayınca tam ekran */
+(function () {
+  const SEL = 'svg.wheel-svg, svg.dial-svg';
+  let ov = null;
+  function close() { if (ov) { ov.remove(); ov = null; document.body.style.overflow = ''; } }
+  function open(svg) {
+    close();
+    ov = document.createElement('div'); ov.className = 'zoom-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Tam ekran görünüm');
+    const c = svg.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); c.removeAttribute('tabindex'); c.classList.add('zoom-svg');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-x'; b.setAttribute('aria-label', 'Kapat'); b.textContent = '×';
+    ov.appendChild(c); ov.appendChild(b);
+    ov.addEventListener('click', close);
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  }
+  document.addEventListener('click', e => {
+    const svg = e.target.closest && e.target.closest(SEL);
+    if (!svg || svg.closest('.zoom-ov')) return;
+    if (e.target.closest('[data-ura], a, button')) return;
+    open(svg);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && ov) { close(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(SEL) && !e.target.closest('.zoom-ov')) { e.preventDefault(); open(e.target); }
+  });
+  const st = document.createElement('style');
+  st.textContent = 'svg.wheel-svg,svg.dial-svg{cursor:zoom-in}' +
+    '.zoom-ov{position:fixed;inset:0;z-index:9999;background:var(--paper,#fafaf8);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}' +
+    '.zoom-svg{width:min(96vw,96vh)!important;height:min(96vw,96vh)!important;max-width:none!important;max-height:none!important;margin:0!important}' +
+    '.zoom-x{position:absolute;top:10px;right:14px;font-size:30px;line-height:1;background:none;border:0;color:var(--ink,#111);cursor:pointer;padding:6px 10px}';
+  document.head.appendChild(st);
+})();
