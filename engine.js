@@ -1195,10 +1195,10 @@
   // ---------------------------------------------------------------- katmanlar arası sentez
   // Doğum haritası, 2–12. harmonikler ve dokuz persona haritası birlikte taranır: hangi nokta kaç katmanda öne çıkıyor?
   // Her katmanın katkısı sınırlıdır; yalnızca birden fazla katmanda tekrar eden noktalar öne alınır.
-  function crossSynthesis(natal, lat, lon, hsys, noAngles) {
+  function crossSynthesis(natal, lat, lon, hsys, noAngles, yr) {
     const KEYS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].concat(noAngles ? [] : ['ASC', 'MC']);
     const R = {};
-    for (const k of KEYS) if (natal.pts[k]) R[k] = { key: k, natal: [], harm: [], per: [], sN: 0, sH: 0, sP: 0 };
+    for (const k of KEYS) if (natal.pts[k]) R[k] = { key: k, natal: [], harm: [], per: [], yr: [], sN: 0, sH: 0, sP: 0, sY: 0 };
     // doğum
     for (const x of natal.aspects) {
       const A = ASP[x.asp]; if (!A) continue;
@@ -1228,11 +1228,26 @@
         R[x.b].sP += 0.25 * (1 - x.dev / 2 * 0.6);
       }
     }
+    // bu yıl: yılın lordu, profeksiyon evindeki noktalar, yavaş gezegenlerin 2° içindeki geçiş temasları
+    if (yr) {
+      const SLOW = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'];
+      for (const k in R) {
+        const p = natal.pts[k];
+        if (yr.lord === k) { R[k].sY += 1; R[k].yearLord = true; }
+        if (k !== 'ASC' && k !== 'MC' && p.house === yr.house) { R[k].sY += 0.5; R[k].yearHouse = yr.house; }
+      }
+      for (const x of yr.hits || []) {
+        if (!R[x.target] || !SLOW.includes(x.body) || x.dev > 2) continue;
+        R[x.target].yr.push({ body: x.body, asp: x.asp, dev: x.dev });
+        R[x.target].sY += 0.5 * (1 - x.dev / 2 * 0.6);
+      }
+    }
     const out = Object.values(R);
     for (const r of out) {
+      r.sY = Math.min(r.sY, 2);
       r.sH = Math.min(r.sH, 1); r.sP = Math.min(r.sP, 1.5);
-      r.layers = (r.sN >= 1 ? 1 : 0) + (r.harm.length >= 2 ? 1 : 0) + (r.per.length >= 2 ? 1 : 0);
-      r.score = r.sN + r.sH + r.sP;
+      r.layers = (r.sN >= 1 ? 1 : 0) + (r.harm.length >= 2 ? 1 : 0) + (r.per.length >= 2 ? 1 : 0) + (r.sY >= 1 ? 1 : 0);
+      r.score = r.sN + r.sH + r.sP + r.sY;
     }
     out.sort((a, b) => b.score - a.score);
     return out;

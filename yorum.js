@@ -1576,33 +1576,36 @@
     MC: 'İşte ne yapmak istediğin ve toplum içinde nasıl bir yerin olacağı sorusu hayatında sık sık gündeme geliyor olabilir.'
   };
   // Aynı sıralamanın gündelik dille anlatımı: teknik terim yok, her kart teknik kartın karşılığıdır.
-  function synthesisPlain(res) {
+  // Bir noktanın hangi katmanlardan geldiğini anlatan teknik gerekçe
+  function synthesisEvidence(r) {
+    const k = r.key, ev = [];
+    const nat = r.natal.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${HKEY(x.other)} ile ${AP_ASP_NAME[x.asp] || x.asp} (${fm(x.dev, 1)}°)`);
+    const extra = [r.angular ? `${r.angular}. evde (açı evi)` : '', r.ruler ? 'harita yöneticisi' : '', r.dignity ? 'burcunda güçlü' : ''].filter(Boolean);
+    if (nat.length || extra.length) ev.push(`<b>Doğum haritasında:</b> ${nat.concat(extra).join(', ')}.`);
+    const hh = r.harm.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${x.n}. harmonikteki ${HKEY(x.other)} (${HN_ASP[x.asp][0]})`);
+    if (r.harm.length >= 2) ev.push(`<b>Harmoniklerde:</b> ${r.harm.length} yerde bu noktayla temas var; örneğin ${hh.join(', ')}.`);
+    const pp = r.per.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${PERSONA[x.persona].n.replace(' personası', '')} personasındaki ${HKEY(x.src)} (${PN_ASP[x.asp][0]})`);
+    if (r.per.length >= 2) ev.push(`<b>Persona haritalarında:</b> ${r.per.length} yerde bu noktayla temas var; örneğin ${pp.join(', ')}.`);
+    const yy = [r.yearLord ? 'yılın lordu' : '', r.yearHouse ? `profeksiyonun ${r.yearHouse}. evinde` : '', ...(r.yr || []).slice(0, 2).map(x => `geçen ${HKEY(x.body)} ile ${AP_ASP_NAME[x.asp] || x.asp} (${fm(x.dev, 1)}°)`)].filter(Boolean);
+    if (yy.length) ev.push(`<b>Bu yıl:</b> ${yy.join(', ')}.`);
+    return ev.join(' ');
+  }
+
+  // Tek deste: her kart gündelik dille başlar, teknik gerekçe "Gerekçeyi göster" ile açılır
+  function synthesisDeck(res) {
     const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
     if (!top.length) { out.push('<b>Öne çıkan bir konu yok.</b> Haritanda hiçbir konu birden fazla yerde belirgin biçimde tekrar etmiyor; yorumları tek tek okumak daha verimli olabilir.'); return out; }
-    out.push(`<b>Kısaca.</b> Haritanın birbirinden bağımsız birkaç yerinde aynı konular tekrar ediyor: ${top.map(r => (SYN_TH[r.key] || HKEY(r.key)).toLocaleLowerCase('tr-TR')).join('; ')}. Bu bir kehanet değil, “nereye bakmalı” ipucu: tekrar eden konular hayatında sana daha sık geri dönüyor olabilir.`);
-    for (const r of top) out.push(`<b>${SYN_TH[r.key] || HKEY(r.key)} haritanda sık sık öne çıkıyor.</b> ${SYN_PLAIN[r.key] || ''} <b>Gözlem sorusu.</b> ${P[r.key].ask || ''}`);
-    out.push('<b>Nereden başlamalı?</b> Yukarıdaki ilk iki konuyu geçen yıllarına bakarak kendine sor: gerçekten tekrar eden bir hikâye var mı? Varsa o konu sana ait bir tema olabilir; yoksa bu sıralama sana yalnızca bir fikir vermiştir.');
+    out.push(`<b>Kısaca.</b> Haritanın birbirinden bağımsız birkaç yerinde aynı konular tekrar ediyor: ${top.map(r => (SYN_TH[r.key] || HKEY(r.key)).toLocaleLowerCase('tr-TR')).join('; ')}. Bu bir kehanet değil, “nereye bakmalı” ipucu: doğum haritan, harmonikler, persona haritaları ve bu yılın zaman lordları birlikte taranıyor; tekrar eden konular hayatında sana daha sık geri dönmüş olabilir. Bazı temaslar rastlantıyla da çıkar; her kartın altındaki “Gerekçeyi göster” hangi katmandan geldiğini açar.`);
+    for (const r of top) {
+      const yr = (r.yearLord || r.yearHouse || (r.yr && r.yr.length)) ? ' <b>Bu yıl</b> bu konu özellikle gündemde olabilir.' : '';
+      const why = synthesisEvidence(r);
+      out.push(`<b>${SYN_TH[r.key] || HKEY(r.key)} haritanda sık sık öne çıkıyor.</b> ${SYN_PLAIN[r.key] || ''}${yr} <b>Gözlem sorusu.</b> ${P[r.key].ask || ''}` +
+        (why ? ` <button type="button" class="stz-btn" aria-expanded="false">Gerekçeyi göster</button><span class="stz-why" hidden>${why}</span>` : ''));
+    }
+    out.push('<b>Nereden başlamalı?</b> İlk iki konuyu geçen yıllarına bakarak kendine sor: gerçekten tekrar eden bir hikâye var mı? Varsa o konu sana ait bir tema olabilir; yoksa bu sıralama sana yalnızca bir fikir vermiştir.');
     return out;
   }
 
-  function synthesisCards(res) {
-    const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
-    out.push(`<b>Hepsi birlikte ne diyor?</b> Doğum haritan, 2–12. harmonikler ve dokuz persona haritası ayrı ayrı çok sayıda temas üretiyor; bunların bir kısmı rastlantıyla da çıkar. Burada hepsi birlikte taranıyor: bir nokta birden fazla katmanda tekrar ediyorsa öne alınıyor. Bu bir hüküm değil, “nereye daha çok bakmalı” sıralaması.`);
-    if (!top.length) { out.push('<b>Öne çıkan nokta yok.</b> Bu haritada hiçbir nokta birden fazla katmanda belirgin biçimde tekrar etmiyor; yorumları tek tek okumak daha verimli olabilir.'); return out; }
-    for (const r of top) {
-      const k = r.key, ev = [];
-      const nat = r.natal.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${HKEY(x.other)} ile ${AP_ASP_NAME[x.asp] || x.asp} (${fm(x.dev, 1)}°)`);
-      const extra = [r.angular ? `${r.angular}. evde (açı evi)` : '', r.ruler ? 'harita yöneticisi' : '', r.dignity ? 'burcunda güçlü' : ''].filter(Boolean);
-      if (nat.length || extra.length) ev.push(`<b>Doğum haritasında:</b> ${nat.concat(extra).join(', ')}.`);
-      const hh = r.harm.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${x.n}. harmonikteki ${HKEY(x.other)} (${HN_ASP[x.asp][0]})`);
-      if (r.harm.length >= 2) ev.push(`<b>Harmoniklerde:</b> ${r.harm.length} yerde bu noktayla temas var; örneğin ${hh.join(', ')}.`);
-      const pp = r.per.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${PERSONA[x.persona].n.replace(' personası', '')} personasındaki ${HKEY(x.src)} (${PN_ASP[x.asp][0]})`);
-      if (r.per.length >= 2) ev.push(`<b>Persona haritalarında:</b> ${r.per.length} yerde bu noktayla temas var; örneğin ${pp.join(', ')}.`);
-      out.push(`<b>${SYN_TH[k] || HKEY(k)} birkaç katmanda birden öne çıkıyor.</b> ${cap1(P[k].target)} haritanda tekrar tekrar karşına çıkıyor olabilir. ${ev.join(' ')} <b>Gözlem sorusu.</b> ${P[k].ask || ''}`);
-    }
-    out.push('<b>Nereden başlamalı?</b> Önce yukarıdaki sıralamada ilk iki noktanın doğum haritandaki kartlarını (Doğum haritan), sonra aynı noktaların hangi persona ve harmonik kartlarında geçtiğini oku. Bir noktayı üç katmanda da aynı soruya götürebiliyorsan, orası gerçekten sana ait bir tema olabilir; yalnızca tek yerde çıkan temas ise bir tesadüf olabilir.');
-    return out;
-  }
 
   // ---------------------------------------------------------------- persona haritaları
   const PERSONA = {
@@ -1644,6 +1647,6 @@
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
-    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisCards, synthesisPlain
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisDeck
   };
 });

@@ -447,12 +447,11 @@
   const tagHtml = k => `<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span> `;
   function renderNews(nx) {
     const c = TODAY_CTX; if (!c) return;
-    const trTop = TODAY_TR && TODAY_TR.dev <= 1 ? TODAY_TR : null;
+    const trTop = TODAY_TR && (TODAY_TR.prio || TODAY_TR.dev <= 1) ? TODAY_TR : null;
     const pick = trTop || TODAY_ITEMS.find(x => x.k === 'ev') || TODAY_ITEMS.find(x => x.k === 'natal') || TODAY_ITEMS[0];
     const up = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
     $('#bg-title').textContent = pick ? up(pick.h || pick.t) : `Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}`;
-    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, trTop ? 1 : 2).map(x => `${hmSuf(x.ut, 'loc')} ${(x.h || x.t).charAt(0).toLocaleLowerCase('tr-TR') + (x.h || x.t).slice(1)}`.replace(/’(de|da|te|ta) gün içinde /, '’$1 '));
-    $('#bg-spot').textContent = `${pick ? (pick === trTop ? '' : hmU(pick.ut) + ' · ') + up(pick.t) + '. ' : ''}Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}; natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).` + (rest.length ? ' Ayrıca: ' + rest.join('; ') + '.' : '');
+    $('#bg-spot').textContent = pick ? (pick === trTop ? '' : hmU(pick.ut) + ' · ') + up(pick.t) + '.' : `Ay natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).`;
     const parts = [...(TODAY_TR ? [`<span><b>Şimdi</b>${esc(TODAY_TR.h)}</span>`] : []), ...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.h || x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.h || x.t)}</span>`)];
     const tk = $('#ticker'); if (!parts.length) { tk.hidden = true; return; }
     const html = parts.join('');
@@ -1324,7 +1323,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #stz-read';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2508,7 +2507,11 @@
     $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><div>${tagHtml(x.k === 'natal' ? 'natal' : x.k === 'sky' ? 'sky' : 'ev')}<span class="tt">${esc(x.h || x.t)}</span>${x.h ? `<span class="tech">${esc(x.t)}</span>` : ''}</div></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
     const sn = C.snapshot(N, now, srOpts());
     const slow = contactEvents(sn, ['transit']);
-    TODAY_TR = sn.transitAspects.filter(x => x.body !== 'Moon').slice(0, 1).map(x => ({ dev: x.dev, ut: now, h: headTransit(x.body, x.target, x.asp), t: `${Y.NAME[x.body]} natal ${Y.DAT[x.target]} ${x.asp === 'conj' ? 'kavuşuyor' : C.ASP[x.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapıyor'} · ${n1(x.dev)}° · ${x.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}` }))[0] || null;
+    // Manşet önceliği: yılın lordu ya da yavaş gezegen (Jüpiter ve ötesi) 2° içinde temas ediyorsa o; yoksa en sıkı temas.
+    const SLOWB = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], yl = sn.profection && sn.profection.lord;
+    const trAll = sn.transitAspects.filter(x => x.body !== 'Moon');
+    const trPick = trAll.find(x => x.dev <= 2 && (SLOWB.includes(x.body) || x.body === yl || x.target === yl)) || trAll[0];
+    TODAY_TR = [trPick].filter(Boolean).map(x => ({ prio: x.dev <= 2 && (SLOWB.includes(x.body) || x.body === yl || x.target === yl), dev: x.dev, ut: now, h: headTransit(x.body, x.target, x.asp), t: `${Y.NAME[x.body]} natal ${Y.DAT[x.target]} ${x.asp === 'conj' ? 'kavuşuyor' : C.ASP[x.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapıyor'} · ${n1(x.dev)}° · ${x.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}` }))[0] || null;
     { const sk = sn.transit, order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']; $('#bg-sky').innerHTML = order.filter(k => sk[k]).map(k => `<div><span>${G(k)}${NM(k)}${sk[k].retro ? '<span class="r">R</span>' : ''}</span><span class="h">${SG(sk[k].sign)} ${C.SIGNS[sk[k].sign]} ${Math.floor(sk[k].deg)}° · ${sk[k].house}. ev</span></div>`).join(''); }
     $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Şu an orb içinde transit açı yok.</p>';
     const p = sn.profection, fr = sn.firdar, ap = C.agePoint(N, now);
@@ -2675,11 +2678,11 @@
 
   // ------------------------------------------------------------ sentez
   function renderSentez() {
-    const el = $('#stz-read'); if (!el || !HAS) return;
+    const el = $('#stz-plain'); if (!el || !HAS) return;
     const noT = S.noTime === '1';
-    const res = C.crossSynthesis(N, N.lat, N.lon, N.houses.hsys, noT);
-    const pl = $('#stz-plain'); if (pl) pl.innerHTML = Y.synthesisPlain(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
-    el.innerHTML = Y.synthesisCards(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
+    const res = C.crossSynthesis(N, N.lat, N.lon, N.houses.hsys, noT, SNAP.profection ? { lord: SNAP.profection.lord, house: SNAP.profection.house, hits: SNAP.transitAspects || [] } : null);
+    el.innerHTML = Y.synthesisDeck(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
+    if (!el.dataset.why) { el.dataset.why = 1; el.addEventListener('click', e => { const b = e.target.closest('.stz-btn'); if (!b) return; const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster'; }); }
     let h = `<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
     for (const r of res) h += `<tr><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`;
     $('#stz-tbl').innerHTML = h + '</tbody></table>';
