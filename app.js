@@ -70,12 +70,13 @@
   const lbB = lb => lb ? ' <span class="lb">bağın çözülmesi</span>' : '';
 
   // ------------------------------------------------------------ durum
+  const NOWP = (() => { const n = new Date(), z = x => String(x).padStart(2, '0'); return { d: `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}`, t: `${z(n.getHours())}:${z(n.getMinutes())}`, z: String(-n.getTimezoneOffset() / 60) }; })();
   const DEFAULTS = {
-    name: 'Örnek harita', date: '2000-01-01', time: '12:00', tz: '3', place: 'İstanbul', lat: '41°01′K', lon: '28°58′D',
+    name: 'Anlık harita', date: NOWP.d, time: NOWP.t, tz: NOWP.z, place: 'İstanbul', lat: '41°01′K', lon: '28°58′D',
     srPlace: 'İstanbul', srLat: '41°01′K', srLon: '28°58′D', hsys: 'P', node: 'true', zrYear: '360', orb: '1'
   };
   const KEY = 'ongoru-makinesi-v1';
-  // Doğum verisi hiç saklanmaz: sayfa her açılışta örnek haritayla gelir. Yalnızca hesap tercihleri hatırlanır.
+  // Doğum verisi hiç saklanmaz: sayfa her açılışta anlık haritayla gelir. Yalnızca hesap tercihleri hatırlanır.
   const PREF_KEYS = ['hsys', 'node', 'zrYear', 'orb'];
   const prefsOf = o => Object.fromEntries(PREF_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
   let S = Object.assign({}, DEFAULTS, prefsOf(store.get(KEY)));
@@ -344,9 +345,9 @@
   }
   function renderWelcome() {
     const w = $('#welcome'); if (!w) return;
-    const show = S.name === 'Örnek harita' && !store.get('semaname-hos');
+    const show = /^(Örnek|Anlık) harita$/.test(S.name) && !store.get('semaname-hos');
     w.hidden = !show; if (!show) { w.innerHTML = ''; return; }
-    w.innerHTML = '<div class="welcome"><p><b>Merhaba.</b> Şu an örnek bir doğum haritasına bakıyorsun. Kendi haritanı görmek için doğum tarihini, saatini ve yerini gir; veriler yalnızca bu tarayıcıda kalır.</p><div class="row"><button class="btn solid" type="button" id="wl-go">Kendi haritamı kur</button><button class="btn" type="button" id="wl-skip">Örnek haritayla gez</button></div></div>';
+    w.innerHTML = '<div class="welcome"><p><b>Merhaba.</b> Şu an bu anın gökyüzünün haritasına bakıyorsun (İstanbul için kuruldu). Kendi doğum haritanı görmek için doğum tarihini, saatini ve yerini gir; veriler yalnızca bu tarayıcıda kalır.</p><div class="row"><button class="btn solid" type="button" id="wl-go">Kendi haritamı kur</button><button class="btn" type="button" id="wl-skip">Anlık haritayla gez</button></div></div>';
     $('#wl-go').addEventListener('click', () => { location.hash = 'ayarlar'; setTimeout(() => { const f = $('#f-name'); if (f) f.focus(); }, 80); });
     $('#wl-skip').addEventListener('click', () => { store.set('semaname-hos', 1); renderWelcome(); });
   }
@@ -548,7 +549,7 @@
     let h = '';
     for (const lot of ['Spirit', 'Fortune']) {
       const l1 = C.zrL1(N, lot).filter(p => p.start < t1);
-      h += `<div><div class="track-h"><strong>${LOT[lot]} Noktası · ${posL(N.pts[lot].lon)}</strong><span class="muted" style="font-style:italic">ana bölümler, 0–90 yaş</span></div><div class="track">`;
+      h += `<div><div class="track-h"><strong>${LOT[lot]} Noktası · ${posL(N.pts[lot].lon)}</strong><span class="muted" >ana bölümler, 0–90 yaş</span></div><div class="track">`;
       for (const p of l1) {
         const pk = C.zrPeak(N, p.sign), w = pct(Math.min(p.end, t1)) - pct(p.start), cur = NOW >= p.start && NOW < p.end;
         h += `<div class="seg-b${pk ? ' pk-' + pk : ''}${cur ? ' cur' : ''}" style="left:${pct(p.start).toFixed(2)}%;width:${w.toFixed(2)}%" title="${C.SIGNS[p.sign]} (${NM(p.lord)}) · ${fd(p.start)} – ${fd(p.end)}">${w > 4 ? SG(p.sign) + (w > 7 ? `&#8239;${Math.round((p.end - p.start) / C.settings.zrYear)}` : '') : ''}</div>`;
@@ -1425,7 +1426,7 @@
     const pics = C.uranianPictures(F, orb, M);
     const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
     const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p></article>`;
-    $('#ura-pers').innerHTML = pers.map(g => `<h4 style="font:600 21px var(--font-display);margin:16px 0 2px">${uG(g.c)}${uN(g.c)} <span class="muted" style="font:italic 400 15px var(--font-body)">${g.list.length} resim</span></h4>` + g.list.slice(0, 3).map(pic).join('') +
+    $('#ura-pers').innerHTML = pers.map(g => `<h4 style="font:600 18px var(--font-display);margin:16px 0 2px">${uG(g.c)}${uN(g.c)} <span class="muted" style="font:400 13px var(--font-body)">${g.list.length} resim</span></h4>` + g.list.slice(0, 3).map(pic).join('') +
       (g.list.length > 3 ? `<details><summary class="mini" style="margin:6px 0">${g.list.length - 3} resim daha</summary>${g.list.slice(3).map(pic).join('')}</details>` : '')).join('') || '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
     // diğer resimler
     const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
