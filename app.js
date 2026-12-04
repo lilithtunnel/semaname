@@ -571,31 +571,55 @@
   // ------------------------------------------------------------ on iki ay
   const CAL = { on: new Set(['transit', 'ingress', 'station', 'eclipse', 'prog', 'sa', 'zr', 'prof', 'firdar']), min: 3 };
   const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  let RD2 = null;
   function renderCalendar() {
-    const host = $('#cal-list'), chips = $('#cal-chips');
+    const host = $('#al-root'), chips = $('#cal-chips');
     if (!EV) { host.innerHTML = '<p class="wait">Almanak hesaplanıyor…</p>'; chips.innerHTML = ''; return; }
     const cnt = {};
     for (const e of EV) if (e.w >= CAL.min) { const g = group(e); cnt[g] = (cnt[g] || 0) + 1; }
     chips.innerHTML = GROUPS.map(([g, l]) => `<button type="button" class="chip" data-g="${g}" aria-pressed="${CAL.on.has(g)}">${l} <span class="c">${cnt[g] || 0}</span></button>`).join('');
     const start = new Date(), months = [];
-    for (let i = 0; i <= 12; i++) months.push(new Date(start.getFullYear(), start.getMonth() + i, 1));
+    for (let i = 0; i < 12; i++) months.push(new Date(start.getFullYear(), start.getMonth() + i, 1));
     const allBy = new Map(months.map(d => [monthKey(d), []]));
     for (const e of EV) { const k = monthKey(D(e.ut)); if (allBy.has(k)) allBy.get(k).push(e); }
     const score = list => list.filter(e => !e.fast).reduce((s, e) => s + Math.max(0, e.w - 2), 0);
     const max = Math.max(1, ...Array.from(allBy.values()).map(score));
-    let h = '';
-    for (const d of months) {
+    const top3 = months.map((d, i) => [score(allBy.get(monthKey(d))), i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+    const lunAll = C.lunations(N, NOW - 40, NOW + 400);
+    const SEAS = m => m === 11 || m < 2 ? 'Kış' : m < 5 ? 'İlkbahar' : m < 8 ? 'Yaz' : 'Sonbahar';
+    const WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const today = new Date();
+    const pages = months.map((d, i) => {
       const k = monthKey(d), all = allBy.get(k), list = all.filter(e => CAL.on.has(group(e)) && e.w >= CAL.min);
-      const th = Y.themes(N, all);
-      const sent = Y.themeSentence(th);
-      h += `<section class="month" id="m-${k}"><div class="month-h"><h2>${F.my.format(d)}</h2><div class="dens" title="Bu aydaki öncelik birikimi"><span style="width:${(score(all) / max * 100).toFixed(0)}%"></span></div>` +
-        `<p class="month-th">${sent ? `Ayın teması: <b>${sent}</b>` : 'Bu ay sakin: öne çıkan bir yoğunlaşma yok.'}</p>` +
-        `<div class="month-tools"><span>${list.length} kayıt</span><button class="btn synth-btn" type="button" data-synth="month" data-key="${k}"${SAMPLE_STATE === 'ready' ? '' : ' hidden'}>Bu ayı Claude ile yorumla</button></div></div>` +
-        `<div class="synth" id="synth-m-${k}" hidden></div>` +
-        `<div class="entries">${list.map(e => entry(e)).join('') || '<p class="muted" style="padding:10px 0">Bu filtrelerle kayıt yok.</p>'}</div></section>`;
-    }
-    host.innerHTML = h;
-    for (const d of months) restoreSynth('m:' + monthKey(d), $('#synth-m-' + monthKey(d)));
+      const th = Y.themes(N, all), sent = Y.themeSentence(th), sc = score(all);
+      const y = d.getFullYear(), m = d.getMonth(), nd = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
+      const byDay = {}; for (const e of list) { const dd = D(e.ut).getDate(); (byDay[dd] = byDay[dd] || []).push(e); }
+      const lunD = {}; for (const l of lunAll) { const dt = D(l.ut); if (dt.getFullYear() === y && dt.getMonth() === m) lunD[dt.getDate()] = l; }
+      let cells = WD.map(w => `<div class="al-wd">${w}</div>`).join('');
+      for (let q = 0; q < lead; q++) cells += '<div class="al-d o"></div>';
+      for (let dd = 1; dd <= nd; dd++) {
+        const es = byDay[dd] || [], l = lunD[dd], isT = today.getFullYear() === y && today.getMonth() === m && today.getDate() === dd;
+        const mk = l ? (l.eclipse ? (l.type === 'new' ? '◐' : '◑') : l.type === 'new' ? '●' : '○') : '';
+        const tt = l ? (l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : l.type === 'new' ? 'Yeni Ay' : 'Dolunay') : '';
+        cells += `<div class="al-d${isT ? ' t' : ''}${l && l.eclipse ? ' ec' : ''}"${tt ? ` title="${tt}"` : ''}><span class="n">${dd}</span><span class="m">${mk}</span><span class="p">${es.slice(0, 4).map(e => `<i${e.w >= 5 ? ' class="h"' : ''}></i>`).join('')}</span></div>`;
+      }
+      const pick = list.slice().sort((a, b) => b.w - a.w || a.ut - b.ut).slice(0, 9).sort((a, b) => a.ut - b.ut);
+      const li = e => {
+        const ds = describe(e), x = Y.explain(N, e), ph = plainHead(e), ak = (C.ASP[e.asp] || {}).kind, tone = ak === 'hard' ? 'zor' : ak === 'soft' ? 'destek' : '';
+        return `<li><b>${F.dml.format(D(e.ut))}</b> · ${ph || ds.t}${tone ? ` <span class="rp-tone ${tone}">${tone === 'zor' ? 'zorlayıcı' : 'destekleyici'}</span>` : ''}${e.lordHit ? ' <span class="rp-tone">yılın lordu</span>' : ''}${ph ? `<br><span class="tech">${ds.t}</span>` : ''}${x.text ? `<br><span class="al-tx">${x.text}</span>` : ''}</li>`;
+      };
+      const yk = top3.includes(i) ? 'yoğun ay' : sc / max < 0.25 ? 'sakin ay' : 'orta tempo';
+      const attrs = ` data-heat="${(sc / max).toFixed(2)}"${top3.includes(i) ? ' data-hot="1"' : ''} data-tease="${esc(sent ? sent : 'Sakin bir ay')}"`;
+      const body = `<div class="rp-card red"><span class="k">Ayın teması</span><p>${sent ? `<b>${sent}</b>` : 'Bu ay sakin: öne çıkan bir yoğunlaşma yok.'}</p><span class="rp-hbar" style="grid-template-columns:70px 1fr;margin:2px 0 0"><span class="k" style="margin:0">yoğunluk</span><span class="t"><span style="width:${(sc / max * 100).toFixed(0)}%"></span></span></span></div>`
+        + `<div><div class="al-cal">${cells}</div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma · noktalar o günün kayıtları (büyük nokta: yüksek öncelik)</p></div>`
+        + `<div class="rp-card"><span class="k">${list.length} kayıt · en önemli ${pick.length}</span>${pick.length ? `<ul class="rp-list">${pick.map(li).join('')}</ul>` : '<p class="muted">Bu filtrelerle kayıt yok.</p>'}</div>`;
+      return `<section data-ch="${SEAS(m)}" class="rp-slide"${attrs}><header><h2>${F.my.format(d)}</h2><span>${SEAS(m)} · ${yk}</span></header><div class="rp-body">${body}</div><footer><span>Semaname · Almanak</span><span>${i + 1}</span></footer></section>`;
+    });
+    host.innerHTML = pages.join('');
+    trimPages(host);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trimPages(host));
+    if (!RD2) RD2 = semReader(host, {});
+    RD2.refresh();
   }
 
   // ------------------------------------------------------------ tarih sorgula
@@ -1071,7 +1095,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #cal-list, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2628,6 +2652,8 @@
       }, 40);
     });
     $('#rp-dl').addEventListener('click', downloadReport);
+    document.body.dataset.print = 'rapor';
+    $('#al-print').addEventListener('click', () => { document.body.dataset.print = 'takvim'; const back = () => { document.body.dataset.print = 'rapor'; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } });
     $('#rp-print').addEventListener('click', () => { try { window.print(); } catch (e) { $('#rp-msg').textContent = 'Bu görünümde yazdırma kapalı; raporu indirip açtıktan sonra yazdır.'; } });
     $('#rp-name').addEventListener('change', renderReport);
     $('#f-reset').addEventListener('click', () => { if (!confirmReset()) return; HAS = false; S = Object.assign({}, DEFAULTS, prefsOf(S), momentS()); store.set(KEY, prefsOf(S)); Q_UT = null; compute(); renderAll(); applyGate(); location.hash = 'dunya'; });
