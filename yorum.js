@@ -1563,10 +1563,8 @@
     const nat = q => { try { return sw(natalPlanet(c, q)).trim(); } catch (e) { return ''; } };
     const out = [];
     out.push(`<b>${p.n}.</b> Doğumundan ${Math.round(c.days)} gün sonra, ${dateTxt}, Güneş doğum haritandaki ${GEN[k]} konumuna ilk kez geldi. O anın haritası, bu konumun temsil ettiği iç ses için kurulmuş bir harita gibi okunabilir: ${p.who}. Bu, doğum haritanın yerine geçen bir harita değil; senin içinde konuşan bir parçanın haritası. Persona haritaları astrolojide yeni ve az sınanmış bir kavram; bir hipotez olarak, kendini tanıma sorusu olarak oku.`);
-    const asc = nat('ASC'); if (asc) out.push(`<b>Dışarıya görünen yüzü.</b> ${asc}`);
-    const sun = nat('Sun'); if (sun) out.push(`<b>Kendini ne olarak yaşıyor.</b> ${sun}`);
-    const moon = nat('Moon'); if (moon) out.push(`<b>Duygu dünyası.</b> ${moon}`);
-    if (k !== 'Moon') { const pl = nat(k); if (pl) out.push(`<b>${HKEY(k)} bu haritada.</b> ${pl}`); }
+    const pl = nat(k); if (pl) out.push(`<b>${HKEY(k)} bu haritada.</b> ${pl}`);
+    const asc = nat('ASC'); if (asc) out.push(`<b>Dışarıya görünen yüzü (Yükselen).</b> ${asc}`);
     out.push(`<b>Gözlem sorusu.</b> ${p.ask}`);
     return out;
   }
