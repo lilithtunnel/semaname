@@ -2265,12 +2265,21 @@
     // kişisel resimler
     const pics = C.uranianPictures(F, orb, M);
     const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
-    const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p></article>`;
-    $('#ura-pers').innerHTML = pers.map(g => `<h4 style="font:600 18px var(--font-display);margin:16px 0 2px">${uG(g.c)}${uN(g.c)} <span class="muted" style="font:400 13px var(--font-body)">${g.list.length} resim</span></h4>` + g.list.slice(0, 3).map(pic).join('') +
-      (g.list.length > 3 ? `<details><summary class="mini" style="margin:6px 0">${g.list.length - 3} resim daha</summary>${g.list.slice(3).map(pic).join('')}</details>` : '')).join('') || '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
+    const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p><p class="entry-n"><span class="sc">${uN(p.c)} resimleri</span></p></article>`;
+    const persEl = $('#ura-pers');
+    persEl.classList.add('entries');
+    persEl.innerHTML = pers.length ? pers.map(g => g.list.map(pic).join('')).join('') : '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
     // diğer resimler
     const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
-    $('#ura-all').innerHTML = others.length ? `<table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${others.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Yok.</p>';
+    const PG = 10, pages = Math.max(1, Math.ceil(others.length / PG));
+    URA_ST.opage = Math.min(URA_ST.opage || 0, pages - 1);
+    const drawOth = () => {
+      const pg = URA_ST.opage, sl = others.slice(pg * PG, pg * PG + PG);
+      $('#ura-all').innerHTML = others.length ? `<div style="min-height:${PG * 40 + 44}px"><table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${sl.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table></div>` +
+        (pages > 1 ? `<nav style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn" style="flex:1;width:auto" data-op="-1"${pg === 0 ? ' disabled' : ''}>← Önceki</button><span class="muted" style="white-space:nowrap">${pg * PG + 1}–${pg * PG + sl.length} / ${others.length}</span><button type="button" class="btn" style="flex:1;width:auto" data-op="1"${pg >= pages - 1 ? ' disabled' : ''}>Sonraki →</button></nav>` : '') : '<p class="muted">Yok.</p>';
+      for (const b of $$('#ura-all [data-op]')) b.addEventListener('click', () => { URA_ST.opage += +b.dataset.op; drawOth(); });
+    };
+    drawOth();
     // etkenler
     $('#ura-fac').innerHTML = `<table><thead><tr><th>Nokta</th><th>Zodyak</th><th>Kadran</th></tr></thead><tbody>${F.map(x => `<tr><td>${uG(x.key)}${uN(x.key)}</td><td>${posL(x.lon)}</td><td>${dialPos(x.lon)} <span class="muted">${modName(x.lon)}</span></td></tr>`).join('')}</tbody></table>`;
     // güneş arkı
