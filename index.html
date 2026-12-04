@@ -549,9 +549,9 @@ tr.ap-cur td { background: var(--rubric-wash); }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html, body { background: #fff; }
-  .mast, .ticker, #lords-d, .lords-h, #lords, .tabs-bar, .bnav, body[data-print="rapor"] .panel:not(#tab-rapor), body[data-print="takvim"] .panel:not(#tab-takvim), #tab-rapor > div:not(.rd-stage), #tab-takvim > div:not(.rd-stage), .rp-bar, .rd-head, .rd-nav, .rd-fs-btn { display: none !important; }
+  .mast, .ticker, #lords-d, .lords-h, #lords, .tabs-bar, .bnav, body[data-print="rapor"] .panel:not(#tab-rapor), body[data-print="takvim"] .panel:not(#tab-takvim), body[data-print="ay"] .panel:not(#tab-ay), #tab-rapor > div:not(.rd-stage), #tab-takvim > div:not(.rd-stage), .rp-bar, .rd-head, .rd-nav, .rd-fs-btn { display: none !important; }
   main, .wrap, .rp-doc { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-  body[data-print="rapor"] #tab-rapor, body[data-print="takvim"] #tab-takvim { display: block !important; }
+  body[data-print="rapor"] #tab-rapor, body[data-print="takvim"] #tab-takvim, body[data-print="ay"] #tab-ay { display: block !important; }
   .rd-stage, .rd-stage.rd-fs { position: static !important; display: block !important; padding: 0 !important; background: none !important; max-width: none !important; }
   .rp, .rp[data-mode="slide"] { display: block !important; width: auto !important; height: auto !important; margin: 0 !important; }
   .rp > .rp-slide, .rp[data-mode="slide"] > .rp-slide { display: grid !important; transform: none !important; animation: none !important; translate: none !important; opacity: 1 !important; zoom: 1.4174; width: 560px; height: 792px; margin: 0; border-radius: 0; box-shadow: none; break-after: page; page-break-after: always; break-inside: avoid; }
@@ -1019,9 +1019,10 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-buay" data-tab="buay" data-group="kisisel" aria-controls="tab-buay" aria-selected="false">Bu ay sen</button>
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
+      <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
-      <button role="tab" id="t-rapor" data-tab="rapor" data-group="takvimg" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="gunsec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" id="t-an" data-tab="an" data-group="an" aria-controls="tab-an" aria-selected="false">An seç</button>
       <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="diger" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
@@ -1201,7 +1202,13 @@ body { zoom: var(--zoom, 1); }
 
   <!-- AY DÖNGÜSÜ -->
   <section class="panel" id="tab-ay" role="tabpanel" aria-labelledby="t-ay" hidden>
-    <div><span class="kicker">Önümüzdeki on iki ay</span><h2 class="sec-h">Yeni Ay, Dolunay ve tutulmalar</h2><p class="deck">Her Yeni Ay bir başlangıç, her Dolunay bir doruk anıdır. Haritadaki hangi eve düştükleri hangi hayat alanının etkilendiğini, natal noktalara değip değmedikleri ne kadar güçlü hissedileceğini gösterir. Tutulmalar bu döngünün en güçlü anlarıdır.</p></div>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: her ay bir sayfa, günler ızgarada, o ayın Ay olayları listede. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
+    <div class="filters"><button class="btn" type="button" id="gay-print">Yazdır / PDF</button></div>
+    <div class="rp al" id="gay-root"></div>
+  </section>
+
+  <section class="panel" id="tab-aykisisel" role="tabpanel" aria-labelledby="t-aykisisel" hidden>
+    <div><span class="kicker">Kişisel · önümüzdeki on iki ay</span><h2 class="sec-h">Ay döngün: Yeni Ay, Dolunay ve tutulmalar</h2><p class="deck">Her Yeni Ay bir başlangıç, her Dolunay bir doruk anıdır. Haritadaki hangi eve düştükleri hangi hayat alanının etkilendiğini, natal noktalara değip değmedikleri ne kadar güçlü hissedileceğini gösterir. Tutulmalar bu döngünün en güçlü anlarıdır.</p></div>
     <div class="months" id="lun-list"></div>
   </section>
 
@@ -1283,14 +1290,19 @@ body { zoom: var(--zoom, 1); }
   <!-- YAŞ NOKTASI -->
   <section class="panel" id="tab-huber" role="tabpanel" aria-labelledby="t-huber" hidden>
     <div><span class="kicker">Huber yöntemi</span><h2 class="sec-h">Yaş noktası</h2><p class="deck">Bruno ve Louise Huber’in hayat saati: Yükselen’den başlayıp her evde altı yıl kalarak haritayı 72 yılda dolaşan nokta. Evler Koch sistemiyle bölünür; nokta geniş evlerde hızlı, dar evlerde yavaş ilerler.</p></div>
+    <div class="qbar" id="ap-bar">
+      <label for="ap-pt" class="wide-range">İşaretçi (yaş)<input type="range" id="ap-pt" min="0" max="71.75" step="0.25" value="0"></label>
+      <span id="ap-ptv" class="muted"></span>
+      <button class="btn" type="button" id="ap-today">Bugüne dön</button>
+    </div>
     <div class="spread">
       <div class="col">
-        <div class="block"><span class="kicker">Şu an</span><h3 id="ap-h">Yaş noktası</h3><div class="prose" id="ap-now"></div></div>
+        <div class="block"><span class="kicker" id="ap-kick">Şu an</span><h3 id="ap-h">Yaş noktası</h3><div class="prose" id="ap-now"></div></div>
+        <div class="block"><span class="kicker">Altı yıllık bölümler</span><h3>Evler ve yaşlar</h3><div class="tbl-wrap" id="ap-tbl"></div></div>
         <div class="block"><span class="kicker">Eşikler</span><h3>Yaş noktası takvimi</h3><p class="meta">Geçen üç yıl ve gelecek altı yıl: ev başlangıçları, denge ve düşük noktalar, natal noktalara açılar. Etki tam tarihten önce ve sonra birkaç ay hissedilir.</p><div class="entries" id="ap-ev"></div></div>
       </div>
       <div class="col">
         <figure class="plate"><div id="ap-clock"></div><figcaption>Hayat saati. İç halkada Koch evleri ve her evin başladığı yaş; noktalı işaretler düşük noktalar, kırmızı ibre bugünkü yaş noktası.</figcaption></figure>
-        <div class="block"><span class="kicker">Altı yıllık bölümler</span><h3>Evler ve yaşlar</h3><div class="tbl-wrap" id="ap-tbl"></div></div>
       </div>
     </div>
   </section>
@@ -1363,7 +1375,7 @@ body { zoom: var(--zoom, 1); }
           <button class="btn solid" type="submit">Karşılaştır</button>
           <span class="err-line" id="p-err" role="alert"></span>
         </div>
-        <p class="muted">Girdiğin doğum bilgileri kaydedilmez ve hiçbir yere gönderilmez; sayfayı kapatınca silinir. Cihazda yalnızca Bilgilerim’deki kendi haritan saklanır.</p>
+        <p class="muted">Girdiğin doğum bilgileri kaydedilmez ve hiçbir yere gönderilmez; sayfayı kapatınca silinir. Cihazda yalnızca Bilgilerin sekmesindeki kendi haritan saklanır.</p>
       </form>
     </div>
     <div id="syn-out"></div>
@@ -1476,7 +1488,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- RAPOR -->
   <section class="panel" id="tab-rapor" role="tabpanel" aria-labelledby="t-rapor" hidden>
-    <div><span class="kicker">Paylaşmak için</span><h2 class="sec-h">Rapor</h2><p class="deck">Bilgilerim sekmesinde girili olan harita için teknik terimsiz, A4 dikey sayfalardan oluşan bir yıllık rapor; tam ekranda incelenebilir, yazdırılabilir. Bir arkadaşının raporunu hazırlamak için önce onun doğum bilgilerini Bilgilerim sekmesine gir, sonra buradan raporu indirip yalnızca o dosyayı gönder; sayfanın kendisi ve senin verilerin dosyada yer almaz.</p></div>
+    <div><span class="kicker">Paylaşmak için</span><h2 class="sec-h">Rapor</h2><p class="deck">Bilgilerin sekmesinde girili olan harita için teknik terimsiz, A4 dikey sayfalardan oluşan bir yıllık rapor; tam ekranda incelenebilir, yazdırılabilir. Bir arkadaşının raporunu hazırlamak için önce onun doğum bilgilerini Bilgilerim sekmesine gir, sonra buradan raporu indirip yalnızca o dosyayı gönder; sayfanın kendisi ve senin verilerin dosyada yer almaz.</p></div>
     <div class="rp-bar">
       <label for="rp-name" class="sc" style="display:grid;gap:3px;font-size:14px">Raporda görünen ad<input type="text" id="rp-name"></label>
       <label for="rp-year" class="sc" style="display:grid;gap:3px;font-size:14px">Rapor yılı<select id="rp-year"></select></label>

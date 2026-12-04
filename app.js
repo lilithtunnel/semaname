@@ -320,7 +320,7 @@
 
   // ------------------------------------------------------------ künye ve cetvel
   function renderHeader() {
-    { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerim' : 'Hesapla'; }
+    { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerin' : 'Hesapla'; }
     if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>'; return; }
     const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
@@ -750,6 +750,41 @@
       }).join('') + '</div></section>';
     }
     $('#lun-list').innerHTML = h;
+  }
+
+  // genel Ay döngüsü: Almanak gibi aylık sayfalar, kişisel veri gerektirmez
+  let RD3 = null;
+  function renderGenelAy() {
+    const host = $('#gay-root'); if (!host) return;
+    const ECLT = { total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' };
+    const SEAS = m => m === 11 || m < 2 ? 'Kış' : m < 5 ? 'İlkbahar' : m < 8 ? 'Yaz' : 'Sonbahar';
+    const WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const start = new Date(), months = [];
+    for (let i = 0; i < 12; i++) months.push(new Date(start.getFullYear(), start.getMonth() + i, 1));
+    const lun = C.lunations(N, NOW - 40, NOW + 400);
+    const today = new Date();
+    const nm = l => l.eclipse ? `${l.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[l.eclipse] || ''})` : l.type === 'new' ? 'Yeni Ay' : 'Dolunay';
+    const mk = l => l.eclipse ? (l.type === 'new' ? '◐' : '◑') : l.type === 'new' ? '●' : '○';
+    const pages = months.map((d, i) => {
+      const y = d.getFullYear(), m = d.getMonth(), nd = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
+      const ls = lun.filter(l => { const x = D(l.ut); return x.getFullYear() === y && x.getMonth() === m; });
+      const byDay = {}; for (const l of ls) byDay[D(l.ut).getDate()] = l;
+      let cells = WD.map(w => `<div class="al-wd">${w}</div>`).join('');
+      for (let q = 0; q < lead; q++) cells += '<div class="al-d o"></div>';
+      for (let dd = 1; dd <= nd; dd++) {
+        const l = byDay[dd], isT = today.getFullYear() === y && today.getMonth() === m && today.getDate() === dd;
+        cells += `<div class="al-d${isT ? ' t' : ''}${l && l.eclipse ? ' ec' : ''}"${l ? ` title="${nm(l)}"` : ''}><span class="n">${dd}</span><span class="m">${l ? mk(l) : ''}</span></div>`;
+      }
+      const items = ls.map(l => { const dt = D(l.ut); return `<li><b>${F.dml.format(dt)}, ${F.dt.format(dt)}</b> · ${mk(l)} ${nm(l)} · ${pos(l.lon)}<br><span class="muted">${l.eclipse ? 'Etkisi aylarca sürer; büyük kararları birkaç gün ertelemek gelenekte önerilir.' : l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.'}</span></li>`; }).join('');
+      const body = `<div><div class="al-cal">${cells}</div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div>`
+        + `<div class="rp-card"><span class="k">${ls.length} Ay olayı</span>${ls.length ? `<ul class="rp-list">${items}</ul>` : '<p class="muted">Bu ay Yeni Ay ya da Dolunay yok.</p>'}</div>`;
+      return `<section data-ch="${SEAS(m)}" class="rp-slide"><header><h2>${F.my.format(d)}</h2><span>${SEAS(m)}</span></header><div class="rp-body">${body}</div><footer><span>Semaname · Ay döngüsü</span><span>${i + 1}</span></footer></section>`;
+    });
+    host.innerHTML = pages.join('');
+    trimPages(host);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trimPages(host));
+    if (!RD3) { RD3 = semReader(host, {}); const pb = $('#gay-print'); if (pb) pb.addEventListener('click', () => { document.body.dataset.print = 'ay'; const back = () => { document.body.dataset.print = 'rapor'; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } }); }
+    RD3.refresh();
   }
 
   // ------------------------------------------------------------ rapor (paylaşılabilir, terimsiz)
@@ -1579,7 +1614,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
+  const OPEN_TABS = ['dunya', 'dunyayil', 'ay', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -2115,6 +2150,20 @@
     if (e.type === 'sign') return `Yaş noktası ${SG(e.sign)} ${C.SIGNS[e.sign]} burcuna geçer`;
     return e.asp === 'conj' ? `Yaş noktası natal ${G(e.target)}${NM(e.target)} ile kavuşum` : `Yaş noktası ${Y.AP_ASP_NAME[e.asp]} natal ${G(e.target)}${NM(e.target)}`;
   }
+  let AP_AGE = null;
+  function apMarker() {
+    const ap0 = C.agePoint(N, NOW); if (!ap0) return;
+    const now = AP_AGE == null;
+    const ap = now ? ap0 : C.agePoint(N, N.ut + AP_AGE * C.TROPICAL_YEAR); if (!ap) return;
+    $('#ap-kick').textContent = now ? 'Şu an' : 'İşaretçide';
+    $('#ap-pt').value = String(Math.round((now ? ap0.age : AP_AGE) * 4) / 4);
+    $('#ap-ptv').textContent = `${n1(ap.age, 1)} yaş · ${ap.house}. ev${now ? ' (bugün)' : ''}`;
+    $('#ap-today').hidden = now;
+    $('#ap-h').innerHTML = `${ap.house}. ev · ${SG(ap.sign)} ${C.SIGNS[ap.sign]} ${dms(ap.lon).t} · ${n1(ap.age, 1)} yaş`;
+    $('#ap-now').innerHTML = Y.apNow(N, ap).map(t => `<p>${t}</p>`).join('') + `<p class="meta">Nokta bu evde yılda ${n1(ap.speed, 1)}° ilerliyor. Denge noktası ${fdl(ap.bpUt)}, düşük nokta ${fdl(ap.lpUt)}, sonraki ev başlangıcı ${fdl(ap.end)}.${ap.hsys !== 'K' ? ' Koch evleri bu enlemde kurulamadığı için Porphyry kullanıldı.' : ''}</p>`;
+    $('#ap-clock').innerHTML = lifeClock(N, ap);
+    $$('#ap-tbl tbody tr').forEach((tr, i) => tr.classList.toggle('ap-cur', i + 1 === ap.house));
+  }
   function renderHuber() {
     const ap = C.agePoint(N, NOW); if (!ap) return;
     $('#ap-h').innerHTML = `${ap.house}. ev · ${SG(ap.sign)} ${C.SIGNS[ap.sign]} ${dms(ap.lon).t} · ${n1(ap.age, 1)} yaş`;
@@ -2132,6 +2181,7 @@
       h += `<tr${i === ap.house ? ' class="ap-cur"' : ''}><td>${i}. <span class="muted">${Y.HUBER[i].t}</span></td><td class="d">${(cyc * 72) + (i - 1) * 6}–${(cyc * 72) + i * 6}</td><td class="d">${D(a.start).getFullYear()}–${D(a.end).getFullYear()}</td><td>${posL(a.c0)}</td><td class="d">${fd(a.lpUt)}</td></tr>`;
     }
     $('#ap-tbl').innerHTML = h + '</tbody></table>';
+    apMarker();
   }
 
   // ------------------------------------------------------------ sinastri ve kompozit
@@ -2595,7 +2645,7 @@
     for (const k of [...AN_BODIES, 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC']) { const p = c.pts[k]; if (!p) continue; t += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td></tr>`; }
     $('#an-pos').innerHTML = t + '</tbody></table>';
   }
-  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -2619,6 +2669,7 @@
       if (id === 'dunyayil') renderDunyaYil();
       if (id === 'buay') renderBuAy();
       if (id === 'an') renderAn();
+      if (id === 'ay') renderGenelAy();
     } catch (err) { console.error(err); }
   }
   function wire() {
@@ -2645,6 +2696,8 @@
     $('#bg-copy').addEventListener('click', copyBulletin);
     $('#ura-dial').addEventListener('click', ev => { const g = ev.target.closest('[data-ura]'); if (g) uraPick(g.dataset.ura); });
     $('#ura-dial').addEventListener('keydown', ev => { const g = ev.target.closest('[data-ura]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); uraPick(g.dataset.ura); } });
+    $('#ap-pt').addEventListener('input', ev => { AP_AGE = +ev.target.value; apMarker(); });
+    $('#ap-today').addEventListener('click', () => { AP_AGE = null; apMarker(); });
     $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % URA_ST.dial, URA_ST.ptr, URA_ST.dial)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
     $('#har-n').addEventListener('change', ev => { HAR_ST.n = +ev.target.value; renderHarmonik(); });
     $('#har-orb').addEventListener('change', ev => { HAR_ST.orb = +ev.target.value; renderHarmonik(); });
