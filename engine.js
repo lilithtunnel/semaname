@@ -187,6 +187,17 @@
     return sdiff(bodyLon(body, ut + h), bodyLon(body, ut - h)) / (2 * h);
   }
 
+  /* Güneş merkezli ekliptik boylam (tarihin ekliptiği); 'Earth' Dünya'nın Güneş'ten görünen konumudur. Ay yoktur. */
+  function helioLon(body, ut) {
+    return norm(A.Ecliptic(A.HelioVector(body, T(ut))).elon);
+  }
+  /* Ayanamşa: tropikal boylamdan çıkarılacak derece (Lahiri ya da Fagan–Bradley); yıllık ≈ 50,29" ilerleme */
+  const AYANAMSA = {
+    lahiri: { ad: 'Lahiri', at: ut => 23.857 + (ut / 365.25) * 0.013970 },
+    fagan: { ad: 'Fagan–Bradley', at: ut => 24.042 + ((ut / 365.25) - (-50)) * 0.013970 }
+  };
+  function ayanamsa(ut, mode) { return (AYANAMSA[mode] || AYANAMSA.lahiri).at(ut); }
+
   // ---------------------------------------------------------------- evler
   function ascFromRamc(ramc, eps, lat) {
     const r = ramc * DEG, e = eps * DEG, f = lat * DEG;
@@ -1337,7 +1348,7 @@
     crossSynthesis, harmonicChart, harmonicNatalAspects, personaCharts, personaNatalAspects, PERSONA_KEYS, HARM_KEYS,
     A, settings, configure, norm, sdiff, utFromDate, dateFromUt, signOf, TROPICAL_YEAR,
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
-    bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,
+    bodyLon, bodySpeed, helioLon, ayanamsa, AYANAMSA, houses, houseOf, chart, dignities, aspectOf,
     transitEvents, ingressEvents, stationEvents, eclipseEvents, lunations, progressionEvents, solarArcEvents, timeLordEvents, allEvents,
     progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, lunarReturns, lunarReturnAfter, davison, draconicChart, draconicNatalAspects, snapshot,
     anniversaryUt, ageAt, meanNode, trueNode, meanApogee,

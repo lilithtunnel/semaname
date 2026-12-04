@@ -1078,6 +1078,21 @@ body { zoom: var(--zoom, 1); }
 .sq-key { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
 .sq-tbl td, .sq-tbl th { white-space: normal; vertical-align: top; }
 @media (max-width: 760px) { .sq-rank > div { font-size: 10.5px; padding: 5px 0 4px; } .sq-rank .g { font-size: 18px; } }
+
+.mit-ph { width: 100%; border-collapse: collapse; }
+.mit-ph td, .mit-ph th { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--hair); vertical-align: top; text-align: left; }
+.mit-ph tr.cur td { background: color-mix(in srgb, var(--rubric) 9%, transparent); }
+.mit-ph tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--rubric); padding-left: 8px; }
+.dek-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.dek-grid th, .dek-grid td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--hair); vertical-align: top; text-align: left; }
+.dek-grid th { width: 96px; font-weight: 600; }
+.dek-grid td.on { background: color-mix(in srgb, var(--rubric) 12%, transparent); box-shadow: inset 3px 0 0 var(--rubric); padding-left: 8px; }
+.dek-grid td .mk { display: block; font-size: 12px; color: var(--rubric); font-weight: 600; }
+.dek-seq { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; counter-reset: sq; }
+.dek-seq li { display: grid; grid-template-columns: 26px 1fr; gap: 0 8px; counter-increment: sq; }
+.dek-seq li::before { content: counter(sq); color: var(--rubric); font-weight: 600; }
+.zod-cmp td, .zod-cmp th { white-space: nowrap; }
+@media (max-width: 720px) { .dek-grid th { width: 64px; } .dek-grid { font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -1112,6 +1127,9 @@ body { zoom: var(--zoom, 1); }
       <button type="button" data-group="sonuc" data-first="takvim" aria-pressed="false">Sonuç</button>
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
+      <button type="button" data-group="mitoloji" data-first="mitoloji" aria-pressed="false">Mitoloji</button>
+      <button type="button" data-group="dekan" data-first="dekan" aria-pressed="false">Dekan</button>
+      <button type="button" data-group="zodyak" data-first="zodyak" aria-pressed="false">4 Zodyak</button>
       <button type="button" data-group="satranc" data-first="satranc" aria-pressed="false">Satranç</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
@@ -1143,7 +1161,7 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-persona" data-tab="persona" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
       <button role="tab" hidden id="t-sentez" data-tab="sentez" data-expert data-group="deneysel" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
       <button role="tab" hidden id="t-cografya" data-tab="cografya" data-expert data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
-      <button role="tab" hidden id="t-draconic" data-tab="draconic" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-draconic" aria-selected="false">Draconic</button>
+      
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" hidden id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
@@ -1151,6 +1169,15 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olay defteri</button>
       <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
       <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek</button>
+      <button role="tab" hidden id="t-mitoloji" data-tab="mitoloji" data-group="mitoloji" aria-controls="tab-mitoloji" aria-selected="false">Genel</button>
+      <button role="tab" hidden id="t-mitolojikisisel" data-tab="mitolojikisisel" data-group="mitoloji" aria-controls="tab-mitolojikisisel" aria-selected="false">Kişisel</button>
+      <button role="tab" hidden id="t-dekan" data-tab="dekan" data-group="dekan" aria-controls="tab-dekan" aria-selected="false">Genel</button>
+      <button role="tab" hidden id="t-dekankisisel" data-tab="dekankisisel" data-group="dekan" aria-controls="tab-dekankisisel" aria-selected="false">Kişisel</button>
+      <button role="tab" hidden id="t-zodyak" data-tab="zodyak" data-group="zodyak" aria-controls="tab-zodyak" aria-selected="false">Dört katman</button>
+      <button role="tab" hidden id="t-zhelio" data-tab="zhelio" data-group="zodyak" aria-controls="tab-zhelio" aria-selected="false">Heliosentrik</button>
+      <button role="tab" hidden id="t-zsidereal" data-tab="zsidereal" data-group="zodyak" aria-controls="tab-zsidereal" aria-selected="false">Sidereal</button>
+      <button role="tab" hidden id="t-ztropik" data-tab="ztropik" data-group="zodyak" aria-controls="tab-ztropik" aria-selected="false">Tropikal</button>
+      <button role="tab" hidden id="t-draconic" data-tab="draconic" data-group="zodyak" aria-controls="tab-draconic" aria-selected="false">Drakonik</button>
       <button role="tab" hidden id="t-satranc" data-tab="satranc" data-group="satranc" aria-controls="tab-satranc" aria-selected="false">Genel</button>
       <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-group="satranc" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel</button>
     </nav>
@@ -1563,9 +1590,46 @@ body { zoom: var(--zoom, 1); }
     </div>
   </section>
 
+  <!-- MİTOLOJİ -->
+  <section class="panel" id="tab-mitoloji" role="tabpanel" aria-labelledby="t-mitoloji" hidden>
+    <div><span class="kicker">Mitoloji · Genel · gökyüzünde şimdi</span><h2 class="sec-h">Gökyüzünün tanrıları</h2><p class="deck">Ay ile Güneş, Mars ile Güneş, Venüs ile Güneş arasındaki açıya göre gökyüzü her an bir tanrı ya da tanrıçanın tonunu taşır. Kahramanın yolculuğu ve harita arketipleri aynı dilin devamıdır: gezegenler birer rol oynar. Hepsi sembolik okumadır, kader tarifi değil.</p></div>
+    <div id="mit-g"></div>
+  </section>
+  <section class="panel" id="tab-mitolojikisisel" role="tabpanel" aria-labelledby="t-mitolojikisisel" hidden>
+    <div><span class="kicker">Mitoloji · Kişisel · doğum anın</span><h2 class="sec-h">Senin tanrıların</h2><p class="deck">Doğum anındaki Ay, Mars ve Venüs evrelerinin tanrıları, haritandaki kahramanın yolculuğu ve gezegenlerin oynadığı roller. “Karakter etiketi” değil, sembolik bir ayna olarak oku.</p></div>
+    <div id="mit-k"></div>
+  </section>
+  <!-- DEKAN -->
+  <section class="panel" id="tab-dekan" role="tabpanel" aria-labelledby="t-dekan" hidden>
+    <div><span class="kicker">Dekan · Genel · gökyüzünde şimdi</span><h2 class="sec-h">36 yüz</h2><p class="deck">Her burç 10°’lik üç yüze (dekana) bölünür; bir gezegenin hangi yüzde durduğu, aynı burçtaki öbür gezegenlerden ayrışan bir ton verir. Altı gezegen noktasının kendi 36’lık tablosu vardır. Aşağıda şu anki gökyüzü, ardından gezegen sıralaması ile yaşam yolu sayısı eşleşmesi var.</p></div>
+    <div id="dek-g"></div>
+  </section>
+  <section class="panel" id="tab-dekankisisel" role="tabpanel" aria-labelledby="t-dekankisisel" hidden>
+    <div><span class="kicker">Dekan · Kişisel · doğum anın</span><h2 class="sec-h">Senin yüzlerin</h2><p class="deck">Doğum haritandaki tepe noktası (MC), Jüpiter, Venüs, Satürn, Mars ve Merkür’ün yüzleri; ardından haritanın gezegen sıralaması ve yaşam yolu sayının açı eşleşmesi.</p></div>
+    <div id="dek-k"></div>
+  </section>
+  <!-- 4 ZODYAK -->
+  <section class="panel" id="tab-zodyak" role="tabpanel" aria-labelledby="t-zodyak" hidden>
+    <div><span class="kicker">4 Zodyak · özet</span><h2 class="sec-h">Aynı gökyüzü, dört katman</h2><p class="deck">Güneş merkezli, sidereal, tropikal ve drakonik zodyak aynı doğum anına dört ayrı yerden bakar. Gelenek bunları dört bilinç katmanı olarak okur: bilinç, ruh, kişilik ve soy. Hepsi aynı anda, yan yana.</p></div>
+    <div id="zod-ov"></div>
+  </section>
+  <section class="panel" id="tab-zhelio" role="tabpanel" aria-labelledby="t-zhelio" hidden>
+    <div><span class="kicker">4 Zodyak · Güneş katmanı</span><h2 class="sec-h">Heliosentrik harita</h2><p class="deck">Gezegenler Güneş’ten görüldüğü gibi yerleşir. Dünya da bir gezegen olarak girer ve Güneş’in tam karşısına düşer. Ay, Yükselen ve evler bu katmanda yoktur.</p></div>
+    <div id="zod-h"></div>
+  </section>
+  <section class="panel" id="tab-zsidereal" role="tabpanel" aria-labelledby="t-zsidereal" hidden>
+    <div><span class="kicker">4 Zodyak · Uzay katmanı</span><h2 class="sec-h">Sidereal harita</h2><p class="deck">Burçlar sabit yıldızlara göre ölçülür: tropikal konumdan ayanamşa çıkarılır. Çoğu nokta bir önceki burca kayar. Hint astrolojisinin (Jyotish) zodyağı budur.</p></div>
+    <div class="qbar"><label for="zs-ay">Ayanamşa<select id="zs-ay"><option value="lahiri">Lahiri (Hint resmî)</option><option value="fagan">Fagan–Bradley (Batı sidereal)</option></select></label></div>
+    <div id="zod-s"></div>
+  </section>
+  <section class="panel" id="tab-ztropik" role="tabpanel" aria-labelledby="t-ztropik" hidden>
+    <div><span class="kicker">4 Zodyak · Zaman katmanı</span><h2 class="sec-h">Tropikal harita</h2><p class="deck">Batı astrolojisinin olağan zodyağı: 0° Koç ilkbahar noktasıdır. “Doğum haritan” sekmesindeki harita budur. Burada evleri iki bakışla görürsün: nesnel koşulları anlatan eşit ve bütün burç evleri, öznel bakışı anlatan seçtiğin ev sistemi.</p></div>
+    <div id="zod-t"></div>
+  </section>
+
   <!-- DRACONIC -->
   <section class="panel" id="tab-draconic" role="tabpanel" aria-labelledby="t-draconic" hidden>
-    <div><span class="kicker">Deneysel · Ruhsal eğilim</span><h2 class="sec-h">Draconic harita</h2><p class="deck">Zodyak Kuzey Düğüm’den başlatılır: tüm noktalar düğümün boylamı kadar geri kayar. Gelenek bu haritayı ruhun eğilimi, doğum haritasını ise bu eğilimin hayatta yaşanan hâli sayar. Bunlar gözlem hipotezidir; kanıtlanmış bir yöntem değil, bir karşılaştırma aynasıdır.</p></div>
+    <div><span class="kicker">4 Zodyak · Ay katmanı · ruhsal eğilim</span><h2 class="sec-h">Drakonik harita</h2><p class="deck">Zodyak Kuzey Düğüm’den başlatılır: tüm noktalar düğümün boylamı kadar geri kayar. Gelenek bu haritayı ruhun eğilimi, doğum haritasını ise bu eğilimin hayatta yaşanan hâli sayar. Bunlar gözlem hipotezidir; kanıtlanmış bir yöntem değil, bir karşılaştırma aynasıdır.</p></div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Okuma</span><h3>Ruhsal eğilimin ve doğum haritanla ilişkisi</h3><div class="prose" id="dr-read"></div></div>
@@ -1904,6 +1968,7 @@ body { zoom: var(--zoom, 1); }
 <script src="lab.js"></script>
 <script src="cities.js"></script>
 <script src="satranc.js"></script>
+<script src="veri-metin.js"></script>
 <script src="harita-veri.js"></script>
 <script src="app.js"></script>
 <script src="ux.js"></script>

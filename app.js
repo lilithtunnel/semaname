@@ -162,7 +162,7 @@
       const op = Math.max(0.35, 1 - a.dev / A.orb * 0.7).toFixed(2);
       s += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="asp-l asp-${A.kind}" opacity="${op}"><title>${NM(a.a)} ${A.name} ${NM(a.b)} (${n1(a.dev)}°)</title></line>`;
     }
-    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Fortune'].filter(k => c.pts[k]);
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Earth', 'Fortune'].filter(k => c.pts[k]);
     for (const it of spread(keys.map(k => ({ k, lon: c.pts[k].lon })), has ? 8 : 7.2)) {
       const p = c.pts[it.k];
       s += line(p.lon, RH2, RH2 - 5, 'w-lead');
@@ -1799,7 +1799,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
+  const OPEN_TABS = ['mitoloji', 'dekan', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3154,6 +3154,210 @@
       k.innerHTML = `${cvCar(one(CV_PAIRS[0]) + v + CV_PAIRS.slice(1).map(one).join(''))}<p class="meta">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p>`;
     }
   }
+  // ------------------------------------------------------------ Mitoloji · Dekan · 4 Zodyak
+  const MT = window.SEM_METIN;
+  if (!C.GLYPH.Earth) { C.GLYPH.Earth = '⊕'; C.NAMES.Earth = 'Dünya'; }
+  const AN_TR = { conj: 'kavuşum', opp: 'karşıt', sq: 'kare', tri: 'üçgen', sext: 'sekstil' };
+  const MIT_PL = ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  const noTime = () => S.noTime === '1';
+  const midLon = (a, b) => C.norm(a + C.sdiff(b, a) / 2);
+  const gateOk = () => { if (HAS && N) return true; return false; };
+
+  /* ---- Mitoloji */
+  const mitBlk = (kick, h, head, meta, body, tbl, lab) => `<div class="block"><span class="kicker">${kick}</span><h3>${h}</h3>${head ? `<p class="cv-head">${head}</p>` : ''}${meta ? `<p class="meta">${meta}</p>` : ''}${body || ''}${tbl ? `<details class="mit-all"><summary>${lab || 'Hepsini göster'}</summary>${tbl}</details>` : ''}</div>`;
+  const mitTbl = (head, rows, cur) => `<div class="tbl-wrap"><table class="mit-ph"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === cur ? ' class="cur"' : ''}>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  function mitHero(L, nat) {
+    const su = L('Sun'); let behind = null, ahead = null;
+    for (const k of MIT_PL) {
+      const d = C.norm(su - L(k)), e = C.norm(L(k) - su);
+      if (!behind || d < behind.d) behind = { k, d };
+      if (!ahead || e < ahead.d) ahead = { k, d: e };
+    }
+    const b = MT.KAHRAMAN[behind.k], a = MT.KAHRAMAN[ahead.k];
+    const body = `<p>Güneş ${posL(su)}. Haritada Güneş’in hemen gerisinde ${G(behind.k)}<b>${NM(behind.k)}</b> (${n1(behind.d)}° geride), hemen ilerisinde ${G(ahead.k)}<b>${NM(ahead.k)}</b> (${n1(ahead.d)}° ileride) duruyor.</p>`
+      + `<ul class="cv-myth"><li><b>${nat ? 'Geçmiş ve şimdi' : 'Gökyüzünde kahramanın kimliği'}: ${b[0]}</b> — ${b[1]}.</li>`
+      + `<li><b>${nat ? 'Gidilecek yer' : 'Yolun ilerisi'}: ${a[2]}</b> — ${a[3]}</li></ul>`;
+    const tbl = mitTbl(['Gezegen', 'Kimlik', 'Gidilecek yer ve deneyim'], MIT_PL.map(k => [`${G(k)}${NM(k)}`, `<b>${MT.KAHRAMAN[k][0]}</b><br><span class="muted">${MT.KAHRAMAN[k][1]}</span>`, `<b>${MT.KAHRAMAN[k][2]}</b><br>${MT.KAHRAMAN[k][3]}`]), -1);
+    return mitBlk(nat ? 'Doğum anın · yolculuk' : 'Şimdi · yolculuk', 'Kahramanın yolculuğu', `${G(behind.k)}${NM(behind.k)} → Güneş → ${G(ahead.k)}${NM(ahead.k)}`, 'Güneş yolculuğa çıkan kahramandır: geride bıraktığı gezegen becerisini, önünde bulduğu gezegen yolunu anlatır.', body, tbl, 'Dokuz gezegenin hepsi');
+  }
+  function mitArch(L, nat) {
+    const place = k => `${G(k)}${NM(k)} ${posL(L(k))}${nat && !noTime() ? ` · ${N.pts[k].house}. ev` : ''}`;
+    const rows = MT.ARKETIP.map(([ad, pls, rol]) => [`<b>${ad}</b>`, pls.map(place).join('<br>') + (ad === 'Kahraman' ? `<br><span class="muted">Ay/Güneş orta noktası ${posL(midLon(L('Moon'), L('Sun')))}</span>` : ''), rol]);
+    let extra = '';
+    if (nat) {
+      const roles = {}; for (const [ad, pls] of MT.ARKETIP) for (const k of pls) (roles[k] = roles[k] || []).push(ad);
+      const li = N.aspects.filter(x => roles[x.a] && roles[x.b] && x.a !== 'NorthNode' && x.b !== 'NorthNode' && roles[x.a].join() !== roles[x.b].join()).slice(0, 8).map(x => {
+        const kd = C.ASP[x.asp].kind, tone = kd === 'hard' ? 'gerilimli; sürtüşmeyle öğretir' : kd === 'conj' ? 'iç içe geçmiş' : 'uyum içinde, birbirine yardım eder';
+        return `<li>${G(x.a)}${NM(x.a)} ${AN_TR[x.asp] || aspN(x.asp)} ${G(x.b)}${NM(x.b)} (${n1(x.dev)}°): <b>${roles[x.a].join(' / ')}</b> ile <b>${roles[x.b].join(' / ')}</b> ${tone}.</li>`;
+      });
+      extra = li.length ? `<p class="meta">Arketipler arası ilişkiyi açılar anlatır:</p><ul class="cv-myth">${li.join('')}</ul>` : '<p class="meta">Arketip gezegenleri arasında orb içinde belirgin açı yok.</p>';
+    }
+    return `<div class="block"><span class="kicker">${nat ? 'Doğum anın · roller' : 'Şimdi · roller'}</span><h3>Harita arketipleri</h3><p class="meta">Her gezegen yaşam hikâyende bir rol oynar. Burç rolün niteliğini, ev faaliyet alanını, açı da roller arası ilişkiyi gösterir. Eşik bekçisi ve şekil değiştirici için Mars ile Venüs cinsiyete göre yer değiştirir; ikisi de gösteriliyor.</p>${mitTbl(['Arketip', 'Gezegen ve konum', 'Rol'], rows, -1)}${extra}</div>`;
+  }
+  function mitHtml(nat) {
+    const L = nat ? (k => N.pts[k].lon) : (k => C.bodyLon(k, NOW));
+    const aM = C.norm(L('Moon') - L('Sun')), aMa = C.norm(L('Mars') - L('Sun')), iM = cvIdx(aM), iMa = cvIdx(aMa);
+    const iV = nat ? cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed) : cvVenusIdx(NOW);
+    const nxM = nat ? null : cvNext('Moon', 'Sun', NOW), nxMa = nat ? null : cvNext('Mars', 'Sun', NOW), nxV = nat ? null : cvScan(cvVenusIdx, 1, 800, NOW);
+    const k0 = nat ? 'Doğum anın' : 'Şimdi';
+    const edge = (a, i, nm) => { const r = 45 - (a - i * 45); return nat && r < 5 ? ` · sonraki evreye ${n1(r)}° kala doğdun, ${nm} de bu evreden pay alabilir` : ''; };
+    const moon = mitBlk(k0 + ' · Ay evresi', 'Ay ile Güneş: tanrı ve tanrıça', `${iM + 1}. evre · ${CV_PH[iM][0]}`, `Ay–Güneş açısı ${n1(aM)}°${edge(aM, iM, 'sonraki çift')}${nxM ? ' · sıradaki evre ' + F.dt.format(D(nxM.ut)) : ''}`,
+      cvMythBlock('Moon-Sun', iM) + `<p>${cvPh(CV_PAIRS[0], iM)[1]}</p>`,
+      mitTbl(['Evre', 'Tanrı ve tanrıça', 'Kutup · sayı · tarot'], CV_MYTH['Moon-Sun'].map((g, i) => [`${i + 1}. ${CV_PH[i][0]}`, g.map(([n, t]) => `<b>${n}</b> — ${t}`).join('<br>'), `${CV_MOONX[i][0]} · ${CV_MOONX[i][1]} · ${CV_MOONX[i][2]}`]), iM), 'Sekiz evrenin hepsi');
+    const mars = mitBlk(k0 + ' · eril arketip', 'Güneş ile Mars: tanrı', `${iMa + 1}. evre · ${CV_MYTH['Mars-Sun'][iMa][0]}`, `Mars–Güneş açısı ${n1(aMa)}°${nxMa ? ' · sıradaki evre ' + cvFmt(nxMa.ut) : ''}`,
+      cvMythBlock('Mars-Sun', iMa) + `<p>${cvPh(CV_PAIRS[1], iMa)[1]}</p><p class="meta">Eril arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`,
+      mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${cvPh(CV_PAIRS[1], i)[0]}`, `<b>${n}</b> — ${t}`]), iMa), 'Sekiz evrenin hepsi');
+    const ven = mitBlk(k0 + ' · dişil arketip', 'Güneş ile Venüs: tanrıça', `${iV + 1}. evre · ${CV_VEN[iV][0]}`, CV_VEN[iV][1] + (nxV ? ' · sıradaki evre ' + cvFmt(nxV.ut) + ' (' + CV_VEN[nxV.to][0] + ')' : ''),
+      `<p>${CV_VEN[iV][2]}</p><p class="meta">Dişil arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`,
+      mitTbl(['Evre', 'Venüs’ün konumu', 'Tarif'], CV_VEN.map((v, i) => [`${i + 1}. ${v[0]}`, v[1], v[2]]), iV), 'Yedi evrenin hepsi');
+    return `<div class="spread"><div class="col">${moon}${mars}${ven}</div><div class="col">${mitHero(L, nat)}</div></div>${mitArch(L, nat)}<p class="meta">Tanrı ve tanrıça karşılıkları çalışma tablosundaki arketip dizilerine dayanır; metinler bu sitenin kendi yorumudur. Bunlar sembolik birer ayna: ne kader ne de kişilik testi.</p>`;
+  }
+  function renderMit(nat) {
+    const el = $(nat ? '#mit-k' : '#mit-g'); if (!el) return;
+    if (nat && !gateOk()) { el.innerHTML = ''; return; }
+    el.innerHTML = mitHtml(nat);
+  }
+
+  /* ---- Dekan */
+  const YUZ_KEYS = ['MC', 'Jupiter', 'Venus', 'Saturn', 'Mars', 'Mercury'];
+  const DEK_ST = { g: 'Jupiter', k: 'MC' };
+  const yuzNo = lon => Math.floor(C.norm(lon) / 10);
+  function mercFace(lon) { const n = yuzNo(lon), sg = Math.floor(n / 3), k = n % 3, dsg = (sg + 4 * k) % 12, ru = MT.YUZ_YON[n % 7]; return { n, sg, k, dsg, ru, key: MT.BURC_ANAHTAR[sg] }; }
+  const yuzShort = (key, lon) => { if (key === 'Mercury') { const f = mercFace(lon); return `${f.key[0]} · ${SG(f.dsg)} ${C.SIGNS[f.dsg]} dekanı · ${G(f.ru)}${NM(f.ru)}`; } return MT.YUZ[key].t[yuzNo(lon)]; };
+  const yuzPos = lon => { const n = yuzNo(lon); return `${SG(Math.floor(n / 3))} ${C.SIGNS[Math.floor(n / 3)]} ${n % 3 + 1}. yüz`; };
+  function dekGrid(key, marks) {
+    let h = `<div class="tbl-wrap"><table class="dek-grid"><thead><tr><th>Burç</th><th>1. yüz<br><span class="muted">0–10°</span></th><th>2. yüz<br><span class="muted">10–20°</span></th><th>3. yüz<br><span class="muted">20–30°</span></th></tr></thead><tbody>`;
+    for (let sg = 0; sg < 12; sg++) {
+      h += `<tr><th>${SG(sg)} ${C.SIGNS[sg]}${key === 'Mercury' ? `<br><span class="muted">${MT.BURC_ANAHTAR[sg][0]}</span>` : ''}</th>`;
+      for (let k = 0; k < 3; k++) {
+        const n = sg * 3 + k, mk = marks.filter(m => yuzNo(m.lon) === n);
+        const txt = key === 'Mercury' ? `${SG((sg + 4 * k) % 12)} ${C.SIGNS[(sg + 4 * k) % 12]} · ${G(MT.YUZ_YON[n % 7])}${NM(MT.YUZ_YON[n % 7])}` : MT.YUZ[key].t[n];
+        h += `<td class="${mk.length ? 'on' : ''}">${mk.map(m => `<span class="mk">${m.tag}</span>`).join('')}${txt}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+  const dekChips = (id, keys, cur) => `<div class="chips" role="group" aria-label="Yüz tablosu" id="${id}">${keys.map(k => `<button class="chip" type="button" data-dek="${k}" aria-pressed="${k === cur}">${k === 'MC' ? 'Tepe noktası' : G(k) + NM(k)}</button>`).join('')}</div>`;
+  const lpRed = n => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = String(n).split('').reduce((a, c) => a + +c, 0); return n; };
+  const lifePath = ds => { const [y, m, d] = ds.split('-').map(Number); return lpRed(lpRed(d) + lpRed(m) + lpRed(y)); };
+  function dekSeq(L, nat) {
+    const arr = Object.keys(MT.SIRA).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
+    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? ' · <b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? ' · <b class="red">döngüyü kapatan</b>' : ''}<br><span class="muted">${MT.SIRA[x.k]}</span></div></li>`).join('');
+    const a = arr[0].k, z = arr[arr.length - 1].k;
+    return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>Gezegen sıralaması</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün (ilerletim, yönlendirme, geçiş) en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
+  }
+  function lpHtml(nat) {
+    const refRows = Object.keys(MT.YASAM).map(n => { const v = MT.YASAM[n]; return [`<b>${n}</b>`, v[0], v[1].map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ') + (v[2] ? ` (± ${n1(v[2], 2)}°)` : ''), v[3]]; });
+    const how = '<p class="meta">Hesap: doğum tarihindeki gün, ay ve yılı ayrı ayrı tek basamağa (ya da 11, 22, 33 usta sayılarına) indirirsin, sonra üçünü toplayıp yine indirirsin. Gezegenler, Yükselen, MC ve Kiron arasındaki aynı açı, yaşam yoluna ek anlam katar.</p>';
+    if (!nat) return `<div class="block"><span class="kicker">Yaşam yolu</span><h3>Yaşam yolu sayısı ve açı eşleşmesi</h3>${how}${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, -1)}<p class="meta">Kendi sayını görmek için doğum bilgini gir; Kişisel sekmede haritandaki eşleşen çiftler listelenir.</p></div>`;
+    const n = lifePath(S.date), v = MT.YASAM[n], base = v[1], ex = v[2];
+    const targets = []; for (const a of base) { targets.push({ a, o: 3, t: 'ana' }); if (ex) { targets.push({ a: a + ex, o: 1.3, t: 'ek' }); targets.push({ a: a - ex, o: 1.3, t: 'ek' }); } }
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'].concat(noTime() ? [] : ['ASC', 'MC']).filter(k => N.pts[k]);
+    const hits = [];
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+      const A = N.pts[keys[i]].lon, B = N.pts[keys[j]].lon, d = Math.abs(C.sdiff(A, B));
+      if (keys[i] === 'ASC' && keys[j] === 'MC') continue;
+      for (const t of targets) { const dev = Math.abs(d - t.a); if (dev <= t.o && t.a >= 0 && t.a <= 180) hits.push({ a: keys[i], b: keys[j], d, dev, t: t.t, ang: t.a }); }
+    }
+    hits.sort((x, y) => x.dev - y.dev);
+    const nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
+    const list = hits.slice(0, 10).map(h => `<li>${G(h.a)}<b>${nm(h.a)}</b> – ${G(h.b)}<b>${nm(h.b)}</b> · ${n1(h.d)}° <span class="muted">(${n1(h.ang, h.ang % 1 ? 2 : 0)}° açıdan ${n1(h.dev)}° sapma${h.t === 'ek' ? ', ek açı' : ''})</span></li>`).join('');
+    const dts = S.date.split('-').reverse().join('.');
+    return `<div class="block"><span class="kicker">Yaşam yolu · doğum tarihin ${dts}</span><h3>Yaşam yolu sayın ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>Haritanda bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details></div>`;
+  }
+  function dekHtml(nat) {
+    const L = nat ? (k => N.pts[k].lon) : (k => C.bodyLon(k, NOW));
+    const keys = nat ? YUZ_KEYS.filter(k => !(k === 'MC' && noTime())) : YUZ_KEYS.filter(k => k !== 'MC');
+    const lonOf = k => k === 'MC' ? N.pts.MC.lon : L(k);
+    const rows = keys.map(k => { const y = MT.YUZ[k], lon = lonOf(k); return `<tr><td>${k === 'MC' ? 'Tepe noktası' : G(k) + NM(k)}</td><td>${posL(lon)}</td><td>${yuzPos(lon)}</td><td><b>${y.ad}</b>: ${yuzShort(k, lon)}</td></tr>`; }).join('');
+    const tbl = `<div class="tbl-wrap"><table><thead><tr><th>Nokta</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const st = nat ? DEK_ST.k : DEK_ST.g, sel = keys.includes(st) ? st : keys[0];
+    const marks = [{ lon: lonOf(sel), tag: nat ? 'Sen' : 'Şimdi' }];
+    const y = MT.YUZ[sel];
+    let merc = '';
+    if (sel === 'Mercury' || nat) {
+      const f = mercFace(L('Mercury'));
+      merc = `<div class="block"><span class="kicker">Merkür’ün yüzü</span><h3>${SG(f.sg)} ${C.SIGNS[f.sg]} ${f.k + 1}. yüz · ${f.key[0]}</h3><p>Burç anahtarı <b>${f.key[0]}</b>: ${f.key[1]}.</p><p>Yüzün burcu ${SG(f.dsg)} <b>${C.SIGNS[f.dsg]}</b> (${f.key[0] ? MT.BURC_ANAHTAR[f.dsg][0] : ''}), yöneticisi ${G(f.ru)}<b>${NM(f.ru)}</b>: ${MT.YON_ETKI[f.ru]}</p></div>`;
+    }
+    const grid = `<div class="block"><span class="kicker">36 yüz</span><h3>${y.gez === 'Tepe noktası (MC)' ? 'Tepe noktası' : y.gez} · ${y.ad}</h3><p class="meta">${y.ne}.</p>${dekChips(nat ? 'dek-chips-k' : 'dek-chips-g', keys, sel)}${dekGrid(sel, marks)}</div>`;
+    const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Altı noktanın yüzü' : 'Gökyüzünde beş gezegenin yüzü'}</h3>${tbl}</div>`;
+    return `<div class="spread"><div class="col">${sec1}${merc}</div><div class="col">${grid}</div></div><div class="spread"><div class="col">${dekSeq(L, nat)}</div><div class="col">${lpHtml(nat)}</div></div>`;
+  }
+  function renderDekan(nat) {
+    const el = $(nat ? '#dek-k' : '#dek-g'); if (!el) return;
+    if (nat && !gateOk()) { el.innerHTML = ''; return; }
+    el.innerHTML = dekHtml(nat);
+    if (!el.dataset.w) { el.dataset.w = 1; el.addEventListener('click', ev => { const b = ev.target.closest('[data-dek]'); if (!b) return; DEK_ST[nat ? 'k' : 'g'] = b.dataset.dek; renderDekan(nat); }); }
+  }
+
+  /* ---- 4 Zodyak */
+  const ZPTS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+  const ZS_ST = { ay: 'lahiri' };
+  const zNm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
+  function zodLayers() {
+    const noT = noTime(), ay = C.ayanamsa(N.ut, ZS_ST.ay), dr = C.draconicChart(N, noT);
+    const keys = ZPTS.concat(noT ? [] : ['ASC', 'MC']);
+    const trop = {}, sid = {}, dra = {}, hel = {};
+    for (const k of keys) { trop[k] = N.pts[k].lon; sid[k] = C.norm(N.pts[k].lon - ay); if (dr.pts[k]) dra[k] = dr.pts[k].lon; }
+    dra.NorthNode = 0;
+    for (const k of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Earth']) hel[k] = C.helioLon(k, N.ut);
+    return { noT, ay, keys, trop, sid, dra, hel, dr };
+  }
+  function zodOv() {
+    const Z = zodLayers(), cell = v => v == null ? '<span class="muted">—</span>' : posL(v);
+    const rows = Z.keys.map(k => `<tr><td>${G(k)}${zNm(k)}</td><td>${cell(Z.hel[k])}</td><td>${cell(Z.sid[k])}</td><td>${cell(Z.trop[k])}</td><td>${cell(Z.dra[k])}</td></tr>`).join('') + `<tr><td>${G('Earth')}Dünya</td><td>${cell(Z.hel.Earth)}</td><td colspan="3"><span class="muted">Güneş’in karşısı</span></td></tr>`;
+    const lay = MT.KATMAN.map(x => `<tr><td><b>${x.ad}</b><br><span class="muted">${x.katman} katmanı</span></td><td>${x.duzey}</td><td>${x.not}</td></tr>`).join('');
+    const shifted = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
+    const sunLine = `Güneş’in burcu tropikalde ${SG(C.signOf(Z.trop.Sun))} <b>${C.SIGNS[C.signOf(Z.trop.Sun)]}</b>, siderealde ${SG(C.signOf(Z.sid.Sun))} <b>${C.SIGNS[C.signOf(Z.sid.Sun)]}</b>, drakonikte ${SG(C.signOf(Z.dra.Sun))} <b>${C.SIGNS[C.signOf(Z.dra.Sun)]}</b>. Heliosentrik haritada Güneş yok; Dünya ${posL(Z.hel.Earth)}.`;
+    return `<div class="block"><span class="kicker">Dört katman</span><h3>Hangi katman neyi anlatır</h3><div class="tbl-wrap"><table><thead><tr><th>Zodyak</th><th>Bilinç düzeyi</th><th>Nasıl hesaplanır</th></tr></thead><tbody>${lay}</tbody></table></div></div>`
+      + `<div class="block"><span class="kicker">Doğum anın</span><h3>Aynı noktalar, dört konum</h3><p>${sunLine}</p><p class="meta">Tropikalden sideriale ${n1(Z.ay)}° (${C.AYANAMSA[ZS_ST.ay].ad} ayanamşası) geri kayılır; ${shifted.length ? shifted.map(k => NM(k)).join(', ') + ' burç değiştirdi' : 'hiçbir gezegen burç değiştirmedi'}${Z.noT ? ' (saat bilinmediği için Yükselen ve MC yok)' : ''}.</p><div class="tbl-wrap"><table class="zod-cmp"><thead><tr><th>Nokta</th><th>Heliosentrik</th><th>Sidereal</th><th>Tropikal</th><th>Drakonik</th></tr></thead><tbody>${rows}</tbody></table></div><p class="meta">Dört katman aynı anda okunur: kişilik tropikalde, ruhun tamamlanması siderealde, soy ve sözleşmeler drakonikte, bilinç heliosentrikte. Her katman kendi başına bir hipotezdir.</p></div>`;
+  }
+  function renderZodOv() { const el = $('#zod-ov'); if (!el) return; if (!gateOk()) { el.innerHTML = ''; return; } el.innerHTML = zodOv(); }
+  function zodWheel(pts, asc, cusps, aspects, label) {
+    return wheel({ houses: { asc, mc: C.norm(asc + 270), cusps }, pts, aspects }, null, label);
+  }
+  function renderZHelio() {
+    const el = $('#zod-h'); if (!el) return; if (!gateOk()) { el.innerHTML = ''; return; }
+    const B = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], hel = {}, pts = {};
+    for (const k of B) { hel[k] = C.helioLon(k, N.ut); pts[k] = { lon: hel[k], retro: false, house: Math.floor(hel[k] / 30) + 1 }; }
+    const asp = []; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const r = C.aspectOf(hel[B[i]], hel[B[j]], 1); if (r) asp.push({ a: B[i], b: B[j], asp: r.asp.key, dev: r.dev }); }
+    asp.sort((x, y) => x.dev - y.dev);
+    const cusps = [0].concat(Array.from({ length: 12 }, (_, i) => i * 30));
+    const rows = B.map(k => `<tr><td>${G(k)}${NM(k)}</td><td>${posL(hel[k])}</td><td>${posL(C.norm(N.pts[k === 'Earth' ? 'Sun' : k].lon + (k === 'Earth' ? 180 : 0)))}${k === 'Earth' ? ' <span class="muted">(Güneş’in karşısı)</span>' : ''}</td></tr>`).join('');
+    const aspRows = asp.slice(0, 14).map(x => `<tr><td>${G(x.a)}${NM(x.a)}</td><td>${AN_TR[x.asp] || aspN(x.asp)}</td><td>${G(x.b)}${NM(x.b)}</td><td class="r">${n1(x.dev)}°</td></tr>`).join('');
+    const near = asp.filter(x => x.a === 'Earth' || x.b === 'Earth').slice(0, 4).map(x => `${G(x.a === 'Earth' ? x.b : x.a)}${NM(x.a === 'Earth' ? x.b : x.a)} ${AN_TR[x.asp] || aspN(x.asp)}`).join(', ');
+    el.innerHTML = `<div class="spread"><div class="col"><div class="block"><span class="kicker">Okuma</span><h3>Güneş’ten bakan harita</h3><div class="prose"><p>Dünya’dan görünen haritada Güneş merkezdeki gözlemcinin etrafında dolaşır; burada merkez Güneş’tir. Doğduğun anda Dünya ${posL(hel.Earth)} konumunda, yani Güneş’in tam karşısındaydı. Dünya’nın öbür gezegenlerle yaptığı açılar bu katmanda kişisel eğilimin sadeleşmiş, gözlemciden bağımsız hâlidir${near ? ': ' + near : ''}.</p><p>Gelenek bu katmanı bilinç ve yüksek benlikle ilişkilendirir. Burada geri hareket yoktur: gezegenler hep ileri gider. Ev ve Yükselen yoktur; çarkta 0° Koç sol tarafa konur.</p><p class="note">Çalışma tablosundaki kaynak bu katmanda Fagan–Allen sidereal zodyağını kullanıyor; burada tropikal boylam gösteriliyor, böylece Doğum haritanla doğrudan kıyaslanır.</p></div></div></div><div class="col"><figure class="plate"><div>${zodWheel(pts, 0, cusps, asp, 'Heliosentrik çark').replace(/<text[^>]*class="w-ax-l"[^>]*>[^<]*<\/text>/g, '')}</div><figcaption>Heliosentrik harita: gezegenlerin Güneş’ten görünen konumu. Dünya Güneş’in karşısındadır.</figcaption></figure><div class="block"><span class="kicker">Cetvel</span><h3>Heliosentrik ve geosentrik konum</h3><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Heliosentrik</th><th>Dünya’dan görünen</th></tr></thead><tbody>${B.map(k => `<tr><td>${G(k)}${NM(k)}</td><td>${posL(hel[k])}</td><td>${posL(k === 'Earth' ? C.norm(N.pts.Sun.lon + 180) : N.pts[k].lon)}${k === 'Earth' ? ' <span class="muted">(Güneş’in karşısı)</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div><div class="block"><span class="kicker">Açılar</span><h3>Heliosentrik açılar</h3><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Açı</th><th>Gezegen</th><th class="r">Orb</th></tr></thead><tbody>${aspRows}</tbody></table></div></div></div></div>`;
+  }
+  const naksOf = lon => { const w = 360 / 27, i = Math.floor(C.norm(lon) / w); return { i, pada: Math.floor((C.norm(lon) - i * w) / (w / 4)) + 1 }; };
+  function renderZSid() {
+    const el = $('#zod-s'); if (!el) return;
+    const sel = $('#zs-ay'); if (sel && !sel.dataset.w) { sel.dataset.w = 1; sel.addEventListener('change', () => { ZS_ST.ay = sel.value; renderZSid(); }); }
+    if (sel) sel.value = ZS_ST.ay;
+    if (!gateOk()) { el.innerHTML = ''; return; }
+    const Z = zodLayers(), noT = Z.noT, asc = noT ? 0 : C.norm(N.houses.asc - Z.ay), cusps = [0].concat(Array.from({ length: 12 }, (_, i) => C.norm((noT ? 0 : asc) + i * 30)));
+    const hOf = lon => Math.floor(C.norm(lon - asc) / 30) + 1;
+    const pts = {}; for (const k of ZPTS) pts[k] = { lon: Z.sid[k], retro: N.pts[k].retro, house: noT ? 1 : hOf(Z.sid[k]) };
+    const wc = { houses: { asc, mc: noT ? 270 : Z.sid.MC, cusps }, pts, aspects: N.aspects.filter(x => pts[x.a] && pts[x.b]) };
+    const shifted = ZPTS.slice(0, 10).filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
+    const sg = k => `${SG(C.signOf(Z.sid[k]))} <b>${C.SIGNS[C.signOf(Z.sid[k])]}</b>`;
+    const nk = naksOf(Z.sid.Moon);
+    const read = [`Her nokta tropikal konumundan <b>${n1(Z.ay)}°</b> geri kayar (${C.AYANAMSA[ZS_ST.ay].ad} ayanamşası, doğum yılın için). ${shifted.length ? `${shifted.map(k => NM(k)).join(', ')} bu yüzden bir önceki burca düştü.` : 'Gezegenlerin hiçbiri burç değiştirmedi.'}`,
+      `Güneş siderealde ${sg('Sun')}, Ay ${sg('Moon')}${noT ? '' : `, Yükselen ${SG(C.signOf(Z.sid.ASC))} <b>${C.SIGNS[C.signOf(Z.sid.ASC)]}</b>`}. Tropikaldeki burçlarınla karşılaştır: Güneş ${SG(C.signOf(Z.trop.Sun))} ${C.SIGNS[C.signOf(Z.trop.Sun)]}, Ay ${SG(C.signOf(Z.trop.Moon))} ${C.SIGNS[C.signOf(Z.trop.Moon)]}.`,
+      `Hint astrolojisinde Ay’ın menzili (nakshatra) en çok bakılan ayrıntıdır: Ay <b>${MT.NAKSHATRA[nk.i]}</b> nakshatrasının ${nk.pada}. padasında.`,
+      noT ? 'Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.' : 'Evler Yükselen’den eşit 30°’lik dilimlerle kurulur.'];
+    const rows = Z.keys.map(k => { const n = naksOf(Z.sid[k]); return `<tr><td>${G(k)}${zNm(k)}</td><td>${posL(Z.sid[k])}</td><td>${posL(Z.trop[k])}</td><td>${MT.NAKSHATRA[n.i]} <span class="muted">${n.pada}. pada</span></td>${noT ? '' : `<td class="r">${k === 'ASC' ? 1 : k === 'MC' ? 10 : hOf(Z.sid[k])}</td>`}</tr>`; }).join('');
+    el.innerHTML = `<div class="spread"><div class="col"><div class="block"><span class="kicker">Okuma</span><h3>Sidereal haritan</h3><div class="prose">${read.map(t => `<p>${t}</p>`).join('')}</div></div></div><div class="col"><figure class="plate"><div>${wheel(wc, null, 'Sidereal çark')}</div><figcaption>Sidereal harita (${C.AYANAMSA[ZS_ST.ay].ad}): tropikal konumdan ${n1(Z.ay)}° çıkarıldı.</figcaption></figure><div class="block"><span class="kicker">Cetvel</span><h3>Sidereal konumlar</h3><div class="tbl-wrap"><table><thead><tr><th>Nokta</th><th>Sidereal</th><th>Tropikal</th><th>Nakshatra</th>${noT ? '' : '<th class="r">Ev</th>'}</tr></thead><tbody>${rows}</tbody></table></div></div></div></div>`;
+  }
+  function renderZTrop() {
+    const el = $('#zod-t'); if (!el) return; if (!gateOk()) { el.innerHTML = ''; return; }
+    const noT = noTime(), keys = ZPTS.concat(noT ? [] : ['ASC', 'MC']), asc = noT ? 0 : N.houses.asc, ascSg = C.signOf(asc);
+    const eq = lon => Math.floor(C.norm(lon - asc) / 30) + 1, ws = lon => (C.signOf(lon) - ascSg + 12) % 12 + 1;
+    const hs = { P: 'Plasidus', K: 'Koch', W: 'Bütün burç', O: 'Porphyry', E: 'Eşit ev', R: 'Regiomontanus' }[N.houses.hsys] || 'seçili sistem';
+    const rows = keys.map(k => { const p = N.pts[k]; return `<tr><td>${G(k)}${zNm(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td>${noT ? '' : `<td class="r">${k === 'ASC' ? 1 : k === 'MC' ? 10 : p.house}</td><td class="r">${k === 'ASC' ? 1 : eq(p.lon)}</td><td class="r">${k === 'ASC' ? 1 : ws(p.lon)}</td>`}</tr>`; }).join('');
+    el.innerHTML = `<div class="spread"><div class="col"><div class="block"><span class="kicker">Okuma</span><h3>Tropikal haritan</h3><div class="prose"><p>Tropikal zodyak Güneş’in mevsimlerine bağlıdır: 0° Koç ilkbahar noktasıdır. Gelenek bunu bu enkarnasyonun, yani bu hayatta yaşanan kişiliğin ve olayların katmanı sayar. Doğum haritan sekmesindeki harita da tropikaldir; bu sekme aynı haritayı dört katmanın içinde bir halka olarak gösterir.</p><p>Evler iki bakışla okunur: <b>Eşit</b> ve <b>bütün burç</b> evleri nesnel koşulları (neler olduğunu), ${esc(hs)} gibi dilimleri eşit olmayan sistemler öznel bakışı (nasıl yaşandığını) anlatır. Aşağıda üçü yan yana.</p>${noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : ''}</div></div></div><div class="col"><figure class="plate"><div>${wheel(N, null, 'Tropikal çark')}</div><figcaption>Tropikal harita (${esc(hs)} evleri).</figcaption></figure><div class="block"><span class="kicker">Cetvel</span><h3>Tropikal konumlar ve evler</h3><div class="tbl-wrap"><table><thead><tr><th>Nokta</th><th>Konum</th>${noT ? '' : `<th class="r">${esc(hs)}</th><th class="r">Eşit</th><th class="r">Bütün burç</th>`}</tr></thead><tbody>${rows}</tbody></table></div></div></div></div>`;
+  }
+
   // ------------------------------------------------------------ satranç sekmeleri: 28 menzil + 36 dekan tahtası
   const SQ = window.SatrancTahta;
   const SQ_ST = { g: { sel: null }, k: { sel: null, mode: 'both' } };
@@ -3268,7 +3472,7 @@
       renderSatranc('k');
     });
   }
-  const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'dekan', 'dekankisisel', 'zodyak', 'zhelio', 'zsidereal', 'ztropik', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -3295,6 +3499,14 @@
       if (id === 'an') renderAn();
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
+      if (id === 'mitoloji') renderMit(false);
+      if (id === 'mitolojikisisel') renderMit(true);
+      if (id === 'dekan') renderDekan(false);
+      if (id === 'dekankisisel') renderDekan(true);
+      if (id === 'zodyak') renderZodOv();
+      if (id === 'zhelio') renderZHelio();
+      if (id === 'zsidereal') renderZSid();
+      if (id === 'ztropik') renderZTrop();
       if (id === 'cevrim' || id === 'cevrimkisisel') { renderCevrim(); cvWire(); }
       if (id === 'satranc' || id === 'satranckisisel') {
         const w = id === 'satranc' ? 'g' : 'k';
