@@ -516,8 +516,8 @@
   const natalCardHtml = (n, k) => {
     const p = n.pts[k], d = n.dig[k];
     const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
-    const head = `<h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p>`;
-    const pr = Y.natalPlanetParts ? Y.natalPlanetParts(n, k) : null;
+    const head = `<h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}${Y.rankSignals && Y.rankSignals(n).cls[k] === 'main' ? ' · ana tema' : ''}</p>`;
+    const pr = Y.natalPlanetParts ? Y.natalPlanetParts(n, k, true) : null;
     if (!pr) return `<div class="block pl-card" data-pl="${k}">${head}<div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     const paras = [pr.lead, ...pr.body, pr.pair, pr.cond].filter(Boolean).map(t => `<p>${t}</p>`).join('');
     const ask = pr.ask ? `<p><b>Gözlem sorusu.</b> ${pr.ask}</p>` : '';
@@ -535,7 +535,7 @@
     { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); }
     const sum = Y.natalSummary(n);
     $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
-    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
+    const keys = Y.rankSignals(n).order;
     $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
@@ -3448,7 +3448,7 @@
         `${Y.P[k].core} Sidereal zodyakta ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik kazanır; gölgede ${SG_(sg).shadow} olabilir. ${shift}\n${PP(k)} için bu konum ${zTone(sg)}; ${SG_(sg).zr} alanına işaret eder.${nks}${hs_} Hint (Jyotish) geleneği bu katmanı karmanın tamamlanması ve ruhun olgunlaşma yönü olarak okur; bir gözlem hipotezidir.`));
     }
     // Tropikal: Doğum haritan kartlarının aynısı
-    const tKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => N.pts[k]);
+    const tKeys = Y.rankSignals(N).order;
     const tCards = tKeys.map(k => natalCardHtml(N, k));
     // Drakonik
     const D = Z.dr, as = C.draconicNatalAspects(N, D, Z.noT), paras = Y.draconicReading(N, D, as, Z.noT), byName = {};

@@ -13,7 +13,9 @@ const tot = { words: 0, sents: 0, hedgeSents: 0, rep: 0, repWords: 0, banned: {}
 const repSamples = {};
 for (let i = 0; i < N; i++) {
   const n = C.chart({ ut: (rnd() - 0.5) * 36525 * 1.6, lat: (rnd() - 0.5) * 110, lon: (rnd() - 0.5) * 360, hsys: 'P' });
-  const cards = KEYS.filter(k => n.pts[k]).map(k => strip(Y.natalPlanet(n, k)));
+  const order = Y.rankSignals(n).order;
+  const cards = order.map(k => { const p = Y.natalPlanetParts(n, k, true); return strip([p.lead, ...p.body, p.pair, p.cond, p.ask ? 'Gözlem sorusu: ' + p.ask : ''].filter(Boolean).join(' ')); });
+  { const m = Y.natalSummary(n)[0].match(/ana teması/g); tot.themes = (tot.themes || 0) + (m ? 1 : 0); const cl = Object.values(Y.rankSignals(n).cls); if (cl.filter(x => x === 'main').length === 3) tot.mainOk = (tot.mainOk || 0) + 1; }
   cards.unshift(...Y.natalSummary(n).map(strip));
   const seen = {};
   for (const c of cards) {
@@ -33,6 +35,7 @@ console.log(`Harita: ${N} · kart: ${tot.cards} · ortalama kart: ${Math.round(t
 console.log(`Aynı haritada tekrar eden cümle: ${tot.rep} (metnin ${pct(tot.repWords, tot.words)}'i)  [hedef: 0]`);
 console.log(`Olasılık kipi içeren cümle: ${pct(tot.hedgeSents, tot.sents)}  [hedef: davranış cümlelerinin çoğu; genel oran ≥ %45]`);
 console.log(`"X. evin konularını X. evin alanına taşır" kısırdöngüsü: ${tot.taut}  [hedef: 0]`);
+console.log(`Haritada tam 3 "ana tema": ${tot.mainOk}/${N} · özet "üç ana tema" ile açılıyor: ${tot.themes}/${N}  [hedef: hepsi]`);
 console.log(`Yasak sözcükler: ${JSON.stringify(tot.banned)}  [hedef: {}]`);
 console.log('En sık tekrar eden cümleler:');
 Object.entries(repSamples).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([s, c]) => console.log(`  ${c}× ${s.slice(0, 120)}`));

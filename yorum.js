@@ -1651,6 +1651,48 @@
   const KIND_OF = { conj: 'conj', sq: 'hard', opp: 'hard', sext: 'soft', tri: 'soft' };
   const ASP_REF = { conj: 'kavuşum', sext: 'sekstil', sq: 'kare', tri: 'üçgen', opp: 'karşıt açı', qx: 'kuinkunks' };
   const firstSent = t => { const m = String(t).match(/^.+?[.!?](?=\s|$)/); return m ? m[0] : t; };
+
+  // ---- Yorum hiyerarşisi (bible 2.7): her gezegen kartı puanlanır; ilk 3 ana tema, sonraki 5 eşlikçi, kalanı ayrıntı.
+  // Ağırlıklar ilk taslaktır (bible 2.7 puan tablosu). “Sentez’de aynı temayı gösteren ek katman” henüz bağlı değil.
+  const RANK_CLASSES = ['main', 'main', 'main', 'comp', 'comp', 'comp', 'comp', 'comp'];
+  function rankSignals(n) {
+    if (n._rank) return n._rank;
+    const keys = CANON.filter(k => n.pts[k]);
+    const sc = {}, asp = {}, ang = {}, dig = {}, why = {};
+    keys.forEach(k => { sc[k] = 0; asp[k] = 0; ang[k] = 0; dig[k] = 0; why[k] = []; });
+    const LIGHTS = ['Sun', 'Moon', 'ASC', 'MC'];
+    for (const a of n.aspects) {
+      if (a.dev >= 4) continue;
+      let p = a.dev < 1 ? 4 : a.dev < 2 ? 2 : 1;
+      if (LIGHTS.includes(a.a) || LIGHTS.includes(a.b)) p *= 1.5;
+      for (const [k, o] of [[a.a, a.b], [a.b, a.a]]) if (sc[k] !== undefined) { sc[k] += p; asp[k] += p; why[k].push({ t: 'asp', o, asp: a.asp, dev: a.dev, p }); }
+    }
+    const PL = keys.filter(k => k !== 'NorthNode' && k !== 'Chiron');
+    const byHouse = {}, bySign = {};
+    PL.forEach(k => { const pt = n.pts[k]; (byHouse[pt.house] = byHouse[pt.house] || []).push(k); (bySign[pt.sign] = bySign[pt.sign] || []).push(k); });
+    keys.forEach(k => {
+      const pt = n.pts[k], d = n.dig[k];
+      if ([1, 4, 7, 10].includes(pt.house)) { sc[k] += 2; ang[k] = 2; why[k].push({ t: 'angular' }); }
+      if ((byHouse[pt.house] || []).length >= 3 && PL.includes(k)) { sc[k] += 3; why[k].push({ t: 'stellium' }); }
+      else if ((bySign[pt.sign] || []).length >= 3 && PL.includes(k)) { sc[k] += 3; why[k].push({ t: 'stellium' }); }
+      if (d && (d.domicile || d.exalt || d.detriment || d.fall)) { sc[k] += 2; dig[k] = 2; why[k].push({ t: 'dignity', d }); }
+      if (k === n.chartRuler) { sc[k] += 2; why[k].push({ t: 'ruler' }); }
+      if (k === (n.isDay ? 'Sun' : 'Moon')) { sc[k] += 2; why[k].push({ t: 'sect' }); }
+    });
+    // Eşit puanda sıra: açı > köşe ev > onur durumu > kanonik sıra (bible 2.7)
+    const order = keys.slice().sort((x, y) => (sc[y] - sc[x]) || (asp[y] - asp[x]) || (ang[y] - ang[x]) || (dig[y] - dig[x]) || (canonIdx(x) - canonIdx(y)));
+    const cls = {};
+    order.forEach((k, i) => { cls[k] = RANK_CLASSES[i] || 'detail'; });
+    // Orbu 1°'nin altındaki açının anlatılacağı ilk kart “ayrıntı” kalamaz: en az eşlikçi olur (bible 2.3: en sıkı açı kartta yer alır).
+    for (const a of n.aspects) {
+      if (a.dev >= 1) continue;
+      const first = [a.a, a.b].filter(k => order.includes(k)).sort((x, y) => order.indexOf(x) - order.indexOf(y))[0];
+      if (first && cls[first] === 'detail') cls[first] = 'comp';
+    }
+    const res = { order, score: sc, cls, why };
+    try { Object.defineProperty(n, '_rank', { value: res, enumerable: false, configurable: true }); } catch (e) { /* donmuş nesne: önbelleksiz */ }
+    return res;
+  }
   const lcFirst = t => t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1);
   // a, b: ASPECT_KEYS sırasında (a önce). Metin yoksa boş döner.
   function pairText(a, b, asp) {
@@ -1659,12 +1701,19 @@
     const e = (b === 'ASC' || b === 'MC') ? (ANGLE_PAIR[b] && ANGLE_PAIR[b][a]) : (b === 'NorthNode' || b === 'Chiron') ? (NODE_PAIR[b] && NODE_PAIR[b][a]) : (NATAL_PAIR[a] && NATAL_PAIR[a][b]);
     return (e && e[kind]) || '';
   }
-  function natalPlanetParts(n, k) {
+  // ranked=true: kart sınıfına (ana tema, eşlikçi, ayrıntı) göre kısalır ve “önce gelen kart” sırası puan sırasıdır (bible 2.7);
+  // yoksa tam metin ve kanonik sıra (Persona, Rapor ve diğer çağıranlar için).
+  function natalPlanetParts(n, k, ranked) {
     const pt = n.pts[k];
     if (!pt || CANON.indexOf(k) < 0) return null;
-    const sgName = C.SIGNS[pt.sign], h = pt.house, ci = canonIdx(k);
-    const out = { lead: '', body: [], pair: '', cond: '', ask: '', why: [] };
-    const earlier = f => CANON.filter(x => canonIdx(x) < ci && n.pts[x] && f(n.pts[x]));
+    const sgName = C.SIGNS[pt.sign], h = pt.house;
+    const rk = rankSignals(n), ord = ranked ? rk.order : CANON.filter(x => n.pts[x]);
+    const pos = x => { const i = ord.indexOf(x); return i < 0 ? 100 : i; };
+    const ci = pos(k);
+    const cls = ranked ? rk.cls[k] : 'main';
+    const out = { lead: '', body: [], pair: '', cond: '', ask: '', why: [], cls: rk.cls[k], rank: rk.order.indexOf(k) + 1 };
+    const earlier = f => ord.filter(x => pos(x) < ci && n.pts[x] && f(n.pts[x]));
+    const pairTx = (x, y, asp) => canonIdx(x) <= canonIdx(y) ? pairText(x, y, asp) : pairText(y, x, asp);
     // 1. açılış
     if (k === 'NorthNode') {
       const so = n.pts.SouthNode, h2 = so.house;
@@ -1690,9 +1739,9 @@
     let para = '', shorts = [];
     for (const a of asps) {
       const o = a.a === k ? a.b : a.a;
-      const mine = canonIdx(o) > ci;
+      const mine = pos(o) > ci;
       const nm = `${NAME[k]}–${NAME[o]} ${ASP_REF[a.asp]} (${num(a.dev)}°)`;
-      const t = mine ? pairText(k, o, a.asp) : '';
+      const t = mine ? pairTx(k, o, a.asp) : '';
       if (a.dev < 1) {
         if (!mine) { shorts.push(`${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°) ${NAME[o]} kartında anlatıldı.`); continue; }
         if (!para) { para = `${nm}, haritanın ana temalarından biri. ${t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}`; continue; }
@@ -1726,6 +1775,22 @@
     if (C.CLASSICAL.includes(k)) { const rh = rulesHouses(n, k); if (rh.length) out.why.push(`${cap(housesTxt(rh))} yönetir (${joinSemi(rh.map(x => HOUSE[x].short))}).`); }
     if (asps.length) out.why.push('Açılar: ' + asps.map(a => `${NAME[a.a === k ? a.b : a.a]} ${ASP_REF[a.asp]} ${num(a.dev)}°`).join(', ') + '.');
     if (P[k].core) out.why.push('Genel tanım: ' + (P[k].core.match(/^.+?[.!?](?=\s)(?:\s.+?[.!?](?=\s|$))?/) || [P[k].core])[0]);
+    // Sınıfa göre kısaltma (bible 2.7). Hiçbir şey silinmez: kartta susan metin gerekçe katmanına iner.
+    if (ranked && cls !== 'main') {
+      const dropped = [...out.body, out.cond, cls === 'detail' ? out.pair : ''].filter(Boolean);
+      out.body = []; out.cond = '';
+      if (cls === 'comp') {
+        const a = asps.find(x => pos(x.a === k ? x.b : x.a) > ci);
+        if (a) {
+          const o = a.a === k ? a.b : a.a, t = pairTx(k, o, a.asp);
+          const line = `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${t ? firstSent(t) : cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}`;
+          if (out.pair && out.pair !== line) dropped.push(out.pair);
+          out.pair = line;
+        }
+      } else out.pair = '';
+      if (dropped.length) out.why.push('Ayrıntı: ' + dropped.join(' '));
+    }
+    out.why.push(`Kart sırası: ${out.rank}/${rk.order.length}, ${{ main: 'ana tema', comp: 'eşlikçi', detail: 'ayrıntı' }[out.cls]} (puan ${num(rk.score[k], 1).replace(',0', '')}).`);
     return out;
   }
   // Geriye dönük uyumluluk (kalıcı metin): Persona ve diğer çağıranlar tek dize bekler.
@@ -1746,6 +1811,23 @@
     if (!p) return natalPlanetLegacy(n, k);
     return [p.lead, p.body.join(' '), p.pair, p.cond, p.ask ? 'Gözlem sorusu: ' + p.ask : ''].filter(Boolean).join(' ');
   }
+  // Haritanın üç ana teması (bible 4.2): rankSignals çıktısının ilk üçü, her biri tek cümle.
+  function themesPara(n) {
+    const rk = rankSignals(n), top = rk.order.slice(0, 3);
+    const DG = d => d.exalt ? 'yücelimde' : d.domicile ? 'kendi burcunda' : d.fall ? 'düşüşte' : d.detriment ? 'zararda' : '';
+    const one = k => {
+      const pt = n.pts[k], w = rk.why[k], r = [];
+      const a = w.filter(x => x.t === 'asp').sort((x, y) => x.dev - y.dev)[0];
+      if (a) r.push(`${NAME[a.o] || a.o} ile ${num(a.dev)}° ${ASP_REF[a.asp]} yapması`);
+      if (w.some(x => x.t === 'ruler')) r.push('haritanın yöneticisi olması');
+      if (w.some(x => x.t === 'sect')) r.push('haritanın ana ışığı olması');
+      const dg = w.find(x => x.t === 'dignity'); if (dg && DG(dg.d)) r.push(DG(dg.d) + ' durması');
+      if (w.some(x => x.t === 'angular')) r.push('köşe evde durması');
+      if (w.some(x => x.t === 'stellium')) r.push('kalabalık bir alanda olması');
+      return `${NAME[k]} ${C.SIGNS[pt.sign]} burcunda, ${pt.house}. evde: ${joinTr(r.slice(0, 3))} onu öne çıkarıyor olabilir.`;
+    };
+    return `Haritanın üç ana teması: ${top.map(one).join(' ')} Ayrıntıları aşağıda, ilgili gezegen kartlarında.`;
+  }
   function natalSummary(n) {
     const cr = n.chartRuler;
     const asc = n.pts.ASC;
@@ -1755,7 +1837,7 @@
       ? 'Gündüz haritası: haritanın dayandığı ana ışık Güneş. İyicil (iyilik getiren) gezegenlerin en güvenilir olanı Jüpiter; kötücül (emek isteyen) gezegenlerden Satürn daha yönetilebilir, Mars ise en çok emek isteyen alanı gösteriyor olabilir.'
       : 'Gece haritası: haritanın dayandığı ana ışık Ay. İyicil (iyilik getiren) gezegenlerin en güvenilir olanı Venüs; kötücül (emek isteyen) gezegenlerden Mars daha yönetilebilir, Satürn ise en çok emek isteyen alanı gösteriyor olabilir.');
     s.push(`Talih Noktan ${placement(n, 'Fortune')}: beden ve koşulların en rahat aktığı alan olabilir. Ruh Noktan ${placement(n, 'Spirit')}: iradenin ve mesleki yönelimin en çok görünür olduğu yer olabilir.`);
-    return s;
+    return [themesPara(n), ...s];
   }
 
   // ------------------------------------------------------------------ ev yöneticileri: 12 × 12 kombinasyon
@@ -2710,7 +2792,7 @@
 
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
-    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
+    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, rankSignals, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
