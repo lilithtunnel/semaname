@@ -420,6 +420,7 @@
     const targets = transitTargets(natal);
     const ev = [];
     for (const tb of TRANSIT_BODIES) {
+      if (opts && opts.skipFast && tb.fast) continue;
       const fn = u => bodyLon(tb.key, u);
       const vals = uts.map(fn);
       const orb = settings.transitOrb || tb.orb;
