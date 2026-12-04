@@ -756,6 +756,7 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 @media (prefers-reduced-motion: reduce) { .ticker-track { overflow-x: auto; } .ticker-in { animation: none; } }
 .tag { display: inline-block; font: 600 12px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
 .tag-red { background: var(--rubric); border-color: var(--rubric); color: #fff; }
+html[data-theme=dark] .tag-red { color: #151613; } /* karanlıkta açık kırmızı zemin: koyu yazı (karşıtlık 2,9 -> 6,3) */
 .tag-ink { color: var(--ink); }
 .tag-fact { color: var(--muted); }
 .tag-sky { color: var(--muted); }
