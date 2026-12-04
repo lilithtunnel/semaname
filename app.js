@@ -1689,7 +1689,7 @@
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
     items.sort((a, b) => a.ut - b.ut);
     { const hd = dayHeadline(M, now, u0, u1, ms, pn, ph, cur, items); manset('dunya', `<span class="sc">Günün manşeti</span>${esc(hd.text)}<small>${hd.techs.map(esc).join(' · ')}</small>`); }
-    { const lp = $('#dw-lp'); if (lp) lp.innerHTML = lpHtml(false); }
+    { const sq = $('#dw-seq'); if (sq) sq.innerHTML = dekSeq(k => C.bodyLon(k, NOW), false); const lp = $('#dw-lp'); if (lp) lp.innerHTML = lpHtml(false); }
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
@@ -3320,21 +3320,22 @@
   function lpHtml(nat) {
     const refRows = Object.keys(MT.YASAM).map(n => { const v = MT.YASAM[n]; return [`<b>${n}</b>`, v[0], v[1].map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ') + (v[2] ? ` (± ${n1(v[2], 2)}°)` : ''), v[3]]; });
     const how = '<p class="meta">Hesap: doğum tarihindeki gün, ay ve yılı ayrı ayrı tek basamağa (ya da 11, 22, 33 usta sayılarına) indirirsin, sonra üçünü toplayıp yine indirirsin. Gezegenler, Yükselen, MC ve Kiron arasındaki aynı açı, yaşam yoluna ek anlam katar.</p>';
-    if (!nat) return `<div class="block"><span class="kicker">Yaşam yolu</span><h3>Yaşam yolu sayısı ve açı eşleşmesi</h3>${how}${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, -1)}<p class="meta">Kendi sayını görmek için doğum bilgini gir; Kişisel sekmede haritandaki eşleşen çiftler listelenir.</p></div>`;
-    const n = lifePath(S.date), v = MT.YASAM[n], base = v[1], ex = v[2];
+    const td = new Date(), todayS = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
+    const ds = nat ? S.date : todayS, lonOf = k => nat ? N.pts[k].lon : C.bodyLon(k, NOW);
+    const n = lifePath(ds), v = MT.YASAM[n], base = v[1], ex = v[2];
     const targets = []; for (const a of base) { targets.push({ a, o: 3, t: 'ana' }); if (ex) { targets.push({ a: a + ex, o: 1.3, t: 'ek' }); targets.push({ a: a - ex, o: 1.3, t: 'ek' }); } }
-    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'].concat(noTime() ? [] : ['ASC', 'MC']).filter(k => N.pts[k]);
+    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'].concat(nat && !noTime() ? ['ASC', 'MC'] : []).filter(k => nat ? N.pts[k] : k !== 'Chiron' || C.bodyLon);
     const hits = [];
     for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
-      const A = N.pts[keys[i]].lon, B = N.pts[keys[j]].lon, d = Math.abs(C.sdiff(A, B));
+      const A = lonOf(keys[i]), B = lonOf(keys[j]), d = Math.abs(C.sdiff(A, B));
       if (keys[i] === 'ASC' && keys[j] === 'MC') continue;
       for (const t of targets) { const dev = Math.abs(d - t.a); if (dev <= t.o && t.a >= 0 && t.a <= 180) hits.push({ a: keys[i], b: keys[j], d, dev, t: t.t, ang: t.a }); }
     }
     hits.sort((x, y) => x.dev - y.dev);
     const nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
     const list = hits.slice(0, 10).map(h => `<li>${G(h.a)}<b>${nm(h.a)}</b> – ${G(h.b)}<b>${nm(h.b)}</b> · ${n1(h.d)}° <span class="muted">(${n1(h.ang, h.ang % 1 ? 2 : 0)}° açıdan ${n1(h.dev)}° sapma${h.t === 'ek' ? ', ek açı' : ''})</span></li>`).join('');
-    const dts = S.date.split('-').reverse().join('.');
-    return `<div class="block"><span class="kicker">Yaşam yolu · doğum tarihin ${dts}</span><h3>Yaşam yolu sayın ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>Haritanda bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details></div>`;
+    const dts = ds.split('-').reverse().join('.');
+    return `<div class="block"><span class="kicker">${nat ? 'Yaşam yolu · doğum tarihin ' + dts : 'Yaşam yolu · bugünün tarihi ' + dts}</span><h3>${nat ? 'Yaşam yolu sayın' : 'Bugünün yaşam yolu sayısı'} ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}${nat ? `<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details>` : ''}</div>`;
   }
   /* Genel: gökyüzündeki yedi gezegenin yüzü, yukarıdan aşağı (Güneş, Ay, Merkür, Venüs, Mars, Jüpiter, Satürn); yalnız şimdiyi gösterir. */
   function dekSeven(L, nat) {
