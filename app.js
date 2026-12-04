@@ -3313,7 +3313,7 @@
   const lifePath = ds => { const [y, m, d] = ds.split('-').map(Number); return lpRed(lpRed(d) + lpRed(m) + lpRed(y)); };
   function dekSeq(L, nat) {
     const arr = Object.keys(MT.SIRA).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
-    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? ' · <b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? ' · <b class="red">döngüyü kapatan</b>' : ''}<br><span class="muted">${MT.SIRA[x.k]}</span></div></li>`).join('');
+    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? ' · <b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? ' · <b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
     return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>Gezegen sıralaması</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün (ilerletim, yönlendirme, geçiş) en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
@@ -3338,18 +3338,18 @@
     return `<div class="block"><span class="kicker">${nat ? 'Yaşam yolu · doğum tarihin ' + dts : 'Yaşam yolu · bugünün tarihi ' + dts}</span><h3>${nat ? 'Yaşam yolu sayın' : 'Bugünün yaşam yolu sayısı'} ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}${nat ? `<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details>` : ''}</div>`;
   }
   /* Genel: gökyüzündeki yedi gezegenin yüzü, yukarıdan aşağı (Güneş, Ay, Merkür, Venüs, Mars, Jüpiter, Satürn); yalnız şimdiyi gösterir. */
-  function dekSeven(L, nat) {
+  function dekSeven(L, nat, mcLon) {
     const SEVEN = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
     const rows = SEVEN.map(k => {
       const lon = L(k), tarif = MT.YUZ[k] ? `<b>${MT.YUZ[k].ad}</b>: ${yuzShort(k, lon)}` : (() => { const ru = SQ.decanRuler(SQ.decanOf(lon)); return `<b>Yüzün yöneticisi ${G(ru)}${NM(ru)}</b>: ${MT.YON_ETKI[ru]}`; })();
       return `<tr><td>${G(k)}${NM(k)}</td><td>${posL(lon)}</td><td>${yuzPos(lon)}</td><td>${tarif}</td></tr>`;
-    }).join('');
-    const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Doğumda yedi gezegenin yüzü' : 'Gökyüzünde yedi gezegenin yüzü'}</h3><p class="meta">Her gezegen bulunduğu burcun on derecelik diliminde, yani bir yüzde durur. Güneş ve Ay için yüzün yöneticisi, diğer beş gezegen için kendi yüz tablosu okunur.</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    }).join('') + (mcLon == null ? '' : `<tr><td><b>MC</b> <span class="muted">tepe noktası</span></td><td>${posL(mcLon)}</td><td>${yuzPos(mcLon)}</td><td><b>${MT.YUZ.MC.ad}</b>: ${yuzShort('MC', mcLon)}</td></tr>`);
+    const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Doğumda yedi gezegenin yüzü' : 'Gökyüzünde yedi gezegenin yüzü'}</h3><p class="meta">Her gezegen bulunduğu burcun on derecelik diliminde, yani bir yüzde durur. Güneş ve Ay için yüzün yöneticisi, diğer beş gezegen için kendi yüz tablosu okunur. Altındaki MC (tepe noktası), ruh yolunu, yani hayatta yükseldiğin yönü gösterir; tarifte onun yüzü okunur.</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     return sec1;
   }
   function dekNow(L) {
-    const sec1 = dekSeven(L, false);
-    return `${sec1}<div class="spread"><div class="col">${dekSeq(L, false)}</div><div class="col">${lpHtml(false)}</div></div>`;
+    const cD = dwCity(), mc = C.chart({ ut: NOW, lat: cD[1], lon: cD[2], hsys: S.hsys }).pts.MC.lon;
+    return `${dekSeven(L, false, mc)}<div class="spread"><div class="col">${dekSeq(L, false)}</div><div class="col">${lpHtml(false)}</div></div>`;
   }
   function dekHtml(nat) {
     const L = nat ? (k => N.pts[k].lon) : (k => C.bodyLon(k, NOW));
@@ -3368,7 +3368,7 @@
     }
     const grid = `<div class="block"><span class="kicker">36 yüz</span><h3>${y.gez === 'Tepe noktası (MC)' ? 'Tepe noktası' : y.gez} · ${y.ad}</h3><p class="meta">${y.ne}.</p>${dekChips(nat ? 'dek-chips-k' : 'dek-chips-g', keys, sel)}${dekGrid(sel, marks)}</div>`;
     const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Altı noktanın yüzü' : 'Gökyüzünde beş gezegenin yüzü'}</h3>${tbl}</div>`;
-    return `${dekSeven(L, true)}<div class="spread"><div class="col">${grid}</div><div class="col">${dekSeq(L, nat)}</div></div>${lpHtml(nat)}`;
+    return `${dekSeven(L, true, noTime() ? null : N.pts.MC.lon)}<div class="spread"><div class="col">${dekSeq(L, nat)}</div><div class="col">${lpHtml(nat)}</div></div>`;
   }
   function renderDekan(nat) {
     const el = $(nat ? '#dek-k' : '#dek-g'); if (!el) return;
