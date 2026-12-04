@@ -2999,7 +2999,7 @@
   const cvMythBlock = (key, i) => {
     const m = CV_MYTH[key]; if (!m) return '';
     const row = ([n, t]) => `<li><b>${n}</b> — ${t}</li>`;
-    return `<div class="rp-card"><span class="k">Mitolojik karşılık</span><ul class="rp-list">${Array.isArray(m[i][0]) ? m[i].map(row).join('') : row(m[i])}</ul></div>`;
+    return `<ul class="cv-myth">${Array.isArray(m[i][0]) ? m[i].map(row).join('') : row(m[i])}</ul>`;
   };
   function cvPrev(a, b, ut) { /* son kavuşum (çevrimin başı) */
     const step = a === 'Moon' ? 0.5 : a === 'Mars' || a === 'Venus' ? 3 : 15, lim = a === 'Neptune' ? 365.25 * 520 : 365.25 * 200;
@@ -3045,51 +3045,31 @@
     s += `<line x1="${X(ny)}" x2="${X(ny)}" y1="${pt}" y2="${H - pb}" stroke="var(--rubric)" stroke-dasharray="3 3"/><circle cx="${X(ny)}" cy="${Y(cur)}" r="4.5" fill="var(--rubric)"/></svg>`;
     return s;
   }
-  let RD_CG = null, RD_CK = null;
-  const cvSlide = (ch, h, tag, body, n, tot) => `<section data-ch="${ch}" class="rp-slide"><header><h2>${h}</h2><span>${tag}</span></header><div class="rp-body">${body}</div><footer><span>Semaname · Çevrimler</span><span>${n}/${tot}</span></footer></section>`;
-  function cvMount(host, html, rd) {
-    host.innerHTML = html.join('');
-    trimPages(host);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trimPages(host));
-    if (!rd) rd = semReader(host, {});
-    rd.refresh(); return rd;
-  }
+  const cvBlock = (name, per, head, meta, text, myth, area) => `<div class="block cv-card"><h3>${name} <span class="cv-per">${per}</span></h3><p class="cv-head">${head}</p><p class="meta">${meta}</p><div class="prose"><p>${text}</p></div>${myth}<p class="meta">${area}</p></div>`;
   function renderCevrim() {
     const g = $('#cv-genel'); if (g) {
-      const html = [], tot = CV_PAIRS.length + 2;
-      let n = 0;
+      const slide = p => {
+        const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW);
+        const meta = `Açı ${n1(ang)}°${pv ? ' · çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}${nx ? ' · sıradaki faz değişimi ' + (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) + ' (' + (nx.to + 1) + '. faz' + (nx.to < i ? ', geri hareketle' : '') + ')' : ''}`;
+        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `${i + 1}. faz · ${CV_PH[i][0]} (%${pct})`, meta, CV_PH[i][1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
+      };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
-        const body = `<div class="rp-card"><span class="k">${i + 1}. evre · ${CV_VEN[i][0]}</span><p>${CV_VEN[i][2]}</p><p class="muted">${CV_VEN[i][1]}${nx ? ' · sıradaki evre ' + cvFmt(nx.ut) + ' (' + CV_VEN[nx.to][0] + ')' : ''}</p></div>`
-          + `<div class="rp-card"><span class="k">Ne ile ilgili</span><p>Çekim, değer verme ve ilişki kurma biçimi.</p><p class="muted">Çevrim ≈ 584 gün. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.</p></div>`;
-        return cvSlide('Çevrim', 'Venüs–Güneş', '584 gün', body, ++n, tot);
+        return cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, CV_VEN[i][1] + (nx ? ' · sıradaki evre ' + cvFmt(nx.ut) + ' (' + CV_VEN[nx.to][0] + ')' : ''), CV_VEN[i][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.');
       };
-      const slide = (p) => {
-        const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW);
-        const body = `<div class="rp-card"><span class="k">${i + 1}. faz · ${CV_PH[i][0]} (%${pct})</span><p>${CV_PH[i][1]}</p><p class="muted">Açı ${n1(ang)}°${pv ? ' · çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}${nx ? ' · sıradaki faz değişimi ' + (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) + ' (' + (nx.to + 1) + '. faz' + (nx.to < i ? ', geri hareketle' : '') + ')' : ''}</p></div>`
-          + cvMythBlock(p[0] + '-' + p[1], i)
-          + `<div class="rp-card"><span class="k">Ne ile ilgili</span><p>${p[4]}</p><p class="muted">Çevrim süresi ≈ ${p[3]}. Faz, hızlı gezegenin yavaş olandan açısal uzaklığına göre sekiz eşit dilime (45°) bölünür; çevrim kavuşumda başlar. Geri hareket sırasında sınır iki kez aşılabilir.</p></div>`;
-        return cvSlide('Çevrim', p[2], p[3], body, ++n, tot);
-      };
-      html.push(slide(CV_PAIRS[0]), venus(), ...CV_PAIRS.slice(1).map(slide));
-      const { pts } = cvBarb(), cur = cvBarbNow(NOW), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
-      html.push(cvSlide('Çevrim', 'Barbault endeksi', '1900–2060', `<div>${cvBarbSvg()}</div><div class="rp-card"><span class="k">Bugün ${Math.round(cur)}° · aralığın %${pc} düzeyinde</span><p>Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı. Düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukurlar, siyah noktalar tepelerdir. Bir iklim göstergesidir, kehanet değil.</p></div>`, tot, tot));
-      RD_CG = cvMount(g, html, RD_CG);
+      const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
+      g.innerHTML = `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`
+        + `<div class="cv-grid">${slide(CV_PAIRS[0])}${venus()}${CV_PAIRS.slice(1).map(slide).join('')}</div>`;
     }
     const k = $('#cv-kisisel'); if (k) {
       if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
-      const tot = CV_PAIRS.length + 1; let n = 0; const html = [];
       const one = p => {
         const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW));
-        const body = `<div class="rp-card"><span class="k">Doğumda ${i + 1}. faz · ${CV_PH[i][0]} (%${pct})</span><p>${CV_PH[i][1]}</p><p class="muted">Açı ${n1(ang)}°</p></div>`
-          + cvMythBlock(p[0] + '-' + p[1], i)
-          + `<div class="rp-card"><span class="k">Ne ile ilgili</span><p>${p[4]}</p><p class="muted">Çevrim süresi ≈ ${p[3]}.${p[0] === 'Moon' ? '' : ' Şimdi gökyüzünde çevrim ' + (now + 1) + '. fazda (' + CV_PH[now][0] + ').'} Faz karakter değil, çevrimin doğumda hangi evrede olduğunun tarifidir.</p></div>`;
-        return cvSlide('Çevrim', p[2], p[3], body, ++n, tot);
+        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `Doğumda ${i + 1}. faz · ${CV_PH[i][0]} (%${pct})`, `Açı ${n1(ang)}°${p[0] === 'Moon' ? '' : ' · şimdi gökyüzünde çevrim ' + (now + 1) + '. fazda (' + CV_PH[now][0] + ')'}`, CV_PH[i][1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
-      const vslide = () => cvSlide('Çevrim', 'Venüs–Güneş', '584 gün', `<div class="rp-card"><span class="k">Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}</span><p>${CV_VEN[vi][2]}</p><p class="muted">${CV_VEN[vi][1]}</p></div><div class="rp-card"><span class="k">Ne ile ilgili</span><p>Çekim, değer verme ve ilişki kurma biçimi.</p><p class="muted">Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}). Bu bir karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir.</p></div>`, ++n, tot);
-      html.push(one(CV_PAIRS[0]), vslide(), ...CV_PAIRS.slice(1).map(one));
-      RD_CK = cvMount(k, html, RD_CK);
+      const v = cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, CV_VEN[vi][1] + ' · şimdi gökyüzünde Venüs ' + (vnow + 1) + '. evrede (' + CV_VEN[vnow][0] + ')', CV_VEN[vi][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir.');
+      k.innerHTML = `<div class="cv-grid">${one(CV_PAIRS[0])}${v}${CV_PAIRS.slice(1).map(one).join('')}</div><p class="meta">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p>`;
     }
   }
   const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];

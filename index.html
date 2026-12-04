@@ -1023,6 +1023,11 @@ body { zoom: var(--zoom, 1); }
 }
 
 .cv-svg{width:100%;height:auto;color:var(--ink);display:block}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
+.cv-per{font:400 13px var(--font-body);color:var(--muted);margin-left:6px}
+.cv-head{font-weight:600;color:var(--rubric)}
+.cv-myth{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:4px;font-size:15px;border-top:1px solid var(--hair)}
+.cv-plate-h{display:grid;gap:4px}
 </style>
 </head>
 <body>
@@ -1268,12 +1273,12 @@ body { zoom: var(--zoom, 1); }
   </section>
 
   <section class="panel" id="tab-cevrim" role="tabpanel" aria-labelledby="t-cevrim" hidden>
-    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Çevrimler</h2><p class="deck">İki gezegen her buluştuğunda yeni bir çevrim başlar; aralarındaki açı büyüdükçe çevrim sekiz faza bölünür. Her çevrim bir kart: bugünkü faz ve sıradaki değişim; son kartta beş dış gezegenin toplu uzaklığını gösteren Barbault eğrisi var.</p></div>
-    <div class="rp al" id="cv-genel"></div>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Çevrimler</h2><p class="deck">İki gezegen her buluştuğunda yeni bir çevrim başlar; aralarındaki açı büyüdükçe çevrim sekiz faza bölünür. Her çevrim için bugünkü faz ve sıradaki değişim; üstte beş dış gezegenin toplu uzaklığını gösteren Barbault eğrisi var.</p></div>
+    <div id="cv-genel" class="col"></div>
   </section>
   <section class="panel" id="tab-cevrimkisisel" role="tabpanel" aria-labelledby="t-cevrimkisisel" hidden>
     <div><span class="kicker">Kişisel</span><h2 class="sec-h">Çevrimlerin</h2><p class="deck">Doğduğun anda her gezegen çiftinin çevriminin hangi fazında olduğu.</p></div>
-    <div class="rp al" id="cv-kisisel"></div>
+    <div id="cv-kisisel" class="col"></div>
   </section>
 
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
