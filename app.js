@@ -520,6 +520,7 @@
   };
   function renderNatal() {
     const n = N;
+    { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); }
     const sum = Y.natalSummary(n);
     $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
     const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
@@ -1688,6 +1689,7 @@
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
     items.sort((a, b) => a.ut - b.ut);
     { const hd = dayHeadline(M, now, u0, u1, ms, pn, ph, cur, items); manset('dunya', `<span class="sc">Günün manşeti</span>${esc(hd.text)}<small>${hd.techs.map(esc).join(' · ')}</small>`); }
+    { const lp = $('#dw-lp'); if (lp) lp.innerHTML = lpHtml(false); }
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
@@ -3301,13 +3303,17 @@
     return `<div class="block"><span class="kicker">Yaşam yolu · doğum tarihin ${dts}</span><h3>Yaşam yolu sayın ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>Haritanda bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details></div>`;
   }
   /* Genel: gökyüzündeki yedi gezegenin yüzü, yukarıdan aşağı (Güneş, Ay, Merkür, Venüs, Mars, Jüpiter, Satürn); yalnız şimdiyi gösterir. */
-  function dekNow(L) {
+  function dekSeven(L, nat) {
     const SEVEN = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
     const rows = SEVEN.map(k => {
       const lon = L(k), tarif = MT.YUZ[k] ? `<b>${MT.YUZ[k].ad}</b>: ${yuzShort(k, lon)}` : (() => { const ru = SQ.decanRuler(SQ.decanOf(lon)); return `<b>Yüzün yöneticisi ${G(ru)}${NM(ru)}</b>: ${MT.YON_ETKI[ru]}`; })();
       return `<tr><td>${G(k)}${NM(k)}</td><td>${posL(lon)}</td><td>${yuzPos(lon)}</td><td>${tarif}</td></tr>`;
     }).join('');
-    const sec1 = `<div class="block"><span class="kicker">Şimdi</span><h3>Gökyüzünde yedi gezegenin yüzü</h3><p class="meta">Her gezegen bulunduğu burcun on derecelik diliminde, yani bir yüzde durur. Güneş ve Ay için yüzün yöneticisi, diğer beş gezegen için kendi yüz tablosu okunur.</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Doğumda yedi gezegenin yüzü' : 'Gökyüzünde yedi gezegenin yüzü'}</h3><p class="meta">Her gezegen bulunduğu burcun on derecelik diliminde, yani bir yüzde durur. Güneş ve Ay için yüzün yöneticisi, diğer beş gezegen için kendi yüz tablosu okunur.</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    return sec1;
+  }
+  function dekNow(L) {
+    const sec1 = dekSeven(L, false);
     return `${sec1}<div class="spread"><div class="col">${dekSeq(L, false)}</div><div class="col">${lpHtml(false)}</div></div>`;
   }
   function dekHtml(nat) {
@@ -3321,13 +3327,13 @@
     const marks = [{ lon: lonOf(sel), tag: nat ? 'Sen' : 'Şimdi' }];
     const y = MT.YUZ[sel];
     let merc = '';
-    if (sel === 'Mercury' || nat) {
+    if (false) {
       const f = mercFace(L('Mercury'));
       merc = `<div class="block"><span class="kicker">Merkür’ün yüzü</span><h3>${SG(f.sg)} ${C.SIGNS[f.sg]} ${f.k + 1}. yüz · ${f.key[0]}</h3><p>Burç anahtarı <b>${f.key[0]}</b>: ${f.key[1]}.</p><p>Yüzün burcu ${SG(f.dsg)} <b>${C.SIGNS[f.dsg]}</b> (${f.key[0] ? MT.BURC_ANAHTAR[f.dsg][0] : ''}), yöneticisi ${G(f.ru)}<b>${NM(f.ru)}</b>: ${MT.YON_ETKI[f.ru]}</p></div>`;
     }
     const grid = `<div class="block"><span class="kicker">36 yüz</span><h3>${y.gez === 'Tepe noktası (MC)' ? 'Tepe noktası' : y.gez} · ${y.ad}</h3><p class="meta">${y.ne}.</p>${dekChips(nat ? 'dek-chips-k' : 'dek-chips-g', keys, sel)}${dekGrid(sel, marks)}</div>`;
     const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Altı noktanın yüzü' : 'Gökyüzünde beş gezegenin yüzü'}</h3>${tbl}</div>`;
-    return `<div class="spread"><div class="col">${sec1}${merc}</div><div class="col">${grid}</div></div><div class="spread"><div class="col">${dekSeq(L, nat)}</div><div class="col">${lpHtml(nat)}</div></div>`;
+    return `${dekSeven(L, true)}<div class="spread"><div class="col">${sec1}</div><div class="col">${grid}</div></div><div class="spread"><div class="col">${dekSeq(L, nat)}</div><div class="col">${lpHtml(nat)}</div></div>`;
   }
   function renderDekan(nat) {
     const el = $(nat ? '#dek-k' : '#dek-g'); if (!el) return;

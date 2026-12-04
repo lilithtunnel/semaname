@@ -1213,6 +1213,7 @@ body { zoom: var(--zoom, 1); }
         <div class="dw-top">
           <div><span class="kicker">Herkes için · anın haritası</span><h2 class="sec-h" id="dw-title">Bugün dünya</h2><p class="deck" id="dw-deck"></p></div>
         </div>
+        <div id="dw-lp"></div>
         <div class="block"><span class="kicker">Okuma</span><h3>Anın haritası bir doğum haritası gibi</h3><p class="meta">Şu anki gökyüzü, seçili şehirde doğan bir “an” olarak okunur: yükselen, gezegenlerin burç ve ev konumları, aralarındaki açılar. Konular kişisel değil, ortak gündem ve havadır.</p><div class="prose" id="dw-read" data-nofold></div></div>
         <div class="block"><span class="kicker">Gün akışı</span><h3>Bugün gökyüzünde</h3><div id="dw-flow"></div></div>
         <div class="block"><span class="kicker">Ay</span><h3 id="dw-moon-h">Ay</h3><div id="dw-moon"></div></div>
@@ -1296,7 +1297,8 @@ body { zoom: var(--zoom, 1); }
         <div class="block"><span class="kicker">Cetvel</span><h3>Ev başlangıçları</h3><div class="tbl-wrap" id="nat-houses"></div></div>
       </div>
     </div>
-    <section id="nat-rulers" class="block"></section>
+    <section id="nat-rulers" class="block">  <div id="nat-lp"></div>
+  </section>
     <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Burç gücü puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, gezgin (peregrin) −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
     <div class="block" id="nat-pn-blk"><span class="kicker">Önceki ve sonraki</span><h3>Doğum haritana gelen son ve yaklaşan açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar. Solda geçenler, sağda gelecekler; en yakın tarih en üstte.</p><div class="pn-cols" id="nat-pn"></div></div>
     <div class="block"><span class="kicker">Cetvel</span><h3>Açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5).</p><div class="tbl-wrap" id="nat-asp"></div></div>
