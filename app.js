@@ -369,8 +369,8 @@
   // Sayfanın en üstünde tek cümlelik günün manşeti
   function manset(panelId, html) {
     const p = $('#tab-' + panelId); if (!p) return;
-    let m = p.querySelector(':scope > .manset');
-    if (!m) { m = document.createElement('p'); m.className = 'manset'; const first = p.querySelector(':scope > div:not(.gate)'); if (first) first.after(m); else p.prepend(m); }
+    let m = p.querySelector(':scope > .manset, .dw-top + .manset');
+    if (!m) { m = document.createElement('p'); m.className = 'manset'; const first = p.querySelector('.dw-top') || p.querySelector(':scope > div:not(.gate)'); if (first) first.after(m); else p.prepend(m); }
     m.innerHTML = html;
   }
 
