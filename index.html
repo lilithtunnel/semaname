@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%23151515%22/%3E%3Cpath%20d=%22M43%2021c-2-5-7-7-11-7-6%200-10%203.5-10%208%200%204.500%204%206.500%2010%209s11%204.500%2011%2010c0%204.500-5%208-11.500%208-5%200-10-2.500-12-8%22%20fill=%22none%22%20stroke=%22%23F6F7F5%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2248%22%20r=%225%22%20fill=%22%23A8241A%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%98%89%E2%98%BD%E2%98%BF%E2%99%80%E2%99%82%E2%99%83%E2%99%84%E2%99%85%E2%99%86%E2%99%87%E2%9A%BB%E2%99%88%E2%99%89%E2%99%8A%E2%99%8B%E2%99%8C%E2%99%8D%E2%99%8E%E2%99%8F%E2%99%90%E2%99%91%E2%99%92%E2%99%93%E2%98%8A%E2%98%8B%E2%98%8C%E2%98%8D%E2%9A%B7%E2%9A%B8%E2%9A%B9%E2%96%A1%E2%96%B3%E2%97%86%E2%97%87%E2%96%A0&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -21,9 +21,9 @@
   --hair: #CDCEC8;
   --rubric: #A8241A;
   --rubric-wash: #F2DDD8;
-  --font-display: 'Sora', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-news: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-news: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-glyph: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
   color-scheme: light;
 }
@@ -609,6 +609,32 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 .groups button[aria-pressed="true"] { color: var(--ink); }
 .groups button[aria-pressed="true"]::after { height: 2px; }
 @media (max-width: 760px) { .lord, .lord:first-child { border: 0; border-bottom: 1px solid var(--hair); padding: 12px 0; } .news-h { font-size: 30px; } }
+
+/* --- minimal: hafif ağırlık, geniş nefes, tek vurgu --- */
+body { font-weight: 400; letter-spacing: 0.005em; }
+.mast h1 { font: 300 clamp(30px, 5vw, 52px)/1 var(--font-display); letter-spacing: 0.34em; padding-left: 0.34em; }
+.mast h1 span { font-weight: 400; }
+.mast .logline { font-weight: 300; letter-spacing: 0.12em; text-transform: lowercase; color: var(--muted); }
+.double { height: 1px; background: var(--hair); }
+.news-h { font-weight: 300; letter-spacing: -0.035em; font-size: clamp(34px, 5.4vw, 60px); line-height: 1.04; }
+.news-spot { font-weight: 300; font-size: 18px; color: var(--ink-2); }
+.sec-h { font-weight: 300; font-size: 38px; letter-spacing: -0.03em; }
+.block h3, #tab-bugun .block h3 { font-weight: 400; font-size: 21px; letter-spacing: -0.015em; }
+#tab-bugun .today-list .tt, .entry-t { font-weight: 400; letter-spacing: -0.005em; }
+.pr-1 .entry-t { font-weight: 300; }
+.lord .main { font-weight: 400; }
+.block, #tab-bugun .block, .lords { border-top-width: 1px; }
+.news-lead { border-top-width: 1px; }
+.kicker { font-weight: 500; letter-spacing: 0.16em; }
+.tag { font-weight: 500; border-radius: 999px; padding: 2px 9px; }
+.tag-red { font-weight: 500; }
+.ticker { background: var(--paper); color: var(--ink); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.ticker-lab { background: none; color: var(--rubric); font-weight: 500; letter-spacing: 0.2em; padding-left: 24px; }
+.ticker-in b { color: var(--rubric); font-weight: 500; }
+.groups button, .tabs button { font-weight: 400; letter-spacing: 0.14em; }
+.groups button[aria-pressed="true"], .tabs button[aria-selected="true"] { font-weight: 500; }
+.btn { font-weight: 400; }
+.mini-brand { font-weight: 300; letter-spacing: 0.3em; }
 </style>
 </head>
 <body>
