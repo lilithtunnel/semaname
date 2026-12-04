@@ -290,8 +290,65 @@
       items.push({ soon: sr.ut - NOW < 45, lab: 'Güneş dönüşü', main: fdt(sr.ut), sub: `${esc(S.srPlace || '')} · Asc ${pos(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. evde`, next: `Mc ${pos(sr.houses.mc)} · dönüş Ay’ı ${pos(sr.pts.Moon.lon)}` });
     }
     $('#lords').innerHTML = items.map(i => `<div class="lord${i.soon ? ' soon' : ''}"><span class="lab">${i.lab}</span><span class="main">${i.main}</span><span class="sub">${i.sub}</span>${i.next ? `<span class="next">${i.next}</span>` : ''}</div>`).join('');
+    { const fb = fr ? ` · ${SH(fr.major.lord)}${fr.sub ? ' / ' + SH(fr.sub.lord) : ''} dönemi` : ''; $('#lords-sum').innerHTML = `${p.house}. ev yılı · yılın lordu ${SH(p.lord)}${fb}`; }
     const soonN = items.filter(i => i.soon).length;
     $('#lords-note').textContent = soonN >= 2 ? `${soonN} zaman lordu önümüzdeki haftalarda değişiyor` : '';
+  }
+
+
+  // ------------------------------------------------------------ okunabilirlik: katlama, terim ipuçları, karşılama
+  let POLISH_T = null;
+  function foldTxt(t) {
+    const m = String(t).match(/^(.+?[a-zçğıöşü)°’][.!?])\s+([A-ZÇĞİÖŞÜ].*)$/s);
+    return m && m[2].length > 80 ? `${m[1]} <details class="more"><summary>devamı</summary>${m[2]}</details>` : t;
+  }
+  const TERMS = [
+    ['profeksiyon', 'Her yıl doğum evinden bir ev ilerleyen yıllık sistem: yılın temasını ve “yılın lordu”nu belirler.'],
+    ['salınım', 'Zodiacal releasing: Talih ve Ruh noktalarından burç burç ilerleyen, hayatın yoğun ve sakin dönemlerini gösteren zaman sistemi.'],
+    ['firdar', 'Doğumdan itibaren gezegenlere sırayla verilen, yıllara bölünmüş klasik dönem sistemi.'],
+    ['lord', 'O dönemi, evi ya da burcu yöneten gezegen.'],
+    ['dignity', 'Gezegenin bulunduğu burçta ne kadar güçlü ya da zayıf olduğu.'],
+    ['peregrin', 'Bulunduğu burçta hiçbir dignity’si olmayan gezegen.'],
+    ['sekt', 'Gündüz ve gece haritası ayrımı; hangi gezegenin rahat çalıştığını belirler.'],
+    ['orb', 'Bir açının tam değerinden kabul edilen sapma, derece olarak.'],
+    ['kuinkunks', '150° açı: iki nokta birbirini görmez, ince ayar ister.'],
+    ['talih noktası', 'Güneş, Ay ve Yükselen’den türeyen; beden ve maddi koşulları gösteren hesaplanmış nokta.'],
+    ['güneş dönüşü', 'Güneş’in doğum konumuna döndüğü an; o yılın haritası.'],
+    ['transit', 'Gökyüzündeki gezegenin şu anki konumunun doğum haritana değmesi.'],
+    ['sinastri', 'İki doğum haritasının üst üste konup karşılaştırılması.'],
+    ['kompozit', 'İki haritanın orta noktalarından kurulan ilişki haritası.']
+  ].map(([k, tip]) => [k, tip, new RegExp('(?<![\\p{L}\\p{N}])(' + k.replace(/ /g, '\\s') + ')(?=[\\p{L}\\p{N}]*)', 'iu')]);
+  function annotateTerms(root) {
+    for (const [k, tip, re] of TERMS) {
+      if (root.querySelector(`.term[data-k="${k}"]`)) continue;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.length > 3 && !n.parentElement.closest('button, a, summary, textarea, input, select, option, script, style, .term, svg, h1, [role=tab]') && re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+      const n = w.nextNode(); if (!n) continue;
+      const m = re.exec(n.nodeValue), ab = document.createElement('span');
+      ab.className = 'term'; ab.tabIndex = 0; ab.dataset.k = k; ab.dataset.tip = tip; ab.textContent = m[1];
+      const after = n.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[1].length);
+      n.parentNode.insertBefore(ab, after);
+    }
+  }
+  function foldProse(root) {
+    for (const pr of $$('.prose', root)) {
+      if (pr.dataset.folded) continue;
+      const ps = [...pr.children].filter(c => c.tagName === 'P');
+      pr.dataset.folded = '1';
+      if (ps.length <= 3 || pr.closest('[data-nofold]')) continue;
+      const d = document.createElement('details'); d.className = 'more';
+      d.innerHTML = '<summary>Devamını göster</summary>'; ps.slice(3).forEach(p => d.appendChild(p)); pr.appendChild(d);
+    }
+  }
+  function polish() {
+    try { foldProse(document); for (const r of [$('#lords-d'), ...$$('.panel:not([hidden])')]) if (r) annotateTerms(r); } catch (err) { console.error(err); }
+  }
+  function renderWelcome() {
+    const w = $('#welcome'); if (!w) return;
+    const show = S.name === 'Örnek harita' && !store.get('semaname-hos');
+    w.hidden = !show; if (!show) { w.innerHTML = ''; return; }
+    w.innerHTML = '<div class="welcome"><p><b>Merhaba.</b> Şu an örnek bir doğum haritasına bakıyorsun. Kendi haritanı görmek için doğum tarihini, saatini ve yerini gir; veriler yalnızca bu tarayıcıda kalır.</p><div class="row"><button class="btn solid" type="button" id="wl-go">Kendi haritamı kur</button><button class="btn" type="button" id="wl-skip">Örnek haritayla gez</button></div></div>';
+    $('#wl-go').addEventListener('click', () => { location.hash = 'ayarlar'; setTimeout(() => { const f = $('#f-name'); if (f) f.focus(); }, 80); });
+    $('#wl-skip').addEventListener('click', () => { store.set('semaname-hos', 1); renderWelcome(); });
   }
 
   // ------------------------------------------------------------ genel bakış
@@ -361,7 +418,7 @@
     }).join('');
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
-      $('#nat-rulers').innerHTML = `<span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Altındaki maddeler o yöneticinin natal haritandaki açılarıdır.</p><div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<div class="hr-item"><h4>${r.head}</h4><p>${r.text}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${x.text}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</div>'; }).join('')}</div>`;
+      $('#nat-rulers').innerHTML = `<span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Altındaki maddeler o yöneticinin natal haritandaki açılarıdır.</p><div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<details class="hr-item"><summary>${r.head}${ra && ra.aspects.length ? ` · ${ra.aspects.length} açı` : ''}</summary><p>${foldTxt(r.text)}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${foldTxt(x.text)}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</details>'; }).join('')}</div>`;
       const sumEl = $('#nat-sum'); if (sumEl) sumEl.insertAdjacentHTML('beforeend', '<p><a href="#nat-rulers">Ev yöneticileri ve onlara gelen açıların yorumları aşağıda, “Ev yöneticileri” bölümünde.</a></p>');
     }
     $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
@@ -1251,6 +1308,7 @@
     if (cur.end >= u0 && cur.end < u1) items.push({ ut: cur.end, t: `Ay ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçer`, k: 'sky' });
     if (EV) for (const e of EV) if (e.ut >= u0 && e.ut < u1 && !['profMonth'].includes(e.tech)) items.push({ ut: e.ut, t: plain(describe(e).t), k: 'ev' });
     items.sort((a, b) => a.ut - b.ut);
+    { const tl = $('#today-line'); if (tl) { const top = items.filter(x => x.k !== 'sky').slice(0, 2); tl.textContent = `Bugün: Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}` + (top.length ? '; ' + top.map(x => `${hmU(x.ut)} ${x.t.charAt(0).toLocaleLowerCase('tr-TR') + x.t.slice(1)}`).join(', ') + '.' : '; bugün kesinleşen önemli bir temas yok.'); } }
     $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
     const sn = C.snapshot(N, now, srOpts());
     const slow = contactEvents(sn, ['transit', 'slow']).filter(a => ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Mars'].includes(a.e.body));
@@ -1403,7 +1461,7 @@
     }, 40);
   }
   function renderAll() {
-    renderHeader(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
+    renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
     for (const f of [renderHuber, renderUranyen, renderDataViews, renderBugun]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
@@ -1413,14 +1471,21 @@
   }
   const TABS = ['genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
+  let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
-    if (!TABS.includes(id)) id = 'genel';
+    if (!TABS.includes(id)) {
+      const el = id && document.getElementById(id), pn = el && el.closest('.panel');
+      if (pn) { showTab(pn.id.slice(4)); setTimeout(() => el.scrollIntoView(), 30); return; }
+      id = 'bugun';
+    }
     const btn = $(`[role=tab][data-tab="${id}"]`), grp = btn ? btn.dataset.group : 'ozet';
     LAST_IN_GROUP[grp] = id;
-    for (const b of $$('[role=tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.hidden = b.dataset.group !== grp; }
+    for (const b of $$('[role=tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.hidden = b.dataset.group !== grp || (b.dataset.expert !== undefined && !EXPERT && b.dataset.tab !== id); }
     for (const g of $$('.groups [data-group]')) g.setAttribute('aria-pressed', String(g.dataset.group === grp));
     for (const p of $$('.panel')) p.hidden = p.id !== 'tab-' + id;
     if (btn) { const nav = btn.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, btn.offsetLeft - nav.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2); }
+    document.body.classList.toggle('expert', EXPERT); $('#expert-btn').setAttribute('aria-pressed', String(EXPERT));
+    { const sel = $('#tab-select'); sel.innerHTML = $$('[role=tab]').filter(b => !b.hidden).map(b => `<option value="${b.dataset.tab}"${b.dataset.tab === id ? ' selected' : ''}>${esc(b.textContent)}</option>`).join(''); }
     try {
       if (id === 'test') renderTestPanel();
       if (id === 'bugun') renderBugun();
@@ -1429,6 +1494,11 @@
   function wire() {
     for (const b of $$('[role=tab]')) b.addEventListener('click', () => { if (location.hash.slice(1) !== b.dataset.tab) location.hash = b.dataset.tab; else showTab(b.dataset.tab); });
     for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
+    $('#tab-select').addEventListener('change', ev => { location.hash = ev.target.value; });
+    $('#expert-btn').addEventListener('click', () => { EXPERT = !EXPERT; store.set('semaname-uzman', EXPERT); showTab(location.hash.slice(1)); });
+    document.addEventListener('click', ev => { const tm = ev.target.closest('.term'); for (const o of $$('.term.open')) if (o !== tm) o.classList.remove('open'); if (tm) tm.classList.toggle('open'); });
+    new MutationObserver(() => { clearTimeout(POLISH_T); POLISH_T = setTimeout(polish, 120); }).observe(document.body, { childList: true, subtree: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => document.body.classList.toggle('scrolled', !es[0].isIntersecting)).observe($('.mast h1'));
     $('#jform').addEventListener('submit', journalSubmit);
     $('#jform').addEventListener('reset', () => { $('#j-err').textContent = ''; });
     $('#j-list').addEventListener('click', journalAction);

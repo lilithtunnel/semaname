@@ -467,49 +467,105 @@ tr.ap-cur td { background: var(--rubric-wash); }
   .rp-slide:last-child { break-after: auto; page-break-after: auto; }
 }
 @media (prefers-reduced-motion: no-preference) { .tabs button, .btn { transition: color .15s, border-color .15s, background-color .15s; } }
+
+/* --- UX turu --- */
+.mast .logline { text-align: center; font-style: italic; font-family: var(--font-body); color: var(--ink-2); letter-spacing: 0.06em; margin: -2px 0 14px; font-size: calc(clamp(38px, 6.4vw, 66px) / 1.618); line-height: 1.15; }
+.today-line { font-size: 19px; font-style: italic; color: var(--ink); text-align: center; margin-top: 16px; max-width: 70ch; }
+.today-line:empty { display: none; }
+.lords-fold > summary { list-style: none; cursor: pointer; }
+.lords-fold > summary::-webkit-details-marker { display: none; }
+.lords-fold > summary::before { content: '▸'; color: var(--rubric); margin-right: 8px; font-size: 13px; }
+.lords-fold[open] > summary::before { content: '▾'; }
+.lords-h #lords-sum { flex: 1 1 auto; font-style: normal; color: var(--ink-2); font-size: 16px; }
+.lords-fold:not([open]) .lords-h { margin-bottom: 0; }
+.welcome { border: 1px solid var(--ink); padding: 14px 18px; margin-top: 16px; display: grid; gap: 8px; background: #fff8; }
+.welcome p { max-width: 64ch; }
+.welcome .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.term { border-bottom: 1px dotted var(--rubric); cursor: help; position: relative; text-decoration: none; }
+.term:hover::after, .term:focus::after, .term.open::after { content: attr(data-tip); position: absolute; left: 0; top: 100%; z-index: 30; width: min(280px, 72vw); background: var(--ink); color: var(--paper); padding: 8px 10px; font: 400 14px/1.4 var(--font-body); font-style: normal; letter-spacing: 0; text-transform: none; font-variant-caps: normal; white-space: normal; box-shadow: 0 2px 8px #0003; }
+details.more { display: inline; }
+details.more > summary { display: inline; cursor: pointer; color: var(--rubric); font-style: italic; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: ' ▸'; }
+details.more[open] > summary { display: block; margin-top: 6px; }
+details.more[open] > summary::after { content: ' ▾'; }
+.prose > details.more { display: grid; gap: 12px; }
+.prose > details.more > summary { display: block; }
+details.hr-item > summary { font-size: 18px; font-weight: 600; cursor: pointer; list-style: none; margin-bottom: 4px; }
+details.hr-item > summary::-webkit-details-marker { display: none; }
+details.hr-item > summary::before { content: '▸ '; color: var(--rubric); }
+details.hr-item[open] > summary::before { content: '▾ '; }
+.groups { position: relative; }
+.groups .expert { font-size: 12px; border: 1px solid var(--hair); padding: 2px 8px; border-radius: 2px; align-self: center; }
+.groups .expert[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); }
+.groups .expert[aria-pressed="true"]::after { display: none; }
+.mini-brand { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 600 15px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); text-decoration: none; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mini-brand span { color: var(--rubric); }
+body.scrolled .mini-brand { opacity: 1; pointer-events: auto; }
+.tab-select { display: none; }
+.lords-h { justify-content: flex-start; }
+@media (max-width: 1100px) { .mini-brand { display: none; } }
+@media (max-width: 760px) {
+  .mast .logline { font-size: calc(34px / 1.618); }
+  .groups { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; gap: 0 18px; }
+  .groups::-webkit-scrollbar { display: none; }
+  .groups button { flex: 0 0 auto; }
+  .tabs { display: none; }
+  .tab-select { display: block; width: 100%; margin: 6px 0 8px; padding: 8px 10px; font: 500 16px var(--font-body); background: var(--paper); border: 1px solid var(--hair); color: var(--ink); }
+  .lords { display: grid; grid-template-columns: 1fr; overflow: visible; }
+  .lord { flex: none; border-bottom: 1px solid var(--hair); }
+  .today-line { font-size: 17px; }
+}
 </style>
 </head>
 <body>
 <header class="mast wrap">
   <div class="mast-top"><span class="sc">Kişisel almanak · hesap ve yorum</span><span id="mast-date"></span></div>
   <h1>Se<span>mana</span>me</h1>
+  <p class="logline">Gökyüzünde Görünen Anlam</p>
   <div class="double"></div>
   <p class="mast-meta" id="who"></p>
 </header>
 
+<section class="wrap" id="welcome" hidden></section>
+<p class="wrap today-line" id="today-line"></p>
+
 <section class="wrap" aria-labelledby="lords-title">
-  <div class="lords-h"><h2 id="lords-title">Şu anki zaman lordları</h2><span id="lords-note"></span></div>
-  <div class="lords" id="lords"><p class="wait" id="boot">Hesaplanıyor…</p></div>
+  <details class="lords-fold" id="lords-d">
+    <summary class="lords-h"><h2 id="lords-title">Şu anki dönem</h2><span id="lords-sum"></span><span id="lords-note"></span></summary>
+    <div class="lords" id="lords"><p class="wait" id="boot">Hesaplanıyor…</p></div>
+  </details>
 </section>
 
 <div class="tabs-bar">
   <div class="wrap">
     <nav class="groups" aria-label="Bölüm grupları">
-      <button type="button" data-group="ozet" data-first="genel" aria-pressed="false">Özet</button>
-      <button type="button" data-group="takvimg" data-first="takvim" aria-pressed="false">Takvim</button>
+      <a class="mini-brand" href="#bugun" aria-label="Semaname, başa dön">Se<span>mana</span>me</a>
+      <button type="button" data-group="ozet" data-first="bugun" aria-pressed="false">Bugün</button>
       <button type="button" data-group="harita" data-first="natal" aria-pressed="false">Harita</button>
-      <button type="button" data-group="iliski" data-first="sinastri" aria-pressed="false">İlişki</button>
-      <button type="button" data-group="dogrulama" data-first="gunluk" aria-pressed="false">Doğrulama</button>
-      <button type="button" data-group="raporg" data-first="rapor" aria-pressed="false">Rapor</button>
-      <button type="button" data-group="ayarlarg" data-first="ayarlar" aria-pressed="false">Ayarlar</button>
+      <button type="button" data-group="takvimg" data-first="takvim" aria-pressed="false">Zaman</button>
+      <button type="button" data-group="dogrulama" data-first="gunluk" aria-pressed="false">Günlük</button>
+      <button type="button" data-group="diger" data-first="sinastri" aria-pressed="false">Daha fazla</button>
+      <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
     </nav>
+    <select id="tab-select" class="tab-select" aria-label="Bölüm seç"></select>
     <nav class="tabs" role="tablist" aria-label="Bölümler">
-      <button role="tab" id="t-genel" data-tab="genel" data-group="ozet" aria-controls="tab-genel" aria-selected="false">Genel bakış</button>
       <button role="tab" id="t-bugun" data-tab="bugun" data-group="ozet" aria-controls="tab-bugun" aria-selected="false">Bugün</button>
+      <button role="tab" id="t-genel" data-tab="genel" data-group="ozet" aria-controls="tab-genel" aria-selected="false">Yılın anlatısı</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="takvimg" aria-controls="tab-takvim" aria-selected="false">On iki ay</button>
       <button role="tab" id="t-ay" data-tab="ay" data-group="takvimg" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="takvimg" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" id="t-natal" data-tab="natal" data-group="harita" aria-controls="tab-natal" aria-selected="false">Natal harita</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="harita" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
-      <button role="tab" id="t-huber" data-tab="huber" data-group="harita" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
-      <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="harita" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
-      <button role="tab" id="t-sorgu" data-tab="sorgu" data-group="harita" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
-      <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="iliski" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
+      <button role="tab" id="t-huber" data-tab="huber" data-expert data-group="harita" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
+      <button role="tab" id="t-uranyen" data-tab="uranyen" data-expert data-group="harita" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
+      <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="harita" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
+      <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="diger" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
       <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="dogrulama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
-      <button role="tab" id="t-test" data-tab="test" data-group="dogrulama" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
-      <button role="tab" id="t-rapor" data-tab="rapor" data-group="raporg" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
-      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayarlarg" aria-controls="tab-ayarlar" aria-selected="false">Ayarlar ve yedek</button>
-      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-group="ayarlarg" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
+      <button role="tab" id="t-test" data-tab="test" data-expert data-group="dogrulama" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
+      <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Ayarlar ve yedek</button>
+      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
     </nav>
   </div>
 </div>
