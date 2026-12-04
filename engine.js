@@ -421,6 +421,7 @@
     const ev = [];
     for (const tb of TRANSIT_BODIES) {
       if (opts && opts.skipFast && tb.fast) continue;
+      if (opts && opts.only && !opts.only.includes(tb.key)) continue;
       const fn = u => bodyLon(tb.key, u);
       const vals = uts.map(fn);
       const orb = settings.transitOrb || tb.orb;

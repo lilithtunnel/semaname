@@ -557,14 +557,20 @@
       const el = $('#nat-pn'); const tok = (renderNatal._tok = (renderNatal._tok || 0) + 1);
       if (el) {
         el.innerHTML = '<p class="muted">Hesaplanıyor…</p>';
-        const run = () => { if (tok !== renderNatal._tok) return;
-        let evs = []; try { evs = C.transitEvents(n, NOW - 800, NOW + 800, { skipFast: true }).filter(e => !e.fast && e.pass > 0); } catch (err) { console.error(err); }
+        const finish = evs0 => { if (tok !== renderNatal._tok) return;
+        const evs = evs0.filter(e => !e.fast && e.pass > 0);
         const rel = u => { const dd = Math.round(u - NOW); if (dd === 0) return 'bugün'; if (dd < 0) return -dd < 60 ? `${-dd} gün önce` : `${Math.round(-dd / 30)} ay önce`; return dd < 60 ? `${dd} gün sonra` : `${Math.round(dd / 30)} ay sonra`; };
         const li = e => `<li><span class="d">${fd(e.ut)}</span><span>${G(e.body)}${NM(e.body)} ${aspG(e.asp)} ${G(e.target)}${NM(e.target)}${e.retro ? ' <span class="muted">geri</span>' : ''}</span><span class="r">${rel(e.ut)}</span></li>`;
         const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 8), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 8);
         el.innerHTML = `<div><h4>Önceki</h4><ul>${prev.map(li).join('') || '<li><span class="muted">Son iki yılda tam açı yok.</span></li>'}</ul></div><div><h4>Sonraki</h4><ul>${next.map(li).join('') || '<li><span class="muted">Önümüzdeki iki yılda tam açı yok.</span></li>'}</ul></div>`;
         };
-        if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 800);
+        // Gezegen başına parça parça (her parça ≈0,5 sn) ve yükleme bittikten sonra: sayfa boyanıp etkileşime açık kalsın.
+        const bodies = ['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'NorthNode']; let acc = [], bi = 0;
+        const step = () => { if (tok !== renderNatal._tok) return;
+          try { acc = acc.concat(C.transitEvents(n, NOW - 800, NOW + 800, { only: [bodies[bi]] })); } catch (err) { console.error(err); }
+          if (++bi < bodies.length) setTimeout(step, 60); else finish(acc); };
+        const begin = () => setTimeout(step, 1200);
+        if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
       }
     }
     let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
