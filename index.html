@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%23151515%22/%3E%3Cpath%20d=%22M43%2021c-2-5-7-7-11-7-6%200-10%203.5-10%208%200%204.500%204%206.500%2010%209s11%204.500%2011%2010c0%204.500-5%208-11.500%208-5%200-10-2.500-12-8%22%20fill=%22none%22%20stroke=%22%23F6F7F5%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2248%22%20r=%225%22%20fill=%22%23A8241A%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%98%89%E2%98%BD%E2%98%BF%E2%99%80%E2%99%82%E2%99%83%E2%99%84%E2%99%85%E2%99%86%E2%99%87%E2%9A%BB%E2%99%88%E2%99%89%E2%99%8A%E2%99%8B%E2%99%8C%E2%99%8D%E2%99%8E%E2%99%8F%E2%99%90%E2%99%91%E2%99%92%E2%99%93%E2%98%8A%E2%98%8B%E2%98%8C%E2%98%8D%E2%9A%B7%E2%9A%B8%E2%9A%B9%E2%96%A1%E2%96%B3%E2%97%86%E2%97%87%E2%96%A0&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -23,7 +23,7 @@
   --rubric-wash: #F2DDD8;
   --font-display: 'Sora', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-news: 'Barlow Condensed', 'Archivo Narrow', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-news: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-glyph: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
   color-scheme: light;
 }
@@ -577,6 +577,38 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 #tab-bugun .today-list .tt { display: block; margin-top: 4px; font-weight: 500; }
 #tab-bugun .kv .sc { color: var(--rubric); }
 @media (max-width: 760px) { .news-spot { font-size: 16px; } #tab-bugun .today-list .t { grid-template-columns: 60px minmax(0, 1fr); } }
+
+/* --- ajans düzeni (Reuters tarzı kalıplar: ilk bakışta başlık, küçük meta, sıkı liste, tek vurgu) --- */
+.news-h { font: 700 clamp(30px, 4.6vw, 50px)/1.06 var(--font-news); letter-spacing: -0.03em; max-width: 26ch; }
+.news-spot { font-size: 17px; }
+.news-meta { gap: 8px; }
+.news-meta time { font-weight: 500; letter-spacing: 0.02em; }
+#tab-bugun .block h3 { font: 700 20px/1.2 var(--font-news); letter-spacing: -0.02em; }
+#tab-bugun .today-list time { font: 600 13px var(--font-body); color: var(--muted); letter-spacing: 0.02em; }
+#tab-bugun .today-list .t { grid-template-columns: 64px minmax(0, 1fr); padding: 11px 0; }
+#tab-bugun .today-list .tt { font: 600 17px/1.3 var(--font-news); letter-spacing: -0.01em; margin-top: 5px; }
+.ticker-lab { font: 700 12px var(--font-body); letter-spacing: 0.12em; }
+.ticker-in b { font: 600 13px var(--font-body); }
+/* tüm sekmeler */
+.sec-h { font: 700 34px/1.08 var(--font-news); letter-spacing: -0.03em; }
+.block { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: none; padding: 10px 0 0; }
+.block .block { border-top-width: 1px; }
+.block h3 { font: 700 20px/1.2 var(--font-news); letter-spacing: -0.02em; }
+.lords { gap: 0; border-top: 2px solid var(--ink); }
+.lord, .lord:first-child { background: none; border: 0; border-left: 1px solid var(--hair); border-radius: 0; padding: 12px 16px 14px; }
+.lord:first-child { border-left: 0; padding-left: 0; }
+.lord.soon { border-color: var(--hair); }
+.lord .main { font: 700 17px/1.25 var(--font-news); letter-spacing: -0.02em; }
+.entry { padding: 12px 0 14px; gap: 4px; }
+.entry-h { flex-direction: column; align-items: flex-start; gap: 3px; }
+.entry-h .leader { display: none; }
+.entry-h time { order: -1; font: 600 12px var(--font-body); color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.entry-t { font: 700 18px/1.28 var(--font-news); letter-spacing: -0.015em; }
+.pr-1 .entry-t { font-weight: 600; }
+.groups button { color: var(--muted); }
+.groups button[aria-pressed="true"] { color: var(--ink); }
+.groups button[aria-pressed="true"]::after { height: 2px; }
+@media (max-width: 760px) { .lord, .lord:first-child { border: 0; border-bottom: 1px solid var(--hair); padding: 12px 0; } .news-h { font-size: 30px; } }
 </style>
 </head>
 <body>

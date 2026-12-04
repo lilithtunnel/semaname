@@ -1310,7 +1310,7 @@
     const nowD = new Date(), now = C.utFromDate(nowD);
     const d0 = new Date(nowD); d0.setHours(0, 0, 0, 0);
     const u0 = C.utFromDate(d0), u1 = u0 + 1;
-    $('#bg-date').textContent = F.long.format(nowD);
+    $('#bg-date').textContent = F.long.format(nowD) + ' · ' + String(nowD.getHours()).padStart(2, '0') + '.' + String(nowD.getMinutes()).padStart(2, '0');
     const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), mh = C.houseOf(ml, N.houses.cusps);
     const voc = C.vocPeriods(u0 - 3, u1).filter(v => v.end > u0 && v.start < u1);
     const cur = C.moonVOC(now);
