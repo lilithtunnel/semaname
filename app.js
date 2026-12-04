@@ -385,8 +385,8 @@
     ['salınım', 'Zodiacal releasing: Talih ve Ruh noktalarından burç burç ilerleyen, hayatın yoğun ve sakin dönemlerini gösteren zaman sistemi.'],
     ['firdar', 'Doğumdan itibaren gezegenlere sırayla verilen, yıllara bölünmüş klasik dönem sistemi.'],
     ['lord', 'O dönemi, evi ya da burcu yöneten gezegen.'],
-    ['dignity', 'Gezegenin bulunduğu burçta ne kadar güçlü ya da zayıf olduğu.'],
-    ['peregrin', 'Bulunduğu burçta hiçbir dignity’si olmayan gezegen.'],
+    ['dignity', 'Burç gücü (dignity): gezegenin bulunduğu burçta ne kadar güçlü ya da zayıf olduğu.'],
+    ['peregrin', 'Gezgin (peregrin): bulunduğu burçta hiçbir güç kaynağı olmayan gezegen.'],
     ['sekt', 'Gündüz ve gece haritası ayrımı; hangi gezegenin rahat çalıştığını belirler.'],
     ['orb', 'Bir açının tam değerinden kabul edilen sapma, derece olarak.'],
     ['kuinkunks', '150° açı: iki nokta birbirini görmez, ince ayar ister.'],
@@ -521,7 +521,7 @@
     const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
     $('#nat-planets').innerHTML = keys.map(k => {
       const p = n.pts[k], d = n.dig[k];
-      const dg = d ? ` · dignity ${d.score > 0 ? '+' : ''}${d.score}` : '';
+      const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
       return `<div class="block"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     }).join('');
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
@@ -535,12 +535,12 @@
       const c = [];
       if (d.domicile) c.push(['plus', 'ev sahibi']); if (d.exalt) c.push(['plus', 'yücelim']); if (d.trip) c.push(['plus', 'üçlük']);
       if (d.term) c.push(['plus', 'sınır']); if (d.face) c.push(['plus', 'dekan']); if (d.detriment) c.push(['minus', 'zarar']);
-      if (d.fall) c.push(['minus', 'düşüş']); if (d.peregrine) c.push(['minus', 'peregrin']);
+      if (d.fall) c.push(['minus', 'düşüş']); if (d.peregrine) c.push(['minus', 'gezgin']);
       return c.map(([k, t]) => `<span class="dg ${k}">${t}</span>`).join('');
     };
     const hsName = { P: 'Placidus', K: 'Koch', W: 'Burç evi', O: 'Porphyry' }[n.houses.hsys];
     const all = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'].filter(k => n.pts[k]);
-    let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">${hsName}</th><th class="r">Burç evi</th><th class="r">Hız °/gün</th><th>Dignity</th><th class="r">Puan</th><th>Sınır · dekan</th></tr></thead><tbody>`;
+    let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">${hsName}</th><th class="r">Burç evi</th><th class="r">Hız °/gün</th><th>Burç gücü</th><th class="r">Puan</th><th>Sınır · dekan</th></tr></thead><tbody>`;
     for (const k of all) {
       const p = n.pts[k], d = n.dig[k];
       const tr = C.TERMS[p.sign].find(t => p.deg < t[1])[0], fc = ['Mars', 'Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter'][Math.floor(C.norm(p.lon) / 10) % 7];
@@ -554,7 +554,7 @@
     }
     $('#nat-houses').innerHTML = hh + '</tbody></table>';
     let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
-    for (const a of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${Y.KEY[a.a]} ile ${Y.KEY[a.b]} ${Y.ASPECT[a.asp].verb}</td></tr>`;
+    for (const a of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${cap(Y.KEY[a.a])} ile ${Y.KEY[a.b]} arasında ${Y.ASPECT[a.asp].rel}</td></tr>`;
     $('#nat-asp').innerHTML = ha + '</tbody></table>';
   }
 
@@ -1990,7 +1990,7 @@
     if (e.type === 'lp') return `Yaş noktası ${e.house}. evin düşük noktasında`;
     if (e.type === 'bp') return `Yaş noktası ${e.house}. evin denge noktasında`;
     if (e.type === 'sign') return `Yaş noktası ${SG(e.sign)} ${C.SIGNS[e.sign]} burcuna geçer`;
-    return `Yaş noktası ${Y.AP_ASP_NAME[e.asp]} natal ${G(e.target)}${NM(e.target)}`;
+    return e.asp === 'conj' ? `Yaş noktası natal ${G(e.target)}${NM(e.target)} ile kavuşum` : `Yaş noktası ${Y.AP_ASP_NAME[e.asp]} natal ${G(e.target)}${NM(e.target)}`;
   }
   function renderHuber() {
     const ap = C.agePoint(N, NOW); if (!ap) return;

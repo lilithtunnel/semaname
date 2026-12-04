@@ -341,12 +341,12 @@
 
   // ------------------------------------------------------------------ açılar
   const ASPECT = {
-    conj: { tone: 'Kavuşum iki ilkeyi tek noktada toplar: etki doğrudan ve yoğundur, ikisini birbirinden ayırmak zorlaşır.', verb: 'birbirine kaynaşır', phrase: 'ile kavuşur' },
-    sext: { tone: 'Sekstil bir fırsat açısıdır: kapı aralıktır ama içeri adım atmak sana kalır.', verb: 'birbirini destekleme fırsatı taşır', phrase: 'sekstil' },
-    sq: { tone: 'Kare sürtünme ve karar baskısıdır: rahatsızlık seni eyleme iter, ertelenen bir konu çözülmek ister.', verb: 'sürtünme içindedir; biri diğerini harekete zorlar', phrase: 'kare' },
-    tri: { tone: 'Üçgen akış ve destektir: işler kolaylaşır, ama kolaylık fark edilmeden geçip gidebilir; bilinçle kullanılmayan kolaylık birikmez.', verb: 'uyum içinde akar', phrase: 'üçgen' },
-    opp: { tone: 'Karşıt açı bir yüzleşmedir: konu çoğu zaman bir başkası ya da karşı taraf üzerinden yaşanır; iki ucu da sahiplenip denge kurman istenir.', verb: 'karşı karşıyadır; denge ister', phrase: 'karşıt' },
-    qx: { tone: 'Kuinkunks iki alanın birbirini doğrudan anlamadığı bir uyum açısıdır: ortak bir dil yoktur, ince ayar ve esneklik gerekir; küçük uyarlamalar büyük fark yaratır.', verb: 'birbirine yabancıdır; ince ayar ister', phrase: 'kuinkunks' }
+    conj: { tone: 'Kavuşum iki ilkeyi tek noktada toplar: etki doğrudan ve yoğundur, ikisini birbirinden ayırmak zorlaşır.', verb: 'birbirine kaynaşır', rel: 'kaynaşma var', phrase: 'ile kavuşur' },
+    sext: { tone: 'Sekstil bir fırsat açısıdır: kapı aralıktır ama içeri adım atmak sana kalır.', verb: 'birbirini destekleme fırsatı taşır', rel: 'destekleyici bir fırsat var', phrase: 'sekstil' },
+    sq: { tone: 'Kare sürtünme ve karar baskısıdır: rahatsızlık seni eyleme iter, ertelenen bir konu çözülmek ister.', verb: 'sürtünme içindedir; biri diğerini harekete zorlar', rel: 'sürtünme var; biri diğerini harekete zorlar', phrase: 'kare' },
+    tri: { tone: 'Üçgen akış ve destektir: işler kolaylaşır, ama kolaylık fark edilmeden geçip gidebilir; bilinçle kullanılmayan kolaylık birikmez.', verb: 'uyum içinde akar', rel: 'uyumlu bir akış var', phrase: 'üçgen' },
+    opp: { tone: 'Karşıt açı bir yüzleşmedir: konu çoğu zaman bir başkası ya da karşı taraf üzerinden yaşanır; iki ucu da sahiplenip denge kurman istenir.', verb: 'karşı karşıyadır; denge ister', rel: 'karşıtlık var; denge ister', phrase: 'karşıt' },
+    qx: { tone: 'Kuinkunks iki alanın birbirini doğrudan anlamadığı bir uyum açısıdır: ortak bir dil yoktur, ince ayar ve esneklik gerekir; küçük uyarlamalar büyük fark yaratır.', verb: 'birbirine yabancıdır; ince ayar ister', rel: 'ince ayar isteyen bir yabancılık var', phrase: 'kuinkunks' }
   };
   // "X natal Y’ye kare açı yapar" / "X natal Y ile kavuşur"
   const aspSentence = (x, y, asp) => asp === 'conj' ? `${x}, natal ${NAME[y]} ile kavuşur` : `${x}, natal ${DAT[y]} ${ASPECT[asp].phrase} açı yapar`;
@@ -806,7 +806,7 @@
     'dinlenme, iç gözlem, perde arkasında hazırlık; bir döngüyü sessizce kapatmak'];
   const FULL_HOUSE = [null,
     'kendinle ilgili bir konu netleşir; beden ve enerji sinyallerine dikkat',
-    'para ile ilgili bir sonuç: ödeme, kazanç ya da harcama dengesi görünür olur',
+    'para ile ilgili bir sonuç ortaya çıkar; ödeme, kazanç ya da harcama dengesi görünür olur',
     'bir haber, sözleşme ya da konuşma sonuçlanır; yakın çevreyle açık konuşma zamanı',
     'ev ve aile meselesi doruğa çıkar; iş ile özel hayat dengesi sorgulanır',
     'bir ilişki, yaratıcı iş ya da çocuklarla ilgili bir konu görünür olur',
@@ -814,7 +814,7 @@
     'bir ilişki ya da ortaklıkta netleşme; karşı tarafın tavrı açığa çıkar',
     'ortak para, borç ya da duygusal yakınlıkta bir hesaplaşma',
     'bir eğitim, yolculuk ya da hukuki süreçle ilgili sonuç; inançlar sınanır',
-    'kariyerde görünür bir sonuç: takdir, değerlendirme ya da hesap verme',
+    'kariyerde görünür bir sonuç ortaya çıkar; takdir, değerlendirme ya da hesap verme gündeme gelir',
     'arkadaşlıklar ve hedefler sınanır; bir grup ilişkisi netleşir',
     'bastırılmış bir duygu ya da gizli bir mesele yüzeye çıkar; geri çekilme ihtiyacı'];
   function lunationText(n, e, ctx) {
@@ -868,7 +868,7 @@
     if (pt.retro) parts.push('Doğumda geri harekette: bu ilke içe dönük, düşünülerek ve zaman içinde olgunlaşarak işler.');
     const asp = n.aspects.filter(a => (a.a === k || a.b === k) && a.dev <= 4).slice(0, 3).map(a => {
       const o = a.a === k ? a.b : a.a;
-      return `${NAME[o]} ile ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} (${num(a.dev)}°): ${KEY[k]} ile ${KEY[o]} ${ASPECT[a.asp].verb}.`;
+      return `${NAME[o]} ile ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} (${num(a.dev)}°): ${cap(KEY[k])} ile ${KEY[o]} arasında ${ASPECT[a.asp].rel}.`;
     });
     if (asp.length) parts.push('Öne çıkan açılar: ' + asp.join(' '));
     if (P[k].ask) parts.push('Gözlem sorusu: ' + P[k].ask);
@@ -993,7 +993,7 @@
   ],
   "NorthNode": [
     "Kuzey Düğüm’ün kavuşumu {I} konularını büyüme yönünle birleştirir: bu alan hayatının anlamlı bir yolu olur.",
-    "Kuzey Düğüm’ün karşıtlığı {I} konularında geçmişe tutunma ile büyüme yönü arasında bir gerilim getirir.",
+    "Kuzey Düğüm’ün sert açısı {I} konularında geçmişe tutunma ile büyüme yönü arasında bir gerilim getirir.",
     "Kuzey Düğüm’ün destekleyici açısı {I} konularında anlamlı karşılaşmalar ve doğru yön hissi verir.",
     "Kuzey Düğüm’ün kuinkunks açısı {I} konularında büyüme yönü ile mevcut alışkanlıklar arasında ayar gerektiren bir sapma gösterir."
   ]
@@ -1237,7 +1237,7 @@
     if (e.type === 'lp') return `Yaş noktası ${e.house}. evin düşük noktasına gelir (altın oran, 0,618): bu evin dış dünyadaki atılımı yavaşlar, içe dönüş ve yeniden değerlendirme başlar. Bir sonraki ev başlangıcına hazırlık evresidir.`;
     if (e.type === 'bp') return `Yaş noktası ${e.house}. evin denge noktasına gelir (0,382): evin konusu oturur, kazanılan deneyim sağlamlaşır.`;
     if (e.type === 'sign') return `Yaş noktası ${C.SIGNS[e.sign]} burcuna geçer: aynı ev konusu bundan sonra ${SIGN[e.sign].light} bir tonda yaşanır.`;
-    return `Yaş noktası natal ${DAT[e.target] || NAME[e.target]} ${AP_ASP_NAME[e.asp]} açı yapar: ${AP_ASP_TXT[e.asp]}. ${cap(P[e.target] ? P[e.target].target : KEY[e.target])} bu aylarda bilinç düzeyine çıkar.`;
+    return `Yaş noktası natal ${e.asp === 'conj' ? (NAME[e.target] + ' ile kavuşur') : (DAT[e.target] || NAME[e.target]) + ' ' + AP_ASP_NAME[e.asp] + ' açı yapar'}: ${AP_ASP_TXT[e.asp]}. ${cap(P[e.target] ? P[e.target].target : KEY[e.target])} bu aylarda bilinç düzeyine çıkar.`;
   }
 
   // ------------------------------------------------------------------ sinastri ve kompozit
@@ -1357,7 +1357,7 @@
     const verb = C.ASP[x.asp].name.toLocaleLowerCase('tr-TR');
     let t = SYN_PAIR[key];
     if (!t) { const outer = ['Saturn', 'Pluto', 'Uranus', 'Neptune', 'Jupiter', 'NorthNode', 'Chiron'].find(k => k === x.a || k === x.b); if (outer) t = SYN_BODY[outer]; }
-    if (!t) t = `${cap(KEY[x.a])} ile ${KEY[x.b]} ${ASPECT[x.asp].verb}.`;
+    if (!t) t = `${cap(KEY[x.a])} ile ${KEY[x.b]} arasında ${ASPECT[x.asp].rel}.`;
     return { head: `${base} ${verb} (${num(x.dev)}°)`, text: `${ASPECT[x.asp].tone} ${t}` };
   }
   function overlayText(planet, house, owner) {
@@ -1372,7 +1372,7 @@
     out.push(`Kompozit Ay ${C.SIGNS[m.sign]} burcunda, ${m.house}. evde: birlikteyken duygusal ihtiyaçlar ${HOUSE[m.house].short} üzerinden karşılanır.`);
     out.push(`Kompozit Venüs ${C.SIGNS[v.sign]} burcunda, ${v.house}. evde: sevgi ve uyum ${HOUSE[v.house].short} alanında beslenir. Kompozit Yükselen ${C.SIGNS[a.sign]}: ilişki dışarıya ${SIGN[a.sign].light} görünür.`);
     const hard = c.aspects.filter(x => ['Saturn', 'Pluto', 'Mars'].includes(x.a) || ['Saturn', 'Pluto', 'Mars'].includes(x.b)).filter(x => ['sq', 'opp', 'conj'].includes(x.asp) && x.dev <= 4).slice(0, 2);
-    if (hard.length) out.push('Dikkat isteyen bağlar: ' + hard.map(x => `${NAME[x.a]} ile ${NAME[x.b]} ${C.ASP[x.asp].name.toLocaleLowerCase('tr-TR')} (${KEY[x.a]} ile ${KEY[x.b]} ${ASPECT[x.asp].verb})`).join('; ') + '.');
+    if (hard.length) out.push('Dikkat isteyen bağlar: ' + hard.map(x => `${NAME[x.a]} ile ${NAME[x.b]} ${C.ASP[x.asp].name.toLocaleLowerCase('tr-TR')} (${KEY[x.a]} ile ${KEY[x.b]} arasında ${ASPECT[x.asp].rel})`).join('; ') + '.');
     return out;
   }
 
