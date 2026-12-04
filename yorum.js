@@ -1694,6 +1694,58 @@
     return res;
   }
   const lcFirst = t => t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1);
+  // ---- Açı yorumunun 5–7. seviyesi (bible 2.8, 2.9a; kaynak: Blaschke, bkz. bible 10)
+  // Hız sırası: soldaki hızlı (klasik Keldani sıra). Düğüm ve Kiron ortalama hızlarına göre araya girer; Yükselen ve MC referans (yavaş) uçtur.
+  const SPEED_ORDER = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter', 'NorthNode', 'Saturn', 'Chiron', 'Uranus', 'Neptune', 'Pluto', 'ASC', 'MC'];
+  const PHASE8_NAME = ['Yeni Ay', 'Hilal', 'İlk dördün', 'Şişkin Ay', 'Dolunay', 'Yayılan Ay', 'Son dördün', 'Balsamik Ay'];
+  const PHASE8_TXT = [
+    'bu tema henüz biçim arıyor, bir şeyi başlatma dürtüsü gibi yaşanıyor olabilir',
+    'bu tema bir çağrı gibi yaşanıyor, ona kulak verdikçe yol açılıyor olabilir',
+    'bu tema dış engelleri aşarak ilerlemeyi gerektiriyor olabilir',
+    'bu temada anlam ve aydınlanma arayışı öne çıkıyor olabilir',
+    'bu tema başkalarının aynasında netleşiyor, paylaştıkça farkındalık getiriyor olabilir',
+    'öğrendiklerini özümseyip başkalarıyla paylaşmak bu temayı rahatlatıyor olabilir',
+    'bu tema içsel dirençlerle yüzleşmeyi ve eskiyi gözden geçirmeyi gerektiriyor olabilir',
+    'bu temada olgunlaşma, bırakma ve bir sonraki döngüye hazırlanma öne çıkıyor olabilir'
+  ];
+  // Yavaş gezegenden hızlı gezegene ileri ölçülen ayrıma göre evre: 0–180° artan, 180–360° azalan; sekiz evre 45°'lik adımlarla.
+  // (Sitedeki Ay evresi kartlarının sınırları ortalı; burada kaynaktaki gibi 0°'den başlar, yalnız adlar aynıdır.)
+  function aspectPhase(n, a) {
+    const ia = SPEED_ORDER.indexOf(a.a), ib = SPEED_ORDER.indexOf(a.b);
+    if (ia < 0 || ib < 0 || ia === ib || (ia > 11 && ib > 11)) return null;
+    const slow = ia > ib ? a.a : a.b, fast = slow === a.a ? a.b : a.a;
+    const pS = n.pts[slow], pF = n.pts[fast];
+    if (!pS || !pF) return null;
+    const sep = C.norm(pF.lon - pS.lon);
+    return { slow, fast, sep, waxing: sep < 180, p8: Math.min(7, Math.floor(sep / 45)) };
+  }
+  // 5, 6 ve 7. seviye tek “dinamik” cümlede (bible 2.8). Yaklaşan/ayrılan bilgisini motor verir (applying; Yükselen/MC için null).
+  function dynamicLine(n, a) {
+    const ph = aspectPhase(n, a);
+    if (!ph) return '';
+    const parts = [`${PHASE8_NAME[ph.p8]} evresinde olduğu için ${PHASE8_TXT[ph.p8]}`];
+    if (a.applying === true) parts.push(`açı henüz tam kapanmadı (${num(a.dev)}°), bu yüzden yoğunlaşıyor olabilir`);
+    else if (a.applying === false) parts.push(`açı tam noktasını geçti (${num(a.dev)}°), bu yüzden yoğunluk boşalıyor olabilir`);
+    const skip = ['NorthNode', 'ASC', 'MC'];
+    if (!skip.includes(a.a) && !skip.includes(a.b)) {
+      const ra = n.pts[a.a] && n.pts[a.a].retro, rb = n.pts[a.b] && n.pts[a.b].retro;
+      if (ra && rb) parts.push('ikisi de geri harekette, yani bu kalıp uzun süredir sürdürdüğün tanıdık bir kalıbın devamı gibi yaşanabilir');
+      else if (ra || rb) parts.push(`${NAME[ra ? a.a : a.b]} geri harekette, yani bu kalıp içe dönük, tanıdık bir kalıbın devamı gibi yaşanabilir`);
+      else parts.push('ikisi de doğrudan harekette, yani bu kalıp tanıdık bir tekrardan çok yeni açılan bir alan gibi yaşanabilir');
+    }
+    return cap(parts.join('; ')) + '.';
+  }
+  // Gerekçe katmanı için yedi seviyenin 5–7. basamağı (teknik dil).
+  function levelsWhy(n, a) {
+    const ph = aspectPhase(n, a);
+    if (!ph) return '';
+    const o = [];
+    if (a.applying != null) o.push(`(5) ${a.applying ? 'Yaklaşan' : 'Ayrılan'}, tam açıya ${num(a.dev)}°`);
+    o.push(`(6) ${ph.waxing ? 'Artan' : 'Azalan'} evre, ${PHASE8_NAME[ph.p8]}: yavaş gezegen ${NAME[ph.slow]}, hızlı gezegen ${NAME[ph.fast]}, ileri ayrım ${num(ph.sep)}°`);
+    const r = [a.a, a.b].filter(k => n.pts[k] && n.pts[k].retro && !['NorthNode', 'ASC', 'MC'].includes(k));
+    o.push(`(7) ${r.length ? NAME[r[0]] + (r.length > 1 ? ' ve ' + NAME[r[1]] : '') + ' geri harekette' : 'ikisi de doğrudan harekette'}`);
+    return o.join('; ') + '.';
+  }
   // a, b: ASPECT_KEYS sırasında (a önce). Metin yoksa boş döner.
   function pairText(a, b, asp) {
     const kind = KIND_OF[asp];
@@ -1736,7 +1788,7 @@
       : HOUSE[h].long.replace(/^\d+\. ev /, `${h}. ev `).replace(/^(\d+)\. ev /, `$1. evde; bu ev `));
     // 3. sıkı açılar: orb < 1° paragraf, 1–4° kısa cümle; her çift yalnız önce gelen kartta anlatılır (bible 2.3)
     const asps = n.aspects.filter(a => (a.a === k || a.b === k) && a.dev <= 4).sort((x, y) => x.dev - y.dev);
-    let para = '', shorts = [];
+    let para = '', shorts = [], paraA = null;
     for (const a of asps) {
       const o = a.a === k ? a.b : a.a;
       const mine = pos(o) > ci;
@@ -1744,7 +1796,7 @@
       const t = mine ? pairTx(k, o, a.asp) : '';
       if (a.dev < 1) {
         if (!mine) { shorts.push(`${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°) ${NAME[o]} kartında anlatıldı.`); continue; }
-        if (!para) { para = `${nm}, haritanın ana temalarından biri. ${t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}`; continue; }
+        if (!para) { const dyn = dynamicLine(n, a); para = `${nm}, haritanın ana temalarından biri. ${t || cap(KEY[k]) + ' ile ' + KEY[o] + ' ' + ASPECT[a.asp].verb + '.'}${dyn ? ' ' + dyn : ''}`; paraA = a; continue; }
       }
       if (!mine) continue;
       shorts.push(t ? `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${firstSent(t)}` : `${NAME[o]} ile ${ASP_REF[a.asp]} (${num(a.dev)}°): ${cap(KEY[k])} ile ${KEY[o]} ${ASPECT[a.asp].verb}.`);
@@ -1766,15 +1818,22 @@
       if (own) cond.push(`${NAME[k]} kendi yönettiği evde durduğu için bu alanı doğrudan ve kendi koşullarında taşır.`);
       else if (others.length && cond.length < 3) cond.push(`${others[0]}. evin (${HOUSE[others[0]].short}) yöneticisi olduğu için o alanın meseleleri de buraya karışıyor olabilir.`);
     }
-    out.cond = cond.join(' ');
+    // Koşul cümleleri kart bütçesini aşmasın (bible 2.6): ilk cümle her zaman kalır, sonrakiler toplam ~40 kelimeye (sıkı açı paragrafı varsa ~24) sığdığı kadar; kalanı gerekçe katmanına iner.
+    { const wc = t => t.split(/\s+/).filter(Boolean).length; let used = 0; const keep = [], spill = [];
+      const lim = para ? 24 : 40;
+      cond.forEach((c, i) => { if (i === 0 || used + wc(c) <= lim) { keep.push(c); used += wc(c); } else spill.push(c); });
+      out.cond = keep.join(' ');
+      if (spill.length && ranked) out.spill = spill; }
     // 5. gözlem sorusu: gezegen × burç
     out.ask = (ASK[k] && ASK[k][pt.sign]) || P[k].ask || '';
     // 6. gerekçe katmanı
     out.why.push(`${NAME[k]}, ${sgName} ${num(pt.deg, 0)}°, ${h}. ev (${angularity(h)}).`);
     if (d) out.why.push(dignityTxt(n, k));
     if (C.CLASSICAL.includes(k)) { const rh = rulesHouses(n, k); if (rh.length) out.why.push(`${cap(housesTxt(rh))} yönetir (${joinSemi(rh.map(x => HOUSE[x].short))}).`); }
+    if (paraA) { const lw = levelsWhy(n, paraA); if (lw) out.why.push(`${NAME[paraA.a]}–${NAME[paraA.b]} ${ASP_REF[paraA.asp]}, yedi seviye: ${lw}`); }
     if (asps.length) out.why.push('Açılar: ' + asps.map(a => `${NAME[a.a === k ? a.b : a.a]} ${ASP_REF[a.asp]} ${num(a.dev)}°`).join(', ') + '.');
     if (P[k].core) out.why.push('Genel tanım: ' + (P[k].core.match(/^.+?[.!?](?=\s)(?:\s.+?[.!?](?=\s|$))?/) || [P[k].core])[0]);
+    if (out.spill) { out.why.push('Ayrıntı: ' + out.spill.join(' ')); delete out.spill; }
     // Sınıfa göre kısaltma (bible 2.7). Hiçbir şey silinmez: kartta susan metin gerekçe katmanına iner.
     if (ranked && cls !== 'main') {
       const dropped = [...out.body, out.cond, cls === 'detail' ? out.pair : ''].filter(Boolean);
@@ -2792,7 +2851,7 @@
 
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
-    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, rankSignals, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
+    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
