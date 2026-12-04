@@ -985,26 +985,27 @@
   }
 
   // ------------------------------------------------------------ rapor (paylaşılabilir, terimsiz)
-  const AREA = { Sun: 'kimlik ve özgüven', Moon: 'duygular, ev ve aile', Mercury: 'iletişim ve kararlar', Venus: 'ilişkiler ve para', Mars: 'enerji ve motivasyon', Jupiter: 'fırsatlar ve inançlar', Saturn: 'sorumluluklar', Uranus: 'özgürlük ihtiyacı', Neptune: 'hayaller ve sezgiler', Pluto: 'güç ve kontrol', ASC: 'kişisel yön ve beden', MC: 'kariyer ve itibar', NorthNode: 'hayat yönü', Fortune: 'genel koşullar', Spirit: 'meslek ve hedefler' };
+  const AREA = { Sun: 'kimlik ve özgüven', Moon: 'duygular, ev ve aile', Mercury: 'iletişim ve kararlar', Venus: 'ilişkiler ve para', Mars: 'motivasyon ve cesaret', Jupiter: 'fırsatlar ve inançlar', Saturn: 'sorumluluklar', Uranus: 'özgürlük ihtiyacı', Neptune: 'hayaller ve sezgiler', Pluto: 'güç ve kontrol', ASC: 'kişisel yön ve beden', MC: 'kariyer ve itibar', NorthNode: 'hayat yönü', Fortune: 'genel koşullar', Spirit: 'meslek ve hedefler' };
+  // n: eski dönem adı (yedek); h: başlık, okura hitap eden ve açı türüyle aynı yöne bakan biçimde (bible 2.5, karar defteri)
   const BODYP = {
-    Saturn: { n: 'Sınav dönemi', hard: 'yük, gecikme ve ciddi kararlar; sabırla kurulan şey kalıcı olur', soft: 'istikrar ve emeğin karşılığı', conj: 'yeniden yapılanma ve sorumluluk' },
-    Jupiter: { n: 'Büyüme dönemi', hard: 'fırsat var ama aşırılık ve fazla vaat riski', soft: 'destek, şans ve açılan kapılar', conj: 'genişleme ve yeni kapılar' },
-    Uranus: { n: 'Değişim dönemi', hard: 'ani gelişmeler ve kopuşlar; esneklik kazandırır', soft: 'yeniliğe uygun bir rüzgâr', conj: 'beklenmedik bir uyanış' },
-    Neptune: { n: 'Belirsizlik dönemi', hard: 'kafa karışıklığı; vaatleri ve belgeleri iki kez kontrol et', soft: 'ilham, sezgi ve şefkat', conj: 'sınırların incelmesi, ilham ve dağınıklık' },
-    Pluto: { n: 'Dönüşüm dönemi', hard: 'güç mücadelesi ve zorunlu değişim', soft: 'derinden güçlenme', conj: 'köklü bir dönüşüm' },
-    NorthNode: { n: 'Kader dönemi', hard: 'bırakma ve sadeleşme', soft: '', conj: 'büyüme ve anlamlı karşılaşmalar' }
+    Saturn: { n: 'Sınanıyor olabilirsin', h: { hard: 'Sınanıyor olabilirsin', soft: 'Emeğinin karşılığını görebilirsin', conj: 'Yeniden yapılanma dönemine giriyor olabilirsin' }, hard: 'yük, gecikme ve ciddi kararlar; sabırla kurulan şey kalıcı olur', soft: 'istikrar ve emeğin karşılığı', conj: 'yeniden yapılanma ve sorumluluk' },
+    Jupiter: { n: 'Destek görebilirsin', h: { hard: 'Fırsat var, ölçüyü kaçırma', soft: 'Destek görebilirsin', conj: 'Yeni kapılar açılıyor olabilir' }, hard: 'fırsat var ama aşırılık ve fazla vaat riski', soft: 'destek, şans ve açılan kapılar', conj: 'genişleme ve yeni kapılar' },
+    Uranus: { n: 'Ani bir değişim gelebilir', h: { hard: 'Ani bir değişim gelebilir', soft: 'Yeniliğe açık olabilirsin', conj: 'Beklenmedik bir uyanış yaşayabilirsin' }, hard: 'ani gelişmeler ve kopuşlar; esneklik kazandırır', soft: 'yeniliğe uygun bir rüzgâr', conj: 'beklenmedik bir uyanış' },
+    Neptune: { n: 'Kafan karışabilir', h: { hard: 'Kafan karışabilir', soft: 'İlhamın artabilir', conj: 'Sınırların incelebilir' }, hard: 'kafa karışıklığı; vaatleri ve belgeleri iki kez kontrol et', soft: 'ilham, sezgi ve şefkat', conj: 'sınırların incelmesi, ilham ve dağınıklık' },
+    Pluto: { n: 'Derin bir dönüşüm yaşıyor olabilirsin', h: { hard: 'Bir güç sınavından geçiyor olabilirsin', soft: 'Derinden güçleniyor olabilirsin', conj: 'Köklü bir dönüşüm yaşıyor olabilirsin' }, hard: 'güç mücadelesi ve zorunlu değişim', soft: 'derinden güçlenme', conj: 'köklü bir dönüşüm' },
+    NorthNode: { n: 'Yolunu bulabilirsin', h: { hard: 'Bırakman gereken bir şey olabilir', soft: 'Yolun açılabilir', conj: 'Anlamlı bir karşılaşma yaşayabilirsin' }, hard: 'bırakma ve sadeleşme', soft: 'yolun açılması ve doğru insanlarla karşılaşma', conj: 'büyüme ve anlamlı karşılaşmalar' }
   };
-  const ELEM = [['Ateş', 'enerji, cesaret'], ['Toprak', 'pratiklik, sabır'], ['Hava', 'düşünce, iletişim'], ['Su', 'duygu, sezgi']];
+  const ELEM = [['Ateş', 'cesaret, atılganlık'], ['Toprak', 'pratiklik, sabır'], ['Hava', 'düşünce, iletişim'], ['Su', 'duygu, sezgi']];
   function plainEvent(e) {
     const k = e.asp === 'conj' ? 'conj' : (e.asp === 'sq' || e.asp === 'opp') ? 'hard' : 'soft';
     switch (e.tech) {
-      case 'transit': { const b = BODYP[e.body]; if (!b || e.fast) return null; return { t: `${b.n}: ${AREA[e.target]}`, d: cap(b[k] || b.conj) + '.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' }; }
-      case 'eclipse': return { t: `Tutulma: ${Y.HOUSE[e.house].topic}`, d: e.solar ? 'Bu alanda yeni bir sayfa açılır; etkisi aylarca sürer.' : 'Bu alanda bir konu sonuçlanır ya da kapanır.', tone: 'yogun' };
+      case 'transit': { const b = BODYP[e.body]; if (!b || e.fast) return null; return { t: `${(b.h && b.h[k]) || b.n}: ${AREA[e.target]}`, d: cap(b[k] || b.conj) + '.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' }; }
+      case 'eclipse': return { t: e.solar ? `Yeni bir sayfa açılabilir: ${Y.HOUSE[e.house].topic}` : `Bir konu kapanıyor olabilir: ${Y.HOUSE[e.house].topic}`, d: e.solar ? 'Bu alanda yeni bir sayfa açılabilir; etkisi aylarca sürebilir.' : 'Bu alanda bir konu sonuçlanabilir ya da kapanabilir.', tone: 'yogun' };
       case 'house': if (!['Jupiter', 'Saturn'].includes(e.body) || e.retro) return null; return e.body === 'Jupiter' ? { t: `Şans ${Y.HOUSE[e.house].short} alanına geçiyor`, d: `Yaklaşık bir yıl boyunca ${Y.HOUSE[e.house].topic} alanında büyüme ve destek.`, tone: 'destek' } : { t: `Sorumluluk ${Y.HOUSE[e.house].short} alanına geçiyor`, d: `Yaklaşık iki buçuk yıl ${Y.HOUSE[e.house].topic} alanında ciddiyet ve yapı kurma.`, tone: 'zor' };
       case 'profYear': return { t: `Yeni yaş yılı: ${Y.HOUSE[e.house].short}`, d: `Yılın ana konusu ${Y.HOUSE[e.house].topic}.`, tone: 'yogun' };
       case 'zr': if (e.level > 2) return null; return { t: e.level === 1 ? 'Hayatta yeni bir uzun bölüm' : e.peak === 10 ? 'Görünürlük dönemi başlıyor' : 'Yeni bir hayat evresi', d: `Önümüzdeki ${e.level === 1 ? 'yıllar' : 'aylar'}: ${Y.SIGN[e.sign].zr}.`, tone: e.peak === 10 ? 'destek' : 'yogun' };
       case 'firdar': if (e.sub && e.sub !== e.major) return null; return { t: 'Yeni bir yaşam dönemi', d: Y.FIRDAR[e.major], tone: 'yogun' };
-      case 'station': { const b = BODYP[e.body]; if (!b || !e.contacts.length) return null; return { t: `${b.n}: ${AREA[e.contacts[0].target]} vurgulanıyor`, d: 'Gezegen yön değiştirirken etkisi birkaç gün boyunca yoğunlaşır.', tone: 'yogun' }; }
+      case 'station': { const b = BODYP[e.body]; if (!b || !e.contacts.length) return null; return { t: `${Y.NAME[e.body]} yön değiştiriyor: ${AREA[e.contacts[0].target]} öne çıkıyor olabilir`, d: 'Gezegen yön değiştirirken etkisi birkaç gün boyunca yoğunlaşır.', tone: 'yogun' }; }
       case 'sa': return { t: `Uzun vadeli olgunlaşma: ${AREA[e.body]} ve ${AREA[e.target]}`, d: 'Yaklaşık bir yıl hissedilen yavaş ve kalıcı bir tema.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' };
       case 'prog': return e.body === 'Moon' ? { t: `Duygusal odak: ${AREA[e.target]}`, d: 'Birkaç hafta süren bir iç vurgu.', tone: k === 'hard' ? 'zor' : k === 'soft' ? 'destek' : 'yogun' } : { t: `İçsel dönüm noktası: ${AREA[e.target]}`, d: 'Yıllara yayılan bir değişimin kesinleştiği an.', tone: 'yogun' };
       case 'progAngle': return { t: `Hayat yönünde olgunlaşma: ${AREA[e.target]}`, d: 'Yaklaşık bir yıl hissedilen kişisel bir değişim.', tone: 'yogun' };
@@ -1090,7 +1091,7 @@
     const scl = C.CLASSICAL.map(p => ({ p, s: n.dig[p].score })).sort((a, b) => b.s - a.s);
     const hc0 = {}; for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) { const h = n.pts[k].house; hc0[h] = (hc0[h] || 0) + 1; }
     const topH = +Object.entries(hc0).sort((a, b) => b[1] - a[1])[0][0];
-    page('Sen', 'Güçlü ve emek isteyen yanlar', 'Dengen', `<div class="rp-cols"><div>${card('Doğa dengen', ELEMS.map((v, i) => bar(R.ELEM_NAME[i], v, 11)).join('') + `<p>${R.ELEM_HI[eHi]}</p>` + (ELEMS[eLo] < ELEMS[eHi] ? `<p class="muted" style="margin-top:6px">${R.ELEM_LO[eLo]}</p>` : ''))}${card('Hayatının ağırlık merkezi', `<p>${cap(Y.HOUSE[topH].topic)}. Enerjinin en çok toplandığı yaşam alanı burası.</p>`, 'red')}</div><div>${card('Çalışma tarzın', MODES.map((v, i) => bar(R.MODE_NAME[i], v, 11)).join('') + `<p>${R.MODE_HI[mHi]}</p>`)}${card('Doğal kolaylık', `<p>${scl.slice(0, 2).map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Bu alanlarda işler daha az çabayla yürür.</p>`)}${card('Emek isteyen', `<p>${scl.slice(-2).reverse().map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Burada sabır ve bilinçli çaba karşılığını verir.</p>`)}</div></div>`, ' data-tease="Doğa ve çalışma dengen"');
+    page('Sen', 'Güçlü ve emek isteyen yanlar', 'Dengen', `<div class="rp-cols"><div>${card('Doğa dengen', ELEMS.map((v, i) => bar(R.ELEM_NAME[i], v, 11)).join('') + `<p>${R.ELEM_HI[eHi]}</p>` + (ELEMS[eLo] < ELEMS[eHi] ? `<p class="muted" style="margin-top:6px">${R.ELEM_LO[eLo]}</p>` : ''))}${card('Hayatının ağırlık merkezi', `<p>${cap(Y.HOUSE[topH].topic)}. İlginin ve çabanın en çok toplandığı yaşam alanı burası.</p>`, 'red')}</div><div>${card('Çalışma tarzın', MODES.map((v, i) => bar(R.MODE_NAME[i], v, 11)).join('') + `<p>${R.MODE_HI[mHi]}</p>`)}${card('Doğal kolaylık', `<p>${scl.slice(0, 2).map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Bu alanlarda işler daha az çabayla yürür.</p>`)}${card('Emek isteyen', `<p>${scl.slice(-2).reverse().map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Burada sabır ve bilinçli çaba karşılığını verir.</p>`)}</div></div>`, ' data-tease="Doğa ve çalışma dengen"');
 
     page('Sen', 'Yedi temel alan', 'Karakterinin yapı taşları', `<p class="rp-lead">Gökyüzünün yedi klasik “aktörü”, hayatının yedi temel alanını yönetir: her biri nasıl çalıştığını ve hayatın hangi bölgesinde görüldüğünü anlatır.</p><div class="tbl-wrap"><table><thead><tr><th>Alan</th><th>Nasıl işler</th><th>Nerede görünür</th></tr></thead><tbody>${C.CLASSICAL.map(k => { const p = n.pts[k], d = n.dig[k]; return `<tr><td><b>${cap(AREA[k])}</b><br><span class="muted">${d.score > 0 ? 'güçlü' : d.score < -4 ? 'emek isteyen' : 'dengeli'}</span></td><td>${cap(Y.SIGN[p.sign].light)}</td><td>${cap(Y.HOUSE[p.house].topic)}</td></tr>`; }).join('')}</tbody></table></div>`, ' data-tease="Yedi alan, tek tablo"');
 
@@ -1596,7 +1597,7 @@
     for (const k of (short ? ['Moon', 'Sun', 'Mars', 'Jupiter', 'Saturn'] : ['Moon', ...PLW_ORDER.filter(x => x !== 'Moon')])) {
       const p = P[k]; if (!p) continue;
       const dg = (M.dig && M.dig[k]) || {};
-      let t = `<p><span class="sc red">${NM(k)} · ${C.SIGNS[p.sign]}, ${p.house}. ev.</span> ${capT(PLW[k])} ${Y.SIGN[p.sign].light} bir tonda işler; bu enerji ${HM[p.house]} alanında görünür olur.`;
+      let t = `<p><span class="sc red">${NM(k)} · ${C.SIGNS[p.sign]}, ${p.house}. ev.</span> ${capT(PLW[k])} ${Y.SIGN[p.sign].light} bir tonda işler; bu tarz ${HM[p.house]} alanında görünür olur.`;
       if (dg.domicile || dg.exalt) t += ' Burcunda güçlü: bu alan kendi diliyle rahat konuşur.';
       else if (dg.detriment || dg.fall) t += ` Burcunda zorlanıyor: ${Y.SIGN[p.sign].shadow} bir yan ağır basabilir.`;
       if (p.retro && !['Sun', 'Moon'].includes(k)) t += ' Geri harekette: yeniden ele alma, gecikme ve geri dönüşler bu konunun parçası.';
@@ -1624,7 +1625,7 @@
     // Ay'ın burcu: gündelik ruh hâli (temel gösterge)
     add('moon', 5, MOON_CLAUSE[ms], 0, `Ay ${C.SIGNS[ms]} burcunda`);
     // Ay evresi: büyüyen Ay başlamak ve toplamak, küçülen Ay toparlamak ve bırakmak için
-    add('phase', 3.2, ph.elong < 180 ? 'yeni işler için enerji artıyor' : 'toparlama ve tamamlama zamanı', 0, `${pn}, aydınlık ${pct(ph.illum)}`);
+    add('phase', 3.2, ph.elong < 180 ? 'yeni işlere başlama isteğin artabilir' : 'toparlama ve tamamlama zamanı', 0, `${pn}, aydınlık ${pct(ph.illum)}`);
     // Ay döngüsü: bugün Yeni Ay / Dolunay / tutulma
     for (const l of C.lunations(M, u0, u1)) add('lun', l.eclipse ? 10 : 9, lunHead(l), l.type === 'new' ? 1 : 0, l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : (l.type === 'new' ? 'Yeni Ay' : 'Dolunay') + ' ' + C.SIGNS[l.sign]);
     // Ay'ın bugün kesinleşen açıları (yalnızca ağır gezegenlerle olanlar öne çıkar)
@@ -1744,7 +1745,7 @@
   }
   const STN = { Mercury: ['Merkür geri hareketi başlıyor: haberleşme, yolculuk ve sözleşmelerde gözden geçirme dönemi.', 'Merkür ileri dönüyor: ertelenen yazışmalar ve kararlar yeniden akar.'],
     Venus: ['Venüs geri hareketi başlıyor: ilişkilerde, zevklerde ve para konularında yeniden değerlendirme.', 'Venüs ileri dönüyor: ilişki ve değer meseleleri netleşir.'],
-    Mars: ['Mars geri hareketi başlıyor: enerji içe döner, çatışmalar yeniden açılabilir, acele işler takılır.', 'Mars ileri dönüyor: duraklayan girişimler hız kazanır.'] };
+    Mars: ['Mars geri hareketi başlıyor: çaba içe döner, çatışmalar yeniden açılabilir, acele işler takılır.', 'Mars ileri dönüyor: duraklayan girişimler hız kazanır.'] };
   function dyEntry(t, ut, p, tag) { return `<article class="entry${ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${F.dml.format(D(ut))}</time></header>${p ? `<p class="entry-p">${p}</p>` : ''}<p class="entry-n"><span class="sc">${tag}</span></p></article>`; }
   function renderDunyaYil() {
     if (!$('#dy-read')) return;
@@ -2962,8 +2963,8 @@
   /* [hızlı, yavaş, ad, yaklaşık süre, ilgi alanı] */
   const CV_PAIRS = [
     ['Moon', 'Sun', 'Ay–Güneş', '29,5 gün', 'Duygu ile irade; doğum fazı, kişinin kendini ne kadar “yeni” ya da “olgun” hissettiği.'],
-    ['Mars', 'Sun', 'Güneş–Mars', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
-    ['Sun', 'Uranus', 'Güneş–Uranüs', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan enerjisinin biçimi.'],
+    ['Mars', 'Sun', 'Güneş–Mars', '2,1 yıl', 'Eylem gücü ve irade; girişkenliğin ritmi.'],
+    ['Sun', 'Uranus', 'Güneş–Uranüs', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan eğiliminin biçimi.'],
     ['Venus', 'Mars', 'Venüs–Mars', '11 ay', 'Çekim, arzu, yakın ilişkide tutku ve yaratıcılığın ritmi.'],
     ['Mercury', 'Uranus', 'Merkür–Uranüs', '116 gün', 'Özgün fikirlerin ifade biçimi; aralarında açı olsun olmasın zihnin sıra dışılığı.'],
     ['Jupiter', 'Saturn', 'Jüpiter–Satürn', '20 yıl', 'Ekonomi, kurumlar ve toplumsal yapının ritmi; kuşaklık ölçü.'],
@@ -3021,7 +3022,7 @@
       [['Hermes', 'Merak, hız, aracılık; farklı olma ve kendi yolunu kurcalayarak bulma.'], ['Persefone', 'İki dünya arasında gidip gelen; kendine ait bir iç dünya ve bağımsızlık.']],
       [['Ares', 'Kendini ortaya koyma, savunma ve işe girişme gücü.'], ['Demeter', 'Besleyen ve koruyan emek; yer edinme, somut bakım.']],
       [['Apollon', 'Ölçü ve bilgi; öğrenip eksiği düzelterek ilerleme.'], ['Athena', 'Strateji ve zanaat; aklı kullanarak ustalaşma.']],
-      [['Hephaistos', 'Eserin ortaya konduğu an; usta, ama kusuru da görünür.'], ['Hera', 'Bağ ve görünürlük; ortak bir kader kurma isteği.']],
+      [['Hephaistos', 'Eserin ortaya konduğu an; usta, ama kusuru da görünür.'], ['Hera', 'Bağ ve görünürlük; ortak bir yol kurma isteği.']],
       [['Poseidon', 'Derin, taşan, yayılan; bilgiyi coşkuyla çevreye taşıma.'], ['Hestia', 'Ocak ve merkez; paylaşılan sıcaklık, adanmış ve sade hizmet.']],
       [['Dionysos', 'Eski kalıbı çözen coşku; kopuş, yeniden değerlendirme ve dönüşüm.'], ['Artemis', 'Kendi yolunu seçen, mesafe koyan; vahşi bağımsızlık ve sınır çizme.']],
       [['Hades', 'Kapanış, görünmeyen olan; tortunun saklandığı yer, bırakma ve bilgelik.'], ['Hekate', 'Eşik ve kavşak bekçisi; son ile yeni arasında yol gösteren ışık.']]
@@ -3061,9 +3062,9 @@
       ['Anlam arayışı', 'Vizyoner ve gizemli; yaratıcılığın evrensel hakikatini arar. Geri çekilme, ilişki ya da sanat uğruna fedakârlık ve ani bitiş olasılığı.']
     ],
     'Uranus-Neptune': [
-      ['Kozmik tutku', 'Aydınlanmaya ve ifşaya güdülenme; kişisel bir vizyonu gerçekleştirmek ve insanlığa yardım etmek için çok çalışma isteği. İnançla hareket eder, karizma ve hakikat arayışı taşır.'],
+      ['Büyük tutku', 'Aydınlanmaya ve ifşaya güdülenme; kişisel bir vizyonu gerçekleştirmek ve insanlığa yardım etmek için çok çalışma isteği. İnançla hareket eder, karizma ve hakikat arayışı taşır.'],
       ['Yüce sanat, uçucu düşünce', 'Sanatsal idealler, yüksek arzular, kâhince sözler ve varsayımsal fikirler; dinî ya da ruhsal temaslar.'],
-      ['Ruhsal yansımalar', 'Kamusal propaganda, içgüdüsel duyarlılık ve popüler idealler; kozmik duygularla dolu, çok yönlü ilham ve ezoterik bilgi.'],
+      ['Ruhsal yansımalar', 'Kamusal propaganda, içgüdüsel duyarlılık ve popüler idealler; derin duygularla dolu, çok yönlü ilham ve ezoterik bilgi.'],
       ['İlham veren etki', 'Aydınlanmış zihin, hakikate dayalı eleştiri. Gizli gerçekleri özgün biçimde gün ışığına çıkarabilir ve büyük bilgelikle konuşur.'],
       ['Aydınlanma için ortaklık', 'İdealist sevgiler, ortak fikirler, ruhsal buluşmalar, özgün sanat ve ezoterik topluluklar; karşılıklı anlayış ve koordineli ses.'],
       ['İdealist ilerleme', 'Felsefenin yenilenmesi, dinî dönüşüm ve kitlelere seslenme; görüş değişimi, büyük içgörü ve inanç.'],
@@ -3074,7 +3075,7 @@
       ['Cesurca sıra dışılık', 'Beklenmedik eylemler, dahiyane fikirler ve dürtüsellik. Kendini ve başkalarını değiştirme çabası; yüksek bağımsızlık, eksantriklik ve pervasızlık.'],
       ['Yeni popüler biçimler', 'Barışçıl devrim, özgün sanat ve müzik, sıra dışı bir sosyal çevre. Bağımsız duygular ve dizginlenmeyen keyif düşkünlüğü.'],
       ['Yaratıcı asi', 'Kamusal isyan, sıra dışı sezgi ve gizli heyecan; gece saatlerinde üretim, çalkantılı ev ortamı ve sarsıcı tepkiler.'],
-      ['Devrimci tavır', 'Parlak fikirler, büyük coşku ve ani enerji. Oldukça gösterişli bir tavır, engelsiz konuşma, özgür ruh ve öngörülemezlik.'],
+      ['Devrimci tavır', 'Parlak fikirler, büyük coşku ve ani atılım. Oldukça gösterişli bir tavır, engelsiz konuşma, özgür ruh ve öngörülemezlik.'],
       ['Yeni toplum', 'Sıra dışı örgütlenmeler ve ilişkiler, ortak mucitler, yenilikçi dönüşüm. Aile içinde patlama ya da isyan olabilir.'],
       ['Alışılmadık birleşim', 'Yenilikçi felsefe, benzersizlik yoluyla başarı, büyük devrim ve derin içgörü. Düzensiz aşırılık ve birikmiş gerilim riski.'],
       ['Yeni kurallar', 'Sıra dışı otorite, hukuk ve düzeni tersine çevirme; çok bağımsız ve mucit yapı. Dengesiz deha, sorumsuz asilik, yüksek gerilim.'],
@@ -3289,7 +3290,7 @@
         `<p>${lead}:</p><ul class="cv-myth">${lines}</ul><p>${nat ? A.rol : A.rg} ${A.armagan}</p>${asp}${mitAsk(A.soru)}`
         + mitWhy([mc, ...why].filter(Boolean))));
     }
-    return `<div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kader ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
+    return `<div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
   }
   /* Mitoloji cetvelleri (başvuru): Teknik açıklamalar sekmesinin sonunda */
   function mitRefHtml() {
