@@ -7,7 +7,7 @@
 
   // Burç sırası: 0 Koç, 1 Boğa, 2 İkizler, 3 Yengeç, 4 Aslan, 5 Başak, 6 Terazi, 7 Akrep, 8 Yay, 9 Oğlak, 10 Kova, 11 Balık
   const SX = [
-    { core: 'harekete geçmeyi, ilk adımı atmayı ve kendi yolunu kendin çizmeyi seven bir yapın var', need: 'özgürce karar verebilmeye ve hareket alanına', love: 'açık sözlülük ve heyecan ararsın, sıkıcı düzen seni yorar', work: 'işe hızlı başlar, engeli aşmaktan keyif alırsın; uzun bekleyişlerde sabrın azalır', stress: 'sabırsızlaşıp çabuk parlayabilir, sertleşebilirsin', grow: 'başladığın işi bitirmek ve karşındakini sonuna kadar dinlemek', first: 'enerjik, doğrudan ve kendinden emin biri olarak' },
+    { core: 'harekete geçmeyi, ilk adımı atmayı ve kendi yolunu kendin çizmeyi seven bir yapın var', need: 'özgürce karar verebilmeye ve hareket alanına', love: 'açık sözlülük ve heyecan ararsın, sıkıcı düzen seni yorar', work: 'işe hızlı başlar, engeli aşmaktan keyif alırsın; uzun bekleyişlerde sabrın azalır', stress: 'sabırsızlaşıp çabuk parlayabilir, sertleşebilirsin', grow: 'başladığın işi bitirmek ve karşındakini sonuna kadar dinlemek', first: 'canlı, doğrudan ve kendinden emin biri olarak' },
     { core: 'sakin, kararlı ve güven veren bir yapın var; somut olanı, güzel olanı ve kalıcı olanı seversin', need: 'güvene, düzene ve rahat edebileceğin sağlam bir zemine', love: 'sadakat, dokunuş ve zamanla derinleşen bir bağ ararsın', work: 'yavaş ama sağlam ilerler, başladığını bitirirsin; değişikliğe geç ısınırsın', stress: 'inatlaşıp yerinden kıpırdamamaya, içine kapanmaya yatkınsın', grow: 'değişime küçük adımlarla alışmak ve kontrolü bırakmayı denemek', first: 'sakin, güvenilir ve zevk sahibi biri olarak' },
     { core: 'meraklı, hızlı düşünen ve konuşkan bir yapın var; öğrenmek ve bağlantı kurmak seni canlı tutar', need: 'konuşmaya, yeni bilgiye ve çeşitliliğe', love: 'sohbet edebildiğin, seni güldüren ve sıkmayan biriyle bağ kurarsın', work: 'aynı anda birçok işi yürütür, fikir üretir ve aktarırsın; derinleşmek ve bitirmek emek ister', stress: 'dağılabilir, yüzeysel kalabilir ya da fazla konuşup sinirlenebilirsin', grow: 'tek bir konuda derinleşmek ve duygularını da söze dökmek', first: 'esprili, meraklı ve iletişimi kolay biri olarak' },
     { core: 'duygusal, koruyucu ve sezgisi güçlü bir yapın var; aidiyet ve yakınlık senin için çok önemli', need: 'güvende hissetmeye, yuva duygusuna ve içten ilgiye', love: 'sahiplenen, özen gösteren ve karşılığında içtenlik bekleyen bir bağlılıkla bağlanırsın', work: 'insanlara özen göstererek ve sezgilerine güvenerek çalışırsın; eleştiriyi kişisel almak seni yorar', stress: 'kabuğuna çekilip alınganlaşabilir, geçmişe takılabilirsin', grow: 'duygularını açıkça söylemek ve her eleştiriden korunmaya çalışmamak', first: 'sıcak, anlayışlı ve biraz çekingen biri olarak' },
@@ -23,7 +23,7 @@
 
   const ELEM_NAME = ['Ateş', 'Toprak', 'Hava', 'Su'];
   const ELEM_HI = [
-    'Ateş ağır basıyor: enerji, cesaret ve girişim senin doğal yakıtın. Hareketsiz kalmak ya da çok beklemek seni yorar; heves ilk adımı attırır, süreklilik için ise bilinçli bir plan gerekir.',
+    'Ateş ağır basıyor: canlılık, cesaret ve girişim senin doğal yakıtın. Hareketsiz kalmak ya da çok beklemek seni yorar; heves ilk adımı attırır, süreklilik için ise bilinçli bir plan gerekir.',
     'Toprak ağır basıyor: somut, düzenli ve güvenilir olmak senin doğal tarzın. Sağlam zemin ve gözle görülen sonuç seni rahatlatır; değişime ve belirsizliğe ise geç ısınabilirsin.',
     'Hava ağır basıyor: düşünmek, konuşmak ve bağlantı kurmak senin doğal tarzın. Fikir ve bilgi alışverişi seni canlı tutar; duyguları somut kararlara çevirmek ise emek isteyebilir.',
     'Su ağır basıyor: duyguların ve sezgilerin güçlü; insanların ruh hâlini çabuk yakalarsın. Bu derinlik büyük bir güç, ama kendini korumak ve duyguları sınırlamak bilinçli çaba ister.'
@@ -100,7 +100,7 @@
     { ad: 'Kişisel gelişim ve yolculuk', kapsam: 'kendin, öğrenme, iletişim, yolculuk ve inançların', konu: [1, 3, 9],
       zor: 'Bu alanda yıl zorlayıcı olabilir: kendinle ilgili beklentilerin ve planların yeniden sınanıyor olabilir. Sabırla küçük adımlar atmak, büyük sıçramalardan daha kalıcıdır.',
       destek: 'Bu alanda yıl destekleyici: öğrenme, yolculuk ve kendini geliştirme için uygun zamanlar var. Bir kurs, yolculuk ya da yeni bir alışkanlıkla başlamak için iyi bir dönem.',
-      karma: 'Bu alanda hem ilham hem dağınıklık olabilir. Tek bir hedef seçip onun etrafında ilerlemek enerjini toplar.',
+      karma: 'Bu alanda hem ilham hem dağınıklık olabilir. Tek bir hedef seçip onun etrafında ilerlemek gücünü toplar.',
       sakin: 'Bu alan bu yıl sakin. Kendin için uzun vadeli bir hedef belirlemek ve yavaş yavaş ilerlemek için uygun.',
       ipucu: ['Bu yıl öğreneceğin tek bir şey seç.', 'Haftalık küçük bir kişisel hedef koy.', 'Planlı bir yolculuk ya da yeni bir ortam dene.'] }
   ];
@@ -142,7 +142,7 @@
     Moon: 'Beden, ev, aile ve duygusal ihtiyaçların dönemi; hayatın ritmi ve yakın çevre belirleyici olur.',
     Mercury: 'Eğitim, ticaret, yazı ve beceri dönemi; zihinsel üretkenlik ve iletişim öne çıkar.',
     Venus: 'İlişkiler, evlilik, sanat ve keyif dönemi; bağlar ve uzlaşma belirleyici olur.',
-    Mars: 'Mücadele, rekabet ve cesaret dönemi; enerji yüksektir, sürtüşme de.',
+    Mars: 'Mücadele, rekabet ve cesaret dönemi; canlılık yüksektir, sürtüşme de.',
     Jupiter: 'Büyüme, eğitim, inanç ve destek dönemi; destekleyen kişiler ve kurumlar yardımcı olur.',
     Saturn: 'Sorumluluk, yapı kurma ve olgunlaşma dönemi; zorluklar karakteri sağlamlaştırır.',
     NorthNode: 'Anlamlı karşılaşmaların ve hayat yönünü bulmanın dönemi.',

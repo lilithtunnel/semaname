@@ -7,7 +7,7 @@ window.SEM_METIN = (function () {
     MC: {
       ad: 'Ruh yolu', gez: 'Tepe noktası (MC)', ne: 'İçsel benlik, kariyer yönü ve hedefler',
       t: ['Cesur girişimler', 'Soylu ilham', 'Öncü yaratım', 'Çarpıcı estetik', 'Toplumsal idealizm', 'Bağımsız otorite',
-        'Çeşitliliğin genişlemesi', 'Tutkulu iletişim', 'Özgünlüğün değeri', 'Hırslı çekicilik', 'Bilinçaltı yansımalar', 'Toplumsal titreşim',
+        'Çeşitliliğin genişlemesi', 'Tutkulu iletişim', 'Özgünlüğün değeri', 'Hırslı çekicilik', 'Bilinçaltı yansımalar', 'Toplumsal yankı',
         'Dramatik denetim ve kurallar', 'Gösterişli genişleme', 'İlerici tutumlar', 'Otoriter nesnellik', 'Kusursuzluğa giden yol', 'İçgörünün uygulanması',
         'Ayırt eden zihin', 'Güzellik ve toplumsal otorite', 'Bütünlük ve dürüstlük yolu', 'Yoğun dönüşüm', 'Güç araştırması', 'Toplumsal sınırlar',
         'Fikirleri uyumlama', 'Geniş görüşlü vizyon', 'Kuralları gözden geçirme', 'Toplumsal ve düşünceli denge', 'Odaklı ifade', 'Yapıcı başarılar',
@@ -71,7 +71,7 @@ window.SEM_METIN = (function () {
   const YON_ETKI = {
     Moon: 'Hayal gücünü, bilinçaltını, uyum yeteneğini ve popülerliği artırır.',
     Sun: 'Yaratımı, iradeyi, onuru ve otoriteyi artırır.',
-    Mercury: 'Çevikliği, sözlü ifadeyi, düşünce sürecini ve zihinsel titreşimi artırır.',
+    Mercury: 'Çevikliği, sözlü ifadeyi, düşünce sürecini ve zihinsel canlılığı artırır.',
     Venus: 'Sosyal becerileri, yaratıcılığı, çekimi ve güzellik ifadesini artırır.',
     Mars: 'Hareketi, tutkuyu, cesareti ve gücü artırır.',
     Jupiter: 'Genişlemeyi, bolluğu, felsefeyi ve başarıyı artırır.',
@@ -103,7 +103,7 @@ window.SEM_METIN = (function () {
     7: ['Yedili (septil)', [360 / 7], 0, 'mistisizm, içsel bilgi, evrim'],
     8: ['Yarım kare ve bir buçuk kare', [45, 135], 0, 'örgütleme, içsel güç, öz disiplin'],
     9: ['Dokuzlu (novil)', [40], 0, 'idealizm, misyon, ilahi bilgelik'],
-    11: ['Karşıt, artı onbirlik açı', [180], 360 / 11, 'maneviyat, yüksek enerji, vizyon'],
+    11: ['Karşıt, artı onbirlik açı', [180], 360 / 11, 'maneviyat, yüksek ideal, vizyon'],
     22: ['Kare, artı yirmiikilik açı', [90], 360 / 22, 'yüksek potansiyel, gerçekleştirme, küresel etki'],
     33: ['Sekstil, artı otuzüçlük açı', [60], 360 / 33, 'ilham, şefkat, şifa']
   };

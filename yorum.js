@@ -415,7 +415,7 @@
       Uranus: 'Uzun süredir bastırılan bir özgürleşme isteği olgunlaşır; kopuş ya da sıçrama gündeme gelir. Yön bilinçle seçilirse bu hareket yıkım olmaktan çıkıp bir yeniden kuruluşa dönebilir.',
       Neptune: 'İdealler ve hayal gücü bir arınmadan geçer: yanılsamalar çözülür, ruhsal arayış daha sade ve sahici bir yere oturur. Bu, hayal kırıklığına benzeyebilir ama gerçekten kalan şeyi görmeyi sağlar.',
       Pluto: 'Güç ilişkilerin ve bırakma kapasiten kendi eksenine döner; hayatın en derin yeniden yapılanma dönemlerinden biridir. Kontrolü bırakmak bu dönemin sınavı, kontrolsüzlükten korkmamak armağanıdır.',
-      NorthNode: 'Büyüme yönün ile bırakman gerekenler yoğunlaşır: kaderi andıran bir karşılaşma ya da köklü bir karar, hangi yolun senin olduğunu netleştirebilir. Armağanı yön duygusu, gölgesi eski kalıba son bir kez daha sarılmaktır.',
+      NorthNode: 'Büyüme yönün ile bırakman gerekenler yoğunlaşır: çok anlamlı hissedilen bir karşılaşma ya da köklü bir karar, hangi yolun senin olduğunu netleştirebilir. Armağanı yön duygusu, gölgesi eski kalıba son bir kez daha sarılmaktır.',
       Fortune: 'Beden ve yaşam koşullarında köklü bir yeniden düzenleme görülebilir: neyin sana gerçekten iyi geldiği, neyin yalnızca alışkanlık olduğu ortaya çıkar. Bedenin sinyalleri bu dönemde daha dürüsttür.',
       Spirit: 'Neye kendini gerçekten verdiğin sorgulanır: irade ve mesleki yön, başkasından miras kalan bir amaçtan kendi amacına doğru yeniden tanımlanabilir. Armağanı sahiplenilmiş bir yön, gölgesi her şeyi bırakıp sıfırdan başlama dürtüsüdür.'
     },
@@ -506,6 +506,113 @@
     }
   };
 
+  // Açı türüne göre karşı yönlü metinler (bible 2.5 ve 4.3): PAIR’deki metin Plüton, Satürn, Uranüs, Neptün ve Kiron için sert/kavuşum dilindedir;
+  // sekstil ve üçgende PAIR_ALT kullanılır. Jüpiter için PAIR genişleme dilindedir; kare ve karşıtta PAIR_ALT kullanılır.
+  const PAIR_ALT = {
+    Pluto: {
+      Sun: 'Kimlik ve irade sakin bir derinleşme yaşayabilir: neyi gerçekten istediğin daha net görünür, eski bir rolü bırakmak sancısız olabilir. Armağanı sade bir sahicilik, gölgesi bu fırsatı fark etmeden geçirmektir.',
+      Moon: 'Duygusal güvenin kökleri sessizce yenilenebilir: ev ve yakın bağlarda eski bir ihtiyaç yumuşak biçimde görünür olur. Armağanı duygusal dürüstlük, gölgesi hâlâ saklamayı sürdürmektir.',
+      Mercury: 'Zihin bir konunun derinine inmek için rahat bir iklim bulabilir: araştırma, görüşme ve yazı verimli geçer. Armağanı keskin bir içgörü, gölgesi bulduğunu paylaşmayıp elde tutmaktır.',
+      Venus: 'Bağlanma ve değer duygusu derinleşir: neye sahip çıkmak istediğini daha açık görür, yakınlığı kontrol etmeden yaşayabilirsin. Armağanı dönüştüren bir yakınlık, gölgesi derinliği hafife almaktır.',
+      Mars: 'İstek ve irade tek bir hedefe sakin biçimde odaklanabilir: stratejik, sabırlı ve verimli bir tempo kurulur. Armağanı kararlılık, gölgesi gücü kullanmayı hep ertelemektir.',
+      ASC: 'Dünyaya görünme biçimin yavaşça ve rahatça yenilenebilir: yeni bir tarz ya da duruş doğal bir olgunlukla gelir. Dışarıdan fark edilen bu değişim içeride olgunlaşan bir kararın yansımasıdır.',
+      MC: 'Mesleki yön ve toplum içindeki yer sağlam bir güç kazanabilir: yetki ve etki alanı doğal biçimde genişler. Armağanı gerçek bir yetki alanı, gölgesi bu konumu kontrol için kullanmaktır.',
+      Jupiter: 'İnanç ve büyüme isteği derin bir güven kazanabilir: büyük bir hedefe sabırla yönelmek için uygun bir iklimdir. Armağanı sahici bir güven, gölgesi hırsı vizyon sanmaktır.',
+      Saturn: 'Sorumluluklar ve yapılar sakin bir yeniden kuruluşa açılır: emeğe dayanan şeyler sağlamlaşır, ağır gelen yük hafifleyebilir. Armağanı sahte olanı sessizce elemek, gölgesi yapıyı kontrol aracı yapmaktır.',
+      Uranus: 'Özgürleşme isteği sert bir kopuş olmadan, bilinçle seçilmiş bir yenilenmeye dönüşebilir. Yön net olursa bu hareket yıkım değil sakin bir yeniden kuruluş olur.',
+      Neptune: 'İdealler ve ruhsal arayış derinleşerek sadeleşebilir: yanılsamalar yumuşak biçimde çözülür. Gerçekten kalan şey daha net görünür.',
+      Pluto: 'Güç ilişkilerin ve bırakma kapasiten kendi ekseninde yumuşak biçimde ilerler: derin bir yeniden yapılanma dönemidir, ama sancısını daha az hissedebilirsin. Armağanı bırakmanın verdiği ferahlık.',
+      NorthNode: 'Büyüme yönün ile bırakman gerekenler sakin biçimde ayrışır: hangi yolun senin olduğu daha az çabayla netleşebilir. Armağanı yön duygusu, gölgesi bu netliği eyleme çevirmemektir.',
+      Fortune: 'Beden ve yaşam koşullarında rahat bir yenilenme görülebilir: neyin sana iyi geldiği ve neyin yalnızca alışkanlık olduğu zorlanmadan fark edilir. Bedenin sinyallerini dinlemek için iyi bir dönemdir.',
+      Spirit: 'İrade ve mesleki yön sade bir netlik kazanabilir: kendi amacına yönelmek için gereken cesaret doğal biçimde gelir. Armağanı sahiplenilmiş bir yön, gölgesi bu fırsatı sorgulamadan kullanmaktır.'
+    },
+    Neptune: {
+      Sun: 'Kimlik duygusu yumuşar ve ilham alır: sezgin ile hayal gücün seni besler, kendini daha esnek tanımlayabilirsin. Armağanı şefkatli bir bakış, gölgesi hayalin gerçeğin önüne geçmesidir.',
+      Moon: 'Duygusal duyarlılık ince bir akışla artar: müzik, doğa ve yalnız kalma iyi gelir. Armağanı şefkat, gölgesi başkasının ruh hâlini fazlasıyla içine almaktır.',
+      Mercury: 'Zihin sezgi ve imgeyle rahat çalışır: yaratıcı yazı, müzik ve hayal gücü gerektiren işler verimli geçer. Belge ve randevularda yine de bir ikinci kontrol işe yarar.',
+      Venus: 'Sevgi ve zevk yumuşak, romantik bir tona bürünür: sanat, ruhsal yakınlık ve şefkat kolay gelir. Armağanı ince bir sevgi, gölgesi karşındakini fazlaca idealize etmektir.',
+      Mars: 'Eylem ilham ve şefkatle yumuşar: gönüllülük, sanat ve ruhsal pratik gibi alanlarda emek verimli olur. Doğrudan istemek ise yine biraz zor gelebilir.',
+      ASC: 'Kişisel sınırlar yumuşar ve duyarlılık artar: insanlar seni daha yumuşak ve esrarlı algılayabilir. Kendini tanımlamak için acele etmemek bu dönemin armağanı olabilir.',
+      MC: 'Kariyer yönü ilham ve anlam arayışıyla yumuşar: yaratıcı, ruhsal ya da hizmet odaklı alanlar çekici olur. Armağanı anlamlı bir iş, gölgesi yön belirsizliğinde oyalanmaktır.',
+      Jupiter: 'İnançlar ve umutlar ruhsal bir derinlik kazanır: ilham ve şefkat doğal akar. Büyük vaatlere karşı hafif bir temkin yine de iyi gelir.',
+      Saturn: 'Sorumluluklar ile hayaller uyumlu bir yere oturabilir: fikirleri sabırla somutlaştırmak için ince bir iklimdir. Armağanı gerçekçi bir ilham, gölgesi ertelemektir.',
+      Uranus: 'Özgürlük ihtiyacı sezgi ve ilhamla birleşir: yeni bir yön sakince belirir. Hayali küçük bir somut adımla desteklemek iyi sonuç verir.',
+      Neptune: 'İdealler ve ruhsal arayış rahat biçimde kendi ekseninde yenilenir: hayallerin sakin bir gözden geçirmeden geçer. Neye gerçekten inandığın yumuşak biçimde ayrışır.',
+      Pluto: 'Güç ve yeniden biçimlenme temaları ruhsal bir derinlikle birleşir: kontrol bırakmak daha sakin ve sezgisel gelir. Armağanı derin bir kabul.',
+      NorthNode: 'Büyüme yönün sezgiyle belirginleşir: yolun nereye gittiğini hissetmek kolaylaşır. Sezgiyi sağlam bir adıma çevirmek bu dönemin görevidir.',
+      Fortune: 'Beden ve yaşam koşullarında yumuşak bir iyileşme görülür: dinlenmek, doğaya çıkmak ve yaratıcı uğraşlar iyi gelir. Armağanı rahat bir duyarlılık.',
+      Spirit: 'İrade ve mesleki yön ilhamla beslenir: yaratıcı ya da hizmet odaklı bir arayış yumuşak biçimde açılabilir. Armağanı anlamlı bir amaç, gölgesi bu amacı somutlaştırmamaktır.'
+    },
+    Uranus: {
+      Sun: 'Kimlik özgürleşmek için rahat bir alan bulur: kendi tarzını denemek ve yeni bir yöne açılmak zorlanmadan gelebilir. Armağanı özgün bir duruş, gölgesi bu rahatlığı derinleştirmeden geçmektir.',
+      Moon: 'Duygusal hayatta ve evde yenilik hafif ve olumlu gelebilir: yeni bir düzen ya da farklı bir yaşam biçimi denenebilir. Armağanı esnek bir yakınlık.',
+      Mercury: 'Zihin hızlanır ve yenilenir: yeni fikirler, teknoloji ve ani içgörüler kolay akar. Armağanı özgün bir bakış, gölgesi fikri uygulamaya dökmeden bırakmaktır.',
+      Venus: 'İlişkilerde ve değerlerde ferahlatıcı bir yenilik görülebilir: beklenmedik ama hoş bir çekim, ilişkide özgür ve esnek bir tarz. Neyi sevdiğin yumuşakça yenilenir.',
+      Mars: 'Ani eylem ve girişim akıcı bir güçle gelir: cesur bir adım rahat atılır. Hız ve heyecan fazla olursa bir kontrol hâlâ yararlıdır.',
+      ASC: 'Kimlik ve görünüşte hafif, hoş bir yenilenme görülebilir: yeni bir tarz ya da beklenmedik bir başlangıç doğal biçimde gelir.',
+      MC: 'Kariyerde yenilikçi fırsatlar zorlanmadan açılabilir: farklı bir iş biçimi, esnek bir düzen ya da beklenmedik bir öneri. Armağanı mesleki özgürlük.',
+      Jupiter: 'İnançlar ve büyüme alanı beklenmedik, olumlu fırsatlarla genişler: ufku açan haberler ve yeni görüşler gelir. Heyecanı bir gece bekletmek yine de iyi gelir.',
+      Saturn: 'Sorumluluklar ile özgürlük ihtiyacı uyum bulabilir: yenilik için somut ve esnek bir düzen kurmak kolaylaşır. Armağanı yenilenen bir yapı.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı kendi ekseninde akıcı biçimde yenilenir: hayatın ortasındaki sorgulama sert değil merak uyandırıcı olur. Armağanı yeniden doğuşa açık bir bakış.',
+      Neptune: 'İdealler ve sezgi akıcı biçimde uyanır: ilham ve yenilik birbirini destekler. Sezgiyi küçük bir somut adımla taşımak iyi gelir.',
+      Pluto: 'Güç ve yeniden biçimlenme temaları yenilikle akıcı biçimde birleşir: köklü bir değişim sancısız başlayabilir.',
+      NorthNode: 'Büyüme yönün sürprizlerle ama olumlu biçimde belirginleşir: beklenmedik bir karşılaşma seni doğru yöne taşıyabilir.',
+      Fortune: 'Beden ve yaşam koşullarında hoş bir yenilik görülebilir: rutin tazelenir, yaşam tarzında olumlu bir değişiklik gelir.',
+      Spirit: 'İrade ve mesleki yön için yeni fikirler rahat doğar: farklı bir amaç ya da iş biçimi denemek için uygun bir dönemdir. Armağanı özgün bir yön.'
+    },
+    Saturn: {
+      Sun: 'Kimlik ve iradede sakin bir olgunlaşma görülür: sorumluluk almak ve bir role sabırla yerleşmek rahat gelir. Armağanı kalıcı bir yapı, gölgesi fazla temkinle parlamayı ertelemektir.',
+      Moon: 'Duygusal denge ve düzen için sağlam bir zemin gelir: ev ve ailede sorumluluk yük değil istikrar gibi hissedilir. Armağanı güvenilir bir sakinlik.',
+      Mercury: 'Zihin derli toplu çalışır: planlamak, yazmak ve sınav ya da belge işleri sağlam ilerler. Armağanı titiz bir netlik, gölgesi her cümleyi gereğinden fazla tartmaktır.',
+      Venus: 'İlişkilerde güvenilirlik ve sadakat öne çıkar: bağlılık kararları sakin ve olgun alınır. Sevgi emekle ve zamanla kanıtlanır; bunu rahatça yaşayabilirsin.',
+      Mars: 'Eylem disiplinle birleşir: sabırlı, planlı ve uzun soluklu çaba karşılığını verir. Armağanı dayanıklılık, gölgesi çalışmayı dinlenmeden sürdürmektir.',
+      ASC: 'Beden ve kimlik için olgun bir duruş kazanılır: sorumluluklar daha rahat taşınır, kişisel sınırlar netleşir. Armağanı ağırbaşlı bir güven.',
+      MC: 'Kariyerde emeğin karşılığı görünür olur: otoriteyle ilişki ve sorumluluklar sağlam, planlı bir ilerlemeye dönüşür. Armağanı hak edilmiş bir konum.',
+      Saturn: 'Satürn döngüsünün dönüm noktasında yapı sakin biçimde gözden geçirilir: son yılların emeği karşılığını verebilir. Armağanı sağlamlaşan bir temel.',
+      Uranus: 'Yenilik ile düzen birbirini destekler: değişimi planlı ve somut adımlarla kurmak kolaylaşır.',
+      Neptune: 'İdealler ve hayal gücü sabırla somut bir biçime kavuşabilir: bir fikri adım adım inşa etmek için iyi bir dönemdir.',
+      Pluto: 'Güç ve yeniden biçimlenme sakin ve sabırlı bir yapı kurmaya yardım eder: kontrol ve sorumluluk meseleleri olgun biçimde yönetilir.',
+      NorthNode: 'Büyüme yönün için sorumluluk almak rahat gelir: küçük, düzenli adımlar seni doğru yere taşır. Armağanı sabırlı bir ilerleme.',
+      Fortune: 'Beden ve yaşam koşulları düzen kazanır: sabırla kurulan rutinler karşılığını verir, maddi sınırlar netleşir.',
+      Spirit: 'İrade ve mesleki yön için emek ve disiplin verimli çalışır: kariyerde gerçekçi, kalıcı bir adım atmak mümkün olur.',
+      Jupiter: 'İnançlar ve büyüme alanı gerçeklikle uyumlu biçimde genişler: umutlar emekle desteklenir, sabırla kurulan büyüme kalıcı olur.'
+    },
+    Chiron: {
+      Sun: 'Kendini göstermekle ilgili eski bir yara şefkatle ele alınabilir: öz değer duygusu yumuşak biçimde yenilenir. Bu deneyim başkalarına yol gösterme yeteneğine dönüşebilir.',
+      Moon: 'Duygusal güvenlik ve aidiyet konusunda şifa için uygun bir iklim vardır: eski bir hassasiyet nazikçe ele alınır. Güvenilir bir yakınlık iyi gelir.',
+      Mercury: 'Düşünme ve söz konusundaki hassas noktalar yumuşar: kendini ifade etmek ve yazmak iyileştirici gelebilir. Kendi cümlelerini yargılamadan duymak başkaları için de şifa taşır.',
+      Venus: 'Sevgi ve değer duygusundaki hassasiyetler şefkatle yenilenir: ilişkide kendine nazik davranmak kolaylaşır. Armağanı derin bir yakınlık.',
+      Mars: 'Eylem ve öfke konusundaki yaralar yumuşak biçimde ele alınabilir: istediğini açıkça söylemek bu sefer daha az zor gelir.',
+      Jupiter: 'İnanç ve umut konusundaki hassasiyetler yumuşar: yeniden güven kurmak kolaylaşır. Armağanı iyileştirici bir iyimserlik.',
+      Saturn: 'Sorumluluk ve yetersizlik yaraları sabırlı bir olgunlaşmayla ele alınır: ustalık kendine merhametle birleşir. Armağanı yaradan doğan bir bilgelik.',
+      Uranus: 'Farklı olmanın bedeli ve armağanı daha rahat görülür: özgün sesini kabul etmek iyileştirir.',
+      Neptune: 'Hayal ve sezgi konusundaki hassas noktalar şefkatle ele alınabilir: sanat ya da ruhsal bir pratik iyi gelir.',
+      Pluto: 'Güç ve kontrolle ilgili yaralara yumuşak biçimde dokunulur: derin bir yük hafifleyebilir.',
+      NorthNode: 'Büyüme yönün için uzun süre kaçınılan bir hassasiyet nazikçe görünür olur: küçük bir adım yeterlidir.',
+      Fortune: 'Beden ve yaşam koşulları konusunda hassas bir noktaya nazik ve iyileştirici bir dikkat gelir.',
+      Spirit: 'İrade ve mesleki yön konusundaki yaralar yumuşar: amaç duygusu şefkatle yeniden değerlendirilir.',
+      ASC: 'Beden ve kimlik hassasiyetleri şefkatle ele alınır: kendini göstermekle ilgili eski bir yara yumuşar.',
+      MC: 'Kariyer ve toplum içindeki yer konusundaki hassasiyetler yatışır: tanınma ve kendini kanıtlama yarası nazikçe ele alınabilir.'
+    },
+    Jupiter: {
+      Sun: 'Kimlik ve iradede genişleme isteği ölçüsüzlüğe kayabilir: fazla yüklenmek, kendini olduğundan büyük göstermek ya da abartılı bir iddia sürtünme yaratır. Armağanı büyük hedeflere cesaret, gölgesi taşınamayacak vaattir.',
+      Moon: 'Duygusal ihtiyaç ölçüyü kaçırabilir: fazla yemek, fazla vaat, fazla bakım vermek ya da ev ve aileyle ilgili büyük beklentiler. Armağanı büyük bir yürek, gölgesi tükenerek vermektir.',
+      Mercury: 'Zihin fazla şeye aynı anda atılabilir: çok söz verir, ayrıntıyı atlar, büyük planlar küçük hatalarda takılır. Armağanı geniş bir bakış, gölgesi sözleşme ve rakamları gözden kaçırmaktır.',
+      Venus: 'İlişkilerde ve harcamada ölçü sınanır: fazla vaat, fazla keyif ya da büyük beklentiler sürtüşme çıkarabilir. Armağanı cömert bir kalp, gölgesi kısa süreli keyfi uzun vadeli dengeye tercih etmektir.',
+      Mars: 'Atılım aşırı iyimserliğe dönebilir: fazla girişim, fazla iddia, bitirilemeyecek işler. Armağanı cesaret, gölgesi gücü ölçüsüz harcamaktır.',
+      ASC: 'Kendini büyük göstermek ile gerçek imkânlar arasında gerilim olabilir: abartı ya da fazla yüklenme. Armağanı geniş bir bakış, gölgesi ağırlaşmaktır.',
+      MC: 'Kariyer hedefleri imkânları aşabilir: fazla iddialı planlar, taşınamayacak sorumluluklar. Fırsat vardır, ama onu sağlam bir plana bağlamak gerekir.',
+      Jupiter: 'Jüpiter döngüsünün dönüm noktasında büyüme isteği ile gerçek imkânlar sınanır: fazla umut etmek ile gerçekçi adım atmak arasında bir seçim vardır.',
+      Saturn: 'Büyüme isteği ile sorumluluk birbirini frenler: umut ettiğin yerde bir engel çıkar, emeğin görünür olması için sabır gerekir.',
+      Uranus: 'Fırsat ve değişim birbirini zorlayabilir: heyecanla verilen ani kararlar, fazla iddialı yön değişiklikleri. Bir gece beklemek iyi olur.',
+      Neptune: 'İdealler ile gerçek imkânlar arasında bir sis olabilir: fazla güvenmek ya da vaatlere kanmak. Hayali sınamak bu dönemin görevidir.',
+      Pluto: 'Hırs ve güç birbirini körükleyebilir: büyük hedefler kontrol ihtiyacına dönüşebilir. Derin bir değişimi ölçülü başlatmak gerekir.',
+      NorthNode: 'Büyüme yönün konusunda fazla ileri gidilebilir: her kapıdan girmeye çalışmak yolu dağıtabilir. Armağanı doğru yeri bulmak, gölgesi dağılmaktır.',
+      Fortune: 'Beden ve yaşam koşullarında ölçü sınanır: kaynakları ve konforu fazla büyütmek sağlığa ve düzene yük olabilir.',
+      Spirit: 'İrade ve mesleki yön fazla genişleyebilir: çok fazla amaç, çok fazla yön. Armağanı inisiyatif, gölgesi dağılmaktır.'
+    }
+  };
+
   const HOUSE_TRANSIT = {
     Jupiter: 'Jüpiter yaklaşık bir yıl boyunca {n}. evinden geçer: {t} alanında genişleme, destek ve fırsat dönemi.',
     Saturn: 'Satürn yaklaşık iki buçuk yıl {n}. evinde kalır: {t} alanında sorumluluk, sınır ve sabırla yapı kurma dönemi.',
@@ -544,7 +651,7 @@
     Moon: 'Ay dönemi beden, ev, aile ve duygusal ihtiyaçlar dönemidir; hayatın ritmi ve yakın çevre belirleyicidir.',
     Mercury: 'Merkür dönemi eğitim, ticaret, yazı ve beceri dönemidir; zihinsel üretkenlik ve iletişim öne çıkar.',
     Venus: 'Venüs dönemi ilişkiler, evlilik, sanat ve keyif dönemidir; bağlar ve uzlaşma belirleyici olur.',
-    Mars: 'Mars dönemi mücadele, rekabet ve cesaret dönemidir; enerji yüksektir, sürtüşme de.',
+    Mars: 'Mars dönemi mücadele, rekabet ve cesaret dönemidir; canlılık yüksektir, sürtüşme de.',
     Jupiter: 'Jüpiter dönemi büyüme, eğitim, inanç ve destek dönemidir; hamiler ve kurumlar yardımcı olur.',
     Saturn: 'Satürn dönemi sorumluluk, yapı ve olgunlaşma dönemidir; zorluklar karakteri sağlamlaştırır.',
     NorthNode: P.NorthNode.lord, SouthNode: P.SouthNode.lord
@@ -565,7 +672,7 @@
     D: 'İleri istasyon: gezegen durup yeniden ilerlerken etkisi yoğunlaşır; bekleyen konular harekete geçer.',
     MercuryR: 'Merkür geri hareketi yaklaşık üç hafta sürer: belgeler, yolculuklar, cihazlar ve iletişimde gözden geçirme dönemi; yeni imzalardan çok eksikleri tamamlamaya uygun.',
     VenusR: 'Venüs geri hareketi yaklaşık altı hafta sürer: ilişkiler ve değerler gözden geçirilir, geçmişten insanlar geri dönebilir.',
-    MarsR: 'Mars geri hareketi yaklaşık on hafta sürer: enerji içe döner, ertelenen mücadeleler yeniden ele alınır; aceleci girişimler takılabilir.'
+    MarsR: 'Mars geri hareketi yaklaşık on hafta sürer: güç içe döner, ertelenen mücadeleler yeniden ele alınır; aceleci girişimler takılabilir.'
   };
 
   // ------------------------------------------------------------------ natal bağlam yardımcıları
@@ -737,7 +844,11 @@
     switch (e.tech) {
       case 'transit': {
         const k = kindOf(e.asp);
-        const pair = PAIR[e.body] && PAIR[e.body][e.target];
+        const pairBase = PAIR[e.body] && PAIR[e.body][e.target];
+        // Jüpiter PAIR metni genişleme dilinde: kare/karşıtta, diğerleri (Plüton…Kiron) için sekstil/üçgende PAIR_ALT
+        const useAlt = e.body === 'Jupiter' ? (k === 'hard') : (k === 'soft');
+        const alt = useAlt && PAIR_ALT[e.body] && PAIR_ALT[e.body][e.target];
+        const pair = alt || pairBase;
         let lead;
         if (e.body === 'NorthNode') {
           lead = e.asp === 'conj'
@@ -809,7 +920,7 @@
         break;
       }
       case 'progHouse':
-        out.text = `İlerletilmiş Ay natal ${e.house}. evine girer ve yaklaşık iki buçuk yıl orada kalır: ilgin ve duygusal enerjin ${HOUSE[e.house].topic} alanına akar.`;
+        out.text = `İlerletilmiş Ay natal ${e.house}. evine girer ve yaklaşık iki buçuk yıl orada kalır: ilgin ve duygusal ilgin ${HOUSE[e.house].topic} alanına akar.`;
         notes.push(HOUSE[e.house].long);
         break;
       case 'progPhase':
@@ -884,7 +995,7 @@
     'yeni arkadaşlıklar, bir gruba katılma, geleceğe dönük hedef koyma',
     'dinlenme, iç gözlem, perde arkasında hazırlık; bir döngüyü sessizce kapatmak'];
   const FULL_HOUSE = [null,
-    'kendinle ilgili bir konu netleşir; beden ve enerji sinyallerine dikkat',
+    'kendinle ilgili bir konu netleşir; beden ve dinçlik sinyallerine dikkat',
     'para ile ilgili bir sonuç ortaya çıkar; ödeme, kazanç ya da harcama dengesi görünür olur',
     'bir haber, sözleşme ya da konuşma sonuçlanır; yakın çevreyle açık konuşma zamanı',
     'ev ve aile meselesi doruğa çıkar; iş ile özel hayat dengesi sorgulanır',
@@ -1710,10 +1821,10 @@
     "Venüs’ün kuinkunks açısı {I} konularında ilişki ve değer dengesini sürekli ayarlamayı gerektirir: ne verdiğin ile ne aldığın tam örtüşmez."
   ],
   "Mars": [
-    "Mars’ın kavuşumu {I} konularına enerji ve atılganlık katar: bu alanda harekete geçme isteği yüksektir, sabırsızlık da olabilir.",
-    "Mars’ın sert açısı {I} konularında çatışma ve gerilim getirir: öfke ve rekabet yükselir, enerjiyi bilinçle yönlendirmek gerekir.",
+    "Mars’ın kavuşumu {I} konularına canlılık ve atılganlık katar: bu alanda harekete geçme isteği yüksektir, sabırsızlık da olabilir.",
+    "Mars’ın sert açısı {I} konularında çatışma ve gerilim getirir: öfke ve rekabet yükselir, gücü bilinçle yönlendirmek gerekir.",
     "Mars’ın destekleyici açısı {I} konularında cesaret ve verimli bir eylem gücü verir: girişim ve karar kolaylaşır.",
-    "Mars’ın kuinkunks açısı {I} konularında enerji ile hedefin birbirine oturmadığı bir his verir: eylem biçimini küçük adımlarla uyarlamak gerekir."
+    "Mars’ın kuinkunks açısı {I} konularında çaba ile hedefin birbirine oturmadığı bir his verir: eylem biçimini küçük adımlarla uyarlamak gerekir."
   ],
   "Jupiter": [
     "Jüpiter’in kavuşumu {I} konularını genişletir: bu alanda şans, cömertlik ve büyüme potansiyeli yüksektir; aşırılığa dikkat.",
@@ -1928,7 +2039,7 @@
     Moon: 'duygular, beden ve ev konuları yıl boyunca öne çıkar',
     Mercury: 'yazı, belge, sınav ve yolculuk yoğunlaşır',
     Venus: 'ilişkiler ve keyif yılın tonunu yumuşatır',
-    Mars: 'enerji ve mücadele yüksek; aceleci kararlar ve sürtüşmeye dikkat',
+    Mars: 'canlılık ve mücadele yüksek; aceleci kararlar ve sürtüşmeye dikkat',
     Jupiter: 'büyüme, destek ve fırsat yılı',
     Saturn: 'sorumluluk, sınav ve yapı kurma yılı; emek uzun vadede kalıcı sonuç verir',
     Uranus: 'beklenmedik değişim ve özgürleşme yılı',
@@ -1940,7 +2051,7 @@
     const a = sr.houses.asc, as = C.signOf(a), nh = sr.natalHouseOfAsc;
     out.push(`Dönüş Yükselen’i ${C.SIGNS[as]} burcunda ve natal ${nh}. evine düşüyor: bu yaş yılında ${HOUSE[nh].topic} konuları ön plandadır. ${C.SIGNS[as]} yükselen yıla ${SIGN[as].light} bir tavır verir.`);
     const sh = sr.pts.Sun.house;
-    out.push(`Dönüş Güneş’i dönüş haritasının ${sh}. evinde: yılın enerjisi ve emeği en çok ${HOUSE[sh].topic} alanına akar. ${[1, 4, 7, 10].includes(sh) ? 'Köşe evde olduğu için yıl dışa dönük ve olaylı geçme eğilimindedir.' : [3, 6, 9, 12].includes(sh) ? 'Düşen evde olduğu için yıl daha çok hazırlık, öğrenme ve iç düzenleme yılıdır.' : 'Ardıl evde olduğu için yıl birikim ve sağlamlaştırma yılıdır.'}`);
+    out.push(`Dönüş Güneş’i dönüş haritasının ${sh}. evinde: yılın gücü ve emeği en çok ${HOUSE[sh].topic} alanına akar. ${[1, 4, 7, 10].includes(sh) ? 'Köşe evde olduğu için yıl dışa dönük ve olaylı geçme eğilimindedir.' : [3, 6, 9, 12].includes(sh) ? 'Düşen evde olduğu için yıl daha çok hazırlık, öğrenme ve iç düzenleme yılıdır.' : 'Ardıl evde olduğu için yıl birikim ve sağlamlaştırma yılıdır.'}`);
     const mh = sr.pts.Moon.house, ms = sr.pts.Moon.sign;
     out.push(`Dönüş Ay’ı ${C.SIGNS[ms]} burcunda, ${mh}. evde: duygusal ihtiyaçlar ve gündelik değişkenlik ${HOUSE[mh].short} alanında yaşanır; Ay ${SIGN[ms].light} bir ruh hâli getirir.`);
     const lord = C.RULER[as], lp = sr.pts[lord];
@@ -2031,7 +2142,7 @@
     const sun = c.pts.Sun, moon = c.pts.Moon;
     out.push(B('Odak (Güneş)', `Dönüş Güneş’i ${C.SIGNS[sun.sign]} burcunda ve ${sun.house}. evde: bilinçli çaba ve görünürlük ${HOUSE[sun.house].topic} tarafına akıyor, ${SIGN[sun.sign].light} bir üslupla. ${houseLink(sun.house, sun.natalHouse, span)}`));
     out.push(B('Duygu (Ay)', `Dönüş Ay’ı ${C.SIGNS[moon.sign]} burcunda ve ${moon.house}. evde: duygusal ihtiyaçlar ${HOUSE[moon.house].short} alanında hissedilir, ${SIGN[moon.sign].light} bir ruh hâliyle. ${houseLink(moon.house, moon.natalHouse, span)}`));
-    const roles = [['Mercury', 'Zihin ve iletişim'], ['Venus', 'Sevgi ve değer'], ['Mars', 'Enerji ve eylem']].concat(yr ? [['Jupiter', 'Büyüme ve destek'], ['Saturn', 'Sorumluluk ve sınav']] : []);
+    const roles = [['Mercury', 'Zihin ve iletişim'], ['Venus', 'Sevgi ve değer'], ['Mars', 'Canlılık ve eylem']].concat(yr ? [['Jupiter', 'Büyüme ve destek'], ['Saturn', 'Sorumluluk ve sınav']] : []);
     for (const [k, lab] of roles) {
       const p = c.pts[k];
       out.push(B(lab, `Dönüş ${NAME[k]} ${C.SIGNS[p.sign]} burcunda, ${p.house}. evde${p.retro ? ' (geri hareket)' : ''}: ${cap(P[k].target)} bu ${span} ${HOUSE[p.house].topic} alanında ${SIGN[p.sign].light} bir biçimde öne çıkar. ${houseLink(p.house, p.natalHouse, span)}${p.retro ? ' Geri hareket nedeniyle konu içe döner, yeniden ele alınır.' : ''}`));
@@ -2170,9 +2281,9 @@
     { age: '66–72', t: 'içe dönüş', d: 'bilgelik, inziva ve maneviyat; döngünün tamamlanması' }
   ];
   const AP_ZONE = {
-    cusp: 'Ev başlangıcına yakın bölgede: dışa dönük, enerjik ve yeni başlangıçlara açık bir evre.',
+    cusp: 'Ev başlangıcına yakın bölgede: dışa dönük, hareketli ve yeni başlangıçlara açık bir evre.',
     mid: 'Denge noktası ile düşük nokta arasında: evin konusu olgunlaşır, kazanılan dengenin üzerine iç değerlendirme başlar.',
-    low: 'Düşük noktadan sonra: Huber okulunda dışarıdaki başarının yavaşladığı, enerjinin içe çekildiği ve bir sonraki ev başlangıcına hazırlık yapılan evre. Kriz gibi hissedilebilir; bırakılması gerekeni bırakmak kolaylaştırır.'
+    low: 'Düşük noktadan sonra: Huber okulunda dışarıdaki başarının yavaşladığı, gücün içe çekildiği ve bir sonraki ev başlangıcına hazırlık yapılan evre. Kriz gibi hissedilebilir; bırakılması gerekeni bırakmak kolaylaştırır.'
   };
   const AP_ASP_TXT = {
     conj: 'gezegenin konusu doğrudan etkinleşir ve hayatın merkezine yerleşir',
@@ -2207,7 +2318,7 @@
     'Moon|Venus': 'Ay ile Venüs teması şefkat ve yakınlık getirir: birlikte yumuşayan, birbirini kollayan bir bağ.',
     'Moon|Mars': 'Ay ile Mars teması duygusal heyecan ve tepkisellik getirir: canlı ama alıngan bir bağ.',
     'Sun|Venus': 'Güneş ile Venüs teması hayranlık ve sıcaklık getirir: biri öbürünü değerli hissettirir.',
-    'Mars|Sun': 'Güneş ile Mars teması ortak enerji ve rekabet getirir: birlikte iş yaparken itici güç, gerilimde inat.',
+    'Mars|Sun': 'Güneş ile Mars teması ortak canlılık ve rekabet getirir: birlikte iş yaparken itici güç, gerilimde inat.',
     'Mercury|Moon': 'Ay ile Merkür teması duyguları konuşabilmeyi kolaylaştırır.',
     'ASC|Venus': 'Venüs’ün Yükselen’e teması fiziksel ve estetik çekimi güçlendirir.',
     'ASC|Sun': 'Güneş’in Yükselen’e teması tanınma ve hemen “görme” duygusu verir.',
@@ -2232,7 +2343,7 @@
     'Chiron|Moon': "Ay ile Kiron teması duygusal yaralara dokunur: biri öbürünün çocukluk ve aidiyet hassasiyetini tetikleyebilir ve şefkatle karşılarsa iyileştirebilir.",
     'MC|Moon': "Ay ile MC teması duygusal destek ve hedeflerin buluşmasıdır: biri öbürünün yolunu hissederek destekler, duygular kariyer ve yön konularına karışır.",
     'Mercury|Venus': "Merkür ile Venüs teması sevgi dolu bir iletişim getirir: nazik sözler, ortak zevkler ve keyifli sohbetler; ilişkiye hafiflik ve zarafet katar.",
-    'Mars|Mercury': "Merkür ile Mars teması hızlı, keskin ve canlı bir konuşma tarzıdır: tartışmalar kolay alevlenir, ama aynı enerji birlikte karar almak ve harekete geçmek için kullanılabilir.",
+    'Mars|Mercury': "Merkür ile Mars teması hızlı, keskin ve canlı bir konuşma tarzıdır: tartışmalar kolay alevlenir, ama aynı güç birlikte karar almak ve harekete geçmek için kullanılabilir.",
     'Jupiter|Mercury': "Merkür ile Jüpiter teması geniş bir düşünce alışverişi getirir: ortak plan, öğrenme ve yolculuk heyecanı; ayrıntıları gözden kaçırma eğilimi de olabilir.",
     'Mercury|Saturn': "Merkür ile Satürn teması ciddi ve ölçülü bir iletişim getirir: sözlerin ağırlığı vardır; bir taraf eleştirildiğini hissedebilir, ama düşünceler sağlam temele oturur.",
     'Mercury|Uranus': "Merkür ile Uranüs teması zihinsel bir kıvılcımdır: beklenmedik fikirler, ani haberler ve hızlı bağlantılar; sinirleri geren ani sözlere de açıktır.",
@@ -2250,12 +2361,12 @@
     'NorthNode|Venus': "Venüs ile Kuzey Düğüm teması sevginin ve değerlerin büyüme yönüyle örtüştüğü anlamlı bir karşılaşmadır.",
     'Chiron|Venus': "Venüs ile Kiron teması sevilme ve değer görme konusundaki yaralara dokunur: bu bağ dürüstçe işlenirse iyileştirici olabilir.",
     'MC|Venus': "Venüs ile MC teması ilişkinin dışarıya uyumlu ve çekici görünmesidir: biri öbürünün yolunu zarafetle destekler.",
-    'Mars|Mars': "İki Mars arasındaki temas enerji ve eylem ritimlerinin buluşmasıdır: ya birlikte güçlü bir ekip olunur ya da rekabet ve sürtüşme çıkar.",
+    'Mars|Mars': "İki Mars arasındaki temas istek ve eylem ritimlerinin buluşmasıdır: ya birlikte güçlü bir ekip olunur ya da rekabet ve sürtüşme çıkar.",
     'Jupiter|Mars': "Mars ile Jüpiter teması coşku ve girişim getirir: birlikte büyük işlere girişmek kolaydır; sabırsızlık ve fazla iddia riskine dikkat.",
-    'Mars|Saturn': "Mars ile Satürn teması enerjiye frenle birlikte yön verir: bir taraf öbürünün hızını kısıtlıyor hissedebilir; disiplinle birlikte çalışılırsa kalıcı bir verim doğar.",
+    'Mars|Saturn': "Mars ile Satürn teması güce frenle birlikte yön verir: bir taraf öbürünün hızını kısıtlıyor hissedebilir; disiplinle birlikte çalışılırsa kalıcı bir verim doğar.",
     'Mars|Uranus': "Mars ile Uranüs teması elektrik gibi bir canlılık getirir: ani kıvılcımlar, hız ve sabırsızlık; kazaya ve ani çatışmaya açık, ama özgürleştirici de olabilir.",
     'Mars|Neptune': "Mars ile Neptün teması eylem ile hayalin karışmasıdır: ilham ve fedakârlık da olabilir, belirsizlik ve motivasyon kaybı da; niyetler açık konuşulmalıdır.",
-    'Mars|Pluto': "Mars ile Plüton teması yoğun bir güç ve arzu bağıdır: tutku ve dönüştürücü bir enerji verir; güç mücadelesi ve öfke kontrolü dikkat ister.",
+    'Mars|Pluto': "Mars ile Plüton teması yoğun bir güç ve arzu bağıdır: tutku ve dönüştürücü bir güç verir; güç mücadelesi ve öfke kontrolü dikkat ister.",
     'Mars|NorthNode': "Mars ile Kuzey Düğüm teması eyleme geçmek için bir itki verir: biri öbürünü yoluna doğru harekete geçirir.",
     'Chiron|Mars': "Mars ile Kiron teması öfke ve eylem konusundaki yaralara dokunur: sert çıkışlar eski bir hassasiyeti tetikleyebilir, nazik bir sınır koymak iyileştirir.",
     'MC|Mars': "Mars ile MC teması hedefler uğruna ortak çaba ve rekabet getirir: birlikte etkili bir ekip olunabilir ya da kimin yön vereceği konusunda çekişilebilir.",
@@ -2284,7 +2395,7 @@
     'Chiron|Neptune': "Neptün ile Kiron teması derin şefkat ve fedakârlık getirir: acıyı paylaşma ve iyileştirme isteği; sınır koymak ve kendini kaybetmemek önemlidir.",
     'ASC|Neptune': "Yükselen ile Neptün teması büyülü ve belirsiz bir ilk izlenim verir: biri öbürünü olduğundan farklı, idealize görebilir.",
     'MC|Neptune': "Neptün ile MC teması ortak bir ideal ya da ilham üzerinden bağdır: hedefler sisli kalabilir, net konuşmak gerekir.",
-    'NorthNode|Pluto': "Plüton ile Kuzey Düğüm teması yoğun, kader gibi hissedilen bir karşılaşmadır: biri öbürünün dönüşüm yoluna girer.",
+    'NorthNode|Pluto': "Plüton ile Kuzey Düğüm teması yoğun, çok anlamlı hissedilen bir karşılaşmadır: biri öbürünün dönüşüm yoluna girer.",
     'Chiron|Pluto': "Plüton ile Kiron teması derin yaraları ve güç meselelerini açığa çıkarır: ağır ama dönüştürücü bir şifa potansiyeli taşır.",
     'ASC|Pluto': "Yükselen ile Plüton teması ilk andan itibaren yoğun bir çekim ya da gerilim getirir: biri öbürünün üzerinde güçlü bir iz bırakır.",
     'MC|Pluto': "Plüton ile MC teması ortak hedeflerde güç ve etki meselelerini öne çıkarır: biri öbürünün yönünü güçlü biçimde etkileyebilir.",
@@ -2345,7 +2456,7 @@
     AriesPoint: { n: 'Koç noktası', k: 'dünya ve kamuoyu', as: 'toplumun gözü önünde, başkalarının da fark edeceği bir biçimde', d: 'Koç noktası (0° Koç), kişisel hayatın dışındaki dünyayı, yani toplumu ve kamuoyunu temsil eder. Bir gezegen resmi buraya değdiğinde konu özel olmaktan çıkıp başkalarının da gördüğü bir olaya dönüşebilir.' },
     MC: { n: 'MC', k: 'benlik ve hedefler', as: 'kimliğini, hedeflerini ve kendini nasıl gördüğünü doğrudan etkileyerek', d: 'Uranyen yorumda MC “ben”dir: bilincin, kişiliğin ve hayattan ne istediğin. Buraya değen bir resim çoğu zaman içeriden gelen bir karar ya da yön değişikliği gibi hissedilebilir.' },
     ASC: { n: 'Yükselen', k: 'çevre ve karşılaşmalar', as: 'yakın çevrende, yeni karşılaşmalarda ve insanların seni gördüğü biçimde', d: 'Yükselen “burası”dır: yaşadığın yer, yakın çevren ve insanlarla ilk temasın. Buraya değen bir resim genellikle dışarıdan, çevreyle ilgili bir gelişme olarak yaşanabilir.' },
-    Sun: { n: 'Güneş', k: 'canlılık, beden ve yön', as: 'bedeninde, enerjinde, hayatının yönünde ya da hayatındaki erkeklerle ilişkilerde', d: 'Güneş canlılığı, bedeni ve hayatın genel gidişatını anlatır; hayatındaki önemli erkekleri de temsil edebilir.' },
+    Sun: { n: 'Güneş', k: 'canlılık, beden ve yön', as: 'bedeninde, dinçliğinde, hayatının yönünde ya da hayatındaki erkeklerle ilişkilerde', d: 'Güneş canlılığı, bedeni ve hayatın genel gidişatını anlatır; hayatındaki önemli erkekleri de temsil edebilir.' },
     Moon: { n: 'Ay', k: 'duygular ve gündelik hayat', as: 'duygularında, ev hayatında ya da hayatındaki kadınlarla ilişkilerde', d: 'Ay ruh hâlini, duyguları, ev hayatını ve gündelik düzeni anlatır; hayatındaki önemli kadınları da temsil edebilir.' },
     NorthNode: { n: 'Ay düğümü', k: 'bağlantılar ve birliktelikler', as: 'insanlarla kurduğun bağlarda, birlikteliklerde ya da ortak işlerde', d: 'Ay düğümü Uranyen yorumda bağlantı noktasıdır: ilişkiler, ortaklıklar, topluluklar ve birlikte yürütülen işler.' },
     Mercury: { n: 'Merkür', k: 'düşünce, söz ve haber', as: 'bir düşünce, konuşma, yazışma ya da haber biçiminde', d: 'Merkür düşünmeyi, konuşmayı, yazmayı, haberleşmeyi ve kısa yolculukları anlatır.' },
@@ -2358,7 +2469,7 @@
     Pluto: { n: 'Plüton', k: 'güç ve dönüşüm', as: 'güçlü, kalıcı ve dönüştürücü bir değişim biçiminde', d: 'Plüton büyük gücü, zorunlu dönüşümü, bitip yeniden başlamayı ve kitlesel etkileri anlatır.' },
     Cupido: { n: 'Kupido', k: 'aile, topluluk ve sanat', as: 'aile, topluluk ya da sanat çevresinde', d: 'Kupido varsayımsal bir noktadır; aileyi, evliliği, toplulukları, dernekleri ve sanatı anlatır.' },
     Hades: { n: 'Hades', k: 'geçmiş, eskime ve gizli kalan', as: 'geçmişten gelen, ihmal edilmiş ya da gizli kalmış bir konu biçiminde', d: 'Hades varsayımsal bir noktadır; eskiyen ve bozulan şeyleri, geçmişi, gizli kalanı ve derinlemesine araştırmayı anlatır.' },
-    Zeus: { n: 'Zeus', k: 'yönlendirilmiş enerji ve yaratıcılık', as: 'amaca yönelik, yaratıcı bir çaba ve öncülük biçiminde', d: 'Zeus varsayımsal bir noktadır; yönlendirilmiş gücü, yaratıcılığı, öncülüğü ve makineleşmeyi anlatır.' },
+    Zeus: { n: 'Zeus', k: 'yönlendirilmiş güç ve yaratıcılık', as: 'amaca yönelik, yaratıcı bir çaba ve öncülük biçiminde', d: 'Zeus varsayımsal bir noktadır; yönlendirilmiş gücü, yaratıcılığı, öncülüğü ve makineleşmeyi anlatır.' },
     Kronos: { n: 'Kronos', k: 'otorite ve uzmanlık', as: 'otorite, uzmanlık ya da yukarıdan gelen bir onay biçiminde', d: 'Kronos varsayımsal bir noktadır; otoriteyi, yönetimi, uzmanlığı ve “en üstte olanı” anlatır.' },
     Apollon: { n: 'Apollon', k: 'genişleme, bilim ve ticaret', as: 'bilgi, ticaret ya da tanınma yoluyla genişleme biçiminde', d: 'Apollon varsayımsal bir noktadır; çoğalmayı, genişlemeyi, bilimi, ticareti ve tanınmayı anlatır.' },
     Admetos: { n: 'Admetos', k: 'derinlik, sabır ve durma', as: 'yavaşlama, derinleşme ya da bir tıkanma biçiminde', d: 'Admetos varsayımsal bir noktadır; derinliği, dayanıklılığı, ham maddeyi, durgunluğu ve bir şeyin sonu ile başlangıcını anlatır.' },
@@ -2384,7 +2495,7 @@
     'AriesPoint/NorthNode': 'Koç noktası ile Ay düğümü, toplumsal bağlantıları anlatır. Bir topluluğa katılmak, bir ağın parçası olmak ya da kamusal ilişkiler bu temayla ilgilidir.',
     'Sun/Mercury': 'Güneş ile Merkür, düşünce ve konuşmanın kişiyi nasıl etkilediğini anlatır. Zihinsel canlılık, öğrenme isteği ve söyleyecek bir şeyin olması bu temanın içindedir.',
     'Sun/Venus': 'Güneş ile Venüs, sevgi duygusunu, güzellik zevkini ve hoşnutluğu anlatır. Bu birleşim çoğunlukla bedensel ve duygusal bir çekim, kendini iyi hissetme hâli olarak yaşanabilir.',
-    'Sun/Mars': 'Güneş ile Mars, canlılığı, bedensel gücü ve girişim cesaretini anlatır. Bir işe girişmek ya da enerjini bir şeye yönlendirmek bu temanın doğal sonucudur.',
+    'Sun/Mars': 'Güneş ile Mars, canlılığı, bedensel gücü ve girişim cesaretini anlatır. Bir işe girişmek ya da gücünü bir şeye yönlendirmek bu temanın doğal sonucudur.',
     'Sun/Jupiter': 'Güneş ile Jüpiter, mutluluğu, sağlığı ve başarıyı anlatır. Hayata karşı iyimser, geniş bir bakışın öne çıkabileceği bir birleşimdir.',
     'Sun/Saturn': 'Güneş ile Satürn, kısıtlanma ve sorumluluk duygusunu anlatır. Bedensel yorgunluk, yalnızlık ya da kendini olgunlaştıran bir sınav bu temayla yaşanabilir.',
     'Sun/Uranus': 'Güneş ile Uranüs, ani değişiklikleri, heyecanı ve bağımsızlık isteğini anlatır. Hayatın yönünü birden değiştirmek isteyebileceğin bir birleşimdir.',
@@ -2400,7 +2511,7 @@
     'Moon/Pluto': 'Ay ile Plüton, yoğun duyguları anlatır. Duygusal bir sarsıntı yaşanabilir; ama bu sarsıntı çoğunlukla bir şeyi geride bırakmanın başlangıcı olur.',
     'MC/Mercury': 'MC ile Merkür, düşünceleri ve planları anlatır. Kendini yazı ve konuşmayla ifade etmek, bir fikri açıklamak bu temanın içindedir.',
     'MC/Venus': 'MC ile Venüs, sevilme ve beğenilme isteğini, sanat zevkini anlatır. Kendini daha çekici ya da uyumlu göstermek isteyebileceğin bir birleşimdir.',
-    'MC/Mars': 'MC ile Mars, amaca yönelik eylemi anlatır. Bir hedefe ulaşmak için harcanan enerji ve girişim bu temanın içindedir.',
+    'MC/Mars': 'MC ile Mars, amaca yönelik eylemi anlatır. Bir hedefe ulaşmak için harcanan çaba ve girişim bu temanın içindedir.',
     'MC/Jupiter': 'MC ile Jüpiter, hedeflere ulaşmanın sevincini ve başarıyı anlatır. İçindeki iyimserlik ve kendine güven artabilir.',
     'MC/Saturn': 'MC ile Satürn, ağırbaşlılığı ve sorumluluğu anlatır. Kendini kısıtlama ya da yalnız hissetme olabilir; ama aynı birleşim olgunlaşmaya da işaret eder.',
     'MC/Uranus': 'MC ile Uranüs, bağımsızlık ve özgünlük isteğini anlatır. Hedeflerin ani biçimde değişebilir ya da bir fikir aniden netleşebilir.',
@@ -2428,10 +2539,10 @@
     'Venus/Neptune': 'Venüs ile Neptün, romantik hayalleri ve sanatsal ilhamı anlatır. Sevgide gerçek ile hayalin birbirine karışması ve hayal kırıklığı riski de bu birleşimin parçasıdır.',
     'Venus/Pluto': 'Venüs ile Plüton, güçlü ve tutkulu sevgiyi anlatır. Bir ilişkide köklü bir dönüşüm ya da yoğun bir bağlanma bu temayla yaşanabilir.',
     'Mars/Jupiter': 'Mars ile Jüpiter, başarılı girişimi anlatır. Doğru zamanda doğru eylemde bulunmak ve bunun karşılığını görmek bu birleşimin tonudur.',
-    'Mars/Saturn': 'Mars ile Satürn, engellenen enerjiyi anlatır. Zor koşullarda direnç göstermek, bir şeyin yarıda kalması ya da bir kayıp bu temayla yaşanabilir.',
+    'Mars/Saturn': 'Mars ile Satürn, engellenen çabayı anlatır. Zor koşullarda direnç göstermek, bir şeyin yarıda kalması ya da bir kayıp bu temayla yaşanabilir.',
     'Mars/Uranus': 'Mars ile Uranüs, ani eylemi ve sinirsel gerginliği anlatır. Aşırı zorlanma ve kazaya yatkınlık bu birleşimde dikkat gerektirir; aceleyle atılan adımlar sorun çıkarabilir.',
-    'Mars/Neptune': 'Mars ile Neptün, enerjinin zayıflamasını, hedeflerin bulanıklaşmasını ya da gizli işleri anlatır. Güçlü bir ivme yerine dağınık ve yönsüz bir çaba yaşanabilir.',
-    'Mars/Pluto': 'Mars ile Plüton, aşırı gücü ve hırsı anlatır. Zorlu bir çaba, büyük bir hedef için tüm enerjini toplamak bu temayla yaşanabilir.',
+    'Mars/Neptune': 'Mars ile Neptün, gücün zayıflamasını, hedeflerin bulanıklaşmasını ya da gizli işleri anlatır. Güçlü bir ivme yerine dağınık ve yönsüz bir çaba yaşanabilir.',
+    'Mars/Pluto': 'Mars ile Plüton, aşırı gücü ve hırsı anlatır. Zorlu bir çaba, büyük bir hedef için tüm gücünü toplamak bu temayla yaşanabilir.',
     'Jupiter/Saturn': 'Jüpiter ile Satürn, genişleme ile sınırlama arasındaki dengeyi anlatır. Talih değişebilir; sabırla gelen bir başarı ya da huzursuzluk bu temada görülebilir.',
     'Jupiter/Uranus': 'Jüpiter ile Uranüs, beklenmedik şansı ve mutlu sürprizleri anlatır. Hiç hesapta olmayan bir fırsat ortaya çıkabilir.',
     'Jupiter/Neptune': 'Jüpiter ile Neptün, idealizmi ve maneviyatı anlatır. Hayal edilen bir kazanç bu birleşimde gerçeğe oranla büyük görünebilir.',
@@ -2449,7 +2560,7 @@
     'NorthNode/Saturn': 'Ay düğümü ile Satürn, kısıtlanan ilişkileri anlatır. Mesafe, ayrılık ya da yalnızlık bu temayla yaşanabilir; aynı zamanda sağlamlaşan bir bağa da işaret edebilir.',
     'NorthNode/Uranus': 'Ay düğümü ile Uranüs, ani tanışmaları ve kopuşları anlatır. Beklenmedik biriyle karşılaşmak ya da bir bağın birdenbire sona ermesi bu temada görülebilir.',
     'NorthNode/Neptune': 'Ay düğümü ile Neptün, belirsiz ya da hayal kırıklığı yaratan ilişkileri anlatır. Karşındakini olduğundan farklı görmek bu birleşimde sık görülen bir durumdur.',
-    'NorthNode/Pluto': 'Ay düğümü ile Plüton, güçlü ve kaderci bağları anlatır. Bir ilişkinin seni derinden değiştirmesi ya da kopması mümkün olmayan bir bağ kurulması bu temayla ilgilidir.'
+    'NorthNode/Pluto': 'Ay düğümü ile Plüton, güçlü ve yoğun bağları anlatır. Bir ilişkinin seni derinden değiştirmesi ya da kopması mümkün olmayan bir bağ kurulması bu temayla ilgilidir.'
   };
   const URA_PAIR = {};
   for (const k in URA_PAIR_SRC) URA_PAIR[k.split('/').sort().join('|')] = URA_PAIR_SRC[k];
