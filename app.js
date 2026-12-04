@@ -1337,7 +1337,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, #zq-h, #zq-s, #zq-t, #zq-d';
+    const HOSTS = '#zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -3230,23 +3230,57 @@
     }
     return `<div class="block"><span class="kicker">${nat ? 'Doğum anın · roller' : 'Şimdi · roller'}</span><h3>Harita arketipleri</h3><p class="meta">Her gezegen yaşam hikâyende bir rol oynar. Burç rolün niteliğini, ev faaliyet alanını, açı da roller arası ilişkiyi gösterir. Eşik bekçisi ve şekil değiştirici için Mars ile Venüs cinsiyete göre yer değiştirir; ikisi de gösteriliyor.</p>${mitTbl(['Arketip', 'Gezegen ve konum', 'Rol'], rows, -1)}${extra}</div>`;
   }
+  const mitCard = (key, h3, meta, body) => `<div class="block pl-card" data-dk="mit|${key}"><h3>${h3}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}<div class="prose">${body}</div></div>`;
+  const mitRef = (kick, h, meta, tbl) => `<div class="block"><span class="kicker">${kick}</span><h3>${h}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}${tbl}</div>`;
   function mitHtml(nat) {
     const L = nat ? (k => N.pts[k].lon) : (k => C.bodyLon(k, NOW));
+    const k0 = nat ? 'Doğum anın' : 'Şimdi', sfx = nat ? 'k' : 'g';
     const aM = C.norm(L('Moon') - L('Sun')), aMa = C.norm(L('Mars') - L('Sun')), iM = cvIdx(aM), iMa = cvIdx(aMa);
     const iV = nat ? cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed) : cvVenusIdx(NOW);
     const nxM = nat ? null : cvNext('Moon', 'Sun', NOW), nxMa = nat ? null : cvNext('Mars', 'Sun', NOW), nxV = nat ? null : cvScan(cvVenusIdx, 1, 800, NOW);
-    const k0 = nat ? 'Doğum anın' : 'Şimdi';
     const edge = (a, i, nm) => { const r = 45 - (a - i * 45); return nat && r < 5 ? ` · sonraki evreye ${n1(r)}° kala doğdun, ${nm} de bu evreden pay alabilir` : ''; };
-    const moon = mitBlk(k0 + ' · Ay evresi', 'Ay ile Güneş: tanrı ve tanrıça', `${iM + 1}. evre · ${CV_PH[iM][0]}`, `Ay–Güneş açısı ${n1(aM)}°${edge(aM, iM, 'sonraki çift')}${nxM ? ' · sıradaki evre ' + F.dt.format(D(nxM.ut)) : ''}`,
-      cvMythBlock('Moon-Sun', iM) + `<p>${cvPh(CV_PAIRS[0], iM)[1]}</p>`,
-      mitTbl(['Evre', 'Tanrı ve tanrıça', 'Kutup · sayı · tarot'], CV_MYTH['Moon-Sun'].map((g, i) => [`${i + 1}. ${CV_PH[i][0]}`, g.map(([n, t]) => `<b>${n}</b> — ${t}`).join('<br>'), `${CV_MOONX[i][0]} · ${CV_MOONX[i][1]} · ${CV_MOONX[i][2]}`]), iM), 'Sekiz evrenin hepsi');
-    const mars = mitBlk(k0 + ' · eril arketip', 'Güneş ile Mars: tanrı', `${iMa + 1}. evre · ${CV_MYTH['Mars-Sun'][iMa][0]}`, `Mars–Güneş açısı ${n1(aMa)}°${nxMa ? ' · sıradaki evre ' + cvFmt(nxMa.ut) : ''}`,
-      cvMythBlock('Mars-Sun', iMa) + `<p>${cvPh(CV_PAIRS[1], iMa)[1]}</p><p class="meta">Eril arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`,
-      mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${cvPh(CV_PAIRS[1], i)[0]}`, `<b>${n}</b> — ${t}`]), iMa), 'Sekiz evrenin hepsi');
-    const ven = mitBlk(k0 + ' · dişil arketip', 'Güneş ile Venüs: tanrıça', `${iV + 1}. evre · ${CV_VEN[iV][0]}`, CV_VEN[iV][1] + (nxV ? ' · sıradaki evre ' + cvFmt(nxV.ut) + ' (' + CV_VEN[nxV.to][0] + ')' : ''),
-      `<p>${CV_VEN[iV][2]}</p><p class="meta">Dişil arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`,
-      mitTbl(['Evre', 'Venüs’ün konumu', 'Tarif'], CV_VEN.map((v, i) => [`${i + 1}. ${v[0]}`, v[1], v[2]]), iV), 'Yedi evrenin hepsi');
-    return `<div class="spread"><div class="col">${moon}${mars}${ven}</div><div class="col">${mitHero(L, nat)}</div></div>${mitArch(L, nat)}<p class="meta">Tanrı ve tanrıça karşılıkları çalışma tablosundaki arketip dizilerine dayanır; metinler bu sitenin kendi yorumudur. Bunlar sembolik birer ayna: ne kader ne de kişilik testi.</p>`;
+    const cards = [];
+    cards.push(mitCard('ay', 'Ay ile Güneş: tanrı ve tanrıça', `${k0} · ${iM + 1}. evre · ${CV_PH[iM][0]} · Ay–Güneş açısı ${n1(aM)}°${edge(aM, iM, 'sonraki çift')}${nxM ? ' · sıradaki evre ' + F.dt.format(D(nxM.ut)) : ''}`,
+      cvMythBlock('Moon-Sun', iM) + `<p>${cvPh(CV_PAIRS[0], iM)[1]}</p><p>Kutup: ${CV_MOONX[iM][0]} · yaşam yolu sayısı ${CV_MOONX[iM][1]} · tarot: ${CV_MOONX[iM][2]}.</p>`));
+    cards.push(mitCard('mars', 'Güneş ile Mars: tanrı', `${k0} · ${iMa + 1}. evre · ${CV_MYTH['Mars-Sun'][iMa][0]} · Mars–Güneş açısı ${n1(aMa)}°${nxMa ? ' · sıradaki evre ' + cvFmt(nxMa.ut) : ''}`,
+      cvMythBlock('Mars-Sun', iMa) + `<p>${cvPh(CV_PAIRS[1], iMa)[1]}</p><p class="meta">Eril arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`));
+    cards.push(mitCard('venus', 'Güneş ile Venüs: tanrıça', `${k0} · ${iV + 1}. evre · ${CV_VEN[iV][0]} · ${CV_VEN[iV][1]}${nxV ? ' · sıradaki evre ' + cvFmt(nxV.ut) + ' (' + CV_VEN[nxV.to][0] + ')' : ''}`,
+      `<p>${CV_VEN[iV][2]}</p><p class="meta">Dişil arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`));
+    // Kahramanın yolculuğu
+    const su = L('Sun'); let behind = null, ahead = null;
+    for (const k of MIT_PL) {
+      const d = C.norm(su - L(k)), e = C.norm(L(k) - su);
+      if (!behind || d < behind.d) behind = { k, d };
+      if (!ahead || e < ahead.d) ahead = { k, d: e };
+    }
+    const kb = MT.KAHRAMAN[behind.k], ka = MT.KAHRAMAN[ahead.k];
+    cards.push(mitCard('yolculuk', 'Kahramanın yolculuğu', `${k0} · ${NM(behind.k)} → Güneş → ${NM(ahead.k)}`,
+      `<p>Güneş yolculuğa çıkan kahramandır: geride bıraktığı gezegen becerisini, önünde bulduğu gezegen yolunu anlatır. Güneş ${posL(su)}. Hemen gerisinde ${G(behind.k)}<b>${NM(behind.k)}</b> (${n1(behind.d)}° geride), hemen ilerisinde ${G(ahead.k)}<b>${NM(ahead.k)}</b> (${n1(ahead.d)}° ileride) duruyor.</p>`
+      + `<p><b>${nat ? 'Geçmiş ve şimdi' : 'Kahramanın kimliği'}: ${kb[0]}</b> — ${kb[1]}.</p><p><b>${nat ? 'Gidilecek yer' : 'Yolun ilerisi'}: ${ka[2]}</b> — ${ka[3]}</p>`));
+    // Arketipler: her biri bir kart
+    const place = k => `${G(k)}${NM(k)} ${posL(L(k))}${nat && !noTime() ? ` · ${N.pts[k].house}. ev` : ''}`;
+    const roles = {}; for (const [ad, pls] of MT.ARKETIP) for (const k of pls) (roles[k] = roles[k] || []).push(ad);
+    for (const [ad, pls, rol] of MT.ARKETIP) {
+      let extra = '';
+      if (nat) {
+        const li = N.aspects.filter(x => roles[x.a] && roles[x.b] && x.a !== 'NorthNode' && x.b !== 'NorthNode' && (pls.includes(x.a) || pls.includes(x.b)) && roles[x.a].join() !== roles[x.b].join()).slice(0, 3).map(x => {
+          const kd = C.ASP[x.asp].kind, tone = kd === 'hard' ? 'gerilimli; sürtüşmeyle öğretir' : kd === 'conj' ? 'iç içe geçmiş' : 'uyum içinde, birbirine yardım eder';
+          const o = pls.includes(x.a) ? x.b : x.a;
+          return `${G(x.a)}${NM(x.a)} ${AN_TR[x.asp] || aspN(x.asp)} ${G(x.b)}${NM(x.b)} (${n1(x.dev)}°): <b>${ad}</b> ile <b>${roles[o].join(' / ')}</b> ${tone}.`;
+        });
+        extra = li.length ? `<p>Haritandaki açılar: ${li.join(' ')}</p>` : '<p class="meta">Bu arketip gezegenleri arasında orb içinde belirgin bir açı yok.</p>';
+      }
+      const mc = ad === 'Kahraman' ? ` Ay/Güneş orta noktası ${posL(midLon(L('Moon'), L('Sun')))}.` : '';
+      cards.push(mitCard('ark-' + ad, ad, `${k0} · ${pls.map(place).join(' · ')}`, `<p>${rol}${mc}</p>${extra}${ad === 'Eşik bekçisi' || ad === 'Şekil değiştirici' ? '<p class="meta">Mars ile Venüs cinsiyete göre yer değiştirir; ikisi de gösteriliyor.</p>' : ''}`));
+    }
+    // Başvuru cetvelleri (tam genişlikte)
+    const archRows = MT.ARKETIP.map(([ad, pls, rol]) => [`<b>${ad}</b>`, pls.map(place).join('<br>'), rol]);
+    const refs = mitRef('Cetvel', 'Ay evreleri: tanrı ve tanrıça', '', mitTbl(['Evre', 'Tanrı ve tanrıça', 'Kutup · sayı · tarot'], CV_MYTH['Moon-Sun'].map((g, i) => [`${i + 1}. ${CV_PH[i][0]}`, g.map(([n, t]) => `<b>${n}</b> — ${t}`).join('<br>'), `${CV_MOONX[i][0]} · ${CV_MOONX[i][1]} · ${CV_MOONX[i][2]}`]), iM))
+      + mitRef('Cetvel', 'Mars evreleri: tanrı', '', mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${cvPh(CV_PAIRS[1], i)[0]}`, `<b>${n}</b> — ${t}`]), iMa))
+      + mitRef('Cetvel', 'Venüs evreleri: tanrıça', '', mitTbl(['Evre', 'Venüs’ün konumu', 'Tarif'], CV_VEN.map((v, i) => [`${i + 1}. ${v[0]}`, v[1], v[2]]), iV))
+      + mitRef('Cetvel', 'Dokuz gezegenin kahramanı', '', mitTbl(['Gezegen', 'Kimlik', 'Gidilecek yer ve deneyim'], MIT_PL.map(k => [`${G(k)}${NM(k)}`, `<b>${MT.KAHRAMAN[k][0]}</b><br><span class="muted">${MT.KAHRAMAN[k][1]}</span>`, `<b>${MT.KAHRAMAN[k][2]}</b><br>${MT.KAHRAMAN[k][3]}`]), -1))
+      + mitRef('Cetvel', 'Harita arketipleri', 'Burç rolün niteliğini, ev faaliyet alanını, açı da roller arası ilişkiyi gösterir.', mitTbl(['Arketip', 'Gezegen ve konum', 'Rol'], archRows, -1));
+    return `<div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div>${refs}<p class="meta">Tanrı ve tanrıça karşılıkları çalışma tablosundaki arketip dizilerine dayanır; metinler bu sitenin kendi yorumudur. Bunlar sembolik birer ayna: ne kader ne de kişilik testi.</p>`;
   }
   function renderMit(nat) {
     const el = $(nat ? '#mit-k' : '#mit-g'); if (!el) return;
@@ -3333,7 +3367,7 @@
     }
     const grid = `<div class="block"><span class="kicker">36 yüz</span><h3>${y.gez === 'Tepe noktası (MC)' ? 'Tepe noktası' : y.gez} · ${y.ad}</h3><p class="meta">${y.ne}.</p>${dekChips(nat ? 'dek-chips-k' : 'dek-chips-g', keys, sel)}${dekGrid(sel, marks)}</div>`;
     const sec1 = `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'}</span><h3>${nat ? 'Altı noktanın yüzü' : 'Gökyüzünde beş gezegenin yüzü'}</h3>${tbl}</div>`;
-    return `${dekSeven(L, true)}<div class="spread"><div class="col">${sec1}</div><div class="col">${grid}</div></div><div class="spread"><div class="col">${dekSeq(L, nat)}</div><div class="col">${lpHtml(nat)}</div></div>`;
+    return `${dekSeven(L, true)}<div class="spread"><div class="col">${grid}</div><div class="col">${dekSeq(L, nat)}</div></div>${lpHtml(nat)}`;
   }
   function renderDekan(nat) {
     const el = $(nat ? '#dek-k' : '#dek-g'); if (!el) return;
@@ -3556,9 +3590,8 @@
   const sqDecTxt = (lon, pl) => { const d = SQ.decanOf(lon), sg = Math.floor(d / 3), ru = SQ.decanRuler(d); return `${SG(sg)} ${C.SIGNS[sg]} ${d % 3 + 1}. dekan · ${G(ru)}${NM(ru)}${pl && ru === pl ? ' · <b class="red">kendi yüzünde</b>' : ''}`; };
   const sqMnTxt = lon => { const m = SQ.mansionOf(lon), ru = SQ.mansionRuler(m); return `${m}. menzil · ${esc(SQ.MN[m - 1])} · ${G(ru)}${NM(ru)}`; };
   function sqTable(sets) {
-    const head = `<tr><th>Taş</th>${sets.map(s => `<th>${s.label}</th>`).join('')}</tr>`;
-    const rows = SQ.PL.map(k => `<tr><td>${SQ.PIECE[k]} · ${G(k)}${NM(k)}</td>${sets.map(s => `<td>${pos(s.lons[k])}<br><span class="muted">${sqDecTxt(s.lons[k], k)}<br>${sqMnTxt(s.lons[k])}</span></td>`).join('')}</tr>`);
-    return `<table class="sq-tbl"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table>`;
+    const card = k => `<div class="sq7"><h4>${SQ.PIECE[k]}<br>${G(k)}${NM(k)}</h4>${sets.map(s => { const lon = s.lons[k]; return `<div class="st"><b>${s.label}</b>${pos(lon)}<span class="muted">${sqDecTxt(lon, k)}</span><span class="muted">${sqMnTxt(lon)}</span><span class="muted">Kareler: ${SQ.squareName('o' + SQ.mansionOf(lon))} · ${SQ.squareName('d' + SQ.decanOf(lon))}</span></div>`; }).join('')}</div>`;
+    return `<div class="sq-seven">${SQ.PL.map(card).join('')}</div>`;
   }
   function sqInfo(key, sets) {
     const isO = key[0] === 'o', v = +key.slice(1), here = [];

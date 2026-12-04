@@ -1039,8 +1039,12 @@ body { zoom: var(--zoom, 1); }
 }
 
 .cv-svg{width:100%;height:auto;color:var(--ink);display:block}
-.zseg { margin: 8px 0 18px; justify-content: center; }
+.zseg { margin: 12px 0 22px; justify-content: center; gap: 10px; }
+.zseg .chip { font-size: 16px; padding: 10px 22px; border: 1.5px solid var(--ink); color: var(--ink); background: var(--card); letter-spacing: .04em; }
+.zseg .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .zpane[hidden] { display: none; }
+.zpane .dk-nav { position: static; margin-top: 10px; }
+.zpane .dk-nav .rd-btn .s { display: none; }
 .zq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin: 6px 0 34px; align-items: start; }
 .zq-deck .prose p { max-width: none; font-size: 18px; }
 .zq-cell { min-width: 0; border-top: 1px solid var(--ink); padding-top: 10px; }
@@ -1076,6 +1080,18 @@ body { zoom: var(--zoom, 1); }
 .sq-p.hol .sq-pg { fill: var(--ink); }
 .sq-p.own .sq-disc { stroke: var(--rubric); stroke-width: 3.5; }
 .sq-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 8px 0 22px; align-items: start; }
+.sq-info2 { align-items: start; }
+.sq-info2 > .block { margin: 0; min-width: 0; }
+.sq-seven { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.sq-seven .sq7 { border: 1px solid var(--hair); background: var(--card); padding: 8px 8px 9px; font-size: 13px; line-height: 1.4; min-width: 0; }
+.sq-seven .sq7 h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; padding-bottom: 5px; border-bottom: 1px solid var(--hair); }
+.sq-seven .sq7 .st { margin-top: 6px; padding-top: 5px; border-top: 1px dotted var(--hair); }
+.sq-seven .sq7 .st > b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--rubric); margin-bottom: 2px; }
+.sq-seven .sq7 .muted { display: block; white-space: normal; overflow-wrap: anywhere; }
+.sq-seven .sq7, .sq-seven .sq7 * { text-transform: none; letter-spacing: normal; }
+.sq-seven .sq7 .st > b { text-transform: uppercase; letter-spacing: .08em; }
+@media (max-width: 1100px) { .sq-seven { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .sq-seven { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sq-pair .plate { margin: 0; min-width: 0; }
 .sq-pair .kicker { display: block; text-align: center; }
 @media (max-width: 760px) { .sq-pair { grid-template-columns: 1fr; } }
@@ -1158,7 +1174,7 @@ body { zoom: var(--zoom, 1); }
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
       <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
-      <button type="button" data-group="zodyak" data-first="zgenel" data-expert aria-pressed="false">4 Zodyak</button>
+      <button type="button" data-group="zodyak" data-first="zodyak" data-expert aria-pressed="false">4 Zodyak</button>
       <button type="button" data-group="dekan" data-first="dekan" data-expert aria-pressed="false">Dekan</button>
       <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Satranç</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
@@ -1884,8 +1900,10 @@ body { zoom: var(--zoom, 1); }
       <figure class="plate"><span class="kicker">Gezegenlerle</span><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
       <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
     </div>
-    <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
-    <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
+    <div class="sq-pair sq-info2">
+      <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
+      <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
+    </div>
     <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
   </section>
   <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
@@ -1896,8 +1914,10 @@ body { zoom: var(--zoom, 1); }
       <figure class="plate"><span class="kicker">Gezegenlerle</span><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
       <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
     </div>
-    <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
-    <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqk-how"></div></div>
+    <div class="sq-pair sq-info2">
+      <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
+      <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqk-how"></div></div>
+    </div>
     <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
   </section>
 
