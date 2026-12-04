@@ -3140,16 +3140,10 @@
     const names = rows.map(r => r[0]).join(' ve ');
     return `Mitolojide bu faza ${names} yakışır: ` + rows.map(([n, t]) => `${n} (${cvLc(cvEnd(t))})`).join('; ') + '.';
   }
-  function cvCard(scope, name, per, head, story, tech) {
-    return `<div class="block cv-card" data-dk="cv|${scope}|${esc(name)}|${esc(head)}"><h3>${name}</h3><p class="cv-head">${head}</p><div class="prose"><p class="cv-story">${story}</p></div><button type="button" class="btn cv-why-btn" aria-expanded="false">Gerekçeyi göster</button><div class="cv-why" hidden><p class="meta">Çevrim süresi ≈ ${per}. ${tech}</p></div></div>`;
+  function cvCard(scope, name, per, head, story) {
+    return `<div class="block cv-card" data-dk="cv|${scope}|${esc(name)}|${esc(head)}"><h3>${name}</h3><p class="cv-head">${head}</p><div class="prose">${story.split('\n').map(t => `<p class="cv-story">${t}</p>`).join('')}</div></div>`;
   }
-  function cvWire() {
-    const root = $('#tab-cevrim') && $('#tab-cevrim').parentNode; if (!root || root._cvw) return; root._cvw = 1;
-    root.addEventListener('click', ev => {
-      const b = ev.target.closest('.cv-why-btn'); if (!b) return;
-      const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster';
-    });
-  }
+  function cvWire() {}
   const cvDaysOf = p => CV_DAYS[p[0] + '-' + p[1]];
   // Genel çevrimleri sayfa boştayken önceden hazırla: sekmeye girince hesap beklenmez (açılışı geciktirmesin diye geç ve boşta).
   setTimeout(() => { const run = () => { try { if (NOW) renderCevrim('g'); } catch (e) { /* sekme açılınca yeniden denenir */ } }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 15000 }); else setTimeout(run, 1000); }, 6000);
@@ -3161,14 +3155,16 @@
       const slide = p => {
         const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW), ph = cvPh(p, i);
         const when = nx ? (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) : null;
-        const story = `${cvEnd(p[4])}. Bu çevrim şu an ${i + 1}. fazda, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)} ${when ? `Sıradaki geçiş ${when} civarında; çevrim ${nx.to + 1}. faza ${nx.to < i ? 'geri hareketle ' : ''}geçecek.` : ''}`.replace(/\s+/g, ' ').trim();
+        const pvp = cvPh(p, (i + 7) % 8), nxp = cvPh(p, (i + 1) % 8);
+        const story = `${cvEnd(p[4])}. Çevrim yaklaşık ${p[3]} sürer ve sekiz faza bölünür. Şu an ${i + 1}. fazın %${pct} noktasında, “${ph[0]}” evresindeyiz: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}`.replace(/\s+/g, ' ').trim()
+          + '\n' + `Bir önceki evre “${pvp[0]}” idi: ${cvLc(cvEnd(pvp[1]))}. Bir sonraki evre “${nxp[0]}”: ${cvLc(cvEnd(nxp[1]))}. ${when ? `Geçiş ${when} civarında; çevrim ${nx.to + 1}. faza ${nx.to < i ? 'geri hareketle ' : ''}geçecek.` : ''}${pv ? ` Bu çevrim ${cvFmt(pv)} civarında başladı.` : ''}`.replace(/\s+/g, ' ').trim();
         const tech = `Açı ${n1(ang)}°, faz içinde %${pct}${pv ? '; çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''}`;
-        return cvCard('g', p[2], p[3], `${i + 1}. faz · ${ph[0]}`, story, tech);
+        return cvCard('g', p[2], p[3], `${i + 1}. faz · ${ph[0]}`, story);
       };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
-        const story = `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs şu an ${CV_VEN[i][0]} evresinde: ${cvLc(cvEnd(CV_VEN[i][2]))}. ${nx ? `Sıradaki evre ${cvFmt(nx.ut)} civarında başlayacak: ${CV_VEN[nx.to][0]}.` : ''}`.trim();
-        return cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story, `${CV_VEN[i][1]}. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.`);
+        const story = `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Venüs şu an ${CV_VEN[i][0]} evresinde (${cvLc(cvEnd(CV_VEN[i][1]))}): ${cvLc(cvEnd(CV_VEN[i][2]))}.\nBir önceki evre “${CV_VEN[(i + 6) % 7][0]}” idi, bir sonraki “${CV_VEN[(i + 1) % 7][0]}”. ${nx ? `Sıradaki evre ${cvFmt(nx.ut)} civarında başlayacak.` : ''}`.replace(/ +/g, ' ').trim();
+        return cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story);
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
       const sorted = CV_PAIRS.map(q => [cvDaysOf(q), () => slide(q)]).concat([[CV_VEN_DAYS, venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
@@ -3181,11 +3177,13 @@
       const one = p => {
         const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW)), ph = cvPh(p, i), nph = cvPh(p, now);
         const edge = p[0] === 'Moon' && 45 - (ang - i * 45) < 5 ? ` Sonraki faz sınırına ${n1(45 - (ang - i * 45))}° kala doğdun; ${i + 2 > 8 ? 1 : i + 2}. fazın özellikleri de yaşam yolunda görülebilir.` : '';
-        const story = `${cvEnd(p[4])}. Doğduğunda bu çevrim ${i + 1}. fazdaydı, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}${edge} Bu bir karakter etiketi değil, çevrimin hangi evresinde doğduğunun tarifidir. Şimdi gökyüzünde aynı çevrim ${now + 1}. fazda (“${nph[0]}”).`.replace(/\s+/g, ' ').trim();
-        return cvCard('k', p[2], p[3], `Doğumda ${i + 1}. faz · ${ph[0]}`, story, `Doğumda açı ${n1(ang)}°, faz içinde %${pct}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''} Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.`);
+        const pvp = cvPh(p, (i + 7) % 8), nxp = cvPh(p, (i + 1) % 8);
+        const story = `${cvEnd(p[4])}. Çevrim yaklaşık ${p[3]} sürer ve sekiz faza bölünür. Doğduğunda ${i + 1}. fazın %${pct} noktasındaydı, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}${edge}`.replace(/\s+/g, ' ').trim()
+          + '\n' + `Komşu evreler: öncesinde “${pvp[0]}” (${cvLc(cvEnd(pvp[1]))}), sonrasında “${nxp[0]}” (${cvLc(cvEnd(nxp[1]))}). Bu bir karakter etiketi değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır. Şimdi gökyüzünde aynı çevrim ${now + 1}. fazda (“${nph[0]}”): ${cvLc(cvEnd(nph[1]))}.`.replace(/\s+/g, ' ').trim();
+        return cvCard('k', p[2], p[3], `Doğumda ${i + 1}. faz · ${ph[0]}`, story);
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
-      const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi: ${cvLc(cvEnd(CV_VEN[vi][2]))}. Bu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}).`, `${CV_VEN[vi][1]}.`);
+      const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi (${cvLc(cvEnd(CV_VEN[vi][1]))}): ${cvLc(cvEnd(CV_VEN[vi][2]))}.\nBu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Önceki evre “${CV_VEN[(vi + 6) % 7][0]}”, sonraki evre “${CV_VEN[(vi + 1) % 7][0]}” idi. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}): ${cvLc(cvEnd(CV_VEN[vnow][2]))}.`);
       const sortedK = CV_PAIRS.map(q => [cvDaysOf(q), () => one(q)]).concat([[CV_VEN_DAYS, () => v]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       k.innerHTML = `<div id="cv-deck-k">${sortedK.join('')}</div>`;
     }
