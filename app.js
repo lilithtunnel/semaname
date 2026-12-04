@@ -1687,19 +1687,23 @@
   function yearSky(u0, u1) {
     const ev = [];
     const bis = (f, a, b) => { let fa = f(a); for (let i = 0; i < 26; i++) { const m = (a + b) / 2, fm = f(m); if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+    // Hız: her gezegenin günlük konumu bir kez hesaplanır (eskiden gün başına 3 kez, açı taramasında yine 2 kez).
+    const memo = new Map(), lonAt = (k, u) => { const key = k + ':' + (u - u0); let v = memo.get(key); if (v === undefined) { v = C.bodyLon(k, u); memo.set(key, v); } return v; };
+    const dsp = (k, u) => sdf(lonAt(k, u + 1), lonAt(k, u - 1)); // günlük merkezî fark: hızın işareti
     const signs = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Mars'];
     const stations = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
     for (const k of new Set([...signs, ...stations])) {
-      let pl = C.bodyLon(k, u0), ps = C.bodySpeed(k, u0);
+      let pl = lonAt(k, u0), ps = dsp(k, u0);
       for (let u = u0 + 1; u <= u1; u += 1) {
-        const l = C.bodyLon(k, u), s = C.bodySpeed(k, u);
+        const l = lonAt(k, u), s = dsp(k, u);
         if (signs.includes(k) && Math.floor(C.norm(l) / 30) !== Math.floor(C.norm(pl) / 30)) {
           const from = Math.floor(C.norm(pl) / 30), to = Math.floor(C.norm(l) / 30), edge = (s >= 0 ? to : from) * 30;
           const t = bis(x => sdf(C.bodyLon(k, x), edge), u - 1, u);
           ev.push({ kind: 'ingress', body: k, ut: t, from, sign: to, retro: k === 'NorthNode' ? false : s < 0 });
         }
         if (stations.includes(k) && k !== 'NorthNode' && (s < 0) !== (ps < 0)) {
-          const t = bis(x => C.bodySpeed(k, x), u - 1, u);
+          const sp = x => C.bodySpeed(k, x), a0 = (sp(u - 2) < 0) !== (sp(u + 1) < 0) ? u - 2 : u - 1;
+          const t = bis(sp, a0, a0 === u - 2 ? u + 1 : u);
           ev.push({ kind: 'station', body: k, ut: t, dir: s < 0 ? 'R' : 'D', lon: C.bodyLon(k, t) });
         }
         pl = l; ps = s;
@@ -1709,10 +1713,10 @@
     for (let i = 0; i < outer.length; i++) for (let j = i + 1; j < outer.length; j++) {
       const a = outer[i], b = outer[j];
       for (const ak of ['conj', 'sext', 'sq', 'tri', 'opp']) {
-        const ang = C.ASP[ak].angle, f = x => Math.abs(sdf(C.bodyLon(a, x), C.bodyLon(b, x))) - ang;
-        let pv = f(u0);
+        const ang = C.ASP[ak].angle, f = x => Math.abs(sdf(C.bodyLon(a, x), C.bodyLon(b, x))) - ang, fd = x => Math.abs(sdf(lonAt(a, x), lonAt(b, x))) - ang;
+        let pv = fd(u0);
         for (let u = u0 + 2; u <= u1; u += 2) {
-          const v = f(u);
+          const v = fd(u);
           if ((v < 0) !== (pv < 0) && Math.abs(v - pv) < 5) { const t = bis(f, u - 2, u); ev.push({ kind: 'outer', a, b, asp: ak, ut: t, lon: C.bodyLon(a, t) }); }
           pv = v;
         }
@@ -2819,12 +2823,25 @@
   // ------------------------------------------------------------ akış
   function scheduleEvents() {
     EV = null; renderCalendar(); renderYearBlocks(); renderReport();
-    setTimeout(() => {
-      try { EV = C.allEvents(N, NOW - 0.5, NOW + 366); } catch (err) { EV = []; console.error(err); }
+    // Yıllık olay hesabı (~1–3 sn) parça parça çalışır; aralarda tarayıcı dokunuşlara ve kaydırmaya yanıt verir.
+    const tok = (scheduleEvents._tok = (scheduleEvents._tok || 0) + 1), nat = N, u0 = NOW - 0.5, u1 = NOW + 366;
+    let parts = null, acc = [], i = 0;
+    const done = () => {
       renderCalendar(); renderYearBlocks(); renderReport(); restoreSynth('y:12', $('#synth-year'));
       try { renderBugun(); } catch (err) { console.error(err); }
       try { renderBuAy(); } catch (err) { console.error(err); }
-    }, 40);
+    };
+    const step = () => {
+      if (tok !== scheduleEvents._tok) return;
+      try {
+        if (!parts) parts = C.eventParts ? C.eventParts(nat, u0, u1) : [() => C.allEvents(nat, u0, u1)];
+        acc = acc.concat(parts[i]());
+        if (++i < parts.length) { setTimeout(step, 0); return; }
+        EV = C.finishEvents ? C.finishEvents(nat, acc) : acc;
+      } catch (err) { EV = []; console.error(err); }
+      done();
+    };
+    setTimeout(step, 40);
   }
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();

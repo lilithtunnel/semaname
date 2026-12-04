@@ -96,7 +96,7 @@ button, input, select { font: inherit; color: inherit; }
 .tabs button:hover { color: var(--rubric); }
 main.wrap { padding-top: 32px; padding-bottom: 80px; }
 @media (max-width: 760px) { main.wrap { padding-top: 22px; } }
-.panel { display: grid; gap: 40px; }
+.panel { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
 .panel[hidden] { display: none; }
 
 /* yazı düzeni */
@@ -249,7 +249,8 @@ td.r, th.r { text-align: right; }
 .qbar.qbar-r { justify-content: flex-end; border-top: 0; border-bottom: 0; padding: 0 0 2px; }
 .qbar label, .form label { display: grid; gap: 3px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
 input[type=date], input[type=time], input[type=text], select { border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 5px 2px; min-height: 36px; font-size: 16px; letter-spacing: 0; color: var(--ink); border-radius: 0; }
-select { cursor: pointer; }
+select { cursor: pointer; max-width: 100%; text-overflow: ellipsis; }
+.qbar label { min-width: 0; max-width: 100%; }
 .lord-rows { display: grid; }
 .lord-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--hair); }
 .lord-row:first-child { border-top: 0; }

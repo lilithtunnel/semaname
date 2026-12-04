@@ -356,12 +356,29 @@
   // ---------------------------------------------------------------- kök bulma
   function bisect(f, a, b, fa) {
     if (fa === undefined) fa = f(a);
-    for (let i = 0; i < 60; i++) {
-      const m = (a + b) / 2, fm = f(m);
-      if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m;
-      if (b - a < 1e-5) break;
+    const fb0 = f(b);
+    if ((fa < 0) === (fb0 < 0)) {
+      // işaret değişmiyor: eski ikiye bölme davranışı korunur
+      for (let i = 0; i < 60; i++) {
+        const m = (a + b) / 2, fm = f(m);
+        if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m;
+        if (b - a < 1e-5) break;
+      }
+      return (a + b) / 2;
     }
-    return (a + b) / 2;
+    // Illinois (kirişli regula falsi): kök aralıkta kalır, aynı kesinliğe ~3 kat az hesapla ulaşır.
+    let fb = fb0, side = 0, x = (a + b) / 2, px = Infinity;
+    for (let i = 0; i < 60; i++) {
+      x = (a * fb - b * fa) / (fb - fa);
+      if (!(x > a && x < b)) x = (a + b) / 2;
+      const fx = f(x);
+      if (fx === 0) return x;
+      if ((fx < 0) === (fa < 0)) { a = x; fa = fx; if (side === -1) fb /= 2; side = -1; }
+      else { b = x; fb = fx; if (side === 1) fa /= 2; side = 1; }
+      if (Math.abs(x - px) < 2e-6 || b - a < 1e-5) break;
+      px = x;
+    }
+    return x;
   }
   function crossings(uts, vals, fn, aim) {
     const out = [];
@@ -1186,11 +1203,17 @@
     };
   }
 
+  // Olay hesabının parçaları: arayüz bunları sırayla, araya nefes payı koyarak çalıştırabilir (eventParts + finishEvents).
+  function eventParts(natal, u0, u1) {
+    return TRANSIT_BODIES.map(tb => () => transitEvents(natal, u0, u1, { only: [tb.key] })).concat([
+      () => ingressEvents(natal, u0, u1), () => stationEvents(natal, u0, u1), () => eclipseEvents(natal, u0, u1),
+      () => progressionEvents(natal, u0, u1), () => solarArcEvents(natal, u0, u1), () => timeLordEvents(natal, u0, u1)
+    ]);
+  }
   function allEvents(natal, u0, u1) {
-    const ev = [].concat(
-      transitEvents(natal, u0, u1), ingressEvents(natal, u0, u1), stationEvents(natal, u0, u1), eclipseEvents(natal, u0, u1),
-      progressionEvents(natal, u0, u1), solarArcEvents(natal, u0, u1), timeLordEvents(natal, u0, u1)
-    );
+    return finishEvents(natal, [].concat(...eventParts(natal, u0, u1).map(f => f())));
+  }
+  function finishEvents(natal, ev) {
     // yıl lordu etkileşimi: olayın gezegeni ya da hedefi o anki profeksiyon yılının lorduysa işaretle
     for (const e of ev) {
       const pr = profectionAt(natal, e.ut);
@@ -1351,7 +1374,7 @@
     A, settings, configure, norm, sdiff, utFromDate, dateFromUt, signOf, TROPICAL_YEAR,
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, helioLon, ayanamsa, AYANAMSA, houses, houseOf, chart, dignities, aspectOf,
-    transitEvents, ingressEvents, stationEvents, eclipseEvents, lunations, progressionEvents, solarArcEvents, timeLordEvents, allEvents,
+    transitEvents, ingressEvents, stationEvents, eclipseEvents, lunations, progressionEvents, solarArcEvents, timeLordEvents, allEvents, eventParts, finishEvents,
     progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, lunarReturns, lunarReturnAfter, davison, draconicChart, draconicNatalAspects, snapshot,
     anniversaryUt, ageAt, meanNode, trueNode, meanApogee,
     housesFromRamc, ascFromRamc, raFromEcl, bisect, crossings, range, POINT_KEYS, GOLD, AP_ASP,
