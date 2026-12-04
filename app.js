@@ -751,18 +751,18 @@
 
   function renderLunations() {
     const list = C.lunations(N, NOW - 0.5, NOW + 366);
-    const byM = new Map();
-    for (const e of list) { const d = D(e.ut), k = monthKey(d); if (!byM.has(k)) byM.set(k, { d: new Date(d.getFullYear(), d.getMonth(), 1), es: [] }); byM.get(k).es.push(e); }
     const ECLT = { total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' };
-    let h = '';
-    for (const { d, es } of byM.values()) {
-      h += `<section class="month"><div class="month-h"><h2>${F.my.format(d)}</h2></div><div class="entries">` + es.map(e => {
-        const p = e.eclipse ? 3 : e.contacts.length ? 2 : 1, dt = D(e.ut);
-        const name = e.eclipse ? `${e.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[e.eclipse]})` : e.type === 'new' ? 'Yeni Ay' : 'Dolunay';
-        return `<article class="entry pr-${p}"><header class="entry-h"><span class="entry-t">${e.type === 'new' ? '●' : '○'} ${name} · ${pos(e.lon)} · ${e.house}. ev</span><span class="leader" aria-hidden="true"></span><time datetime="${dt.toISOString()}">${F.dml.format(dt)}, ${F.dt.format(dt).split(' ').pop()}</time></header><p class="entry-p">${(() => { const pr = C.profectionAt(N, e.ut); return Y.lunationText(N, e, { yearSign: pr.sign, yearLord: pr.lord }); })()}</p><p class="entry-n"><span class="sc">${e.type === 'new' ? 'Yeni Ay' : 'Dolunay'}</span><span>${Y.HOUSE[e.house].topic}</span>${dots(p)}</p></article>`;
-      }).join('') + '</div></section>';
-    }
-    $('#lun-list').innerHTML = h;
+    const mk = e => e.eclipse ? (e.type === 'new' ? '◐' : '◑') : e.type === 'new' ? '●' : '○';
+    const nmE = e => e.eclipse ? `${e.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[e.eclipse]})` : e.type === 'new' ? 'Yeni Ay' : 'Dolunay';
+    const tn = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
+    const cs = e => e.contacts.slice(0, 2).map(c => { const a = C.ASPECTS.find(x => x.key === c.asp); return `${tn(c.target)} ${a ? a.name.toLowerCase() : ''}`; }).join(', ');
+    const dstr = e => { const dt = D(e.ut); return `${F.dml.format(dt)}, ${F.dt.format(dt).split(' ').pop()}`; };
+    const rows = list.map(e => `<tr><td>${dstr(e)}</td><td>${mk(e)} ${e.eclipse ? `<b>${nmE(e)}</b>` : nmE(e)}</td><td>${pos(e.lon)}</td><td>${e.house}. ev <span class="muted">${Y.HOUSE[e.house].topic}</span></td><td>${cs(e) || '<span class="muted">—</span>'}</td></tr>`).join('');
+    const cards = list.map(e => {
+      const pr = C.profectionAt(N, e.ut), txt = Y.lunationText(N, e, { yearSign: pr.sign, yearLord: pr.lord });
+      return zqCard('lun', e.ut.toFixed(2), `${mk(e)} ${nmE(e)}`, `${dstr(e)} · ${pos(e.lon)} · ${e.house}. ev`, txt);
+    }).join('');
+    $('#lun-list').innerHTML = `<div class="block"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th><th>Düştüğü ev</th><th>Natal temas</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div><div class="zq-deck" id="lun-deck">${cards}</div>`;
   }
 
   // genel Ay döngüsü: Almanak gibi aylık sayfalar, kişisel veri gerektirmez
@@ -772,32 +772,18 @@
     const ECLT = { total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' };
     const SEAS = m => m === 11 || m < 2 ? 'Kış' : m < 5 ? 'İlkbahar' : m < 8 ? 'Yaz' : 'Sonbahar';
     const WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-    const start = new Date(), months = [];
-    for (let i = 0; i < 12; i++) months.push(new Date(start.getFullYear(), start.getMonth() + i, 1));
     const lun = C.lunations(N, NOW - 40, NOW + 400);
     const today = new Date();
     const nm = l => l.eclipse ? `${l.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[l.eclipse] || ''})` : l.type === 'new' ? 'Yeni Ay' : 'Dolunay';
     const mk = l => l.eclipse ? (l.type === 'new' ? '◐' : '◑') : l.type === 'new' ? '●' : '○';
-    const pages = months.map((d, i) => {
-      const y = d.getFullYear(), m = d.getMonth(), nd = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
-      const ls = lun.filter(l => { const x = D(l.ut); return x.getFullYear() === y && x.getMonth() === m; });
-      const byDay = {}; for (const l of ls) byDay[D(l.ut).getDate()] = l;
-      let cells = WD.map(w => `<div class="al-wd">${w}</div>`).join('');
-      for (let q = 0; q < lead; q++) cells += '<div class="al-d o"></div>';
-      for (let dd = 1; dd <= nd; dd++) {
-        const l = byDay[dd], isT = today.getFullYear() === y && today.getMonth() === m && today.getDate() === dd;
-        cells += `<div class="al-d${isT ? ' t' : ''}${l && l.eclipse ? ' ec' : ''}"${l ? ` title="${nm(l)}"` : ''}><span class="n">${dd}</span><span class="m">${l ? mk(l) : ''}</span></div>`;
-      }
-      const items = ls.map(l => { const dt = D(l.ut); return `<li><b>${F.dml.format(dt)}, ${F.dt.format(dt)}</b> · ${mk(l)} ${nm(l)} · ${pos(l.lon)}<br><span class="muted">${l.eclipse ? 'Etkisi aylarca sürer; büyük kararları birkaç gün ertelemek gelenekte önerilir.' : l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.'}</span></li>`; }).join('');
-      const body = `<div><div class="al-cal">${cells}</div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div>`
-        + `<div class="rp-card"><span class="k">${ls.length} Ay olayı</span>${ls.length ? `<ul class="rp-list">${items}</ul>` : '<p class="muted">Bu ay Yeni Ay ya da Dolunay yok.</p>'}</div>`;
-      return `<section data-ch="${SEAS(m)}" class="rp-slide"><header><h2>${F.my.format(d)}</h2><span>${SEAS(m)}</span></header><div class="rp-body">${body}</div><footer><span>Semaname · Ay döngüsü</span><span>${i + 1}</span></footer></section>`;
-    });
-    host.innerHTML = pages.join('');
-    trimPages(host);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trimPages(host));
-    if (!RD3) { RD3 = semReader(host, {}); const pb = $('#gay-print'); if (pb) pb.addEventListener('click', () => { document.body.dataset.print = 'ay'; const back = () => { document.body.dataset.print = 'rapor'; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } }); }
-    RD3.refresh();
+    const evs = lun.filter(l => l.ut >= NOW - 0.5 && l.ut <= NOW + 366);
+    const dstr = l => { const dt = D(l.ut); return `${F.dml.format(dt)}, ${F.dt.format(dt).split(' ').pop()}`; };
+    const rows = evs.map(l => `<tr><td>${dstr(l)}</td><td>${mk(l)} ${l.eclipse ? `<b>${nm(l)}</b>` : nm(l)}</td><td>${pos(l.lon)}</td></tr>`).join('');
+    const cards = evs.map(l => {
+      const sg = Y.SIGN[l.sign], base = l.eclipse ? 'Etkisi aylarca sürer; büyük kararları birkaç gün ertelemek gelenekte önerilir.' : l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.';
+      return zqCard('gay', l.ut.toFixed(2), `${mk(l)} ${nm(l)}`, `${dstr(l)} · ${pos(l.lon)}`, `${base}\n${C.SIGNS[l.sign]} burcunda gerçekleştiği için ${sg.zr} alanı gündemde; ${sg.light} bir ton taşıyor, gölgede ${sg.shadow} olabilir.`);
+    }).join('');
+    host.innerHTML = `<div class="block"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div><div class="zq-deck" id="gay-deck">${cards}</div>`;
   }
 
 
@@ -1337,7 +1323,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2946,10 +2932,10 @@
   /* [hızlı, yavaş, ad, yaklaşık süre, ilgi alanı] */
   const CV_PAIRS = [
     ['Moon', 'Sun', 'Ay–Güneş', '29,5 gün', 'Duygu ile irade; doğum fazı, kişinin kendini ne kadar “yeni” ya da “olgun” hissettiği.'],
-    ['Mars', 'Sun', 'Mars–Güneş', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
-    ['Sun', 'Uranus', 'Uranüs–Güneş', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan enerjisinin biçimi.'],
+    ['Mars', 'Sun', 'Güneş–Mars', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
+    ['Sun', 'Uranus', 'Güneş–Uranüs', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan enerjisinin biçimi.'],
     ['Venus', 'Mars', 'Venüs–Mars', '11 ay', 'Çekim, arzu, yakın ilişkide tutku ve yaratıcılığın ritmi.'],
-    ['Mercury', 'Uranus', 'Uranüs–Merkür', '116 gün', 'Özgün fikirlerin ifade biçimi; aralarında açı olsun olmasın zihnin sıra dışılığı.'],
+    ['Mercury', 'Uranus', 'Merkür–Uranüs', '116 gün', 'Özgün fikirlerin ifade biçimi; aralarında açı olsun olmasın zihnin sıra dışılığı.'],
     ['Jupiter', 'Saturn', 'Jüpiter–Satürn', '20 yıl', 'Ekonomi, kurumlar ve toplumsal yapının ritmi; kuşaklık ölçü.'],
     ['Saturn', 'Uranus', 'Satürn–Uranüs', '45 yıl', 'Düzen ile yenilik arasındaki gerilim; sistemlerin esnemesi ya da kırılması.'],
     ['Saturn', 'Neptune', 'Satürn–Neptün', '36 yıl', 'Gerçek ile ideal; kurumların inanç ve hayalle ilişkisi.'],
@@ -2969,6 +2955,9 @@
     }
     return null;
   }
+  /* Kart sırası: önce hızlı gezegen (Ay, Güneş, Merkür, Venüs, Mars, Jüpiter, Satürn, Uranüs, Neptün), eşitlikte yavaş gezegen Güneş'ten Plüton'a doğru. */
+  const CV_FAST = ['Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], CV_SLOW = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  const cvOrd = (a, b) => { const f = CV_FAST.indexOf(a) <= CV_FAST.indexOf(b) ? [a, b] : [b, a]; return CV_FAST.indexOf(f[0]) * 20 + CV_SLOW.indexOf(f[1]); };
   /* Ortalama çevrim süreleri (gün); sıralama ve tarama adımı bundan çıkar. Venüs–Güneş ayrıca 584 gündür. */
   const CV_DAYS = { 'Moon-Sun': 29.53, 'Mercury-Uranus': 116, 'Sun-Uranus': 369.7, 'Venus-Mars': 334.6, 'Mars-Sun': 779.9, 'Jupiter-Saturn': 7253, 'Saturn-Pluto': 12200, 'Saturn-Neptune': 13110, 'Saturn-Uranus': 16590, 'Uranus-Pluto': 46460, 'Uranus-Neptune': 62600, 'Neptune-Pluto': 179700 };
   const CV_VEN_DAYS = 583.9;
@@ -3169,7 +3158,7 @@
         return cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story);
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
-      const sorted = CV_PAIRS.map(q => [cvDaysOf(q), () => slide(q)]).concat([[CV_VEN_DAYS, venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
+      const sorted = CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => slide(q)]).concat([[cvOrd('Venus', 'Sun'), venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       g.innerHTML = `<div id="cv-deck-g">${sorted.join('')}</div>`
         + `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`;
       CV_GCACHE = { k: hourKey, h: g.innerHTML };
@@ -3186,7 +3175,7 @@
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
       const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi (${cvLc(cvEnd(CV_VEN[vi][1]))}): ${cvLc(cvEnd(CV_VEN[vi][2]))}.\nBu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Önceki evre “${CV_VEN[(vi + 6) % 7][0]}”, sonraki evre “${CV_VEN[(vi + 1) % 7][0]}” idi. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}): ${cvLc(cvEnd(CV_VEN[vnow][2]))}.`);
-      const sortedK = CV_PAIRS.map(q => [cvDaysOf(q), () => one(q)]).concat([[CV_VEN_DAYS, () => v]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
+      const sortedK = CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => one(q)]).concat([[cvOrd('Venus', 'Sun'), () => v]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       k.innerHTML = `<div id="cv-deck-k">${sortedK.join('')}</div>`;
     }
   }
@@ -3242,7 +3231,7 @@
     const cards = [];
     cards.push(mitCard('ay', 'Ay ile Güneş: tanrı ve tanrıça', `${k0} · ${iM + 1}. evre · ${CV_PH[iM][0]} · Ay–Güneş açısı ${n1(aM)}°${edge(aM, iM, 'sonraki çift')}${nxM ? ' · sıradaki evre ' + F.dt.format(D(nxM.ut)) : ''}`,
       cvMythBlock('Moon-Sun', iM) + `<p>${cvPh(CV_PAIRS[0], iM)[1]}</p><p>Kutup: ${CV_MOONX[iM][0]} · yaşam yolu sayısı ${CV_MOONX[iM][1]} · tarot: ${CV_MOONX[iM][2]}.</p>`));
-    cards.push(mitCard('mars', 'Güneş ile Mars: tanrı', `${k0} · ${iMa + 1}. evre · ${CV_MYTH['Mars-Sun'][iMa][0]} · Mars–Güneş açısı ${n1(aMa)}°${nxMa ? ' · sıradaki evre ' + cvFmt(nxMa.ut) : ''}`,
+    cards.push(mitCard('mars', 'Güneş ile Mars: tanrı', `${k0} · ${iMa + 1}. evre · ${CV_MYTH['Mars-Sun'][iMa][0]} · Güneş–Mars açısı ${n1(aMa)}°${nxMa ? ' · sıradaki evre ' + cvFmt(nxMa.ut) : ''}`,
       cvMythBlock('Mars-Sun', iMa) + `<p>${cvPh(CV_PAIRS[1], iMa)[1]}</p><p class="meta">Eril arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`));
     cards.push(mitCard('venus', 'Güneş ile Venüs: tanrıça', `${k0} · ${iV + 1}. evre · ${CV_VEN[iV][0]} · ${CV_VEN[iV][1]}${nxV ? ' · sıradaki evre ' + cvFmt(nxV.ut) + ' (' + CV_VEN[nxV.to][0] + ')' : ''}`,
       `<p>${CV_VEN[iV][2]}</p><p class="meta">Dişil arketipler her haritada ifade ya da yansıtma olarak okunabilir.</p>`));

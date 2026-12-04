@@ -1408,9 +1408,8 @@ body { zoom: var(--zoom, 1); }
 
   <!-- AY DÖNGÜSÜ -->
   <section class="panel" id="tab-ay" role="tabpanel" aria-labelledby="t-ay" hidden>
-    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: her ay bir sayfa, günler ızgarada, o ayın Ay olayları listede. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
-    <div class="filters"><button class="btn" type="button" id="gay-print">Yazdır / PDF</button></div>
-    <div class="rp al" id="gay-root"></div>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: önce tek tabloda, altında olay olay kart kart. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
+    <div id="gay-root"></div>
   </section>
 
   <section class="panel" id="tab-cevrim" role="tabpanel" aria-labelledby="t-cevrim" hidden>
@@ -1443,7 +1442,7 @@ body { zoom: var(--zoom, 1); }
 
   <section class="panel" id="tab-aykisisel" role="tabpanel" aria-labelledby="t-aykisisel" hidden>
     <div><span class="kicker">Kişisel · önümüzdeki on iki ay</span><h2 class="sec-h">Ay döngün: Yeni Ay, Dolunay ve tutulmalar</h2><p class="deck">Her Yeni Ay bir başlangıç, her Dolunay bir doruk anıdır. Haritadaki hangi eve düştükleri hangi hayat alanının etkilendiğini, natal noktalara değip değmedikleri ne kadar güçlü hissedileceğini gösterir. Tutulmalar bu döngünün en güçlü anlarıdır.</p></div>
-    <div class="months" id="lun-list"></div>
+    <div id="lun-list"></div>
   </section>
 
   <!-- BUGÜN -->
