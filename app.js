@@ -352,6 +352,24 @@
     $('#wl-skip').addEventListener('click', () => { store.set('semaname-hos', 1); renderWelcome(); });
   }
 
+
+  // ------------------------------------------------------------ haber dili: manşet, şerit, etiketler
+  let TODAY_ITEMS = [], TODAY_CTX = null;
+  const TAGS = { natal: ['Natal temas', 'tag-ink'], sky: ['Gökyüzü', 'tag-sky'], ev: ['Dönem', 'tag-ink'], eclipse: ['Tutulma', 'tag-eclipse'], phase: ['Ay evresi', 'tag-ink'] };
+  const tagHtml = k => `<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span> `;
+  function renderNews(nx) {
+    const c = TODAY_CTX; if (!c) return;
+    const pick = TODAY_ITEMS.find(x => x.k === 'ev') || TODAY_ITEMS.find(x => x.k === 'natal') || TODAY_ITEMS[0];
+    const up = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
+    $('#bg-title').textContent = pick ? up(pick.t) : `Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}`;
+    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, 2).map(x => `${hmU(x.ut)} ${x.t.charAt(0).toLocaleLowerCase('tr-TR') + x.t.slice(1)}`);
+    $('#bg-spot').textContent = `${pick ? hmU(pick.ut) + ' · ' : ''}Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}; natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).` + (rest.length ? ' Ayrıca: ' + rest.join('; ') + '.' : '');
+    const parts = [...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.t)}</span>`)];
+    const tk = $('#ticker'); if (!parts.length) { tk.hidden = true; return; }
+    const html = parts.join('');
+    $('#ticker-in').innerHTML = html + html; $('#ticker-in').style.setProperty('--tick', Math.max(30, parts.length * 9) + 's'); tk.hidden = false;
+  }
+
   // ------------------------------------------------------------ genel bakış
   function yearProfection() {
     const p = SNAP.profection, nextU = C.anniversaryUt(N, p.age + 1);
@@ -1292,7 +1310,7 @@
     const nowD = new Date(), now = C.utFromDate(nowD);
     const d0 = new Date(nowD); d0.setHours(0, 0, 0, 0);
     const u0 = C.utFromDate(d0), u1 = u0 + 1;
-    $('#bg-title').textContent = 'Bugün · ' + F.long.format(nowD);
+    $('#bg-date').textContent = F.long.format(nowD);
     const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), mh = C.houseOf(ml, N.houses.cusps);
     const voc = C.vocPeriods(u0 - 3, u1).filter(v => v.end > u0 && v.start < u1);
     const cur = C.moonVOC(now);
@@ -1309,8 +1327,8 @@
     if (cur.end >= u0 && cur.end < u1) items.push({ ut: cur.end, t: `Ay ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçer`, k: 'sky' });
     if (EV) for (const e of EV) if (e.ut >= u0 && e.ut < u1 && !['profMonth'].includes(e.tech)) items.push({ ut: e.ut, t: plain(describe(e).t), k: 'ev' });
     items.sort((a, b) => a.ut - b.ut);
-    { const tl = $('#today-line'); if (tl) { const top = items.filter(x => x.k !== 'sky').slice(0, 2); tl.textContent = `Bugün: Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}` + (top.length ? '; ' + top.map(x => `${hmU(x.ut)} ${x.t.charAt(0).toLocaleLowerCase('tr-TR') + x.t.slice(1)}`).join(', ') + '.' : '; bugün kesinleşen önemli bir temas yok.'); } }
-    $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
+    TODAY_ITEMS = items; TODAY_CTX = { ms, pn, mh, nowD };
+    $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><div>${tagHtml(x.k === 'natal' ? 'natal' : x.k === 'sky' ? 'sky' : 'ev')}<span class="tt">${esc(x.t)}</span></div></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
     const sn = C.snapshot(N, now, srOpts());
     const slow = contactEvents(sn, ['transit', 'slow']).filter(a => ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Mars'].includes(a.e.body));
     $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde yavaş transit yok.</p>';
@@ -1327,7 +1345,8 @@
     for (const l of C.lunations(N, now, now + 7)) nx.push({ ut: l.ut, t: `${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : (l.type === 'new' ? 'Yeni Ay' : 'Dolunay')} ${C.SIGNS[l.sign]} ${dms(l.lon).t}, natal ${l.house}. ev${l.contacts.length ? `; natal ${NM(l.contacts[0].target)} ile ${C.ASP[l.contacts[0].asp].name.toLocaleLowerCase('tr-TR')}` : ''}` });
     if (EV) for (const e of EV) if (e.ut >= u1 && e.ut < now + 7 && e.w >= 4 && !['profMonth', 'lunation'].includes(e.tech)) nx.push({ ut: e.ut, t: plain(describe(e).t) });
     nx.sort((a, b) => a.ut - b.ut);
-    $('#bg-next').innerHTML = nx.length ? `<div class="today-list">${nx.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Önümüzdeki yedi günde öne çıkan bir şey yok.</p>';
+    $('#bg-next').innerHTML = nx.length ? `<div class="today-list">${nx.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><div>${tagHtml(/tutulma/i.test(x.t) ? 'eclipse' : /^(Yeni Ay|Dolunay)/.test(x.t) ? 'phase' : 'ev')}<span class="tt">${esc(x.t)}</span></div></div>`).join('')}</div>` : '<p class="muted">Önümüzdeki yedi günde öne çıkan bir şey yok.</p>';
+    renderNews(nx);
     const L1 = [`Semaname · ${F.long.format(nowD)}`, '', `Ay: ${C.SIGNS[ms]} ${dms(ml).t}, ${pn.toLocaleLowerCase('tr-TR')} (${pct(ph.illum)}), natal ${mh}. ev.`, plain(vocTxt)];
     if (items.length) { L1.push('', 'Gün içinde:'); for (const x of items) L1.push(`  ${hmU(x.ut)}  ${x.t}`); }
     if (slow.length) { L1.push('', 'Sürmekte olan:'); for (const a of slow) L1.push(`  ${plain(describe(a.e).t)} (${plain(a.when)})`); }

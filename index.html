@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%23151515%22/%3E%3Cpath%20d=%22M43%2021c-2-5-7-7-11-7-6%200-10%203.5-10%208%200%204.500%204%206.500%2010%209s11%204.500%2011%2010c0%204.500-5%208-11.500%208-5%200-10-2.500-12-8%22%20fill=%22none%22%20stroke=%22%23F6F7F5%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2248%22%20r=%225%22%20fill=%22%23A8241A%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%98%89%E2%98%BD%E2%98%BF%E2%99%80%E2%99%82%E2%99%83%E2%99%84%E2%99%85%E2%99%86%E2%99%87%E2%9A%BB%E2%99%88%E2%99%89%E2%99%8A%E2%99%8B%E2%99%8C%E2%99%8D%E2%99%8E%E2%99%8F%E2%99%90%E2%99%91%E2%99%92%E2%99%93%E2%98%8A%E2%98%8B%E2%98%8C%E2%98%8D%E2%9A%B7%E2%9A%B8%E2%9A%B9%E2%96%A1%E2%96%B3%E2%97%86%E2%97%87%E2%96%A0&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -23,6 +23,7 @@
   --rubric-wash: #F2DDD8;
   --font-display: 'Sora', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-news: 'Barlow Condensed', 'Archivo Narrow', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --font-glyph: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
   color-scheme: light;
 }
@@ -545,6 +546,37 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 .mini-brand { font-size: 13px; font-weight: 700; }
 .term { border-bottom-color: var(--rubric); }
 @media (max-width: 760px) { .block { padding: 14px 14px 16px; } .lord, .lord:first-child { padding: 14px; } }
+
+/* --- haber sitesi dili: Bugün --- */
+.ticker { display: flex; align-items: stretch; background: var(--ink); color: var(--paper); margin-top: 16px; overflow: hidden; font-size: 14px; }
+.ticker[hidden] { display: none; }
+.ticker-lab { background: var(--rubric); color: #fff; font: 700 14px var(--font-news); letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 16px; white-space: nowrap; z-index: 1; }
+.ticker-track { overflow: hidden; flex: 1; display: flex; align-items: center; }
+.ticker-in { display: inline-flex; white-space: nowrap; animation: tick var(--tick, 60s) linear infinite; padding-left: 20px; }
+.ticker-in span { padding-right: 36px; }
+.ticker-in b { font: 600 15px var(--font-news); color: #F3B4AA; margin-right: 6px; letter-spacing: 0.04em; }
+.ticker:hover .ticker-in { animation-play-state: paused; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { overflow-x: auto; } .ticker-in { animation: none; } }
+.tag { display: inline-block; font: 600 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
+.tag-red { background: var(--rubric); border-color: var(--rubric); color: #fff; }
+.tag-ink { color: var(--ink); }
+.tag-fact { color: var(--muted); }
+.tag-sky { color: var(--muted); }
+.tag-eclipse { color: var(--rubric); }
+.news-lead { border-top: 4px solid var(--ink); padding: 14px 0 18px; border-bottom: 1px solid var(--hair); margin-bottom: 8px; }
+.news-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.news-meta time { color: var(--muted); font-size: 13px; margin-left: 4px; }
+.news-h { font: 700 clamp(34px, 5.6vw, 58px)/1.02 var(--font-news); letter-spacing: -0.005em; max-width: 22ch; text-wrap: balance; }
+.news-spot { margin-top: 12px; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 68ch; }
+#tab-bugun .block { border: 0; border-top: 3px solid var(--ink); border-radius: 0; background: none; padding: 10px 0 0; }
+#tab-bugun .block h3 { font: 700 26px/1.1 var(--font-news); letter-spacing: 0; }
+#tab-bugun .today-list { gap: 0; font-size: 16px; }
+#tab-bugun .today-list .t { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
+#tab-bugun .today-list time { white-space: nowrap; font: 700 24px/1 var(--font-news); color: var(--ink); font-variant-numeric: tabular-nums; }
+#tab-bugun .today-list .tt { display: block; margin-top: 4px; font-weight: 500; }
+#tab-bugun .kv .sc { color: var(--rubric); }
+@media (max-width: 760px) { .news-spot { font-size: 16px; } #tab-bugun .today-list .t { grid-template-columns: 60px minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -557,7 +589,7 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 </header>
 
 <section class="wrap" id="welcome" hidden></section>
-<p class="wrap today-line" id="today-line"></p>
+<div class="ticker" id="ticker" hidden><span class="ticker-lab">Bugün</span><div class="ticker-track" aria-live="off"><div class="ticker-in" id="ticker-in"></div></div></div>
 
 <section class="wrap" aria-labelledby="lords-title">
   <details class="lords-fold" id="lords-d">
@@ -715,16 +747,20 @@ input[type=date], input[type=time], input[type=text], select { border: 1px solid
 
   <!-- BUGÜN -->
   <section class="panel" id="tab-bugun" role="tabpanel" aria-labelledby="t-bugun" hidden>
-    <div><span class="kicker">Günlük</span><h2 class="sec-h" id="bg-title">Bugün</h2><p class="deck">Sabah bülteninin özü: Ay’ın durumu, gün içinde kesinleşen temaslar, etkin zaman lordları ve önümüzdeki yedi gün.</p></div>
+    <div class="news-lead">
+      <div class="news-meta"><span class="tag tag-red">Manşet</span><span class="tag tag-fact">Gözlem</span><time id="bg-date"></time></div>
+      <h2 class="news-h" id="bg-title">Bugün</h2>
+      <p class="news-spot" id="bg-spot"></p>
+    </div>
     <div class="spread">
       <div class="col">
-        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
-        <div class="block"><span class="kicker">Gün içinde kesinleşen</span><h3>Ay’ın ve gezegenlerin temasları</h3><div id="bg-today"></div></div>
+        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Gün akışı</h3><div id="bg-today"></div></div>
+        <div class="block"><span class="kicker"><span class="tag tag-ink">Yorum</span> Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
         <div class="block"><span class="kicker">Sürmekte olan</span><h3>Yavaş transitler</h3><div class="entries" id="bg-slow"></div></div>
       </div>
       <div class="col">
+        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
         <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
-        <div class="block"><span class="kicker">Yedi gün içinde</span><h3>Yaklaşanlar</h3><div id="bg-next"></div></div>
         <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>
           <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
           <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
