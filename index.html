@@ -1156,6 +1156,22 @@ body { zoom: var(--zoom, 1); }
 .dek-seq li::before { content: counter(sq); color: var(--rubric); font-weight: 600; }
 .zod-cmp td, .zod-cmp th { white-space: nowrap; }
 @media (max-width: 720px) { .dek-grid th { width: 64px; } .dek-grid { font-size: 13px; } }
+
+/* ---- Mobil kullanılabilirlik (v77): deste yüksekliği aktif karta uyar, çift çerçeve sadeleşir, dokunma hedefleri büyür ---- */
+@media (max-width: 760px) {
+  .dk-host[data-dk-mode="card"] { min-height: 0 !important; border: 0; padding: 0; }
+  [data-dk-mode="card"] > .dk-on.dk-first { padding: 16px 16px 18px; box-shadow: none; }
+  [data-dk-mode="card"] > .dk-on .entry-t { font-size: 18px; }
+  [data-dk-mode="card"] > .dk-on .entry-p { font-size: 16px; line-height: 1.55; }
+  [data-dk-mode="card"] > .dk-on .prose, [data-dk-mode="card"] > .dk-on .prose p { font-size: 16px; line-height: 1.55; }
+  .pl-card .stz-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .dk-nav { margin-top: 10px; }
+  .dk-nav .rd-btn.prev { min-width: 52px; padding: 4px 12px; }
+  .tabs button, .btn, .groups button, button.chip, .mini { min-height: 44px; }
+  .btn { padding-left: 18px; padding-right: 18px; }
+  .panel { padding-bottom: 150px; }
+  .panel table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
 </style>
 </head>
 <body>
