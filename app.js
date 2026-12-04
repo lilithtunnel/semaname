@@ -524,24 +524,6 @@
       const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
       return `<div class="block pl-card" data-pl="${k}"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     }).join('');
-    {
-      const box = $('#nat-planets'), cards = [...box.querySelectorAll('.pl-card')];
-      if (cards.length) {
-        const cur = Math.min(+box.dataset.cur || 0, cards.length - 1);
-        box.dataset.cur = cur;
-        const nav = `<div class="pl-nav" role="group" aria-label="Gezegenler"><button type="button" class="btn" data-pl-go="-1">‹ Önceki</button><div class="pl-dots">${cards.map((c, i) => `<button type="button" data-pl-i="${i}" aria-label="${esc(NM(c.dataset.pl))}" title="${esc(NM(c.dataset.pl))}">${G(c.dataset.pl).trim() || esc(NM(c.dataset.pl))}</button>`).join('')}</div><button type="button" class="btn" data-pl-go="1">Sonraki ›</button></div>`;
-        box.insertAdjacentHTML('afterbegin', nav);
-        const show = i => {
-          i = (i + cards.length) % cards.length; box.dataset.cur = i;
-          cards.forEach((c, j) => { c.hidden = j !== i; });
-          for (const b of box.querySelectorAll('[data-pl-i]')) b.setAttribute('aria-pressed', String(+b.dataset.plI === i));
-        };
-        box.onclick = ev => { const b = ev.target.closest('[data-pl-go],[data-pl-i]'); if (!b) return; show(b.dataset.plGo ? +box.dataset.cur + +b.dataset.plGo : +b.dataset.plI); };
-        box.onkeydown = ev => { if (ev.target.closest('input,textarea,select')) return; if (ev.key === 'ArrowLeft') { show(+box.dataset.cur - 1); } else if (ev.key === 'ArrowRight') { show(+box.dataset.cur + 1); } };
-        let sx = null; box.ontouchstart = ev => { sx = ev.touches[0].clientX; }; box.ontouchend = ev => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) show(+box.dataset.cur + (dx < 0 ? 1 : -1)); };
-        show(cur);
-      }
-    }
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
@@ -988,7 +970,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #cal-list, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #cal-list, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1006,7 +988,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
