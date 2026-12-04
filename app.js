@@ -776,79 +776,161 @@
   function renderReport() {
     const root = $('#rp-root');
     if (!EV) { root.innerHTML = '<p class="wait">Rapor hazırlanıyor…</p>'; return; }
-    const n = N, name = esc(reportName());
+    const R = window.SemRapor, n = N, name = esc(reportName());
     const range = `${fdl(NOW)} – ${fdl(NOW + 365)}`;
-    const foot = p => `<footer><span>Semaname · ${name}</span><span>${p}</span></footer>`;
-    const sl = [];
-    // 1 kapak
-    sl.push(`<section class="rp-slide rp-cover"><header><span>Kişisel yıllık rapor</span><span>${range}</span></header><div class="rp-grid rp-g2" style="align-items:center"><div style="display:grid;gap:14px"><div class="big">${name}</div><p style="font-size:19px">${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${esc(S.time.replace(':', '.'))} · ${esc(S.place || '')}</p><p class="lede">Gökyüzünün doğduğun andaki görüntüsü ve önümüzdeki on iki ayın öne çıkan anları.</p></div><div class="w">${wheel(n, null, 'Doğum haritası')}</div></div>${foot('1')}</section>`);
-    // 2 genel özellikler
-    const tri = [['Sun', 'Özün'], ['Moon', 'Duyguların'], ['ASC', 'Dışarıdan görünüşün']];
-    const sc = C.CLASSICAL.map(p => ({ p, s: n.dig[p].score })).sort((a, b) => b.s - a.s);
-    const hc = {}; for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) { const h = n.pts[k].house; hc[h] = (hc[h] || 0) + 1; }
-    const topH = Object.entries(hc).sort((a, b) => b[1] - a[1])[0][0];
-    sl.push(`<section class="rp-slide"><header><h2>Kısaca sen</h2><span>Genel özellikler</span></header><div style="display:grid;gap:20px"><div class="rp-grid rp-g3">${tri.map(([k, l]) => { const sg = n.pts[k].sign; return `<div class="rp-card${k === 'Sun' ? ' red' : ''}"><span class="k">${l}</span><span class="v">${SG(sg)} ${C.SIGNS[sg]}</span><p>${cap(Y.SIGN[sg].light)}; zor günlerinde ${Y.SIGN[sg].shadow}.</p></div>`; }).join('')}</div><div class="rp-grid rp-g3"><div class="rp-card"><span class="k">Doğal kolaylık</span><p>${sc.slice(0, 2).map(x => cap(AREA[x.p])).join(' · ')}</p></div><div class="rp-card"><span class="k">Emek isteyen</span><p>${sc.slice(-2).reverse().map(x => cap(AREA[x.p])).join(' · ')}</p></div><div class="rp-card"><span class="k">Hayatın ağırlık merkezi</span><p>${cap(Y.HOUSE[topH].topic)}</p></div></div></div>${foot('2')}</section>`);
-    // 3 karakterin yapı taşları
-    sl.push(`<section class="rp-slide"><header><h2>Karakterinin yapı taşları</h2><span>Yedi temel alan</span></header><div class="tbl-wrap"><table><thead><tr><th>Alan</th><th>Nasıl işler</th><th>Hayatta nerede görünür</th></tr></thead><tbody>${C.CLASSICAL.map(k => { const p = n.pts[k], d = n.dig[k]; return `<tr><td><b>${cap(AREA[k])}</b><br><span class="muted" style="font-size:14px">${d.score > 0 ? 'güçlü' : d.score < -4 ? 'emek isteyen' : 'dengeli'}</span></td><td>${cap(Y.SIGN[p.sign].light)}</td><td>${cap(Y.HOUSE[p.house].topic)}</td></tr>`; }).join('')}</tbody></table></div>${foot('3')}</section>`);
-    // 4 uzun bölümler
-    const zS = SNAP.zr.Spirit[0], zF = SNAP.zr.Fortune[0], fr = SNAP.firdar;
-    const nF = C.zrL1(n, 'Fortune').find(x => x.start >= zF.end - 1e-6), nS = C.zrL1(n, 'Spirit').find(x => x.start >= zS.end - 1e-6);
-    const yr = u => D(u).getFullYear();
-    sl.push(`<section class="rp-slide"><header><h2>Hayatının uzun bölümleri</h2><span>Yıllara yayılan temalar</span></header><div class="rp-grid rp-g2"><div class="rp-card red"><span class="k">Meslek ve hedefler hikâyesi</span><p><b>${yr(zS.start)}–${yr(zS.end)}:</b> ${cap(Y.SIGN[zS.sign].zr)}.</p><p class="muted"><b>${yr(nS.start)}’den sonra:</b> ${Y.SIGN[nS.sign].zr}.</p></div><div class="rp-card"><span class="k">Yaşam koşulları hikâyesi</span><p><b>${yr(zF.start)}–${yr(zF.end)}:</b> ${cap(Y.SIGN[zF.sign].zr)}.</p><p class="muted"><b>${yr(nF.start)}’den sonra:</b> ${Y.SIGN[nF.sign].zr}.</p></div>${fr ? `<div class="rp-card"><span class="k">Şu anki yaşam dönemi</span><p>${Y.FIRDAR[fr.major.lord]}</p><p class="muted">${Math.round(yrs(fr.major.start - n.ut))}–${Math.round(yrs(fr.major.end - n.ut))} yaş arası.</p></div>` : ''}<div class="rp-card"><span class="k">Nasıl okunmalı</span><p class="muted">Bu bölümler hayatın arka plandaki uzun temalarıdır; tek tek olaylardan çok yön ve atmosfer anlatırlar.</p></div></div>${foot('4')}</section>`);
-    // 5 yılın teması ve yoğunluk
+    const PG = '%%P%%';
+    const pages = [];
+    const page = (ch, kick, title, body, attrs) => pages.push(`<section data-ch="${ch}" class="rp-slide"${attrs || ''}><header><h2>${title}</h2><span>${kick}</span></header><div class="rp-body">${body}</div><footer><span>Semaname · ${name}</span><span>${PG}</span></footer></section>`);
+    const card = (k, html, cls) => `<div class="rp-card${cls ? ' ' + cls : ''}">${k ? `<span class="k">${k}</span>` : ''}${html}</div>`;
+    const tz = t => `<span class="rp-tone ${t}">${TONE_TXT[t]}</span>`;
+    const SGN = s => `${SG(s)} ${C.SIGNS[s]}`;
+    const mon = d => d.toLocaleDateString('tr-TR', { month: 'long' });
+
+    // ---------- veri
     const yp = yearProfection(), pr = yp.pr;
-    const months = []; const st = new Date(); for (let i = 0; i < 12; i++) months.push(new Date(st.getFullYear(), st.getMonth() + i, 1));
+    const months = []; const st0 = new Date(); for (let i = 0; i < 12; i++) months.push(new Date(st0.getFullYear(), st0.getMonth() + i, 1));
     const inMonth = (e, d) => D(e.ut).getFullYear() === d.getFullYear() && D(e.ut).getMonth() === d.getMonth();
+    const tsign = p => p.tone === 'destek' ? 1 : p.tone === 'zor' ? -1 : 0;
+    const yEv = EV.filter(e => e.ut >= NOW && !e.fast && e.w >= 3).map(e => ({ e, p: plainFull(e), dm: domOf(e) })).filter(x => x.p);
     const sc2 = months.map(d => EV.filter(e => !e.fast && e.w >= 3 && inMonth(e, d)).reduce((a, e) => a + (e.w - 2), 0));
     const mx = Math.max(1, ...sc2), top3 = sc2.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
-    // işaretli ay skoru: destekleyici etkiler artı, zorlayıcılar eksi; renk kırmızı (eksi) · sarı (0 civarı) · yeşil (artı)
-    const sg = months.map(d => EV.filter(e => !e.fast && e.w >= 3 && inMonth(e, d)).reduce((a, e) => { const p = plainFull(e); return p ? a + (e.w - 2) * (p.tone === 'destek' ? 1 : p.tone === 'zor' ? -1 : 0) : a; }, 0));
+    const sg = months.map(d => yEv.filter(x => inMonth(x.e, d)).reduce((a, x) => a + (x.e.w - 2) * tsign(x.p), 0));
     const sgMax = Math.max(1, ...sg.map(Math.abs));
     const mixC = (c1, c2, t) => c1.map((v, k) => Math.round(v + (c2[k] - v) * t));
     const HC = { r: [238, 107, 94], y: [246, 211, 101], g: [107, 196, 138] };
-    const heatCol = v => { const t = Math.max(-1, Math.min(1, v / sgMax)); const c = t < 0 ? mixC(HC.y, HC.r, -t) : mixC(HC.y, HC.g, t); return `rgb(${c.join(',')})`; };
-    const heatWord = v => { const t = v / sgMax; return t < -0.25 ? 'zorlayıcı' : t > 0.25 ? 'destekleyici' : 'dengeli'; };
-    const tiles = `<div class="rp-hm">${months.map((d, i) => `<div class="rp-hm-t" style="--hc:${heatCol(sg[i])}"><b>${F.my.format(d).slice(0, 3)}</b><span>${heatWord(sg[i])}</span>${top3.includes(i) ? '<i title="en yoğun üç aydan biri" aria-label="en yoğun üç aydan biri"></i>' : ''}</div>`).join('')}</div><div class="rp-hm-leg"><span>zorlayıcı</span><span class="bar"></span><span>destekleyici</span></div>`;
-    const svg = tiles;
-    sl.push(`<section class="rp-slide"><header><h2>Önümüzdeki on iki ay</h2><span>${fdxl(yp.start)} itibarıyla</span></header><div style="display:grid;gap:18px"><div class="rp-grid rp-g2" style="align-items:center"><div class="rp-quote" style="font-size:27px">Bu yılın konusu <b>${Y.HOUSE[pr.house].topic}</b>.</div><p>${Y.HOUSE[pr.house].year} Yılın yönünü en çok <b>${AREA[pr.lord]}</b> alanındaki gelişmeler belirler.</p></div>${svg}<p class="muted" style="font-size:15px">Renk ayın genel tonunu gösterir: kırmızıya yaklaştıkça zorlayıcı, sarı dengeli, yeşile yaklaştıkça destekleyici etkiler ağır basar. Noktalı aylar en yoğun üç aydır (${top3.slice().sort((a, b) => a - b).map(i => F.my.format(months[i])).join(', ')}). Bu bir hüküm değil, eğilimdir.</p></div>${foot('5')}</section>`);
-    // 6 hayat alanlarına göre yıl
-    const yEv = EV.filter(e => e.ut >= NOW && !e.fast && e.w >= 3).map(e => ({ e, p: plainFull(e), dm: domOf(e) })).filter(x => x.p);
-    sl.push(`<section class="rp-slide"><header><h2>Hayat alanlarına göre yıl</h2><span>Beş alan</span></header><div class="rp-grid rp-g2">${DOMAINS.map(([nm], di) => { const xs = yEv.filter(x => x.dm[di]); const byM = months.map(d => xs.filter(x => inMonth(x.e, d)).length); const bm = byM.indexOf(Math.max(...byM)); const pk = []; const sn = new Set(); for (const x of xs.sort((a, b) => b.e.w - a.e.w)) { if (sn.has(x.p.t)) continue; sn.add(x.p.t); pk.push(x); if (pk.length >= 3) break; } pk.sort((a, b) => a.e.ut - b.e.ut); const z = xs.filter(x => x.p.tone === 'zor').length, dd = xs.filter(x => x.p.tone === 'destek').length; return `<div class="rp-card"><span class="k">${nm}</span><p><b>${xs.length ? `En hareketli ay: ${F.my.format(months[bm])}` : 'Sakin bir yıl'}</b>${xs.length ? ` · ${z > dd ? 'zorlayıcı etkiler ağır basıyor' : dd > z ? 'destekleyici etkiler ağır basıyor' : 'karışık bir tablo'}` : ''}</p>${pk.length ? `<ul class="rp-list${z > dd ? '' : ' soft'}">${pk.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</div>${foot('6')}</section>`);
-    // 7 tutulmalar ayrıntılı
+    const heatOf = (v, m) => { const t = Math.max(-1, Math.min(1, v / m)); const c = t < 0 ? mixC(HC.y, HC.r, -t) : mixC(HC.y, HC.g, t); return `rgb(${c.join(',')})`; };
+    const heatCol = v => heatOf(v, sgMax);
+    const toneKey = (v, m) => { const t = v / m; return t < -0.25 ? 'zorlayici' : t > 0.25 ? 'destekleyici' : 'dengeli'; };
+    const heatWord = v => ({ zorlayici: 'zorlayıcı', destekleyici: 'destekleyici', dengeli: 'dengeli' })[toneKey(v, sgMax)];
     const lunAll = C.lunations(n, NOW - 0.5, NOW + 400);
     const eclY = lunAll.filter(e => e.eclipse && e.ut <= NOW + 366);
-    sl.push(`<section class="rp-slide"><header><h2>Yılın tutulmaları</h2><span>Güçlü başlangıçlar ve kapanışlar</span></header><div style="display:grid;gap:14px">${eclY.map(e => `<div class="rp-card${e.contacts.length ? ' red' : ''}"><span class="k">${fdl(e.ut)} · ${e.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması'}</span><p><b>${cap(Y.HOUSE[e.house].topic)}.</b> ${e.type === 'new' ? `Bu alanda yeni bir sayfa açılır: ${Y.NEW_HOUSE[e.house]}.` : `Bu alanda bir konu sonuçlanır: ${Y.FULL_HOUSE[e.house]}.`} Etkisi aylarca sürer.${e.contacts.length ? ` Sana doğrudan değiyor: ${AREA[e.contacts[0].target]}.` : ''}${e.eclipse === 'penumbral' ? ' Etkisi hafif kabul edilir.' : ''}</p></div>`).join('') || '<p>Bu dönemde tutulma yok.</p>'}<p class="muted" style="font-size:15px">Gelenekte tutulma günlerinde büyük kararları birkaç gün ertelemek önerilir.</p></div>${foot('7')}</section>`);
-    // 8–19 her ay
+    const bestM = sg.indexOf(Math.max(...sg)), worstM = sg.indexOf(Math.min(...sg));
+    const distinct = (xs, k) => { const s = new Set(), o = []; for (const x of xs) { if (s.has(x.p.t)) continue; s.add(x.p.t); o.push(x); if (o.length >= k) break; } return o; };
+    const winOf = x => { const m = /Etkisi yaklaşık [^.]*\./.exec(x.p.d2 || ''); return m ? m[0] : ''; };
+
+    // ---------- 1 kapak
+    pages.push(`<section data-ch="Kapak" data-tease="Sen kimsin?" class="rp-slide rp-cover"><header><span>Kişisel yıllık rapor</span><span>${range}</span></header><div class="cv"><div class="big">${name}</div><p class="lede">${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${esc(S.time.replace(':', '.'))}${S.place ? ' · ' + esc(S.place) : ''}</p><div class="w">${wheel(n, null, 'Doğum haritası').replace(/<title>[^<]*<\/title>/g, '')}</div><p class="lede">Doğduğun anın gökyüzü, karakterinin ana hatları ve önümüzdeki on iki ayın ay ay okunuşu.</p></div><footer><span>Semaname</span><span>${PG}</span></footer></section>`);
+
+    // ---------- Sen
+    const sSun = n.pts.Sun.sign, sMoon = n.pts.Moon.sign, sAsc = n.pts.ASC.sign;
+    const X = R.SX;
+    page('Sen', 'Doğduğun andaki gökyüzü', 'Sen kimsin?', `<p class="rp-lead">Üç temel işaret, karakterinin ana hatlarını çizer: özün, duygusal dünyan ve insanların seni ilk gördüğü hâl. Aşağıdakiler birer eğilimdir; seni tanımlamaz, bir yönünü aydınlatır.</p>`
+      + card(`Özün · Güneş ${SGN(sSun)}`, `<p>${cap(X[sSun].core)}.</p><p><b>İş ve üretimde:</b> ${X[sSun].work}.</p><p><b>Zorlandığında:</b> ${X[sSun].stress}.</p><p><b>Gelişim yönün:</b> ${X[sSun].grow}.</p>`, 'red')
+      + card(`Duygusal dünyan · Ay ${SGN(sMoon)}`, `<p>İçten içe ${X[sMoon].need} ihtiyaç duyarsın.</p><p><b>Yakın ilişkide:</b> ${X[sMoon].love}.</p><p><b>Yoruldukça:</b> ${X[sMoon].stress}.</p>`)
+      + card(`Dışarıdan görünüşün · Yükselen ${SGN(sAsc)}`, `<p>Dünyaya ${X[sAsc].first} görünürsün; ilk izlenimin budur.</p><p>${cap(X[sAsc].core)}.</p>`), ' data-tease="Güneş, Ay ve yükselen"');
+
+    const ELEMS = [0, 0, 0, 0], MODES = [0, 0, 0];
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'ASC']) { const s = n.pts[k].sign; ELEMS[s % 4]++; MODES[s % 3]++; }
+    const eHi = ELEMS.indexOf(Math.max(...ELEMS)), eLo = ELEMS.indexOf(Math.min(...ELEMS)), mHi = MODES.indexOf(Math.max(...MODES));
+    const bar = (lab, v, tot) => `<div class="rp-hbar" style="grid-template-columns:96px 1fr 20px;margin:4px 0"><span style="font-size:12.5px">${lab}</span><span class="t"><span style="width:${(v / tot * 100).toFixed(0)}%"></span></span><b style="font-size:12.5px">${v}</b></div>`;
+    const scl = C.CLASSICAL.map(p => ({ p, s: n.dig[p].score })).sort((a, b) => b.s - a.s);
+    const hc0 = {}; for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) { const h = n.pts[k].house; hc0[h] = (hc0[h] || 0) + 1; }
+    const topH = +Object.entries(hc0).sort((a, b) => b[1] - a[1])[0][0];
+    page('Sen', 'Güçlü ve emek isteyen yanlar', 'Dengen', `<div class="rp-cols"><div>${card('Doğa dengen', ELEMS.map((v, i) => bar(R.ELEM_NAME[i], v, 11)).join('') + `<p>${R.ELEM_HI[eHi]}</p>` + (ELEMS[eLo] < ELEMS[eHi] ? `<p class="muted" style="margin-top:6px">${R.ELEM_LO[eLo]}</p>` : ''))}${card('Hayatının ağırlık merkezi', `<p>${cap(Y.HOUSE[topH].topic)}. Enerjinin en çok toplandığı yaşam alanı burası.</p>`, 'red')}</div><div>${card('Çalışma tarzın', MODES.map((v, i) => bar(R.MODE_NAME[i], v, 11)).join('') + `<p>${R.MODE_HI[mHi]}</p>`)}${card('Doğal kolaylık', `<p>${scl.slice(0, 2).map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Bu alanlarda işler daha az çabayla yürür.</p>`)}${card('Emek isteyen', `<p>${scl.slice(-2).reverse().map(x => cap(AREA[x.p])).join(' · ')}</p><p class="muted">Burada sabır ve bilinçli çaba karşılığını verir.</p>`)}</div></div>`, ' data-tease="Doğa ve çalışma dengen"');
+
+    page('Sen', 'Yedi temel alan', 'Karakterinin yapı taşları', `<p class="rp-lead">Gökyüzünün yedi klasik “aktörü”, hayatının yedi temel alanını yönetir: her biri nasıl çalıştığını ve hayatın hangi bölgesinde görüldüğünü anlatır.</p><div class="tbl-wrap"><table><thead><tr><th>Alan</th><th>Nasıl işler</th><th>Nerede görünür</th></tr></thead><tbody>${C.CLASSICAL.map(k => { const p = n.pts[k], d = n.dig[k]; return `<tr><td><b>${cap(AREA[k])}</b><br><span class="muted">${d.score > 0 ? 'güçlü' : d.score < -4 ? 'emek isteyen' : 'dengeli'}</span></td><td>${cap(Y.SIGN[p.sign].light)}</td><td>${cap(Y.HOUSE[p.house].topic)}</td></tr>`; }).join('')}</tbody></table></div>`, ' data-tease="Yedi alan, tek tablo"');
+
+    const zS = SNAP.zr.Spirit[0], zF = SNAP.zr.Fortune[0], fr = SNAP.firdar;
+    const nF = C.zrL1(n, 'Fortune').find(x => x.start >= zF.end - 1e-6), nS = C.zrL1(n, 'Spirit').find(x => x.start >= zS.end - 1e-6);
+    const yr = u => D(u).getFullYear();
+    page('Sen', 'Yıllara yayılan temalar', 'Hayatının uzun bölümleri', `<p class="rp-lead">Bazı temalar tek bir yıla sığmaz; yıllarca arka planda sürer. Bunlar hayatının uzun bölümleridir.</p>`
+      + card('Meslek ve hedefler hikâyesi', `<p><b>${yr(zS.start)}–${yr(zS.end)}:</b> ${cap(Y.SIGN[zS.sign].zr)}.</p><p class="muted"><b>${yr(nS.start)} sonrasında:</b> ${Y.SIGN[nS.sign].zr}.</p>`, 'red')
+      + card('Yaşam koşulları hikâyesi', `<p><b>${yr(zF.start)}–${yr(zF.end)}:</b> ${cap(Y.SIGN[zF.sign].zr)}.</p><p class="muted"><b>${yr(nF.start)} sonrasında:</b> ${Y.SIGN[nF.sign].zr}.</p>`)
+      + (fr ? card('Şu anki yaşam dönemin', `<p>${R.DONEM[fr.major.lord] || ''}</p><p class="muted">${Math.round(yrs(fr.major.start - n.ut))}–${Math.round(yrs(fr.major.end - n.ut))} yaşları arasında sürer.</p>`) : '')
+      + card('Nasıl okunmalı', `<p class="muted">Bu bölümler tek tek olaylardan çok yönü ve atmosferi anlatır. Hangi yılda hangi temanın öne çıktığını sonraki sayfalarda ay ay göreceksin.</p>`, 'soft'), ' data-tease="Yıllara yayılan temalar"');
+
+    // ---------- Yıl
+    const key3 = distinct(yEv.slice().sort((a, b) => b.e.w - a.e.w), 3).sort((a, b) => a.e.ut - b.e.ut);
+    page('Yıl', `${fdxl(yp.start)} itibarıyla`, 'Yılın özeti', `<p class="rp-quote">Bu yılın konusu <b>${Y.HOUSE[pr.house].topic}</b>.</p><p class="rp-lead">${R.YEAR_TXT[pr.house]}</p>`
+      + `<div class="rp-cols"><div>${card('Yılın yönünü belirleyen', `<p>Yılın akışını en çok <b>${AREA[pr.lord]}</b> alanındaki gelişmeler belirler.</p>`)}${card('Bu yıl için öneri', `<p>${R.YEAR_TIP[pr.house]}</p>`, 'red')}</div><div>${card('En destekleyici ay', `<span class="v">${mon(months[bestM])}</span><p class="muted">${heatWord(sg[bestM]) === 'destekleyici' ? 'Kapıların açıldığı, destek bulduğun ay.' : 'Göreceli olarak en rahat ay.'}</p>`)}${card('En zorlayıcı ay', `<span class="v">${mon(months[worstM])}</span><p class="muted">${heatWord(sg[worstM]) === 'zorlayıcı' ? 'Daha yavaş ve temkinli ilerlemek iyi gelir.' : 'Göreceli olarak en yoğun ay.'}</p>`)}${card('En hareketli ay', `<span class="v">${mon(months[top3[0]])}</span><p class="muted">Aynı ay içinde en çok gelişme burada toplanıyor.</p>`)}</div></div>`
+      + (key3.length ? card('Üç kilit tarih', `<ul class="rp-list">${key3.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)}</li>`).join('')}</ul>`, 'soft') : ''), ' data-tease="Yılın konusu ve kilit tarihler"');
+
+    const tile = (d, i, big) => `<div class="rp-hm-t" style="--hc:${heatCol(sg[i])}"><b>${big ? mon(d) : F.my.format(d).slice(0, 3)}</b><span>${heatWord(sg[i])}</span>${big ? `<em>${(() => { const th = Y.themes(n, EV.filter(e => !e.fast && inMonth(e, d))).slice(0, 1); return th.length ? esc(cap(th[0].topic)) : 'Sakin bir ay'; })()}</em>` : ''}${top3.includes(i) ? '<i title="en hareketli üç aydan biri"></i>' : ''}</div>`;
+    page('Yıl', 'On iki ayın rengi', 'Yılın ısı haritası', `<div class="rp-hm big">${months.map((d, i) => tile(d, i, true)).join('')}</div><div class="rp-hm-leg"><span>zorlayıcı</span><span class="bar"></span><span>destekleyici</span></div><p class="muted" style="font-size:12px">Renk ayın genel tonunu gösterir: kırmızıya yaklaştıkça zorlayıcı, sarı dengeli, yeşile yaklaştıkça destekleyici etkiler ağır basar. Siyah nokta en hareketli üç ayı işaretler. Bu bir hüküm değil, eğilimdir.</p>`, ' data-tease="Aylar, renklerle"');
+
+    const trend = distinct(yEv.filter(x => x.e.w >= 4).sort((a, b) => b.e.w - a.e.w), 5).sort((a, b) => a.e.ut - b.e.ut);
+    page('Yıl', 'Yıla yayılan büyük akımlar', 'Yılın ana akımları', `<p class="rp-lead">Bu başlıklar tek bir güne değil, haftalara ve aylara yayılır; yılın genel havasını onlar belirler.</p>${trend.map((x, i) => card(`${fdx(x.e.ut)} civarı`, `<p><b>${esc(x.p.t)}</b> ${tz(x.p.tone)}</p><p>${esc(x.p.d)} ${esc(winOf(x))}</p>`, i === 0 ? 'red' : '')).join('') || '<p class="muted">Bu yıl öne çıkan büyük bir akım yok; yılın konusu ve ay döngüsü belirleyici.</p>'}`, ' data-tease="Haftalara yayılan etkiler" data-trim="1"');
+
+    // ---------- Alanlar
+    DOMAINS.forEach(([nm], di) => {
+      const A = R.ALAN[di], xs = yEv.filter(x => x.dm[di]);
+      const zW = xs.filter(x => x.p.tone === 'zor').reduce((a, x) => a + x.e.w - 2, 0), dW = xs.filter(x => x.p.tone === 'destek').reduce((a, x) => a + x.e.w - 2, 0);
+      const tk = !xs.length ? 'sakin' : zW > dW * 1.3 ? 'zor' : dW > zW * 1.3 ? 'destek' : 'karma';
+      const ms = months.map(d => xs.filter(x => inMonth(x.e, d)).reduce((a, x) => a + (x.e.w - 2) * tsign(x.p), 0)), mm = Math.max(1, ...ms.map(Math.abs));
+      const strip = `<div class="rp-hm">${months.map((d, i) => `<div class="rp-hm-t" style="--hc:${heatOf(ms[i], mm)};min-height:44px"><b style="font-size:12px">${F.my.format(d).slice(0, 3)}</b></div>`).join('')}</div><div class="rp-hm-leg"><span>zorlayıcı</span><span class="bar"></span><span>destekleyici</span></div>`;
+      const pick = t => distinct(xs.filter(x => x.p.tone === t).sort((a, b) => b.e.w - a.e.w), 3).sort((a, b) => a.e.ut - b.e.ut);
+      const dst = pick('destek'), zor = pick('zor');
+      const lst = l => l.length ? `<ul class="rp-list">${l.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)}</li>`).join('')}</ul>` : '<p class="muted">Belirgin bir tarih yok.</p>';
+      const tl = { zor: 'zorlayıcı yıl', destek: 'destekleyici yıl', karma: 'karışık yıl', sakin: 'sakin yıl' }[tk];
+      page('Alanlar', `${tl} · ${A.kapsam}`, nm, `<p class="rp-lead">${A[tk]}</p>${strip}<div class="rp-cols"><div>${card('Elverişli tarihler', lst(dst))}</div><div>${card('Dikkatli olunacak tarihler', lst(zor))}</div></div>${card('Bu alan için üç öneri', `<ul class="rp-list">${A.ipucu.map(t => `<li>${t}</li>`).join('')}</ul>`, 'red')}`, ` data-tease="${tl}"`);
+    });
+
+    // ---------- Aylar
     months.forEach((d, i) => {
       const evs = EV.filter(e => !e.fast && inMonth(e, d));
       const th = Y.themes(n, evs).slice(0, 2);
-      const items = [], seenT = new Set();
-      for (const e of evs.filter(e => e.w >= 3).sort((a, b) => b.w - a.w)) { const p = plainFull(e); if (!p || seenT.has(p.t)) continue; seenT.add(p.t); items.push({ e, p }); if (items.length >= 6) break; }
-      items.sort((a, b) => a.e.ut - b.e.ut);
+      const items = distinct(yEv.filter(x => inMonth(x.e, d)).sort((a, b) => b.e.w - a.e.w), 4).sort((a, b) => a.e.ut - b.e.ut);
       const lun = lunAll.filter(e => inMonth(e, d));
-      const hard = items.filter(x => x.p.tone === 'zor'), soft = items.filter(x => x.p.tone === 'destek');
-      const advice = hard.length > soft.length ? 'Acele etme; yükü paylaş ve önemli kararları sağlam bilgiye dayandır. Zorlayıcı etkiler sabırla karşılandığında kalıcı sonuç verir.' : soft.length > hard.length ? 'Açılan kapıları değerlendir; destek iste, görünür ol. Bu ayın kolaylıkları kendiliğinden gelmez, adım atmak gerekir.' : lun.some(l => l.eclipse) ? 'Tutulma günlerinde büyük kararları birkaç gün ertele; gelişmeleri izle ve not al.' : 'Rutinini koru; Yeni Ay’da küçük bir başlangıç, Dolunay’da küçük bir değerlendirme yap.';
-      const doms = DOMAINS.map(([nm], di) => { const c = evs.filter(e => e.w >= 3 && domOf(e)[di]).length; return [nm, c]; });
-      const lvl = c => c >= 3 ? 'yoğun' : c >= 1 ? 'hareketli' : 'sakin';
-      const meter = `<span class="rp-hbar" style="grid-template-columns:90px 1fr;margin:0"><span class="muted" style="font-size:14px">yoğunluk</span><span class="t"><span style="width:${(sc2[i] / mx * 100).toFixed(0)}%"></span></span></span>`;
-      sl.push(`<section class="rp-slide" style="--heat:${(sc2[i] / mx).toFixed(2)};--hc:${heatCol(sg[i])}" data-heat="${(sc2[i] / mx).toFixed(2)}" data-hc="${heatCol(sg[i])}"${top3.includes(i) ? ' data-hot="1"' : ''} data-tease="${esc(th.length ? th.map(x => cap(x.topic)).join(' · ') : 'Sakin bir ay')}"><header><h2>${F.my.format(d)}</h2><span>${heatWord(sg[i])} · ${top3.includes(i) ? 'yoğun ay' : sc2[i] / mx < 0.25 ? 'sakin ay' : 'orta yoğunluk'}</span></header><div class="rp-grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div style="display:grid;gap:14px;align-content:start"><div class="rp-card red"><span class="k">Ayın teması</span><p style="font:500 22px/1.3 var(--font-display)">${th.length ? th.map(x => cap(x.topic)).join(' · ') : 'Sakin bir ay; günlük düzen öne çıkar.'}</p>${meter}</div><div class="rp-card"><span class="k">Önemli anlar</span>${items.length ? `<ul class="rp-list">${items.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)} <span class="rp-tone ${x.p.tone}">${TONE_TXT[x.p.tone]}</span><br><span>${esc(x.p.d)}</span> <span class="muted">${esc(x.p.d2)}</span></li>`).join('')}</ul>` : '<p class="muted">Bu ay öne çıkan büyük bir etki yok; arka plandaki uzun temalar ve Ay döngüsü belirleyici.</p>'}</div><div class="rp-card red"><span class="k">Ayın önerisi</span><p>${advice}</p></div></div><div style="display:grid;gap:14px;align-content:start"><div class="rp-card"><span class="k">Alanlara göre</span>${doms.map(([nm, c]) => `<div class="rp-hbar" style="grid-template-columns:1fr 80px;margin:3px 0"><span style="font-size:15px">${nm}</span><span class="rp-tone ${c >= 3 ? 'zor' : c ? 'destek' : 'yogun'}" style="justify-self:end">${lvl(c)}</span></div>`).join('')}</div><div class="rp-card"><span class="k">Ay döngüsü</span><ul class="rp-list soft">${lun.map(l => `<li><b>${fdx(l.ut)} · ${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : l.type === 'new' ? 'Yeni Ay' : 'Dolunay'}</b> <span class="muted">${C.SIGNS[l.sign]}</span><br>${l.type === 'new' ? cap(Y.NEW_HOUSE[l.house]) + ' için iyi bir başlangıç zamanı.' : cap(Y.FULL_HOUSE[l.house]) + '.'} <span class="muted">${l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.'}</span>${l.contacts.length ? ` <b>Sana doğrudan değiyor:</b> ${AREA[l.contacts[0].target]}.` : ''}</li>`).join('')}</ul></div>${soft.length ? `<div class="rp-card"><span class="k">Elverişli günler</span><p>${soft.map(x => fdx(x.e.ut)).join(' · ')}</p></div>` : ''}${hard.length ? `<div class="rp-card"><span class="k">Dikkatli olunacak günler</span><p>${hard.map(x => fdx(x.e.ut)).join(' · ')}</p></div>` : ''}</div></div>${foot(String(8 + i))}</section>`);
+      const tk = toneKey(sg[i], sgMax), yk = top3.includes(i) ? 'yogun' : sc2[i] / mx < 0.25 ? 'sakin' : 'orta';
+      const story = `${R.AY_TON[tk]} ${R.AY_YOG[yk]}${th.length ? ` Öne çıkan konular: ${th.map(x => x.topic).join('; ')}.` : ''}`;
+      const doms = DOMAINS.map(([nm], di) => [nm, yEv.filter(x => inMonth(x.e, d) && x.dm[di])]);
+      const dTone = xs => { const z = xs.filter(x => x.p.tone === 'zor').length, s = xs.filter(x => x.p.tone === 'destek').length; return !xs.length ? ['sakin', 'yogun'] : z > s ? ['zorlayıcı', 'zor'] : s > z ? ['destekleyici', 'destek'] : ['hareketli', 'yogun']; };
+      const busiest = doms.map((x, di) => [x[1].length, di]).sort((a, b) => b[0] - a[0])[0];
+      const tips = [];
+      const hardN = items.filter(x => x.p.tone === 'zor').length, softN = items.filter(x => x.p.tone === 'destek').length;
+      if (hardN > softN) tips.push(R.TONE_ONERI.zor); else if (softN) tips.push(R.TONE_ONERI.destek);
+      if (lun.some(l => l.eclipse)) tips.push('Tutulma günlerinde büyük kararları birkaç gün ertele; gelişmeleri izle ve not al.');
+      else if (lun.some(l => l.type === 'new')) tips.push(R.AY_RITUEL.new); else tips.push(R.AY_RITUEL.full);
+      if (busiest && busiest[0]) tips.push(R.ALAN[busiest[1]].ipucu[i % 3]);
+      const lunItem = l => `<li><b>${fdx(l.ut)} · ${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : l.type === 'new' ? 'Yeni Ay' : 'Dolunay'}</b><br>${l.type === 'new' ? cap(Y.NEW_HOUSE[l.house]) : cap(Y.FULL_HOUSE[l.house])}.</li>`;
+      const attrs = ` style="--heat:${(sc2[i] / mx).toFixed(2)};--hc:${heatCol(sg[i])}" data-heat="${(sc2[i] / mx).toFixed(2)}" data-hc="${heatCol(sg[i])}"${top3.includes(i) ? ' data-hot="1"' : ''} data-tease="${esc(th.length ? th.map(x => cap(x.topic)).join(' · ') : 'Sakin bir ay')}"`;
+      page('Aylar', `${heatWord(sg[i])} ay · ${{ yogun: 'yoğun', orta: 'orta tempo', sakin: 'sakin' }[yk]}`, `${F.my.format(d)}`,
+        card('Ayın hikâyesi', `<p>${esc(story)}</p>`, 'red')
+        + card('Önemli anlar', items.length ? `<ul class="rp-list">${items.map(x => `<li><b>${fdx(x.e.ut)}</b> · ${esc(x.p.t)} ${tz(x.p.tone)}<br><span class="muted">${esc(x.p.d)}</span></li>`).join('')}</ul>` : '<p class="muted">Bu ay öne çıkan büyük bir tarih yok; Ay döngüsü ve gündelik akış belirleyici.</p>')
+        + `<div class="rp-cols"><div>${card('Alanlara göre', doms.map(([nm, xs]) => { const [w, c] = dTone(xs); return `<div class="rp-hbar" style="grid-template-columns:1fr auto;margin:3px 0;gap:6px"><span style="font-size:12px">${nm}</span><span class="rp-tone ${c}">${w}</span></div>`; }).join(''))}</div><div>${card('Ay döngüsü', `<ul class="rp-list soft">${lun.map(lunItem).join('')}</ul>`)}</div></div>`
+        + card('Bu ay için öneriler', `<ul class="rp-list">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`, 'soft'), attrs);
     });
-    // 20 önemli tarihler çizelgesi
+
+    // ---------- Tarihler
+    page('Tarihler', 'Güçlü başlangıçlar ve kapanışlar', 'Yılın tutulmaları', `<p class="rp-lead">Tutulmalar yılda birkaç kez olur ve etkisi aylarca sürer: Güneş tutulması yeni bir sayfa, Ay tutulması bir sonuç ve kapanış getirme eğilimindedir. Gelenekte tutulma günlerinde büyük kararları birkaç gün ertelemek önerilir.</p>${eclY.map(e => card(`${fdl(e.ut)} · ${e.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması'}`, `<p><b>${cap(Y.HOUSE[e.house].topic)}.</b> ${e.type === 'new' ? `Bu alanda yeni bir sayfa açılır: ${Y.NEW_HOUSE[e.house]}.` : `Bu alanda bir konu sonuçlanır: ${Y.FULL_HOUSE[e.house]}.`}${e.contacts.length ? ` Sana doğrudan değiyor: ${AREA[e.contacts[0].target]}.` : ''}${e.eclipse === 'penumbral' ? ' Etkisi hafif kabul edilir.' : ''}</p>`, e.contacts.length ? 'red' : '')).join('') || '<p class="muted">Bu dönemde tutulma yok.</p>'}`, ' data-tease="Tutulma günleri" data-trim="1"');
+
     const allR = [], sR = new Set();
     for (const x of yEv.slice().sort((a, b) => a.e.ut - b.e.ut)) { if (x.e.w < 4 || sR.has(x.p.t + x.e.ut.toFixed(0))) continue; sR.add(x.p.t + x.e.ut.toFixed(0)); allR.push(x); }
     for (const l of eclY) allR.push({ e: { ut: l.ut }, p: { t: l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması', d: Y.HOUSE[l.house].topic, tone: 'yogun' } });
     allR.sort((a, b) => a.e.ut - b.e.ut);
-    const chunks = []; for (let k = 0; k < Math.min(allR.length, 30); k += 12) chunks.push(allR.slice(k, k + 12));
-    chunks.forEach((ch, ci) => sl.push(`<section class="rp-slide"><header><h2>Önemli tarihler çizelgesi${chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : ''}</h2><span>Yılın tamamı</span></header><div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ne oluyor</th><th>Ton</th></tr></thead><tbody>${ch.map(x => `<tr><td class="d">${fd(x.e.ut)}</td><td><b>${esc(x.p.t)}</b> <span class="muted">· ${esc(x.p.d)}</span></td><td><span class="rp-tone ${x.p.tone}">${TONE_TXT[x.p.tone]}</span></td></tr>`).join('')}</tbody></table></div>${foot(String(20 + ci))}</section>`));
-    // 10 kapanış
-    sl.push(`<section class="rp-slide"><header><h2>Bu raporu nasıl okumalı</h2><span>Not</span></header><div class="rp-grid rp-g2"><p class="rp-quote" style="font-size:26px">Gökyüzü konumları kesin hesaplanır; anlamları ise yüzyıllık bir sembol dilidir.</p><div style="display:grid;gap:12px"><p>Bu rapor bir kehanet değil, düşünmek ve konuşmak için bir çerçevedir. Astrolojinin olayları öngördüğü bilimsel olarak kanıtlanmamıştır.</p><p>Tarihler bir şeyin “olacağı” değil, o konuların gündemde olabileceği zamanlardır. Kararlarını kendi bilgin ve koşulların belirlemelidir.</p></div></div>${foot(String(20 + chunks.length))}</section>`);
-    root.innerHTML = sl.map((s, i) => {
-      const ch = i === 0 ? 'Kapak' : i <= 3 ? 'Sen' : i <= 6 ? 'Yıl' : i <= 18 ? 'Aylar' : 'Tarihler';
-      return s.replace('<section class="rp-slide', `<section data-ch="${ch}" class="rp-slide`);
-    }).join('');
-    fitForPrint();
+    const PER = 12, chunks = []; for (let k = 0; k < Math.min(allR.length, PER * 3); k += PER) chunks.push(allR.slice(k, k + PER));
+    chunks.forEach((ch, ci) => page('Tarihler', 'Yılın tamamı', `Önemli tarihler${chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : ''}`, `<div class="tbl-wrap"><table><thead><tr><th>Tarih</th><th>Ne oluyor</th><th>Ton</th></tr></thead><tbody>${ch.map(x => `<tr><td class="d">${fd(x.e.ut)}</td><td><b>${esc(x.p.t)}</b><br><span class="muted">${esc(x.p.d)}</span></td><td>${tz(x.p.tone)}</td></tr>`).join('')}</tbody></table></div>`, ' data-tease="Tarih tarih çizelge" data-trim="1"'));
+
+    // ---------- Rehber
+    page('Rehber', 'Yılı nasıl kullanmalı', 'Raporu nasıl okumalı', R.REHBER.map(([t, d], i) => card('', `<p><b>${i + 1}. ${t}</b></p><p class="muted">${d}</p>`)).join('') + card('Bir not', '<p>Gökyüzünün konumları kesin hesaplanır; anlamları ise yüzyıllık bir sembol dilidir. Bu rapor bir kehanet değil, düşünmek için bir çerçevedir; astrolojinin olayları öngördüğü bilimsel olarak kanıtlanmamıştır.</p>', 'red'), ' data-tease="Bir not ile kapanış" data-tight="1"');
+
+    root.innerHTML = pages.map((s, i) => s.replace(PG, String(i + 1))).join('');
+    trimPages(root);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trimPages(root));
     if (!RD) RD = semReader(root, {});
     RD.refresh();
+  }
+  // Taşan sayfalarda en alttaki maddeleri çıkarır (liste öğesi, tablo satırı ya da kart) ve sayfa hâlâ taşıyorsa uyarı bırakır.
+  function trimPages(root) {
+    const slides = Array.prototype.slice.call(root.children).filter(e => e.classList.contains('rp-slide'));
+    if (!root.getClientRects().length) { if (window.ResizeObserver && !root._trimRO) { root._trimRO = new ResizeObserver(() => { if (root.getClientRects().length) { root._trimRO.disconnect(); root._trimRO = null; trimPages(root); } }); root._trimRO.observe(root); } return; }
+    slides.forEach(s => {
+      const body = s.querySelector('.rp-body'); if (!body) return;
+      if (s._orig == null) s._orig = body.innerHTML; else body.innerHTML = s._orig;
+      s.removeAttribute('data-over');
+      const keep = [s.style.display, s.style.visibility, s.style.position];
+      s.style.display = 'grid'; s.style.visibility = 'hidden'; s.style.position = 'absolute'; s.classList.add('rp-measure');
+      let guard = 30;
+      const over = () => body.scrollHeight > body.clientHeight + 1;
+      while (over() && guard--) {
+        const rows = body.querySelectorAll('tbody tr'), lis = body.querySelectorAll('.rp-list li'), cards = body.querySelectorAll(':scope > .rp-card');
+        if (rows.length > 3) rows[rows.length - 1].remove();
+        else if (s.hasAttribute('data-trim') && cards.length > 1) cards[cards.length - 1].remove();
+        else { let best = null; body.querySelectorAll('.rp-list').forEach(u => { if (u.children.length > 1 && (!best || u.children.length >= best.children.length)) best = u; }); if (best) best.lastElementChild.remove(); else break; }
+      }
+      if (over()) s.setAttribute('data-over', '1');
+      s.classList.remove('rp-measure'); s.style.display = keep[0]; s.style.visibility = keep[1]; s.style.position = keep[2];
+    });
   }
   let RD = null;
 
@@ -865,8 +947,24 @@
     head.innerHTML = '<span class="rd-ch" aria-live="polite"></span>';
     var nav = doc.createElement('nav'); nav.className = 'rd-nav'; nav.setAttribute('aria-label', 'Rapor gezinme');
     nav.innerHTML = '<div class="rd-segs"></div><div class="rd-row"><button type="button" class="rd-btn prev" aria-label="Önceki slayt">‹ <span class="rd-lab">Önceki</span></button><button type="button" class="rd-btn next"><small></small><span class="t"></span><span class="s"></span></button></div>';
-    root.parentNode.insertBefore(head, root);
-    root.parentNode.insertBefore(nav, root.nextSibling);
+    var stage = doc.createElement('div'); stage.className = 'rd-stage';
+    root.parentNode.insertBefore(stage, root);
+    stage.appendChild(head); stage.appendChild(root); stage.appendChild(nav);
+    var fsBtn = doc.createElement('button'); fsBtn.type = 'button'; fsBtn.className = 'rd-fs-btn'; fsBtn.textContent = 'Tam ekran'; fsBtn.setAttribute('aria-pressed', 'false');
+    head.appendChild(fsBtn);
+    function setFs(on) {
+      stage.classList.toggle('rd-fs', on); doc.documentElement.classList.toggle('rd-lock', on);
+      fsBtn.textContent = on ? 'Tam ekranı kapat' : 'Tam ekran'; fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      try {
+        if (on && stage.requestFullscreen) { var pr = stage.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); }
+        else if (!on && doc.fullscreenElement && doc.exitFullscreen) { var p2 = doc.exitFullscreen(); if (p2 && p2.catch) p2.catch(function () {}); }
+      } catch (e) {}
+      if (on) window.scrollTo(0, 0);
+      fitSoon(); if (slides.length) render();
+    }
+    fsBtn.addEventListener('click', function () { setFs(!stage.classList.contains('rd-fs')); });
+    doc.addEventListener('fullscreenchange', function () { if (!doc.fullscreenElement && stage.classList.contains('rd-fs')) setFs(false); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && stage.classList.contains('rd-fs')) setFs(false); else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && root.getClientRects().length) { var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return; setFs(!stage.classList.contains('rd-fs')); } });
     var segs = nav.querySelector('.rd-segs'), bPrev = nav.querySelector('.prev'), bNext = nav.querySelector('.next');
     var chEl = head.querySelector('.rd-ch');
     function go(i, quiet) {
@@ -876,23 +974,20 @@
       root.classList.toggle('back', i < cur); cur = i; render();
       if (!quiet) { var r = head.getBoundingClientRect(), o = off() + 8; if (r.top < o || r.top > window.innerHeight * 0.5) window.scrollTo({ top: r.top + window.pageYOffset - o, behavior: reduce ? 'auto' : 'smooth' }); }
     }
-    var fitKey = '', fitH = 0, fitT = 0;
+    var fitT = 0;
     function fit() {
-      if (mode !== 'slide' || !slides.length) { root.style.removeProperty('--rp-h'); return; }
-      var w = Math.round(root.getBoundingClientRect().width); if (!w) return;
-      var key = w + '|' + slides.length;
-      if (key === fitKey && fitH) { root.style.setProperty('--rp-h', fitH + 'px'); return; }
-      var c = root.cloneNode(true);
-      c.setAttribute('data-mode', 'scroll'); c.removeAttribute('data-fit');
-      c.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;width:' + w + 'px';
-      root.parentNode.appendChild(c);
-      var max = 0;
-      try { Array.prototype.forEach.call(c.children, function (e) { if (e.classList.contains('rp-slide')) { e.classList.remove('is-on'); e.style.minHeight = '0px'; max = Math.max(max, e.getBoundingClientRect().height); } }); }
-      finally { c.parentNode.removeChild(c); }
-      fitKey = key; fitH = Math.min(Math.ceil(max), 760); root.style.setProperty('--rp-h', fitH + 'px');
+      if (mode !== 'slide' || !slides.length) return;
+      var fs = stage.classList.contains('rd-fs');
+      var aw = (fs ? stage.clientWidth : (stage.parentNode || stage).clientWidth) - (fs ? 24 : 0);
+      var hh = head.offsetHeight + nav.offsetHeight + 28;
+      var ah = fs ? stage.clientHeight - hh : Math.max(360, window.innerHeight - off() - hh - 24);
+      var sc = Math.min(aw / 560, ah / 792); if (!(sc > 0)) return;
+      sc = Math.max(0.3, Math.min(sc, fs ? 2.2 : 1.6));
+      stage.style.setProperty('--rp-s', sc.toFixed(4));
     }
     function fitSoon() { if (fitT) return; fitT = requestAnimationFrame(function () { fitT = 0; try { fit(); } catch (e) {} }); }
-    if (window.ResizeObserver) { try { new ResizeObserver(fitSoon).observe(root); } catch (e) {} }
+    if (window.ResizeObserver) { try { new ResizeObserver(fitSoon).observe(stage.parentNode || stage); } catch (e) {} }
+    window.addEventListener('resize', fitSoon);
     function render() {
       root.setAttribute('data-mode', mode);
       var n = slides.length;
@@ -931,7 +1026,7 @@
       slides = Array.prototype.slice.call(root.children).filter(function (e) { return e.classList.contains('rp-slide'); });
       slides.forEach(function (s) { s.classList.remove('is-on'); Array.prototype.forEach.call(s.querySelectorAll('.rp-card'), function (c, i) { c.style.setProperty('--i', i); }); });
       if (first && opt.standalone) { var m = /^#s(\d+)$/.exec(location.hash || ''); if (m) cur = +m[1] - 1; }
-      first = false; fitKey = '';
+      first = false;
       cur = Math.max(0, Math.min(cur, slides.length - 1));
       build(); render();
       head.hidden = nav.hidden = !slides.length;
@@ -1515,17 +1610,6 @@
   }
 
   // Yazdırma için her sayfanın puntosunu A4 yatay sayfaya sığacak en büyük değere ayarla
-  function fitForPrint() {
-    const root = $('#rp-root');
-    const box = document.createElement('div'); box.className = 'rp-fit'; document.body.appendChild(box);
-    for (const slide of $$('.rp-slide', root)) {
-      const c = slide.cloneNode(true); box.innerHTML = ''; box.appendChild(c);
-      let fs = 20;
-      for (; fs > 9; fs -= 0.5) { c.style.setProperty('--pfs', fs + 'px'); if (c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1) break; }
-      slide.style.setProperty('--pfs', fs + 'px');
-    }
-    box.remove();
-  }
   function reportDoc() {
     const css = $('style').textContent;
     return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(reportName())} · Semaname raporu</title>${$$('link[rel=stylesheet]').map(l => l.outerHTML).join('')}<style>${css}\n.rp-doc{max-width:1100px;margin:0 auto;padding:28px 20px 60px}</style></head><body><main class="rp-doc"><div class="rp" id="rp-root">${$('#rp-root').innerHTML}</div></main><script>(${semReader.toString()})(document.getElementById('rp-root'), { standalone: true });<\/script></body></html>`;
