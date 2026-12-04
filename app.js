@@ -1446,7 +1446,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar', 'an'];
+  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -1501,7 +1501,7 @@
       ul.addEventListener('pointerdown', ev => { const li = ev.target.closest('li'); if (!li) return; ev.preventDefault(); apply(cur[+li.dataset.i]); });
       el.addEventListener('blur', () => { setTimeout(hide, 120); const t = el.value.trim(); if (!t) return; const c = P.find(t); if (c) apply(c); });
     };
-    setup('f-place', 'f-lat', 'f-lon', true); setup('f-srplace', 'f-srlat', 'f-srlon', false);
+    setup('f-place', 'f-lat', 'f-lon', true); setup('f-srplace', 'f-srlat', 'f-srlon', false); synPlaces();
     const redo = () => { const c = P.find($('#f-place').value); if (c) { pickTz(c); placeInfo(); } };
     $('#f-date').addEventListener('change', redo); $('#f-time').addEventListener('change', redo);
     $('#f-notime').addEventListener('change', ev => { $('#f-time').disabled = ev.target.checked; if (ev.target.checked) { $('#f-time').value = '12:00'; $('#f-time').removeAttribute('aria-invalid'); } redo(); });
@@ -2015,51 +2015,67 @@
   // ------------------------------------------------------------ sinastri ve kompozit
   let SYN_SEL = null;
   const PN = k => k === 'ASC' ? 'Yükselen' : SH(k);
-  function renderPartners() {
-    const host = $('#p-list'); if (!host) return;
-    host.innerHTML = DATA.partners.length ? DATA.partners.map(p => `<p data-id="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="muted">${fdI(p.date)}${p.notime ? ', saat yok' : ''}</span><br><button type="button" class="mini" data-pact="show">karşılaştır</button> · <button type="button" class="mini" data-pact="edit">forma al</button> · <button type="button" class="mini" data-pact="del">sil</button></p>`).join('') : '<p class="muted">Henüz kimse yok.</p>';
+  // Sinastri: iki kişi de forma girilir, hiçbir şey kaydedilmez. Yalnızca kendi haritan kayıtlıdır; "Kendimi koy" onu forma doldurur.
+  function renderPartners() {}
+  const SYN_FIELDS = { a: ['a-name', 'a-date', 'a-time', 'a-tz', 'a-place', 'a-lat', 'a-lon', 'a-notime'], b: ['p-name', 'p-date', 'p-time', 'p-tz', 'p-place', 'p-lat', 'p-lon', 'p-notime'] };
+  function synFillSelf(pre) {
+    if (!HAS) return false;
+    const f = SYN_FIELDS[pre];
+    $('#' + f[0]).value = S.name || ''; $('#' + f[1]).value = S.date || ''; $('#' + f[2]).value = S.noTime === '1' ? '12:00' : (S.time || '12:00');
+    $('#' + f[3]).value = String(S.tz || '3'); $('#' + f[4]).value = S.place || ''; $('#' + f[5]).value = S.lat || ''; $('#' + f[6]).value = S.lon || ''; $('#' + f[7]).checked = S.noTime === '1';
+    return true;
+  }
+  function synRead(pre, label, dflt) {
+    const f = SYN_FIELDS[pre], v = id => $('#' + id).value.trim();
+    const p = { name: v(f[0]) || dflt, date: v(f[1]), time: v(f[2]) || '12:00', tz: v(f[3]) || '3', place: v(f[4]), lat: v(f[5]), lon: v(f[6]), notime: $('#' + f[7]).checked };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) return { err: `${label}: doğum tarihini gir.` };
+    const la = parseCoord(p.lat, true), lo = parseCoord(p.lon, false), tz = parseFloat(String(p.tz).replace(',', '.'));
+    if (!(Math.abs(la) <= 90) || !(Math.abs(lo) <= 180)) return { err: `${label}: doğum yerini listeden seç ya da enlem ve boylamı gir (ör. 41°01′K, 28°58′D).` };
+    if (!Number.isFinite(tz) || Math.abs(tz) > 14) return { err: `${label}: UTC farkını kontrol et.` };
+    p.tz = String(tz); p.la = la; p.lo = lo;
+    return { p };
   }
   function partnerSubmit(ev) {
     ev.preventDefault();
-    const v = id => $('#' + id).value.trim(), err = $('#p-err');
-    const p = { id: L.uid(), name: v('p-name'), date: v('p-date'), time: v('p-time') || '12:00', tz: v('p-tz') || '3', place: v('p-place'), lat: v('p-lat'), lon: v('p-lon'), notime: $('#p-notime').checked };
-    const la = parseCoord(p.lat, true), lo = parseCoord(p.lon, false), tz = parseFloat(String(p.tz).replace(',', '.'));
-    if (!p.name || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) { err.textContent = 'Ad ve doğum tarihi gerekli.'; return; }
-    if (!(Math.abs(la) <= 90) || !(Math.abs(lo) <= 180)) { err.textContent = 'Enlem ve boylamı kontrol et (ör. 41°01′K, 28°58′D).'; return; }
-    if (!Number.isFinite(tz) || Math.abs(tz) > 14) { err.textContent = 'UTC farkını kontrol et.'; return; }
-    p.tz = String(tz);
-    const same = DATA.partners.find(x => x.name === p.name && x.date === p.date);
-    if (same) { p.id = same.id; Object.assign(same, p); } else DATA.partners.push(p);
-    saveData(); renderPartners(); err.textContent = ''; showSyn(p.id);
+    const err = $('#p-err'), ra = synRead('a', 'Birinci kişi', 'Sen'), rb = synRead('b', 'İkinci kişi', 'Karşındaki kişi');
+    if (ra.err || rb.err) { err.textContent = ra.err || rb.err; return; }
+    err.textContent = ''; showSyn(ra.p, rb.p);
   }
-  function partnerAction(ev) {
-    const b = ev.target.closest('[data-pact]'); if (!b) return;
-    const id = b.closest('[data-id]').dataset.id, p = DATA.partners.find(x => x.id === id); if (!p) return;
-    if (b.dataset.pact === 'show') showSyn(id);
-    else if (b.dataset.pact === 'edit') { for (const [f, k] of [['p-name', 'name'], ['p-date', 'date'], ['p-time', 'time'], ['p-tz', 'tz'], ['p-place', 'place'], ['p-lat', 'lat'], ['p-lon', 'lon']]) $('#' + f).value = p[k] || ''; $('#p-notime').checked = !!p.notime; }
-    else if (b.dataset.pact === 'del') {
-      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'silmek için tekrar bas'; return; }
-      DATA.partners = DATA.partners.filter(x => x.id !== id); if (SYN_SEL === id) { SYN_SEL = null; $('#syn-out').innerHTML = ''; } saveData(); renderPartners();
+  function synPlaces() {
+    if (!P) return;
+    const dl = document.createElement('datalist'); dl.id = 'syn-places'; document.body.appendChild(dl);
+    for (const [pre, ids] of [['a', SYN_FIELDS.a], ['b', SYN_FIELDS.b]]) {
+      const el = $('#' + ids[4]); if (!el) continue; el.setAttribute('list', 'syn-places'); el.setAttribute('autocomplete', 'off');
+      const fill = () => {
+        dl.innerHTML = P.suggest(el.value, 8).map(c => `<option value="${esc(c.name)}"></option>`).join('');
+        const c = P.find(el.value); if (!c) return;
+        $('#' + ids[5]).value = fmtCoord(c.lat, true); $('#' + ids[6]).value = fmtCoord(c.lon, false);
+        const g = P.tzHours(c.zone, $('#' + ids[1]).value, $('#' + ids[7]).checked ? '12:00' : $('#' + ids[2]).value || '12:00');
+        if (g != null) $('#' + ids[3]).value = String(g); else if (c.tr) { const t = trTz($('#' + ids[1]).value); if (t) $('#' + ids[3]).value = String(t); }
+      };
+      el.addEventListener('input', fill); el.addEventListener('change', fill);
+      for (const k of [1, 2]) $('#' + ids[k]).addEventListener('change', fill);
     }
+    $('#syn-self-a').addEventListener('click', () => { if (!synFillSelf('a')) $('#p-err').textContent = 'Önce Bilgilerim’e kendi doğum bilgini gir.'; else $('#p-err').textContent = ''; });
+    $('#syn-self-b').addEventListener('click', () => { if (!synFillSelf('b')) $('#p-err').textContent = 'Önce Bilgilerim’e kendi doğum bilgini gir.'; else $('#p-err').textContent = ''; });
   }
-  function showSyn(id) {
-    const p = DATA.partners.find(x => x.id === id); if (!p) return;
-    SYN_SEL = id;
-    const B = C.chart({ ut: birthUt({ date: p.date, time: p.notime ? '12:00' : p.time, tz: p.tz }), lat: parseCoord(p.lat, true), lon: parseCoord(p.lon, false), hsys: S.hsys });
-    const sy = C.synastry(N, B, { bNoTime: p.notime }), co = p.notime ? null : C.composite(N, B, S.hsys);
-    const who = esc(p.name);
+  function showSyn(pa, p) {
+    const mk = q => C.chart({ ut: birthUt({ date: q.date, time: q.notime ? '12:00' : q.time, tz: q.tz }), lat: q.la, lon: q.lo, hsys: S.hsys || 'P' });
+    const A = mk(pa), B = mk(p);
+    const sy = C.synastry(A, B, { aNoTime: pa.notime, bNoTime: p.notime }), co = (p.notime || pa.notime) ? null : C.composite(A, B, S.hsys || 'P');
+    const who = esc(p.name), whoA = esc(pa.name);
     const top = sy.aspects.slice(0, 12).map(x => {
       const l = Y.synLine(x);
       return `<article class="entry pr-${x.w >= 4 ? 3 : x.w >= 3 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${G(x.a)}${PN(x.a)} ${aspG(x.asp)} ${G(x.b)}${PN(x.b)} <span class="muted" style="font-weight:400">(${who})</span></span><span class="leader" aria-hidden="true"></span><time>${n1(x.dev)}°</time></header><p class="entry-p"><b>${esc(l.head)}.</b> ${l.text}</p></article>`;
     }).join('');
     const ovKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
-    const ovMe = p.notime ? '<p class="muted">Onun doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.map(k => `<p>${Y.overlayText(k, sy.aInB[k], 'me')}</p>`).join('');
-    const ovThem = ovKeys.filter(k => !(p.notime && k === 'Moon')).map(k => `<p>${Y.overlayText(k, sy.bInA[k], 'other')}</p>`).join('');
-    let all = `<table><thead><tr><th>Sen</th><th>Açı</th><th>${who}</th><th class="r">Orb</th><th class="r">Ağırlık</th></tr></thead><tbody>${sy.aspects.map(x => `<tr><td>${G(x.a)}${PN(x.a)}</td><td>${aspG(x.asp)}</td><td>${G(x.b)}${PN(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="r">${n1(x.w)}</td></tr>`).join('')}</tbody></table>`;
-    $('#syn-out').innerHTML = `<div class="spread"><div class="col"><div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${esc(S.name || 'Sen')} ve ${who}</h2>${p.notime ? '<p class="deck">Doğum saati bilinmediği için onun Ay’ı birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
+    const ovMe = p.notime ? '<p class="muted">İkinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.map(k => `<p>${Y.overlayText(k, sy.aInB[k], 'me')}</p>`).join('');
+    const ovThem = pa.notime ? '<p class="muted">Birinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.filter(k => !(p.notime && k === 'Moon')).map(k => `<p>${Y.overlayText(k, sy.bInA[k], 'other')}</p>`).join('');
+    let all = `<table><thead><tr><th>${whoA}</th><th>Açı</th><th>${who}</th><th class="r">Orb</th><th class="r">Ağırlık</th></tr></thead><tbody>${sy.aspects.map(x => `<tr><td>${G(x.a)}${PN(x.a)}</td><td>${aspG(x.asp)}</td><td>${G(x.b)}${PN(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="r">${n1(x.w)}</td></tr>`).join('')}</tbody></table>`;
+    $('#syn-out').innerHTML = `<div class="spread"><div class="col"><div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${whoA} ve ${who}</h2><p class="deck">Metinler birinci kişinin gözünden yazılır: “senin” birinci kişiyi (${whoA}), “onun” ikinci kişiyi (${who}) anlatır.</p>${(p.notime || pa.notime) ? '<p class="deck">Bir kişinin doğum saati bilinmediği için Ay birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
       `<div class="block"><span class="kicker">Sinastri</span><h3>Öne çıkan açılar</h3><p class="meta">Ağırlık, iki gezegenin ilişki açısından önemi ve açının sıkılığıyla hesaplanır. Dış gezegenlerin birbiriyle açıları nesil açısı olduğu için atlanır.</p><div class="entries">${top || '<p class="muted">Orb içinde açı yok.</p>'}</div></div>` +
-      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>Senin gezegenlerin onun evlerinde</h3><div class="prose">${ovMe}</div></div>` +
-      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>Onun gezegenleri senin evlerinde</h3><div class="prose">${ovThem}</div></div></div>` +
+      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${whoA} gezegenleri ${who} evlerinde</h3><div class="prose">${ovMe}</div></div>` +
+      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${who} gezegenleri ${whoA} evlerinde</h3><div class="prose">${ovThem}</div></div></div>` +
       `<div class="col">${co ? `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>` : ''}` +
       `<div class="block"><span class="kicker">Cetvel</span><h3>Bütün sinastri açıları</h3><div class="tbl-wrap">${all}</div></div></div></div>`;
     $('#syn-out').scrollIntoView({ block: 'start' });
@@ -2425,7 +2441,6 @@
     $('#anform').addEventListener('submit', ev => { ev.preventDefault(); renderAn(); });
     $('#an-now').addEventListener('click', () => { anSetInputs(C.utFromDate(new Date())); renderAn(); });
     $('#pform').addEventListener('submit', partnerSubmit);
-    $('#p-list').addEventListener('click', partnerAction);
     $('#bg-copy').addEventListener('click', copyBulletin);
     $('#ura-dial').addEventListener('click', ev => { const g = ev.target.closest('[data-ura]'); if (g) uraPick(g.dataset.ura); });
     $('#ura-dial').addEventListener('keydown', ev => { const g = ev.target.closest('[data-ura]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); uraPick(g.dataset.ura); } });

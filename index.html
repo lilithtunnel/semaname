@@ -279,6 +279,8 @@ textarea.plain { font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monosp
 .an-list li { padding: 6px 0; border-top: 1px solid var(--hair, rgba(128,128,128,.25)); }
 .an-tag { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 0 6px; border: 1px solid var(--muted); border-radius: 2px; color: var(--muted); margin-right: 6px; }
 .an-tag.warn { color: var(--rubric); border-color: var(--rubric); }
+.syn-person { border: 1px solid var(--hair); padding: 12px 14px; margin: 0; min-width: 0; }
+.syn-person legend { padding: 0 6px; font: 600 13px var(--font-body); text-transform: uppercase; letter-spacing: .1em; color: var(--rubric); }
 .pn-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
 .pn-cols h4 { margin: 0 0 6px; font-size: .8em; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #777); font-weight: 600; }
 .pn-cols ul { list-style: none; margin: 0; padding: 0; }
@@ -1217,28 +1219,44 @@ body { zoom: var(--zoom, 1); }
   <!-- SİNASTRİ -->
   <section class="panel" id="tab-sinastri" role="tabpanel" aria-labelledby="t-sinastri" hidden>
     <div><span class="kicker">İlişki</span><h2 class="sec-h">Sinastri ve kompozit</h2><p class="deck">Sinastri iki haritayı üst üste koyar: senin gezegenlerinin onunkilerle yaptığı açılar ve birinin gezegenlerinin öbürünün evlerine düşüşü. Kompozit harita iki haritanın orta noktalarından kurulur ve ilişkinin kendisini anlatır.</p></div>
-    <div class="spread narrow-aside">
-      <form class="col" id="pform">
-        <div class="form">
-          <label for="p-name">Ad<input type="text" id="p-name" required></label>
-          <label for="p-date">Doğum tarihi<input type="date" id="p-date" required></label>
-          <label for="p-time">Doğum saati, yerel<input type="time" id="p-time" value="12:00"></label>
-          <label for="p-tz">UTC farkı, saat<input type="text" id="p-tz" inputmode="decimal" value="3"></label>
-          <label for="p-place">Doğum yeri<input type="text" id="p-place"></label>
-          <label for="p-lat">Enlem<input type="text" id="p-lat" required></label>
-          <label for="p-lon">Boylam<input type="text" id="p-lon" required></label>
-          <label class="check" for="p-notime"><input type="checkbox" id="p-notime"> Doğum saati bilinmiyor</label>
+    <div>
+      <form id="pform">
+        <div class="spread">
+        <fieldset class="col syn-person">
+          <legend>Birinci kişi</legend>
+          <div class="form">
+            <label for="a-name">Ad (isteğe bağlı)<input type="text" id="a-name" autocomplete="off"></label>
+            <label for="a-date">Doğum tarihi<input type="date" id="a-date"></label>
+            <label for="a-time">Doğum saati, yerel<input type="time" id="a-time" value="12:00"></label>
+            <label class="check" for="a-notime"><input type="checkbox" id="a-notime"> Doğum saati bilinmiyor</label>
+            <label for="a-place">Doğum yeri<input type="text" id="a-place" placeholder="Şehir ya da ilçe yazmaya başla"></label>
+            <label for="a-lat">Enlem<input type="text" id="a-lat"></label>
+            <label for="a-lon">Boylam<input type="text" id="a-lon"></label>
+            <label for="a-tz">UTC farkı, saat<input type="text" id="a-tz" inputmode="decimal" value="3"></label>
+          </div>
+          <div class="form-actions"><button class="btn" type="button" id="syn-self-a">Kendimi koy</button></div>
+        </fieldset>
+        <fieldset class="col syn-person">
+          <legend>İkinci kişi</legend>
+          <div class="form">
+            <label for="p-name">Ad (isteğe bağlı)<input type="text" id="p-name" autocomplete="off"></label>
+            <label for="p-date">Doğum tarihi<input type="date" id="p-date"></label>
+            <label for="p-time">Doğum saati, yerel<input type="time" id="p-time" value="12:00"></label>
+            <label class="check" for="p-notime"><input type="checkbox" id="p-notime"> Doğum saati bilinmiyor</label>
+            <label for="p-place">Doğum yeri<input type="text" id="p-place" placeholder="Şehir ya da ilçe yazmaya başla"></label>
+            <label for="p-lat">Enlem<input type="text" id="p-lat"></label>
+            <label for="p-lon">Boylam<input type="text" id="p-lon"></label>
+            <label for="p-tz">UTC farkı, saat<input type="text" id="p-tz" inputmode="decimal" value="3"></label>
+          </div>
+          <div class="form-actions"><button class="btn" type="button" id="syn-self-b">Kendimi koy</button></div>
+        </fieldset>
         </div>
         <div class="form-actions">
-          <button class="btn solid" type="submit">Kaydet ve karşılaştır</button>
+          <button class="btn solid" type="submit">Karşılaştır</button>
           <span class="err-line" id="p-err" role="alert"></span>
         </div>
+        <p class="muted">Girdiğin doğum bilgileri kaydedilmez ve hiçbir yere gönderilmez; sayfayı kapatınca silinir. Cihazda yalnızca Bilgilerim’deki kendi haritan saklanır.</p>
       </form>
-      <div class="col aside-note">
-        <span class="sc">Kayıtlı kişiler</span>
-        <div id="p-list"></div>
-        <p class="muted">Başkasının doğum verisi kişisel veridir. Yalnızca bu cihazda ve yedek dosyanda saklanır, rapora girmez.</p>
-      </div>
     </div>
     <div id="syn-out"></div>
   </section>
