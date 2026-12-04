@@ -8,7 +8,7 @@ Bu klasörü herhangi bir statik barındırmaya (GitHub Pages, Cloudflare Pages,
     python3 -m http.server 8000
 
 ## Gizlilik
-- Doğum bilgileri saklanmaz; sayfa her açılışta örnek bir haritayla gelir, kendi bilgini kendin girersin.
+- Sayfa boş açılır, örnek veri yoktur. "Hesapla" ile girdiğin doğum bilgisi yalnızca bu tarayıcının yerel belleğinde durur; depoya ve sunucuya gitmez.
 - Günlük ve olay kayıtları yalnızca kullanıcının kendi tarayıcısında (localStorage) tutulur. Tarayıcı verisi silinirse kayıtlar gider; "Yedek" bölümünden düzenli yedek al.
 - Kişisel kayıt dosyaları (`seed.js`, yedek `.json` dosyaları) `.gitignore` ile depo dışında tutulur. Bunları depoya ekleme.
 
