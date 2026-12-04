@@ -3473,6 +3473,12 @@
     const Z = zodLayers(), cards = zodQuad(Z);
     for (const k of ['h', 's', 't', 'd']) { const el = $('#zk-deck-' + k); if (el) el.innerHTML = cards[k].join(''); }
     renderZHelio(); renderZSid(); renderZTrop();
+    for (const z of ['h', 's', 't', 'd']) {
+      const pane = $('#tab-zkisisel .zpane[data-zp=' + z + ']'), head = pane && pane.querySelector(':scope > .zhead'), col = pane && pane.querySelector('.spread > .col');
+      if (!head || !col) continue;
+      if (z === 'd') { if (head.parentNode === pane) { head.className = 'zhead-c'; col.prepend(head); } }
+      else { const old = col.querySelector('.zhead-c'); if (!old) col.insertAdjacentHTML('afterbegin', `<div class="zhead-c">${head.innerHTML}</div>`); }
+    }
   }
   /* Genel: şimdiki gökyüzü dört zodyakta (Bugün dünya şehrinin anı) */
   function renderZGenel() {

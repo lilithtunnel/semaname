@@ -1045,6 +1045,19 @@ body { zoom: var(--zoom, 1); }
 .zpane[hidden] { display: none; }
 .zpane .dk-nav { position: static; margin-top: 10px; }
 .zpane .dk-nav .rd-btn .s { display: none; }
+.zseg { margin: 2px 0 6px; }
+.zq-deck { margin-top: 0; }
+.zq-deck.dk-host { min-height: 0 !important; }
+#tab-zkisisel .zpane > .zhead { display: none; }
+#tab-zkisisel .zpane .zhead-c .sec-h { margin-top: 0; }
+#tab-zkisisel .zpane .spread { margin-top: 14px; }
+#tab-zkisisel .zpane .spread > .col:last-child { display: contents; }
+#tab-zkisisel .zpane .spread > .col:first-child { grid-column: 1; grid-row: 1; }
+#tab-zkisisel .zpane .plate { grid-column: 2; grid-row: 1; margin: 0; align-self: start; }
+#tab-zkisisel .zpane .spread > .col:last-child > :not(.plate) { grid-column: 1 / -1; }
+@media (max-width: 960px) {
+  #tab-zkisisel .zpane .spread > .col:first-child, #tab-zkisisel .zpane .plate { grid-column: 1; grid-row: auto; }
+}
 .zq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin: 6px 0 34px; align-items: start; }
 .zq-deck .prose p { max-width: none; font-size: 18px; }
 .zq-cell { min-width: 0; border-top: 1px solid var(--ink); padding-top: 10px; }
@@ -1668,17 +1681,17 @@ body { zoom: var(--zoom, 1); }
     <div><span class="kicker">4 Zodyak · doğum anın</span><h2 class="sec-h">Doğum haritan dört zodyakta</h2><p class="deck">Aynı doğum anı dört katmanda: önce kart kart yorum, altında yerleşimler ve harita.</p></div>
     <div class="chips zseg" id="zk-seg" role="group" aria-label="Zodyak katmanı"><button class="chip" type="button" data-z="h" aria-pressed="true">Heliosentrik</button><button class="chip" type="button" data-z="s" aria-pressed="false">Sidereal</button><button class="chip" type="button" data-z="t" aria-pressed="false">Tropikal</button><button class="chip" type="button" data-z="d" aria-pressed="false">Drakonik</button></div>
     <div class="zpane" data-zp="h"><div id="zk-deck-h" class="zq-deck"></div>
-    <div><span class="kicker">4 Zodyak · Güneş katmanı</span><h2 class="sec-h">Heliosentrik harita</h2><p class="deck">Gezegenler Güneş’ten görüldüğü gibi yerleşir. Dünya da bir gezegen olarak girer ve Güneş’in tam karşısına düşer. Ay, Yükselen ve evler bu katmanda yoktur.</p></div>
+    <div class="zhead"><span class="kicker">4 Zodyak · Güneş katmanı</span><h2 class="sec-h">Heliosentrik harita</h2><p class="deck">Gezegenler Güneş’ten görüldüğü gibi yerleşir. Dünya da bir gezegen olarak girer ve Güneş’in tam karşısına düşer. Ay, Yükselen ve evler bu katmanda yoktur.</p></div>
     <div id="zod-h"></div>
   </div><div class="zpane" data-zp="s" hidden><div id="zk-deck-s" class="zq-deck"></div>
-    <div><span class="kicker">4 Zodyak · Uzay katmanı</span><h2 class="sec-h">Sidereal harita</h2><p class="deck">Burçlar sabit yıldızlara göre ölçülür: tropikal konumdan ayanamşa çıkarılır. Çoğu nokta bir önceki burca kayar. Hint astrolojisinin (Jyotish) zodyağı budur.</p></div>
+    <div class="zhead"><span class="kicker">4 Zodyak · Uzay katmanı</span><h2 class="sec-h">Sidereal harita</h2><p class="deck">Burçlar sabit yıldızlara göre ölçülür: tropikal konumdan ayanamşa çıkarılır. Çoğu nokta bir önceki burca kayar. Hint astrolojisinin (Jyotish) zodyağı budur.</p></div>
     <div class="qbar"><label for="zs-ay">Ayanamşa<select id="zs-ay"><option value="lahiri">Lahiri (Hint resmî)</option><option value="fagan">Fagan–Bradley (Batı sidereal)</option></select></label></div>
     <div id="zod-s"></div>
   </div><div class="zpane" data-zp="t" hidden><div id="zk-deck-t" class="zq-deck"></div>
-    <div><span class="kicker">4 Zodyak · Zaman katmanı</span><h2 class="sec-h">Tropikal harita</h2><p class="deck">Batı astrolojisinin olağan zodyağı: 0° Koç ilkbahar noktasıdır. “Doğum haritan” sekmesindeki harita budur. Burada evleri iki bakışla görürsün: nesnel koşulları anlatan eşit ve bütün burç evleri, öznel bakışı anlatan seçtiğin ev sistemi.</p></div>
+    <div class="zhead"><span class="kicker">4 Zodyak · Zaman katmanı</span><h2 class="sec-h">Tropikal harita</h2><p class="deck">Batı astrolojisinin olağan zodyağı: 0° Koç ilkbahar noktasıdır. “Doğum haritan” sekmesindeki harita budur. Burada evleri iki bakışla görürsün: nesnel koşulları anlatan eşit ve bütün burç evleri, öznel bakışı anlatan seçtiğin ev sistemi.</p></div>
     <div id="zod-t"></div>
   </div><div class="zpane" data-zp="d" hidden><div id="zk-deck-d" class="zq-deck"></div>
-    <div><span class="kicker">4 Zodyak · Ay katmanı · ruhsal eğilim</span><h2 class="sec-h">Drakonik harita</h2><p class="deck">Zodyak Kuzey Düğüm’den başlatılır: tüm noktalar düğümün boylamı kadar geri kayar. Gelenek bu haritayı ruhun eğilimi, doğum haritasını ise bu eğilimin hayatta yaşanan hâli sayar. Bunlar gözlem hipotezidir; kanıtlanmış bir yöntem değil, bir karşılaştırma aynasıdır.</p></div>
+    <div class="zhead"><span class="kicker">4 Zodyak · Ay katmanı · ruhsal eğilim</span><h2 class="sec-h">Drakonik harita</h2><p class="deck">Zodyak Kuzey Düğüm’den başlatılır: tüm noktalar düğümün boylamı kadar geri kayar. Gelenek bu haritayı ruhun eğilimi, doğum haritasını ise bu eğilimin hayatta yaşanan hâli sayar. Bunlar gözlem hipotezidir; kanıtlanmış bir yöntem değil, bir karşılaştırma aynasıdır.</p></div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Okuma</span><h3>Ruhsal eğilimin ve doğum haritanla ilişkisi</h3><div class="prose" id="dr-read"></div></div>
