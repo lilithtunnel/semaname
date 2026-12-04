@@ -2932,7 +2932,9 @@
   const CV_PAIRS = [
     ['Moon', 'Sun', 'Ay–Güneş', '29,5 gün', 'Duygu ile irade; doğum fazı, kişinin kendini ne kadar “yeni” ya da “olgun” hissettiği.'],
     ['Mars', 'Sun', 'Mars–Güneş', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
-    ['Venus', 'Mars', 'Venüs–Mars', '2 yıl', 'Çekim, arzu ve ilişkide ritim.'],
+    ['Sun', 'Uranus', 'Uranüs–Güneş', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan enerjisinin biçimi.'],
+    ['Venus', 'Mars', 'Venüs–Mars', '2 yıl', 'Çekim, arzu, yakın ilişkide tutku ve yaratıcılığın ritmi.'],
+    ['Mercury', 'Uranus', 'Uranüs–Merkür', '116 gün', 'Özgün fikirlerin ifade biçimi; aralarında açı olsun olmasın zihnin sıra dışılığı.'],
     ['Jupiter', 'Saturn', 'Jüpiter–Satürn', '20 yıl', 'Ekonomi, kurumlar ve toplumsal yapının ritmi; kuşaklık ölçü.'],
     ['Saturn', 'Uranus', 'Satürn–Uranüs', '45 yıl', 'Düzen ile yenilik arasındaki gerilim; sistemlerin esnemesi ya da kırılması.'],
     ['Saturn', 'Neptune', 'Satürn–Neptün', '36 yıl', 'Gerçek ile ideal; kurumların inanç ve hayalle ilişkisi.'],
@@ -2953,8 +2955,8 @@
     return null;
   }
   function cvNext(a, b, ut) {
-    const slow = !['Moon', 'Mars', 'Venus'].includes(a);
-    return cvScan(x => cvIdx(cvAng(a, b, x)), a === 'Moon' ? 0.25 : a === 'Mars' || a === 'Venus' ? 2 : 10, slow ? 365.25 * 600 : 365.25 * 8, ut);
+    const fast = ['Moon', 'Mars', 'Venus', 'Sun', 'Mercury'].includes(a);
+    return cvScan(x => cvIdx(cvAng(a, b, x)), a === 'Moon' ? 0.25 : fast ? 2 : 10, fast ? 365.25 * 8 : 365.25 * 600, ut);
   }
   /* Venüs: 7 evre (doğu/batı, geri/ileri, Güneş'ten hızlı/yavaş) */
   function cvVenusIdx(ut) { return cvVenusFrom(C.sdiff(C.bodyLon('Venus', ut), C.bodyLon('Sun', ut)), C.bodySpeed('Venus', ut), C.bodySpeed('Sun', ut)); }
@@ -2996,13 +2998,79 @@
       ['Poseidon', 'Derinlerde ilerleyen hayal; sabır, ileri görüş ve öngörülemeyen taşkınlıklar.']
     ]
   };
+
+  /* Çifte özgü faz adları ve tarifleri (sekiz faz); olmayan çiftler genel CV_PH'yi kullanır */
+  const CV_PHP = {
+    'Jupiter-Saturn': [
+      ['Yeni olanın şoku', 'Dünyaya yeni bir şey getirme, atılım ve öncülük fazı. İki dünya arasında durmak, ilham ve eylem gücü burada yan yana; yaratıcı ve cesur ama henüz biçimsiz.'],
+      ['Yaratıcı isyan', 'Başkalarından farklı olma ihtiyacı, huzursuzluk ve sıra dışı girişimler. İlginç bilgileri paylaşmayı sever; ölçüyü kaçırma eğilimi zaman zaman görülür.'],
+      ['Yön değişimi', 'Kurucular, uygulayıcılar ve sistem düzeltenler. Toplumdaki doğru rolü bulma ihtiyacı öne çıkar; bozuk olanı onarmak ve geliştirmek bu fazın işi.'],
+      ['Son tasarım', 'Zihnin ağır bastığı faz: toplumdaki durumu çözümleme, büyük fikirleri sunma, hedefe giden yolu çizme. Çalışma, çözüm ve plan dönemi.'],
+      ['Ortak sınavlar', 'Toplumsal faz: işbirliği, genişleme ve büyük projeler. “Usta” ya da rehber rolü ve sanatsal tercihler; gerçekleştirmeye çok önem verilir.'],
+      ['Yayılan etki', 'Bilginin yayıldığı ama aynı zamanda krize açık dönem. Büyük adanmışlık ve başkalarını çeken özel yetenekler; bazen tutku bağnazlığa kayar.'],
+      ['Yanılsamaların kırılması', 'Aktivistler, terapistler, toplumda değişim yaratanlar. Özgürlüğe dair içgörüler getirir ve düşünme biçimi özgündür; var olan düzeni sorgular.'],
+      ['Evrensel ilkeler', 'Vizyonerler, ideallere ya da geleceğe dair sonuç çıkaranlar ve uzmanlar. Bu faz bazen toplumun kurbanı olma riskini de taşır.']
+    ],
+    'Venus-Mars': [
+      ['Âşığın atılımı', 'Başkalarına çok çekici görünmek, cazibe ve ihtişam; tek bir fikre ya da kişiye kanalize olma. Partner seçiminde sorun ve takıntıya kayma riski vardır.'],
+      ['Asi yürek', 'Asi doğasıyla başkalarını çeker; bireysellik, mucitlik ve yaratıcı birleşimler. Bazen aşırıya kaçar.'],
+      ['Tutku terbiyecisi', 'Çok tutkulu bir yapı; uzmanlaşan, baskın biçimde ifade eden savaşçı sanatçı. Aşk ve sanatta ayartma ve sınav dönemleri yaşar.'],
+      ['Tutkunun ince ayarı', 'Tutku ve yaratıcılık hakkında özel fikirler, çözümleme ve mükemmeliyetçi hedefler. İlişkiler de sanat da sınanır.'],
+      ['Baştan çıkaran sahne insanı', 'Zirveyi gerçekleştirme fazı: gerçek âşık ya da usta rolü. İlişkide veya yaratımda ya büyük başarı ya büyük başarısızlık.'],
+      ['Adanmış tutku', 'Yücelmiş tutku ve yaratıcı bir fikre derin bağlılık. İlişki ya da üretim krizi ve olası bağnazlık eşlik edebilir.'],
+      ['Tutkunun dönüşümü', 'Gizemi ya da tutkulu aktivizmiyle çeker; başarıdan ayrışma ve tutkuların, fikirlerin yeniden gözden geçirilmesi.'],
+      ['Anlam arayışı', 'Vizyoner ve gizemli; yaratıcılığın evrensel hakikatini arar. Geri çekilme, ilişki ya da sanat uğruna fedakârlık ve ani bitiş olasılığı.']
+    ],
+    'Uranus-Neptune': [
+      ['Kozmik tutku', 'Aydınlanmaya ve ifşaya güdülenme; kişisel bir vizyonu gerçekleştirmek ve insanlığa yardım etmek için çok çalışma isteği. İnançla hareket eder, karizma ve hakikat arayışı taşır.'],
+      ['Yüce sanat, uçucu düşünce', 'Sanatsal idealler, yüksek arzular, kâhince sözler ve varsayımsal fikirler; dinî ya da ruhsal temaslar.'],
+      ['Ruhsal yansımalar', 'Kamusal propaganda, içgüdüsel duyarlılık ve popüler idealler; kozmik duygularla dolu, çok yönlü ilham ve ezoterik bilgi.'],
+      ['İlham veren etki', 'Aydınlanmış zihin, hakikate dayalı eleştiri. Gizli gerçekleri özgün biçimde gün ışığına çıkarabilir ve büyük bilgelikle konuşur.'],
+      ['Aydınlanma için ortaklık', 'İdealist sevgiler, ortak fikirler, ruhsal buluşmalar, özgün sanat ve ezoterik topluluklar; karşılıklı anlayış ve koordineli ses.'],
+      ['İdealist ilerleme', 'Felsefenin yenilenmesi, dinî dönüşüm ve kitlelere seslenme; görüş değişimi, büyük içgörü ve inanç.'],
+      ['Heyecan veren açığa çıkış', 'Onurlu, yenilikçi idealler ve ruhsal içgörüler; ani hakikat, bağımsızlık düşü ve gelecek vizyonu.'],
+      ['Yüksek bilgelik', 'Anlayış yoluyla huzur, koşulsuz kabul, kâhince rüyalar, soyutlama ve metafizik; idealist vizyonlar.']
+    ],
+    'Sun-Uranus': [
+      ['Cesurca sıra dışılık', 'Beklenmedik eylemler, dahiyane fikirler ve dürtüsellik. Kendini ve başkalarını değiştirme çabası; yüksek bağımsızlık, eksantriklik ve pervasızlık.'],
+      ['Yeni popüler biçimler', 'Barışçıl devrim, özgün sanat ve müzik, sıra dışı bir sosyal çevre. Bağımsız duygular ve dizginlenmeyen keyif düşkünlüğü.'],
+      ['Yaratıcı asi', 'Kamusal isyan, sıra dışı sezgi ve gizli heyecan; gece saatlerinde üretim, çalkantılı ev ortamı ve sarsıcı tepkiler.'],
+      ['Devrimci tavır', 'Parlak fikirler, büyük coşku ve ani enerji. Oldukça gösterişli bir tavır, engelsiz konuşma, özgür ruh ve öngörülemezlik.'],
+      ['Yeni toplum', 'Sıra dışı örgütlenmeler ve ilişkiler, ortak mucitler, yenilikçi dönüşüm. Aile içinde patlama ya da isyan olabilir.'],
+      ['Alışılmadık birleşim', 'Yenilikçi felsefe, benzersizlik yoluyla başarı, büyük devrim ve derin içgörü. Düzensiz aşırılık ve birikmiş gerilim riski.'],
+      ['Yeni kurallar', 'Sıra dışı otorite, hukuk ve düzeni tersine çevirme; çok bağımsız ve mucit yapı. Dengesiz deha, sorumsuz asilik, yüksek gerilim.'],
+      ['Yenilikçi idealler', 'Parlak hayal gücü, ruhsal özgürlük, sıra dışı rüyalar ve zihinsel uyanıklık; idealist devrim ve ani hakikat.']
+    ],
+    'Mercury-Uranus': [
+      ['Öncüler', 'Öznellik, fikir kanallama, yoğunluk ve öngörülemezlik. Başkalarının fikirlerini de çok özgün bulur.'],
+      ['Yaratıcılar ve asiler', 'Coşkulu insanlar; kimliğini belirli fikirler üzerinden arayabilir, bazen çok radikaldir.'],
+      ['Kahramanlar ve uygulayıcılar', 'Güçlü iradeyle savunulan fikirler, üretkenlik. Her zaman kabul görmez; zorlukları aştıktan sonra popülerlik gelir.'],
+      ['Fikir taşıyıcıları ve çözümleyiciler', 'Özel fikirlerini gündelik yaşama kolayca katar. Vizyonu yeterince zorlamıyorsa hayal kırıklığı yaşar; popüler biçimde deney yapar.'],
+      ['Entelektüel sanatçılar ve sunucular', 'Çok etkili olabilir; fikirleriyle ün kazanır. Özel yetenekler, güçlü kamuoyu ilişkisi ya da yanlış anlaşılma birlikte görülür.'],
+      ['Öğretmenler ve adanmışlar', 'Fikirlerin özgünlüğüne başkalarını ikna etme isteği ve büyük adanmışlık; çok sıra dışı ya da tuhaf fikirler, eksantriklik.'],
+      ['Aktivistler ve şamanlar', 'Sıra dışı zihinsel beceriler, kriz anları (fikirlerinin anlamsız olduğunu hissedebilir) ve fikirlerin dönüşümü.'],
+      ['Vizyonerler', 'Bol içgörü, “çağının ilerisinde” fikirler; doğru zamanı bütün ömrü boyunca bekleyebilir. Yoğun vizyon.']
+    ]
+  };
+  const cvPh = (p, i) => (CV_PHP[p[0] + '-' + p[1]] || CV_PH)[i];
+  const CV_MOONX = [
+    ['Yang (eylem)', '1', 'Kader Çarkı, İmparatoriçe, Deli'],
+    ['Yin (tepki)', '5', 'Büyücü, Aziz'],
+    ['Yang (eylem)', '4', 'Güç, İmparator, Yıkılan Kule'],
+    ['Yin (tepki)', '8', 'Savaş Arabası, Güneş, Dünya'],
+    ['Yang (eylem)', '2', 'Âşıklar, Adalet'],
+    ['Yin (tepki)', '3 ve 9', 'Ermiş, Ay'],
+    ['Yang (eylem)', '11, 22, 33', 'Yüksek Rahibe, Şeytan, Yıldız'],
+    ['Yin (tepki)', '7', 'Mahkeme, Ölüm, Asılan Adam']
+  ];
   const cvMythBlock = (key, i) => {
     const m = CV_MYTH[key]; if (!m) return '';
     const row = ([n, t]) => `<li><b>${n}</b> — ${t}</li>`;
-    return `<ul class="cv-myth">${Array.isArray(m[i][0]) ? m[i].map(row).join('') : row(m[i])}</ul>`;
+    const x = key === 'Moon-Sun' ? `<li class="muted">Kutup: ${CV_MOONX[i][0]} · yaşam yolu sayısı ${CV_MOONX[i][1]} · tarot: ${CV_MOONX[i][2]}</li>` : '';
+    return `<ul class="cv-myth">${Array.isArray(m[i][0]) ? m[i].map(row).join('') : row(m[i])}${x}</ul>`;
   };
   function cvPrev(a, b, ut) { /* son kavuşum (çevrimin başı) */
-    const step = a === 'Moon' ? 0.5 : a === 'Mars' || a === 'Venus' ? 3 : 15, lim = a === 'Neptune' ? 365.25 * 520 : 365.25 * 200;
+    const step = a === 'Moon' ? 0.5 : ['Mars', 'Venus', 'Mercury'].includes(a) ? 3 : a === 'Sun' ? 6 : 15, lim = a === 'Neptune' ? 365.25 * 520 : 365.25 * 200;
     let t = ut, q = cvAng(a, b, t);
     while (ut - t < lim) {
       const t2 = t - step, q2 = cvAng(a, b, t2);
@@ -3065,7 +3133,7 @@
       const slide = p => {
         const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW);
         const meta = `Açı ${n1(ang)}°${pv ? ' · çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}${nx ? ' · sıradaki faz değişimi ' + (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) + ' (' + (nx.to + 1) + '. faz' + (nx.to < i ? ', geri hareketle' : '') + ')' : ''}`;
-        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `${i + 1}. faz · ${CV_PH[i][0]} (%${pct})`, meta, CV_PH[i][1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
+        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `${i + 1}. faz · ${cvPh(p, i)[0]} (%${pct})`, meta, cvPh(p, i)[1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
       };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
@@ -3079,7 +3147,7 @@
       if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
       const one = p => {
         const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW));
-        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `Doğumda ${i + 1}. faz · ${CV_PH[i][0]} (%${pct})`, `Açı ${n1(ang)}°${p[0] === 'Moon' ? '' : ' · şimdi gökyüzünde çevrim ' + (now + 1) + '. fazda (' + CV_PH[now][0] + ')'}`, CV_PH[i][1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
+        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `Doğumda ${i + 1}. faz · ${cvPh(p, i)[0]} (%${pct})`, `Açı ${n1(ang)}°${p[0] === 'Moon' ? (45 - (ang - i * 45) < 5 ? ' · sonraki faz sınırına ' + n1(45 - (ang - i * 45)) + '° kala doğdun: ' + (i + 2 > 8 ? 1 : i + 2) + '. fazın özellikleri de yaşam yolunda görülebilir' : '') : ' · şimdi gökyüzünde çevrim ' + (now + 1) + '. fazda (' + cvPh(p, now)[0] + ')'}`, cvPh(p, i)[1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
       const v = cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, CV_VEN[vi][1] + ' · şimdi gökyüzünde Venüs ' + (vnow + 1) + '. evrede (' + CV_VEN[vnow][0] + ')', CV_VEN[vi][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir.');
