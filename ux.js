@@ -91,7 +91,7 @@
   const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['more', 'Daha fazla']];
   bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
   document.body.appendChild(bn);
-  const MORE = [['deneysel', 'Deneysel'], ['sonuc', 'Sonuç'], ['sinama', 'Sınama'], ['diger', 'Diğer']];
+  const MORE = [['deneysel', 'Deneysel'], ['sonuc', 'Sonuç'], ['sinama', 'Sınama'], ['satranc', 'Satranç'], ['diger', 'Diğer']];
   const mm = document.createElement('div'); mm.className = 'bmore'; mm.hidden = true;
   mm.innerHTML = MORE.map(([g, l]) => `<button type="button" data-mg="${g}">${l}</button>`).join('');
   document.body.appendChild(mm);
