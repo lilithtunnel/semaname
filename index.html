@@ -1131,10 +1131,10 @@ body { zoom: var(--zoom, 1); }
       <button type="button" data-group="sonuc" data-first="takvim" aria-pressed="false">Sonuç</button>
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
-      <button type="button" data-group="mitoloji" data-first="mitoloji" aria-pressed="false">Mitoloji</button>
-      <button type="button" data-group="zodyak" data-first="zodyak" aria-pressed="false">4 Zodyak</button>
-      <button type="button" data-group="dekan" data-first="dekan" aria-pressed="false">Dekan</button>
-      <button type="button" data-group="satranc" data-first="satranc" aria-pressed="false">Satranç</button>
+      <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
+      <button type="button" data-group="zodyak" data-first="zodyak" data-expert aria-pressed="false">4 Zodyak</button>
+      <button type="button" data-group="dekan" data-first="dekan" data-expert aria-pressed="false">Dekan</button>
+      <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Satranç</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
@@ -1172,17 +1172,17 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olay defteri</button>
       <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
       <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek</button>
-      <button role="tab" hidden id="t-mitoloji" data-tab="mitoloji" data-group="mitoloji" aria-controls="tab-mitoloji" aria-selected="false">Genel</button>
-      <button role="tab" hidden id="t-mitolojikisisel" data-tab="mitolojikisisel" data-group="mitoloji" aria-controls="tab-mitolojikisisel" aria-selected="false">Kişisel</button>
-      <button role="tab" hidden id="t-zodyak" data-tab="zodyak" data-group="zodyak" aria-controls="tab-zodyak" aria-selected="false">Dört katman</button>
-      <button role="tab" hidden id="t-zhelio" data-tab="zhelio" data-group="zodyak" aria-controls="tab-zhelio" aria-selected="false">Heliosentrik</button>
-      <button role="tab" hidden id="t-zsidereal" data-tab="zsidereal" data-group="zodyak" aria-controls="tab-zsidereal" aria-selected="false">Sidereal</button>
-      <button role="tab" hidden id="t-ztropik" data-tab="ztropik" data-group="zodyak" aria-controls="tab-ztropik" aria-selected="false">Tropikal</button>
-      <button role="tab" hidden id="t-draconic" data-tab="draconic" data-group="zodyak" aria-controls="tab-draconic" aria-selected="false">Drakonik</button>
-      <button role="tab" hidden id="t-dekan" data-tab="dekan" data-group="dekan" aria-controls="tab-dekan" aria-selected="false">Genel</button>
-      <button role="tab" hidden id="t-dekankisisel" data-tab="dekankisisel" data-group="dekan" aria-controls="tab-dekankisisel" aria-selected="false">Kişisel</button>
-      <button role="tab" hidden id="t-satranc" data-tab="satranc" data-group="satranc" aria-controls="tab-satranc" aria-selected="false">Genel</button>
-      <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-group="satranc" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel</button>
+      <button role="tab" hidden id="t-mitoloji" data-tab="mitoloji" data-expert data-group="mitoloji" aria-controls="tab-mitoloji" aria-selected="false">Genel</button>
+      <button role="tab" hidden id="t-mitolojikisisel" data-tab="mitolojikisisel" data-expert data-group="mitoloji" aria-controls="tab-mitolojikisisel" aria-selected="false">Kişisel</button>
+      <button role="tab" hidden id="t-zodyak" data-tab="zodyak" data-expert data-group="zodyak" aria-controls="tab-zodyak" aria-selected="false">Dört katman</button>
+      <button role="tab" hidden id="t-zhelio" data-tab="zhelio" data-expert data-group="zodyak" aria-controls="tab-zhelio" aria-selected="false">Heliosentrik</button>
+      <button role="tab" hidden id="t-zsidereal" data-tab="zsidereal" data-expert data-group="zodyak" aria-controls="tab-zsidereal" aria-selected="false">Sidereal</button>
+      <button role="tab" hidden id="t-ztropik" data-tab="ztropik" data-expert data-group="zodyak" aria-controls="tab-ztropik" aria-selected="false">Tropikal</button>
+      <button role="tab" hidden id="t-draconic" data-tab="draconic" data-expert data-group="zodyak" aria-controls="tab-draconic" aria-selected="false">Drakonik</button>
+      <button role="tab" hidden id="t-dekan" data-tab="dekan" data-expert data-group="dekan" aria-controls="tab-dekan" aria-selected="false">Genel</button>
+      <button role="tab" hidden id="t-dekankisisel" data-tab="dekankisisel" data-expert data-group="dekan" aria-controls="tab-dekankisisel" aria-selected="false">Kişisel</button>
+      <button role="tab" hidden id="t-satranc" data-tab="satranc" data-expert data-group="satranc" aria-controls="tab-satranc" aria-selected="false">Genel</button>
+      <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-expert data-group="satranc" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel</button>
     </nav>
   </div>
 </div>
