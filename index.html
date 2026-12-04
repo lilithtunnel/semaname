@@ -1020,10 +1020,10 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
+      <button role="tab" id="t-rapor" data-tab="rapor" data-group="takvimg" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="gunsec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" id="t-an" data-tab="an" data-group="an" aria-controls="tab-an" aria-selected="false">An seç</button>
       <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="diger" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
-      <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" id="t-huber" data-tab="huber" data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
       <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
@@ -1136,13 +1136,13 @@ body { zoom: var(--zoom, 1); }
 
   <!-- TAKVİM -->
   <section class="panel" id="tab-takvim" role="tabpanel" aria-labelledby="t-takvim" hidden>
-    <div><span class="kicker">On iki ay</span><h2 class="sec-h">Almanak</h2><p class="deck">Her kayıt bir tekniğin kesinleştiği an ve onun haritandaki anlamıdır. Ayın teması, o aya değen tekniklerin buluştuğu evlerdir. Öncelik işaretleri mekanik bir ağırlıktır: tekniğin gücü, hedef noktanın önemi ve yıl lorduna değip değmediği.</p></div>
+    <div><span class="kicker">On iki ay</span><h2 class="sec-h">Almanak</h2><p class="deck">On iki ayın bütün etkileri burada, süzülmeden: her açı ve her tetikleyici kendi kaydıyla yer alır. Rapor ise bunlardan yalnızca en öne çıkan üçer tanesini seçip sunum biçimine sokar. Her kayıt bir tekniğin kesinleştiği an ve onun haritandaki anlamıdır. Ayın teması, o aya değen tekniklerin buluştuğu evlerdir. Öncelik işaretleri mekanik bir ağırlıktır: tekniğin gücü, hedef noktanın önemi ve yıl lorduna değip değmediği.</p></div>
     <div class="filters">
       <div class="chips" id="cal-chips" role="group" aria-label="Teknik filtresi"></div>
       <div class="seg" id="cal-min" role="group" aria-label="Öncelik eşiği">
         <button type="button" data-min="5" aria-pressed="false">Yüksek</button>
-        <button type="button" data-min="3" aria-pressed="true">Orta ve üstü</button>
-        <button type="button" data-min="0" aria-pressed="false">Tümü</button>
+        <button type="button" data-min="3" aria-pressed="false">Orta ve üstü</button>
+        <button type="button" data-min="0" aria-pressed="true">Tümü</button>
       </div>
       <button class="btn" type="button" id="al-print">Yazdır / PDF</button>
     </div>

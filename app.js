@@ -569,7 +569,7 @@
   }
 
   // ------------------------------------------------------------ on iki ay
-  const CAL = { on: new Set(['transit', 'ingress', 'station', 'eclipse', 'prog', 'sa', 'zr', 'prof', 'firdar']), min: 3 };
+  const CAL = { on: new Set(['transit', 'ingress', 'station', 'eclipse', 'prog', 'sa', 'zr', 'prof', 'firdar']), min: 0 };
   const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   let RD2 = null;
   function renderCalendar() {
