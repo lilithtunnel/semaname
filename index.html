@@ -145,6 +145,7 @@ main.wrap { padding-top: 32px; padding-bottom: 80px; }
 .leader { flex: 1; border-bottom: 1px dotted var(--ink-2); transform: translateY(-5px); min-width: 24px; }
 .entry-h time { color: var(--rubric); font-size: 16px; white-space: nowrap; font-style: normal; }
 .entry-p { max-width: 70ch; }
+.entry-q { max-width: 70ch; margin: 8px 0 0; color: var(--muted, #666); }
 .entry-c { font-size: 15px; font-style: normal; color: var(--ink-2); max-width: 70ch; }
 .entry-n { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
 .entry-n .sc { color: var(--ink-2); }
@@ -1027,6 +1028,8 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-huber" data-tab="huber" data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
       <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
+      <button role="tab" id="t-harmonik" data-tab="harmonik" data-group="detay" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
+      <button role="tab" id="t-persona" data-tab="persona" data-group="detay" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
       <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="diger" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" id="t-test" data-tab="test" data-expert data-group="diger" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
       <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayar" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
@@ -1364,6 +1367,41 @@ body { zoom: var(--zoom, 1); }
       </form>
     </div>
     <div id="syn-out"></div>
+  </section>
+
+  <!-- HARMONİK -->
+  <section class="panel" id="tab-harmonik" role="tabpanel" aria-labelledby="t-harmonik" hidden>
+    <div><span class="kicker">John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonikler</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
+    <div class="qbar" id="har-bar">
+      <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
+      <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
+    </div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Okuma</span><h3 id="har-h">Harmonik</h3><div class="prose" id="har-read"></div></div>
+        <div class="block"><span class="kicker">Temaslar</span><h3>Bu harmonikte birleşenler</h3><p class="meta">Orb harmonik derece cinsindendir; doğum haritasındaki karşılığı orbun harmonik sayısına bölünmüş hâlidir. En sıkı temas en başta.</p><div class="entries" id="har-list"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="har-wheel"></div><figcaption id="har-cap">Harmonik harita. Evler, harmonik Yükselen’in burcundan başlayan burç evleridir.</figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Harmonik konumlar</h3><div class="tbl-wrap" id="har-tbl"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONA -->
+  <section class="panel" id="tab-persona" role="tabpanel" aria-labelledby="t-persona" hidden>
+    <div><span class="kicker">Alt kişilikler</span><h2 class="sec-h">Persona haritaları</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
+    <div class="qbar"><label for="per-sel">Persona<select id="per-sel"></select></label></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Okuma</span><h3 id="per-h">Persona</h3><div class="prose" id="per-read"></div></div>
+        <p class="meta" id="per-note"></p>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="per-wheel"></div><figcaption id="per-cap"></figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Dokuz persona</h3><div class="tbl-wrap" id="per-tbl"></div></div>
+      </div>
+    </div>
   </section>
 
   <!-- ÖNGÖRÜ GÜNLÜĞÜ -->

@@ -1108,7 +1108,62 @@
     return ev;
   }
 
+  // ---------------------------------------------------------------- harmonik haritalar (boylam × n)
+  const HARM_KEYS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
+  // n. harmonik: her noktanın boylamı n ile çarpılıp 360'a göre alınır. Burada yalnız kavuşum ve karşıt aranır (orb harmonik derece cinsinden;
+  // doğum haritasındaki karşılığı orb / n). Doğum haritasında 360/n derecenin katı olan her açı, harmonikte kavuşuma dönüşür.
+  function harmonicChart(c, n, orb, noAngles) {
+    const pts = {}, keys = [], step = 360 / n;
+    for (const k of HARM_KEYS) {
+      const p = c.pts[k]; if (!p || (noAngles && (k === 'ASC' || k === 'MC'))) continue;
+      const lon = norm(p.lon * n);
+      pts[k] = { key: k, nat: p.lon, lon, sign: signOf(lon), deg: lon - signOf(lon) * 30 };
+      keys.push(k);
+    }
+    const contacts = [], parent = {};
+    const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+    for (const k of keys) parent[k] = k;
+    let pairs = 0;
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+      const a = keys[i], b = keys[j];
+      if (a === 'ASC' && b === 'MC') continue; // eksenler birbirine bağlı: sayılmaz
+      pairs++;
+      const d = Math.abs(sdiff(pts[a].lon, pts[b].lon));
+      const kind = d <= orb ? 'conj' : (180 - d) <= orb ? 'opp' : null;
+      if (!kind) continue;
+      const nat = Math.abs(sdiff(pts[a].nat, pts[b].nat));
+      const m = kind === 'conj' ? Math.round(nat / step) : Math.round(nat / step - 0.5) + 0.5;
+      contacts.push({ a, b, kind, dev: kind === 'conj' ? d : 180 - d, nat, mult: m, step });
+      if (kind === 'conj') parent[find(a)] = find(b);
+    }
+    contacts.sort((x, y) => x.dev - y.dev);
+    const groups = {};
+    for (const k of keys) (groups[find(k)] = groups[find(k)] || []).push(k);
+    const clusters = Object.values(groups).filter(g => g.length >= 3);
+    return { n, orb, step, pts, keys, contacts, clusters, pairs, expected: pairs * 4 * orb / 360 };
+  }
+
+  // ---------------------------------------------------------------- persona haritaları (Astro-Seek)
+  // Doğumdan sonra Güneş'in her doğum gezegeninin konumuna ilk gelişi (ilk yıl içinde); o anın haritası, doğum yerinde kurulur.
+  const PERSONA_KEYS = ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  function personaCharts(natal, lat, lon, hsys) {
+    const out = [];
+    for (const k of PERSONA_KEYS) {
+      const p = natal.pts[k]; if (!p) continue;
+      // SearchSunLongitude hedefin en çok 180° ilerisinden başlamayı bekler: başlangıcı tahmini varış günüyle yaklaştır.
+      const est = norm(p.lon - natal.pts.Sun.lon) / 0.9856;
+      const t = A.SearchSunLongitude(p.lon, T(natal.ut + Math.max(0, est - 25)), 80);
+      if (!t) continue;
+      const c = chart({ ut: t.ut, lat, lon, hsys });
+      c.persona = k; c.days = t.ut - natal.ut;
+      for (const q in c.pts) c.pts[q].natalHouse = houseOf(c.pts[q].lon, natal.houses.cusps);
+      out.push(c);
+    }
+    return out;
+  }
+
   return {
+    harmonicChart, personaCharts, PERSONA_KEYS, HARM_KEYS,
     A, settings, configure, norm, sdiff, utFromDate, dateFromUt, signOf, TROPICAL_YEAR,
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,

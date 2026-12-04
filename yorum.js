@@ -1513,11 +1513,70 @@
     return `Transit ${URA[e.body].n} ${where}. ${tgt} Bu dönemde konu çoğunlukla ${URA[e.body].as} gündeme gelebilir.${e.retro ? ' Gezegen geri harekette olduğu için aynı temaya bir süre sonra yeniden dönülebilir.' : ''}`;
   }
 
+  // ---------------------------------------------------------------- harmonik haritalar
+  const fm = (x, d) => (+x).toFixed(d == null ? 1 : d).replace('.', ',');
+  const HARM = {
+    2: { t: 'İkilik ve karşılıklılık', p: 'İkinci harmonik haritayı ikiye katlar: doğum haritasında karşıt olan iki nokta burada kavuşuma dönüşür. Harmonik astrolojide bu katman ikilik, karşılıklılık, iki kutup arasında gidip gelme ve karşı tarafa duyulan ihtiyaçla ilişkilendirilir.', k: 'Bu iki konu doğum haritanda karşı karşıya duruyor; birini yaşarken ötekini karşındaki kişide ya da dışarıda arıyor olabilirsin.', q: 'Bu iki konunun biri hayatında hep başkasının üstünde mi duruyor?' },
+    3: { t: 'Akış ve uyum', p: 'Üçüncü harmonik, 120°’lik üçgen ilişkisinin katmanıdır. Kolaylık, doğal akış, iletişim ve paylaşma isteğiyle ilişkilendirilir. Kolay gelen şey çoğu zaman fark edilmediği için bu katmanın armağanı, kullanılmadan kalmasıdır.', k: 'Bu iki konu birbirini zorlamadan besliyor olabilir; asıl soru, bu kolaylığı bilerek kullanıp kullanmadığın.', q: 'Hangisi sana hiç emek vermeden geliyor ve sen bunu fark etmeden harcıyor olabilirsin?' },
+    4: { t: 'Yapı ve çaba', p: 'Dördüncü harmonik, 90°’lik kare ilişkisinin katmanıdır; Uranyen kadrandaki 90° kadranla aynı katlamadır. Somutlaştırma, engele çarpıp yön bulma ve bir şeyi inşa etme ile ilişkilendirilir.', k: 'Bu iki konu doğum haritanda birbirine sürtünen ya da birbirini sıkıştıran bir ilişki kuruyor; çaba gerektirdiği için çoğu zaman en çok emek verdiğin yer olabilir.', q: 'Bu iki konunun kesiştiği yerde hangi işi sonuna kadar götürmek zorunda kaldın?' },
+    5: { t: 'Beceri ve yaratıcı biçim', p: 'Beşinci harmonik, 72°’lik beşte bir ilişkinin (kuintil) katmanıdır. Bu gelenekte yaratıcılık, beceri, üslup ve bir işi kendi tarzında yapabilme ile ilişkilendirilir.', k: 'Bu iki konu birlikte bir beceri ya da üslup biçiminde görünüyor olabilir: ikisini aynı işin içinde kullandığında kendine özgü bir iz bırakıyor olabilirsin.', q: 'Bu iki konuyu birlikte kullandığın bir iş ya da uğraş var mı, ve onu başkalarından ayıran şey ne?' },
+    6: { t: 'Rahat işleyiş ve iş birliği', p: 'Altıncı harmonik, 2 ile 3’ün birleşimidir ve 60°’lik sekstilin katmanı sayılır. Fırsat, iş birliği ve işe yarayan bağlantılarla ilişkilendirilir.', k: 'Bu iki konu birbirine kolayca yaslanıyor olabilir; biri harekete geçtiğinde öteki de çoğu zaman kendiliğinden devreye giriyor olabilir.', q: 'Bu iki konudan biri işe başladığında öteki kendiliğinden yardıma geliyor mu?' },
+    7: { t: 'İlham ve içe dönük arayış', p: 'Yedinci harmonik, 51°26′’lik aralıkların (septil) katmanıdır. Harmonik astrolojide ilham, hayal gücü, içsel arayış ve açıklaması zor bir çekimle ilişkilendirilir. Bu katmanın yorumu en az sınanmış olanlardandır; gözlem hipotezi olarak oku.', k: 'Bu iki konu birlikte, mantıkla açıklaması zor bir çekim ya da esin kaynağı gibi çalışıyor olabilir.', q: 'Bu iki konunun birleştiği yerde, nedenini bilmeden çekildiğin bir şey var mı?' },
+    8: { t: 'Sürtünme ve ince ayar', p: 'Sekizinci harmonik, 45°’lik yarım karenin katmanıdır; 2 ile 4’ün birleşimidir ve Uranyen kadrandaki 45° kadranla aynı katlamadır. Küçük ama sürekli bir gerilim, sabırsızlık ve bir işi bitirmek için gereken ince ayarla ilişkilendirilir.', k: 'Bu iki konu arasında ince ama sürekli bir sürtünme olabilir; büyük bir kavga değil, çözülmeden kalan küçük bir uyumsuzluk gibi.', q: 'Bu iki konu arasında seni ara ara rahatsız eden, ama bir türlü adını koyamadığın bir uyumsuzluk var mı?' },
+    9: { t: 'Bütünlük ve olgunlaşma', p: 'Dokuzuncu harmonik, 40°’lik aralıkların katmanıdır. Hint astrolojisindeki navamsa haritası da 9 katlamasıdır (orada yıldız zodyağıyla); orada ilişkiler, inanç ve olgunlaşan potansiyelin ikinci okuması sayılır. Burada aynı çizgide, doğum haritasının olgun hâli olarak okunabilir.', k: 'Bu iki konu zamanla birbirine yaklaşıyor olabilir; gençken ayrı yürüyen iki parça, olgunlaştıkça aynı işte buluşuyor olabilir.', q: 'Bu iki konu yıllar içinde birbirine yaklaştı mı, yoksa hâlâ ayrı mı yürüyor?' },
+    10: { t: 'Görünür çaba', p: 'Onuncu harmonik, 2 ile 5’in birleşimidir: beceri katmanının iki yönlü hâli ve 36°’lik aralıkların katmanı. Üretken emeğin toplum karşısında görünür olmasıyla ilişkilendirilir. Kaynakları ince olduğu için çok temkinli oku.', k: 'Bu iki konu birlikte bir emeğin karşıdan görünür hâle gelmesinde rol oynuyor olabilir.', q: 'Bu iki konu birlikte çalıştığında, emeğin başkaları tarafından fark ediliyor mu?' },
+    11: { t: 'Sıra dışı bağ', p: 'Onbirinci harmonik, 32°44′’lik aralıkların katmanıdır. 11 asal sayı olduğu için başka bir katmanla örtüşmez. Sıra dışı bağlar, grup içinde farklı durmak ve beklenmedik bağlantılarla ilişkilendirilir. Kaynağı çok sınırlıdır; yalnızca merak için oku.', k: 'Bu iki konu birlikte alışılmış kalıpların dışında bir biçimde çalışıyor olabilir.', q: 'Bu iki konuyu başkalarının kullandığından farklı bir yolla mı kullanıyorsun?' },
+    12: { t: 'Çok yönlü uyum', p: 'Onikinci harmonik, 30°’lik aralığın (burç aralığı) katmanıdır; 3 ile 4’ün birleşimidir, yani akış ile yapı bir arada. Bir işte hem rahatlık hem sağlamlıkla ilişkilendirilir.', k: 'Bu iki konu birbirini hem rahatlatıyor hem sağlamlaştırıyor olabilir.', q: 'Bu iki konunun birlikte çalıştığı bir alanda kendini hem rahat hem güvende hissediyor musun?' }
+  };
+  const HKEY = k => (NAME[k] || k);
+  function harmonicIntro(H) {
+    const m = HARM[H.n], out = [];
+    out.push(`<b>${H.n}. harmonik: ${m.t}.</b> ${m.p}`);
+    const c = H.contacts.length, ex = H.expected;
+    const hi = c >= ex + 2 * Math.sqrt(ex) + 1;
+    out.push(`Orb ${fm(H.orb, 0)}° alındığında (doğum haritasında ${fm(H.orb / H.n, 1)}° karşılığı) ${c} temas çıkıyor. Yalnızca rastlantıyla yaklaşık ${fm(ex, 1)} temas beklenir. ${hi ? 'Bu, beklentinin belirgin üstünde; bu harmoniği okumak anlamlı olabilir.' : c <= ex + 1 ? 'Bu, rastlantı düzeyinde; bu harmonik haritanda özellikle vurgulu görünmüyor, kartları yalnızca merak için oku.' : 'Bu, beklentinin biraz üstünde ama güçlü bir vurgu sayılmaz.'}`);
+    for (const g of H.clusters) out.push(`Üç ya da daha fazla nokta aynı yere toplanıyor: ${g.map(HKEY).join(', ')}. Bu harmonikte bu konular aynı dürtünün parçaları gibi birlikte okunabilir.`);
+    return out;
+  }
+  function harmonicPair(H, x) {
+    const m = HARM[H.n], a = x.a, b = x.b;
+    const theme = (URA[a] && URA[b]) ? uraTheme(a, b) : `${HKEY(a)} (${KEY[a] || 'bir nokta'}) ile ${HKEY(b)} (${KEY[b] || 'bir nokta'}) bu katmanda aynı konuda buluşuyor.`;
+    const mult = fm(x.mult, x.mult % 1 ? 1 : 0), st = fm(x.step, 1).replace(/,0$/, '');
+    return `${HKEY(a)} ile ${HKEY(b)} bu harmonikte ${x.kind === 'conj' ? 'aynı noktaya düşüyor' : 'karşıt noktalara düşüyor'} (${fm(x.dev, 1)}° sapma). Doğum haritanda aralarında ${fm(x.nat, 1)}° var; bu, ${st}° aralığın ${mult} katına yakın. ${theme} ${m.k}`;
+  }
+
+  // ---------------------------------------------------------------- persona haritaları
+  const PERSONA = {
+    Moon: { n: 'Ay personası', who: 'güvende ve sevilmiş hissetmek isteyen, bakım veren ve bakım bekleyen iç ses', ask: 'Kendini güvende hissetmek için en çok neye ihtiyacın var ve bunu kime ya da neye bırakıyorsun?' },
+    Mercury: { n: 'Merkür personası', who: 'merak eden, anlatan, sorgulayan, kafasında konuşan iç ses', ask: 'Kafanın içindeki ses sana nasıl hitap ediyor: arkadaşça mı, sorgulayarak mı, eleştirerek mi?' },
+    Venus: { n: 'Venüs personası', who: 'beğenen, bağ kuran, neyin değerli olduğuna karar veren iç ses', ask: 'Neyi güzel bulduğunu ve kimi yakın tuttuğunu kim seçiyor, sen mi yoksa başkalarının beğenisi mi?' },
+    Mars: { n: 'Mars personası', who: 'harekete geçen, kendini savunan, istediğinin peşine düşen iç ses', ask: 'İstediğin bir şey için ne zaman açıkça harekete geçiyorsun, ne zaman içine atıp bekliyorsun?' },
+    Jupiter: { n: 'Jüpiter personası', who: 'inanan, büyümek ve anlam bulmak isteyen, işlerin yoluna gireceğine güvenen iç ses', ask: 'Hangi inancın ya da umudun seni ayakta tutuyor ve onu en son ne zaman sorguladın?' },
+    Saturn: { n: 'Satürn personası', who: 'kendine sorumluluk yükleyen, sınır koyan, kendini denetleyen iç ses', ask: 'Kendine koyduğun kuralların hangisi gerçekten senin, hangisi eskiden size öğretilmiş?' },
+    Uranus: { n: 'Uranüs personası', who: 'bağımsız kalmak isteyen, kalıpları bozan, farklı olmak isteyen iç ses', ask: 'Hangi kalıbı bozmak istiyorsun ve onu bozduğunda en çok neyi kaybetmekten korkuyorsun?' },
+    Neptune: { n: 'Neptün personası', who: 'hayal eden, sezen, kaçmak ya da karışıp kaybolmak isteyen iç ses', ask: 'Hayalin ne zaman sana yol gösteriyor, ne zaman gerçeklikten kaçmanın yolu oluyor?' },
+    Pluto: { n: 'Plüton personası', who: 'kontrol, kayıp, güç ve yeniden doğuşla uğraşan, en derindeki yoğun iç ses', ask: 'Hayatında bırakmakta en çok zorlandığın şey ne ve onu tutmak sana ne kazandırıyor?' }
+  };
+  function personaText(c, k, dateTxt) {
+    const p = PERSONA[k];
+    const sw = t => t.replace(/\s*Gözlem sorusu:.*$/s, '').replace('Senin haritanda', 'Bu iç sesin haritasında');
+    const nat = q => { try { return sw(natalPlanet(c, q)).trim(); } catch (e) { return ''; } };
+    const out = [];
+    out.push(`<b>${p.n}.</b> Doğumundan ${Math.round(c.days)} gün sonra, ${dateTxt}, Güneş doğum haritandaki ${GEN[k]} konumuna ilk kez geldi. O anın haritası, bu konumun temsil ettiği iç ses için kurulmuş bir harita gibi okunabilir: ${p.who}. Bu, doğum haritanın yerine geçen bir harita değil; senin içinde konuşan bir parçanın haritası. Persona haritaları astrolojide yeni ve az sınanmış bir kavram; bir hipotez olarak, kendini tanıma sorusu olarak oku.`);
+    const asc = nat('ASC'); if (asc) out.push(`<b>Dışarıya görünen yüzü.</b> ${asc}`);
+    const sun = nat('Sun'); if (sun) out.push(`<b>Kendini ne olarak yaşıyor.</b> ${sun}`);
+    const moon = nat('Moon'); if (moon) out.push(`<b>Duygu dünyası.</b> ${moon}`);
+    if (k !== 'Moon') { const pl = nat(k); if (pl) out.push(`<b>${HKEY(k)} bu haritada.</b> ${pl}`); }
+    out.push(`<b>Gözlem sorusu.</b> ${p.ask}`);
+    return out;
+  }
+
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
-    URA, uraTheme, uraPicture, uraArcText, uraTransitText
+    URA, uraTheme, uraPicture, uraArcText, uraTransitText,
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText
   };
 });

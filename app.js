@@ -1103,7 +1103,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #per-read';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2382,6 +2382,55 @@
     const n = $('#ura-dnote'); if (n) n.innerHTML = `<b>${URA_ST.dial}° · ${c.h}.</b> ${c.p} <span class="muted">Orb: ${c.orbs.map(o => String(o).replace('.', ',') + '°').join(' / ')}.</span>`;
     return c.def;
   }
+  // ------------------------------------------------------------ harmonikler
+  const HAR_ST = { n: 5, orb: 5 };
+  function renderHarmonik() {
+    const el = $('#har-read'); if (!el || !HAS) return;
+    const noT = S.noTime === '1';
+    const H = C.harmonicChart(N, HAR_ST.n, HAR_ST.orb, noT), m = Y.HARM[H.n];
+    $('#har-h').textContent = `${H.n}. harmonik · ${m.t}`;
+    el.innerHTML = Y.harmonicIntro(H).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen ve MC bu harmonikte hesaba katılmadı.</p>' : '');
+    const rows = H.contacts.slice(0, 40).map(x => {
+      const pr = x.dev <= H.orb * 0.2 ? 3 : x.dev <= H.orb * 0.5 ? 2 : 1;
+      return `<article class="entry pr-${pr}" data-dk="har|${H.n}|${x.a}|${x.b}|${x.kind}"><header class="entry-h"><span class="entry-t">${G(x.a)}${NM(x.a)} ${x.kind === 'conj' ? 'kavuşum' : 'karşıt'} ${G(x.b)}${NM(x.b)}</span><span class="leader" aria-hidden="true"></span><time>orb ${n1(x.dev, 1)}°</time></header><p class="entry-p">${Y.harmonicPair(H, x)}</p><p class="entry-q">Gözlem sorusu: ${m.q}</p></article>`;
+    });
+    $('#har-list').innerHTML = rows.length ? rows.join('') : '<p class="muted">Bu orbda temas yok. Orbu genişletmeyi dene.</p>';
+    // çark: harmonik Yükselen'in burcundan başlayan burç evleri
+    const base = H.pts.ASC ? Math.floor(H.pts.ASC.lon / 30) * 30 : 0, cusps = [0];
+    for (let i = 1; i <= 12; i++) cusps.push(C.norm(base + (i - 1) * 30));
+    const pts = {};
+    for (const k of H.keys) if (k !== 'ASC' && k !== 'MC') { const p = H.pts[k]; pts[k] = { lon: p.lon, retro: false, house: ((C.signOf(p.lon) - C.signOf(base) + 12) % 12) + 1 }; }
+    const wc = { houses: { asc: base, cusps }, pts, aspects: H.contacts.filter(x => x.kind === 'opp' && pts[x.a] && pts[x.b]).map(x => ({ a: x.a, b: x.b, asp: 'opp', dev: x.dev })) };
+    $('#har-wheel').innerHTML = wheel(wc, null, `${H.n}. harmonik çarkı`);
+    const cap = $('#har-cap'); if (cap) cap.textContent = `${H.n}. harmonik haritası. Her nokta doğum boylamının ${H.n} katı olarak yerleşir. ${noT ? 'Doğum saati bilinmediği için evler gösterilmiyor.' : 'Evler, harmonik Yükselen’in burcundan başlayan burç evleridir.'}`;
+    let h = `<table><thead><tr><th>Nokta</th><th>Doğum haritası</th><th>${H.n}. harmonik</th></tr></thead><tbody>`;
+    for (const k of H.keys) h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(H.pts[k].nat)}</td><td>${posL(H.pts[k].lon)}</td></tr>`;
+    $('#har-tbl').innerHTML = h + '</tbody></table>';
+  }
+
+  // ------------------------------------------------------------ persona haritaları
+  const PER_ST = { k: 'Moon' };
+  let PER = null, PER_SIG = '';
+  function renderPersona() {
+    const el = $('#per-read'); if (!el || !HAS) return;
+    const sig = chartSig();
+    if (!PER || PER_SIG !== sig) { PER = C.personaCharts(N, N.lat, N.lon, N.houses.hsys); PER_SIG = sig; }
+    if (!PER.length) { el.innerHTML = '<p class="muted">Persona haritaları hesaplanamadı.</p>'; return; }
+    if (!PER.some(c => c.persona === PER_ST.k)) PER_ST.k = PER[0].persona;
+    const sel = $('#per-sel');
+    sel.innerHTML = PER.map(c => `<option value="${c.persona}"${c.persona === PER_ST.k ? ' selected' : ''}>${Y.PERSONA[c.persona].n} · ${fdl(c.ut)}</option>`).join('');
+    const c = PER.find(x => x.persona === PER_ST.k);
+    $('#per-h').textContent = `${Y.PERSONA[c.persona].n} · ${fdl(c.ut)}`;
+    el.innerHTML = Y.personaText(c, c.persona, fdl(c.ut)).map(t => `<p>${t}</p>`).join('');
+    const slow = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].includes(c.persona);
+    $('#per-note').textContent = `Persona haritasının Yükselen’i ve evleri doğum saatine çok duyarlıdır: Güneş’in bir gezegenin konumuna geldiği an, o gezegenin doğum konumundaki küçük bir farkla saatlerce kayar. ${slow ? 'Bu persona yavaş bir gezegene dayandığı için kayma küçüktür.' : 'Bu persona hızlı bir gezegene dayandığı için doğum saatin dakikasına kadar doğru değilse Yükselen ve evler değişebilir.'}${S.noTime === '1' ? ' Doğum saatini bilmediğin için Yükselen ve evleri okuma.' : ''}`;
+    $('#per-wheel').innerHTML = wheel(c, null, `${Y.PERSONA[c.persona].n} çarkı`);
+    $('#per-cap').textContent = `${Y.PERSONA[c.persona].n}: doğumdan ${Math.round(c.days)} gün sonra, Güneş doğum haritandaki ${NM(c.persona)} konumunda.`;
+    let h = `<table><thead><tr><th>Persona</th><th>Tarih</th><th class="r">Gün</th><th>Yükselen</th><th class="r">Güneş</th></tr></thead><tbody>`;
+    for (const x of PER) h += `<tr${x.persona === PER_ST.k ? ' class="ap-cur"' : ''}><td>${G(x.persona)}${NM(x.persona)}</td><td class="d">${fdl(x.ut)}</td><td class="r">${Math.round(x.days)}</td><td>${SG(x.pts.ASC.sign)} ${C.SIGNS[x.pts.ASC.sign]}</td><td class="r">${x.pts.Sun.house}. ev</td></tr>`;
+    $('#per-tbl').innerHTML = h + '</tbody></table>';
+  }
+
   function renderUranyen() {
     if (!$('#ura-dial')) return;
     if (!URA_ST.init) { URA_ST.init = 1; uraDialSetup(); }
@@ -2457,7 +2506,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -2546,7 +2595,7 @@
     for (const k of [...AN_BODIES, 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC']) { const p = c.pts[k]; if (!p) continue; t += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td></tr>`; }
     $('#an-pos').innerHTML = t + '</tbody></table>';
   }
-  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -2597,6 +2646,9 @@
     $('#ura-dial').addEventListener('click', ev => { const g = ev.target.closest('[data-ura]'); if (g) uraPick(g.dataset.ura); });
     $('#ura-dial').addEventListener('keydown', ev => { const g = ev.target.closest('[data-ura]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); uraPick(g.dataset.ura); } });
     $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % URA_ST.dial, URA_ST.ptr, URA_ST.dial)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
+    $('#har-n').addEventListener('change', ev => { HAR_ST.n = +ev.target.value; renderHarmonik(); });
+    $('#har-orb').addEventListener('change', ev => { HAR_ST.orb = +ev.target.value; renderHarmonik(); });
+    $('#per-sel').addEventListener('change', ev => { PER_ST.k = ev.target.value; renderPersona(); });
     $('#ura-tnp').addEventListener('change', ev => { URA_ST.tnp = ev.target.checked; if (URA_ST.key && C.TNP.includes(URA_ST.key) && !URA_ST.tnp) { URA_ST.key = 'MC'; URA_ST.ptr = null; } renderUranyen(); });
     $('#ura-orb').addEventListener('change', ev => { URA_ST.orb = +ev.target.value; renderUranyen(); });
     $('#ura-dsel').addEventListener('change', ev => { URA_ST.dial = +ev.target.value; URA_ST.orb = uraDialSetup(); URA_ST.pg = {}; URA_ST.ptr = null; if (!URA_ST.key) URA_ST.key = 'MC'; renderUranyen(); });
