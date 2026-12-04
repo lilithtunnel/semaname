@@ -2248,8 +2248,21 @@
     }
     return s + '</svg>';
   }
+  // Kadrana göre orb seçenekleri ve açıklama: kadran inceldikçe temas sayısı katlanır, orb daralır
+  const URA_DIALS = {
+    360: { orbs: [1, 1.5, 2], def: 1.5, h: 'Zodyakın kendisi', p: 'Katlama yok: yalnız kavuşum ve karşıt (0° ve 180°) sayılır. Haritadaki gerçek konumları sade görürsün; az sayıda ama seçici resim çıkar. Ana yapıyı doğrulamak ve gürültüsüz bakmak için uygundur.' },
+    90: { orbs: [0.5, 1, 1.5], def: 1, h: 'Hamburg Okulu’nun ana kadranı', p: 'Zodyak dörde katlanır: kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı eksene düşer, yani sert açıların tamamı tek bakışta görünür. Resimlerin okunması, güneş arkı ve transit zamanlaması için esas kadran budur; günlük kullanımda buradan başla.' },
+    45: { orbs: [0.25, 0.5, 0.75], def: 0.5, h: 'İnce ayar kadranı', p: 'Zodyak sekize katlanır; 22,5°’lik ara noktalar da sayılır. Temas sayısı hızla artar, bu yüzden orb dar tutulur. Ayrıntı ve ince zamanlama aramak için kullanılır; seçici değildir, tek başına büyük bir şey söylemez, 90° kadranda görüneni destekleyen ek bir katman olarak oku.' }
+  };
+  function uraDialSetup() {
+    const c = URA_DIALS[URA_ST.dial], sel = $('#ura-orb');
+    sel.innerHTML = c.orbs.map(o => `<option value="${o}"${o === c.def ? ' selected' : ''}>${String(o).replace('.', ',')}°</option>`).join('');
+    const n = $('#ura-dnote'); if (n) n.innerHTML = `<b>${URA_ST.dial}° · ${c.h}.</b> ${c.p} <span class="muted">Orb: ${c.orbs.map(o => String(o).replace('.', ',') + '°').join(' / ')}.</span>`;
+    return c.def;
+  }
   function renderUranyen() {
     if (!$('#ura-dial')) return;
+    if (!URA_ST.init) { URA_ST.init = 1; uraDialSetup(); }
     const F = C.uranianFactors(N, URA_ST.tnp);
     URA_ST.F = F;
     const fk = k => F.find(x => x.key === k);
@@ -2464,7 +2477,7 @@
     $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % URA_ST.dial, URA_ST.ptr, URA_ST.dial)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
     $('#ura-tnp').addEventListener('change', ev => { URA_ST.tnp = ev.target.checked; if (URA_ST.key && C.TNP.includes(URA_ST.key) && !URA_ST.tnp) { URA_ST.key = 'MC'; URA_ST.ptr = null; } renderUranyen(); });
     $('#ura-orb').addEventListener('change', ev => { URA_ST.orb = +ev.target.value; renderUranyen(); });
-    $('#ura-dsel').addEventListener('change', ev => { URA_ST.dial = +ev.target.value; URA_ST.pg = {}; URA_ST.ptr = null; if (!URA_ST.key) URA_ST.key = 'MC'; renderUranyen(); });
+    $('#ura-dsel').addEventListener('change', ev => { URA_ST.dial = +ev.target.value; URA_ST.orb = uraDialSetup(); URA_ST.pg = {}; URA_ST.ptr = null; if (!URA_ST.key) URA_ST.key = 'MC'; renderUranyen(); });
     $('#bk-export').addEventListener('click', exportBackup);
     $('#bk-file').addEventListener('change', importBackup);
     window.addEventListener('hashchange', () => { showTab(location.hash.slice(1)); const bar = $('.tabs-bar'); if (window.scrollY > bar.offsetTop) window.scrollTo({ top: bar.offsetTop }); });
