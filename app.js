@@ -570,8 +570,9 @@
         const step = () => { if (tok !== renderNatal._tok) return;
           try { acc = acc.concat(C.transitEvents(n, NOW - 800, NOW + 800, { only: [bodies[bi]] })); } catch (err) { console.error(err); }
           if (++bi < bodies.length) setTimeout(step, 60); else finish(acc); };
-        const begin = () => setTimeout(step, 1200);
-        if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
+        // Bölüm görünür olana kadar hesaplanmaz: çoğu ziyaretçi bu sekmeyi hiç açmaz.
+        let started = false; const go = () => { if (started) return; started = true; setTimeout(step, 50); };
+        if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px' }); io.observe(el); } else go();
       }
     }
     let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
