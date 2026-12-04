@@ -1799,7 +1799,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'ay', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
+  const OPEN_TABS = ['dunya', 'dunyayil', 'ay', 'cevrim', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -2896,7 +2896,120 @@
     for (const k of [...AN_BODIES, 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC']) { const p = c.pts[k]; if (!p) continue; t += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td></tr>`; }
     $('#an-pos').innerHTML = t + '</tbody></table>';
   }
-  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  /* ===== Çevrimler: sinodik fazlar + Barbault endeksi ===== */
+  const CV_PH = [
+    ['Yeni', 'Çevrimin başlangıcı. Yön belli, biçim henüz yok; içgüdüyle atılan ilk adımlar, tohum aşaması.'],
+    ['Hilal', 'Tohum toprağı zorluyor. Eskiyle sürtüşme ve kararlılık sınavı; yeni olan hâlâ kırılgan.'],
+    ['İlk çeyrek', 'Eylem krizi. Kurulan ya da yıkılan şey için karar gerekir; “seç ve inşa et” fazı.'],
+    ['Şişkin', 'Düzeltme ve ince ayar. Kurulan şey ayrıntıda olgunlaşır; sabır, ustalık, hazırlık.'],
+    ['Dolun', 'Sonuçların göründüğü an. Karşıt iki taraf aynı odada; farkındalık, gerginlik, hasat.'],
+    ['Yayılma', 'Öğrenilen ya da kurulan şey çevreye yayılır; paylaşma, öğretme, kurumlaşma.'],
+    ['Son çeyrek', 'Yeniden değerlendirme krizi. Eski yapı çatırdar; neyin süreceği, neyin bırakılacağı belli olur.'],
+    ['Balsamik', 'Kapanış ve hazırlık. Bırakma, tortu ve bir sonraki çevrimin sessiz tohumu.']
+  ];
+  /* [hızlı, yavaş, ad, yaklaşık süre, ilgi alanı] */
+  const CV_PAIRS = [
+    ['Moon', 'Sun', 'Ay–Güneş', '29,5 gün', 'Duygu ile irade; doğum fazı, kişinin kendini ne kadar “yeni” ya da “olgun” hissettiği.'],
+    ['Mars', 'Sun', 'Mars–Güneş', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
+    ['Venus', 'Mars', 'Venüs–Mars', '2 yıl', 'Çekim, arzu ve ilişkide ritim.'],
+    ['Jupiter', 'Saturn', 'Jüpiter–Satürn', '20 yıl', 'Ekonomi, kurumlar ve toplumsal yapının ritmi; kuşaklık ölçü.'],
+    ['Saturn', 'Uranus', 'Satürn–Uranüs', '45 yıl', 'Düzen ile yenilik arasındaki gerilim; sistemlerin esnemesi ya da kırılması.'],
+    ['Saturn', 'Neptune', 'Satürn–Neptün', '36 yıl', 'Gerçek ile ideal; kurumların inanç ve hayalle ilişkisi.'],
+    ['Saturn', 'Pluto', 'Satürn–Plüton', '33 yıl', 'Güç ve yapı; sert düzenlemeler, çöküş ve yeniden kuruluş dönemleri.'],
+    ['Uranus', 'Neptune', 'Uranüs–Neptün', '172 yıl', 'Kuşak ruhu; teknoloji ile ideal arasındaki uzun yay.'],
+    ['Uranus', 'Pluto', 'Uranüs–Plüton', '127 yıl', 'Toplumsal sıçrama ve devrimci dönemler.'],
+    ['Neptune', 'Pluto', 'Neptün–Plüton', '492 yıl', 'Uygarlığın büyük inanç dalgası; çok yavaş bir arka plan.']
+  ];
+  const cvAng = (a, b, ut) => C.norm(C.bodyLon(a, ut) - C.bodyLon(b, ut));
+  const cvIdx = x => Math.min(7, Math.floor(x / 45));
+  function cvNext(a, b, ut) {
+    const slow = !['Moon', 'Mars', 'Venus'].includes(a);
+    const step = a === 'Moon' ? 0.25 : a === 'Mars' || a === 'Venus' ? 2 : 10, lim = slow ? 365.25 * 600 : 365.25 * 8;
+    const i0 = cvIdx(cvAng(a, b, ut)); let t = ut;
+    while (t - ut < lim) {
+      const t2 = t + step;
+      if (cvIdx(cvAng(a, b, t2)) !== i0) {
+        const f = x => { const q = cvAng(a, b, x), i = cvIdx(q); return i === i0 ? -1 : 1; };
+        return { ut: C.bisect(f, t, t2, -1), to: cvIdx(cvAng(a, b, t2)) };
+      }
+      t = t2;
+    }
+    return null;
+  }
+  function cvPrev(a, b, ut) { /* son kavuşum (çevrimin başı) */
+    const step = a === 'Moon' ? 0.5 : a === 'Mars' || a === 'Venus' ? 3 : 15, lim = a === 'Neptune' ? 365.25 * 520 : 365.25 * 200;
+    let t = ut, q = cvAng(a, b, t);
+    while (ut - t < lim) {
+      const t2 = t - step, q2 = cvAng(a, b, t2);
+      if (q2 > 300 && q < 60 && (q2 - q) > 240) {
+        const f = x => { const z = cvAng(a, b, x); return z > 180 ? -1 : 1; };
+        return C.bisect(f, t2, t, -1);
+      }
+      t = t2; q = q2;
+    }
+    return null;
+  }
+  const cvFmt = ut => { const d = D(ut); return d.getFullYear() > 2200 || d.getFullYear() < 1000 ? String(d.getFullYear()) : ut - NOW > 365 * 3 || NOW - ut > 365 * 3 ? F.my.format(d) : F.dml.format(d) + ' ' + d.getFullYear(); };
+  let CV_BARB = null;
+  function cvBarb() {
+    if (CV_BARB) return CV_BARB;
+    const B = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], y0 = 1900, y1 = 2060, pts = [];
+    for (let m = 0; m <= (y1 - y0) * 12; m++) {
+      const ut = C.utFromDate(new Date(Date.UTC(y0, m, 1)));
+      const L = B.map(b => C.bodyLon(b, ut)); let s = 0;
+      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) s += Math.abs(C.sdiff(L[i], L[j]));
+      pts.push([y0 + m / 12, s]);
+    }
+    let ex = [];
+    for (let i = 6; i < pts.length - 6; i++) { let lo = true, hi = true; for (let k = -54; k <= 54; k++) { const q = pts[i + k]; if (!q) continue; if (q[1] < pts[i][1]) lo = false; if (q[1] > pts[i][1]) hi = false; } if (lo) ex.push(['d', pts[i]]); else if (hi) ex.push(['t', pts[i]]); }
+    ex = ex.reduce((o, e) => { const l = o[o.length - 1]; if (l && l[0] === e[0] && e[1][0] - l[1][0] < 3) { if ((e[0] === 'd' ? e[1][1] < l[1][1] : e[1][1] > l[1][1])) o[o.length - 1] = e; } else o.push(e); return o; }, []);
+    return CV_BARB = { pts, ex };
+  }
+  function cvBarbNow(ut) { const B = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], L = B.map(b => C.bodyLon(b, ut)); let s = 0; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) s += Math.abs(C.sdiff(L[i], L[j])); return s; }
+  function cvBarbSvg() {
+    const { pts, ex } = cvBarb(), W = 760, H = 260, pl = 44, pr = 12, pt = 14, pb = 28;
+    const mn = Math.min(...pts.map(p => p[1])), mx = Math.max(...pts.map(p => p[1])), lo = Math.floor(mn / 50) * 50, hi = Math.ceil(mx / 50) * 50;
+    const X = y => pl + (y - 1900) / 160 * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+    const nowY = 1970 + NOW / 365.2425 - 0, ny = (() => { const d = D(NOW); return d.getFullYear() + (d.getMonth() + d.getDate() / 31) / 12; })();
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="cv-svg" role="img" aria-label="Barbault çevrimsel endeksi, 1900–2060">`;
+    for (let v = lo; v <= hi; v += 100) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">${v}°</text>`;
+    for (let y = 1900; y <= 2060; y += 20) s += `<text x="${X(y)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${y}</text>`;
+    s += `<polyline fill="none" stroke="currentColor" stroke-width="1.6" points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+    for (const [k, p] of ex) s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${k === 'd' ? 'var(--rubric)' : 'currentColor'}"/><text x="${X(p[0])}" y="${Y(p[1]) + (k === 'd' ? 14 : -7)}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${Math.round(p[0])}</text>`;
+    const cur = cvBarbNow(NOW);
+    s += `<line x1="${X(ny)}" x2="${X(ny)}" y1="${pt}" y2="${H - pb}" stroke="var(--rubric)" stroke-dasharray="3 3"/><circle cx="${X(ny)}" cy="${Y(cur)}" r="4.5" fill="var(--rubric)"/></svg>`;
+    return s;
+  }
+  function cvRow(a, b, nm, per, area, ut, withNext) {
+    const ang = cvAng(a, b, ut), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100);
+    let extra = '';
+    if (withNext) {
+      const nx = cvNext(a, b, ut), pv = cvPrev(a, b, ut);
+      extra = `<br><span class="muted">${pv ? 'Çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}${pv && nx ? ' · ' : ''}${nx ? `sıradaki faz değişimi ${cvFmt(nx.ut)} (${nx.to + 1}. faz${nx.to < i ? ', geri hareketle' : ''})` : ''}</span>`;
+    }
+    return `<li><b>${nm}</b> <span class="muted">· çevrim ≈ ${per}</span><br>${i + 1}. faz — <b>${CV_PH[i][0]}</b> (%${pct}), açı ${n1(ang)}°<br>${CV_PH[i][1]}${extra}<br><span class="muted">${area}</span></li>`;
+  }
+  function renderCevrim() {
+    const g = $('#cv-genel'); if (g) {
+      const rows = CV_PAIRS.filter(p => p[0] !== 'Moon').map(p => cvRow(p[0], p[1], p[2], p[3], p[4], NOW, true)).join('');
+      const mo = CV_PAIRS[0], ma = cvAng('Moon', 'Sun', NOW), mi = cvIdx(ma);
+      g.innerHTML = `<div class="rp-card"><span class="k">Bugünkü çevrimler</span><ul class="rp-list">${rows}</ul><p class="muted">Faz, hızlı gezegenin yavaş olandan açısal uzaklığına göre sekiz eşit dilime (45°) bölünür; çevrim kavuşumda başlar. Geri hareket sırasında faz sınırı iki kez aşılabilir. Aya bakarsan bugün ${mi + 1}. fazdayız: ${CV_PH[mi][0]}.</p></div>`;
+    }
+    const b = $('#cv-barb'); if (b) {
+      const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(p => p[1])), mx = Math.max(...pts.map(p => p[1]));
+      const pctl = Math.round((cur - mn) / (mx - mn) * 100);
+      b.innerHTML = cvBarbSvg() + `<p class="deck">Bugünkü değer <b>${Math.round(cur)}°</b>; 1900–2060 aralığının alt ucundan üst ucuna %${pctl} oranında. Değer, Jüpiter–Plüton arası beş dış gezegenin on çiftinin açısal uzaklıkları (her biri 0–180°) toplamıdır. Düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukurlar, siyah noktalar tepelerdir.</p>`;
+    }
+    const k = $('#cv-kisisel'); if (k) {
+      if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
+      const rows = CV_PAIRS.map(p => {
+        const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW));
+        return `<li><b>${p[2]}</b> <span class="muted">· çevrim ≈ ${p[3]}</span><br>Doğumda ${i + 1}. faz — <b>${CV_PH[i][0]}</b> (%${pct}), açı ${n1(ang)}°<br>${CV_PH[i][1]}<br><span class="muted">${p[4]}${p[0] === 'Moon' ? '' : ` Şimdi gökyüzünde çevrim ${now + 1}. fazda (${CV_PH[now][0]}).`}</span></li>`;
+      }).join('');
+      k.innerHTML = `<div class="rp-card"><span class="k">Doğumundaki fazlar</span><ul class="rp-list">${rows}</ul><p class="muted">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p></div>`;
+    }
+  }
+  const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -2922,6 +3035,7 @@
       if (id === 'an') renderAn();
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
+      if (id === 'cevrim' || id === 'cevrimkisisel') renderCevrim();
     } catch (err) { console.error(err); }
   }
   function wire() {

@@ -1022,6 +1022,7 @@ body { zoom: var(--zoom, 1); }
   .tabs-bar { position: static; }
 }
 
+.cv-svg{width:100%;height:auto;color:var(--ink);display:block}
 </style>
 </head>
 <body>
@@ -1066,12 +1067,14 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-dunya" data-tab="dunya" data-group="dunya" aria-controls="tab-dunya" aria-selected="false">Bugün dünya</button>
       <button role="tab" id="t-dunyayil" data-tab="dunyayil" data-group="dunya" aria-controls="tab-dunyayil" aria-selected="false">Bu yıl dünya</button>
       <button role="tab" id="t-ay" data-tab="ay" data-group="dunya" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
+      <button role="tab" id="t-cevrim" data-tab="cevrim" data-group="dunya" aria-controls="tab-cevrim" aria-selected="false">Çevrimler</button>
       <button role="tab" id="t-natal" data-tab="natal" data-group="kisisel" aria-controls="tab-natal" aria-selected="false">Doğum haritan</button>
       <button role="tab" id="t-bugun" data-tab="bugun" data-group="kisisel" aria-controls="tab-bugun" aria-selected="false">Bugün sen</button>
       <button role="tab" id="t-buay" data-tab="buay" data-group="kisisel" aria-controls="tab-buay" aria-selected="false">Bu ay sen</button>
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun vade</button>
       <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
+      <button role="tab" id="t-cevrimkisisel" data-tab="cevrimkisisel" data-group="kisisel" aria-controls="tab-cevrimkisisel" aria-selected="false">Çevrimlerin</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="sec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" id="t-an" data-tab="an" data-group="sec" aria-controls="tab-an" aria-selected="false">An seç</button>
@@ -1261,6 +1264,16 @@ body { zoom: var(--zoom, 1); }
     <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: her ay bir sayfa, günler ızgarada, o ayın Ay olayları listede. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
     <div class="filters"><button class="btn" type="button" id="gay-print">Yazdır / PDF</button></div>
     <div class="rp al" id="gay-root"></div>
+  </section>
+
+  <section class="panel" id="tab-cevrim" role="tabpanel" aria-labelledby="t-cevrim" hidden>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Çevrimler</h2><p class="deck">İki gezegen her buluştuğunda yeni bir çevrim başlar; aralarındaki açı büyüdükçe çevrim sekiz faza bölünür. Burada büyük çevrimlerin bugün hangi fazda olduğu ve sıradaki faz değişimi var; altta beş dış gezegenin toplu uzaklığını gösteren Barbault eğrisi, bir “iklim göstergesi” olarak yer alıyor, kehanet olarak değil.</p></div>
+    <div id="cv-genel"></div>
+    <div class="block"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3><div id="cv-barb"></div></div>
+  </section>
+  <section class="panel" id="tab-cevrimkisisel" role="tabpanel" aria-labelledby="t-cevrimkisisel" hidden>
+    <div><span class="kicker">Kişisel</span><h2 class="sec-h">Çevrimlerin</h2><p class="deck">Doğduğun anda her gezegen çiftinin çevriminin hangi fazında olduğu.</p></div>
+    <div id="cv-kisisel"></div>
   </section>
 
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
