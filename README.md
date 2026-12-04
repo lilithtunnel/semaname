@@ -21,3 +21,10 @@ Bu klasörü herhangi bir statik barındırmaya (GitHub Pages, Cloudflare Pages,
 
 ## Lisans
 Henüz lisans eklenmedi; lisans yoksa tüm haklar saklıdır. Açık kaynak yapmak istersen bir `LICENSE` dosyası ekle.
+
+## Kullanım
+- Mobilde alt çubuk (Genel, Kişisel, Araçlar, Ayarlar, Görünüm); Görünüm panelinden yazı boyutu, koyu tema, okuma biçimi.
+- Doğum yeri yazarken il, ilçe ve dünya şehirleri önerilir; enlem, boylam ve doğum tarihindeki UTC farkı (geçmiş yaz saati dahil) kendiliğinden dolar.
+- Genel sekmelerdeki kartlar görsel olarak paylaşılabilir (kişisel veri içermez).
+- Ana ekrana eklenebilir ve çevrimdışı açılır (`manifest.webmanifest`, `sw.js`). Dosyalar değişince `sw.js` içindeki `VER` değerini artır.
+- Kullanıcı testi protokolü: `KULLANICI-TESTI.md`.

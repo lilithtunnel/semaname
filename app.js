@@ -72,14 +72,14 @@
   // ------------------------------------------------------------ durum
   const NOWP = (() => { const n = new Date(), z = x => String(x).padStart(2, '0'); return { d: `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}`, t: `${z(n.getHours())}:${z(n.getMinutes())}`, z: String(-n.getTimezoneOffset() / 60) }; })();
   const DEFAULTS = {
-    name: '', date: '', time: '', tz: '3', place: '', lat: '', lon: '',
+    name: '', date: '', time: '', noTime: '', tz: '3', place: '', lat: '', lon: '',
     srPlace: 'İstanbul', srLat: '41°01′K', srLon: '28°58′D', hsys: 'P', node: 'true', zrYear: '360', orb: '1'
   };
   const KEY = 'ongoru-makinesi-v1';
   // Sayfa boş açılır. Okur "Hesapla" ile doğum bilgisini girince bu tarayıcıda saklanır (başka hiçbir yere gitmez).
   // Doğum verisi yokken hesaplar anın haritasıyla (İstanbul) yapılır, kişisel sekmeler kapalı kalır.
   const PREF_KEYS = ['hsys', 'node', 'zrYear', 'orb'];
-  const BIRTH_KEYS = ['name', 'date', 'time', 'tz', 'place', 'lat', 'lon', 'srPlace', 'srLat', 'srLon'];
+  const BIRTH_KEYS = ['name', 'date', 'time', 'noTime', 'tz', 'place', 'lat', 'lon', 'srPlace', 'srLat', 'srLon'];
   const prefsOf = o => Object.fromEntries(PREF_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
   const birthOf = o => Object.fromEntries(BIRTH_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
   function momentS() {
@@ -319,7 +319,7 @@
     const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
     $('#mast-date').textContent = F.long.format(new Date());
-    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${esc(S.place || '')} ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm · <a href="#ayarlar" class="calc-link">hesapla</a>`;
+    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${esc(S.place || '')} ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm · <a href="#ayarlar" class="calc-link">hesapla</a>${S.noTime === '1' ? ' · <b>doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır</b>' : ''}`;
   }
   const zrShort = ch => ch.slice(0, 2).map(p => `L${p.level} ${SG(p.sign)} ${C.SIGNS[p.sign]} <span class="muted">(${SH(p.lord)})</span>${peak(p.peak)}${lbB(p.lb)}`).join('<br>');
   function renderLords() {
@@ -360,6 +360,14 @@
   }
 
 
+  // Sayfanın en üstünde tek cümlelik günün manşeti
+  function manset(panelId, html) {
+    const p = $('#tab-' + panelId); if (!p) return;
+    let m = p.querySelector(':scope > .manset');
+    if (!m) { m = document.createElement('p'); m.className = 'manset'; const first = p.querySelector(':scope > div:not(.gate)'); if (first) first.after(m); else p.prepend(m); }
+    m.innerHTML = html;
+  }
+
   // ------------------------------------------------------------ okunabilirlik: katlama, terim ipuçları, karşılama
   let POLISH_T = null;
   function foldTxt(t) {
@@ -380,7 +388,18 @@
     ['güneş dönüşü', 'Güneş’in doğum konumuna döndüğü an; o yılın haritası.'],
     ['transit', 'Gökyüzündeki gezegenin şu anki konumunun doğum haritana değmesi.'],
     ['sinastri', 'İki doğum haritasının üst üste konup karşılaştırılması.'],
-    ['kompozit', 'İki haritanın orta noktalarından kurulan ilişki haritası.']
+    ['kompozit', 'İki haritanın orta noktalarından kurulan ilişki haritası.'],
+    ['kavuşum', 'Aynı noktada buluşan iki gezegen: ikisinin konusu iç içe geçer.'],
+    ['kare', '90° açı: iki konu arasında sürtünme; seni harekete zorlayan bir gerilim.'],
+    ['üçgen', '120° açı: iki konu arasında akıcı, kolay bir destek.'],
+    ['karşıt', '180° açı: iki konu karşı kutuplarda; denge kurmak gerekir.'],
+    ['sekstil', '60° açı: hafif bir fırsat; küçük bir çabayla açılır.'],
+    ['retro', 'Gezegenin gökyüzünde geriye gidiyormuş gibi görünmesi: konusu içe döner, gözden geçirilir.'],
+    ['tutulma', 'Güneş ya da Ay tutulması: hayatta eşik ve dönüm noktası teması getirir.'],
+    ['Ay boşluğu', 'Ay’ın burç değiştirene kadar başka gezegenle açı yapmadığı aralık; yeni işlere başlamak için zayıf sayılır.'],
+    ['yükselen', 'Doğum anında doğu ufkundan yükselen burç: dış görünüşün ve ilk izlenimin.'],
+    ['düğüm', 'Ay yörüngesinin güneş yolunu kestiği noktalar; gidilecek yönü ve bırakılacak alışkanlığı gösterir.'],
+    ['Kiron', 'Yaralı şifacı: hassas noktayı ve iyileşme temasını gösteren küçük gök cismi.']
   ].map(([k, tip]) => [k, tip, new RegExp('(?<![\\p{L}\\p{N}])(' + k.replace(/ /g, '\\s') + ')(?=[\\p{L}\\p{N}]*)', 'iu')]);
   function annotateTerms(root) {
     for (const [k, tip, re] of TERMS) {
@@ -968,8 +987,30 @@
     const metaOf = u => [relOf(u), u[0].dataset.tone || ''].filter(Boolean).join(' · ');
     const prOf = u => { const m = u[0].className.match(/\bpr-(\d)\b/); return m ? +m[1] : 0; };
     function clear(d) { for (const u of d.units) for (const el of u) el.classList.remove('dk-u', 'dk-on', 'dk-first', 'dk-rest'); d.host.removeAttribute('data-dk-mode'); d.host.classList.remove('back'); }
+    // Sekmelerde ve grup düğmelerinde okunmamış kart sayısı
+    let badgeT = 0;
+    function badges() {
+      cancelAnimationFrame(badgeT); badgeT = requestAnimationFrame(() => {
+        const per = {};
+        for (const d of decks.values()) {
+          const pn = d.host.closest('.panel'); if (!pn || (document.body.classList.contains('nochart') && pn.classList.contains('gated'))) continue;
+          if (d.n < MIN) continue; const id = pn.id.slice(4); per[id] = (per[id] || 0) + d.keys.filter(k => !seen.has(k)).length;
+        }
+        const grp = {};
+        for (const b of document.querySelectorAll('[role=tab]')) { const n = per[b.dataset.tab] || 0; if (n) b.dataset.new = n > 9 ? '9+' : String(n); else b.removeAttribute('data-new'); grp[b.dataset.group] = (grp[b.dataset.group] || 0) + n; }
+        for (const g of document.querySelectorAll('.groups [data-group]')) { const n = grp[g.dataset.group] || 0; if (n) g.dataset.new = n > 99 ? '99+' : String(n); else g.removeAttribute('data-new'); }
+      });
+    }
+    function endCard(d) {
+      if (!d.end) { d.end = mk('div', 'dk-end'); d.nav.appendChild(d.end); d.end.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'top') go(d, 0); }); }
+      const show = mode === 'card' && d.cur === d.n - 1 && d.n >= MIN;
+      d.end.hidden = !show; if (!show) return;
+      const all = d.keys.every(k => seen.has(k)), tabs = [...document.querySelectorAll('[role=tab]')].filter(b => !b.hidden), i = tabs.findIndex(b => b.getAttribute('aria-selected') === 'true'), nx = tabs[i + 1];
+      d.end.innerHTML = `<b>${all ? 'Bu bölümün sonu.' : 'Son karta geldin.'}</b> ${all ? 'Hepsini okudun. Gökyüzü değiştikçe yeni kartlar gelir; yarın yeniden bak.' : 'Atladığın kartlar için “Sonraki” seni okunmamışa götürür.'}<span class="dk-end-row"><button type="button" class="btn" data-act="top">Başa dön</button>${nx ? `<a class="btn solid" href="#${nx.dataset.tab}">Sonraki: ${escT(nx.textContent.trim())}</a>` : ''}</span>`;
+    }
     function render(d) {
       const n = d.units.length, card = mode === 'card';
+      badges(); if (d.nav) endCard(d);
       if (n < MIN || !card) { clear(d); d.bar.hidden = d.nav.hidden = true; return; }
       d.bar.hidden = d.nav.hidden = false;
       d.host.setAttribute('data-dk-mode', 'card');
@@ -1168,6 +1209,7 @@
     for (const v of C.vocPeriods(u0 - 3, u1)) { for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !items.some(x => Math.abs(x.ut - a.ut) < 1e-4)) items.push({ ut: a.ut, t: `Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}` }); if (v.end >= u0 && v.end < u1) items.push({ ut: v.end, t: `Ay ${C.SIGNS[v.nextSign]} burcuna geçer` }); if (v.start >= u0 && v.start < u1) items.push({ ut: v.start, t: 'Ay boşluğa girer' }); }
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
     items.sort((a, b) => a.ut - b.ut);
+    manset('dunya', `<span class="sc">Günün manşeti</span>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}: ortak ruh hâli ${Y.SIGN[ms].light}.${cur.voc ? ' Ay şu an boşlukta; yeni işleri biraz beklet.' : ''}`);
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
@@ -1300,7 +1342,7 @@
       p.classList.add('gated');
       if (!p.querySelector(':scope > .gate')) {
         const g = document.createElement('div'); g.className = 'gate';
-        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="row"><a class="btn solid" href="#ayarlar">Hesapla</a><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
+        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; yirmi saniye sürer. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="gate-demo" aria-hidden="true"><span class="sc">Örnek, senin haritan değil</span><div class="gd-card"><b>Moralin dalgalanıyor</b><small>Ay · Venüs ile kare · bugün</small><p>Akşama doğru küçük bir şeye gereğinden fazla takılabilirsin. Kararları yarına bırakmak iyi gelir.</p></div><div class="gd-card"><b>Hevesin hızlanıyor</b><small>Mars · Güneş ile üçgen · bu hafta</small><p>Ertelediğin bir işe başlamak için uygun bir pencere.</p></div></div><div class="row"><a class="btn solid" href="#ayarlar">Hesapla</a><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
         p.insertBefore(g, p.firstChild);
       }
     }
@@ -1309,20 +1351,49 @@
   let RESET_ARM = 0;
   function confirmReset() {
     const b = $('#f-reset');
-    if (Date.now() - RESET_ARM < 4000) { RESET_ARM = 0; b.textContent = 'Kayıtlı haritayı sil'; return true; }
+    if (Date.now() - RESET_ARM < 4000) { RESET_ARM = 0; b.textContent = 'Bilgilerimi sil'; return true; }
     RESET_ARM = Date.now(); b.textContent = 'Emin misin? Tekrar dokun';
-    setTimeout(() => { if (RESET_ARM && Date.now() - RESET_ARM >= 3900) { RESET_ARM = 0; b.textContent = 'Kayıtlı haritayı sil'; } }, 4100);
+    setTimeout(() => { if (RESET_ARM && Date.now() - RESET_ARM >= 3900) { RESET_ARM = 0; b.textContent = 'Bilgilerimi sil'; } }, 4100);
     return false;
   }
+  const P = window.SemPlaces;
+  function pickTz(c) { const g = P && c && P.tzHours(c.zone, $('#f-date').value, $('#f-notime').checked ? '12:00' : $('#f-time').value || '12:00'); if (g != null) $('#f-tz').value = String(g); else if (c && c.tr) { const t = trTz($('#f-date').value); if (t) $('#f-tz').value = t; } }
   function initCityInputs() {
-    if (!$('#city-list')) { const dl = document.createElement('datalist'); dl.id = 'city-list'; dl.innerHTML = CITIES.map(c => `<option value="${esc(c[0])}">`).join(''); document.body.appendChild(dl); }
-    const hook = (pid, lat, lon, tz) => {
-      const el = $('#' + pid); if (!el) return; el.setAttribute('list', 'city-list'); el.setAttribute('autocomplete', 'off');
-      const fill = () => { const c = cityOf(el.value); if (!c) return; $('#' + lat).value = fmtCoord(c[1], true); $('#' + lon).value = fmtCoord(c[2], false); if (tz && c[3] === 'tr') { const g = trTz($('#f-date').value); if (g) $('#' + tz).value = g; } };
-      el.addEventListener('change', fill); el.addEventListener('input', () => { if (cityOf(el.value)) fill(); });
+    if (!P) return;
+    const setup = (pid, lat, lon, isMain) => {
+      const el = $('#' + pid), ul = $('#sug-' + pid.slice(2)); if (!el || !ul) return;
+      let cur = [], act = -1;
+      const hide = () => { ul.hidden = true; el.setAttribute('aria-expanded', 'false'); act = -1; };
+      const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === act))); if (act >= 0) ul.children[act].scrollIntoView({ block: 'nearest' }); };
+      const apply = c => {
+        el.value = c.name; $('#' + lat).value = fmtCoord(c.lat, true); $('#' + lon).value = fmtCoord(c.lon, false);
+        if (isMain) { pickTz(c); placeInfo(); el.removeAttribute('aria-invalid'); }
+        hide();
+      };
+      const show = () => {
+        cur = P.suggest(el.value, 8);
+        if (!cur.length) { hide(); return; }
+        ul.innerHTML = cur.map((c, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="false">${esc(c.name)}<small>${c.tr ? 'Türkiye' : ''}</small></li>`).join('');
+        ul.hidden = false; el.setAttribute('aria-expanded', 'true'); act = -1;
+      };
+      el.addEventListener('input', () => { show(); const c = P.find(el.value); if (c) { $('#' + lat).value = fmtCoord(c.lat, true); $('#' + lon).value = fmtCoord(c.lon, false); if (isMain) { pickTz(c); placeInfo(); } } else if (isMain) placeInfo(); });
+      el.addEventListener('focus', () => { if (el.value) show(); });
+      el.addEventListener('keydown', ev => {
+        if (ul.hidden && ev.key === 'ArrowDown') { show(); ev.preventDefault(); return; }
+        if (ul.hidden) return;
+        if (ev.key === 'ArrowDown') { act = (act + 1) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'ArrowUp') { act = (act - 1 + cur.length) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'Enter' && act >= 0) { apply(cur[act]); ev.preventDefault(); }
+        else if (ev.key === 'Escape') hide();
+      });
+      ul.addEventListener('pointerdown', ev => { const li = ev.target.closest('li'); if (!li) return; ev.preventDefault(); apply(cur[+li.dataset.i]); });
+      el.addEventListener('blur', () => { setTimeout(hide, 120); const t = el.value.trim(); if (!t) return; const c = P.find(t); if (c) apply(c); });
     };
-    hook('f-place', 'f-lat', 'f-lon', 'f-tz'); hook('f-srplace', 'f-srlat', 'f-srlon', null);
-    $('#f-date').addEventListener('change', () => { const c = cityOf($('#f-place').value); if (c && c[3] === 'tr') { const g = trTz($('#f-date').value); if (g) $('#f-tz').value = g; } });
+    setup('f-place', 'f-lat', 'f-lon', true); setup('f-srplace', 'f-srlat', 'f-srlon', false);
+    const redo = () => { const c = P.find($('#f-place').value); if (c) { pickTz(c); placeInfo(); } };
+    $('#f-date').addEventListener('change', redo); $('#f-time').addEventListener('change', redo);
+    $('#f-notime').addEventListener('change', ev => { $('#f-time').disabled = ev.target.checked; if (ev.target.checked) { $('#f-time').value = '12:00'; $('#f-time').removeAttribute('aria-invalid'); } redo(); });
+    for (const id of ['f-lat', 'f-lon', 'f-tz']) $('#' + id).addEventListener('input', () => placeInfo());
   }
 
   // Yazdırma için her sayfanın puntosunu A4 yatay sayfaya sığacak en büyük değere ayarla
@@ -1451,21 +1522,40 @@
 
   // ------------------------------------------------------------ ayarlar
   const FIELDS = [['f-name', 'name'], ['f-date', 'date'], ['f-time', 'time'], ['f-tz', 'tz'], ['f-place', 'place'], ['f-lat', 'lat'], ['f-lon', 'lon'], ['f-srplace', 'srPlace'], ['f-srlat', 'srLat'], ['f-srlon', 'srLon'], ['f-hsys', 'hsys'], ['f-node', 'node'], ['f-zr', 'zrYear'], ['f-orb', 'orb']];
-  function fillForm() { for (const [id, k] of FIELDS) $('#' + id).value = (!HAS && ['name', 'date', 'time', 'place', 'lat', 'lon'].includes(k)) ? '' : S[k]; $('#f-err').textContent = ''; }
+  function fillForm() {
+    for (const [id, k] of FIELDS) $('#' + id).value = (!HAS && ['name', 'date', 'time', 'place', 'lat', 'lon'].includes(k)) ? '' : S[k];
+    const nt = $('#f-notime'); if (nt) { nt.checked = HAS && S.noTime === '1'; $('#f-time').disabled = nt.checked; }
+    $('#f-err').textContent = ''; for (const el of $$('#sform [aria-invalid]')) el.removeAttribute('aria-invalid');
+    const pi = $('#f-pinfo'); if (pi) { pi.className = 'place-info'; pi.textContent = ''; if (HAS) placeInfo(); }
+  }
   function readForm() {
     const o = {};
     for (const [id, k] of FIELDS) o[k] = $('#' + id).value.trim();
-    const errs = [];
+    const nt = $('#f-notime').checked; o.noTime = nt ? '1' : ''; if (nt) o.time = '12:00';
+    const errs = []; // [alan kimliği, ileti]
     const lat = parseCoord(o.lat, true), lon = parseCoord(o.lon, false), sla = parseCoord(o.srLat, true), slo = parseCoord(o.srLon, false);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date)) errs.push('doğum tarihi');
-    if (!/^\d{1,2}:\d{2}$/.test(o.time)) errs.push('doğum saati');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date)) errs.push(['f-date', 'Doğum tarihini gir (gün, ay, yıl).']);
+    else if (o.date > isoOf(new Date())) errs.push(['f-date', 'Doğum tarihi bugünden sonra olamaz.']);
+    else if (o.date < '1800-01-01') errs.push(['f-date', 'Hesap 1800 yılından sonraki tarihler için çalışır.']);
+    if (!nt && !/^\d{1,2}:\d{2}$/.test(o.time)) errs.push(['f-time', 'Doğum saatini gir ya da “Saatimi bilmiyorum” kutusunu işaretle.']);
+    if (!o.place && !o.lat) errs.push(['f-place', 'Doğum yerini yazıp listeden seç.']);
+    else if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) errs.push(['f-place', 'Bu yeri listede bulamadım. Yakın bir ili seç ya da “Koordinat ve saat farkı” bölümüne koordinatı elle gir.']);
     const tz = parseFloat(String(o.tz).replace(',', '.'));
-    if (!Number.isFinite(tz) || Math.abs(tz) > 14) errs.push('UTC farkı (−14 ile +14 arası)');
-    if (!(Math.abs(lat) <= 90)) errs.push('enlem'); if (!(Math.abs(lon) <= 180)) errs.push('boylam');
-    if (!(Math.abs(sla) <= 90)) errs.push('dönüş enlemi'); if (!(Math.abs(slo) <= 180)) errs.push('dönüş boylamı');
-    if (errs.length) return { err: 'Şunları kontrol et: ' + errs.join(', ') + '.' };
+    if (!Number.isFinite(tz) || Math.abs(tz) > 14) errs.push(['f-tz', 'UTC farkı −14 ile +14 arasında bir sayı olmalı (ör. 3).']);
+    if (!(Math.abs(sla) <= 90) || !(Math.abs(slo) <= 180)) errs.push(['f-srplace', 'Güneş dönüşü yeri geçersiz: bir şehir seç ya da koordinatı gir.']);
+    for (const el of $$('#sform [aria-invalid]')) el.removeAttribute('aria-invalid');
+    if (errs.length) { for (const [id] of errs) { const el = $('#' + id); if (el) { el.setAttribute('aria-invalid', 'true'); if (['f-tz'].includes(id)) { const d = $('#adv-coord'); if (d) d.open = true; } } } return { err: errs.map(e => e[1]).join(' '), focus: errs[0][0] }; }
     o.tz = String(tz);
     return { o };
+  }
+  // Doğum yeri bilgi satırı: seçilen yer, koordinat ve o tarihteki UTC farkı
+  function placeInfo(bad) {
+    const pi = $('#f-pinfo'); if (!pi) return;
+    if (bad) { pi.className = 'place-info bad'; pi.textContent = bad; return; }
+    const la = parseCoord($('#f-lat').value, true), lo = parseCoord($('#f-lon').value, false), tz = parseFloat(String($('#f-tz').value).replace(',', '.'));
+    if (!(Math.abs(la) <= 90) || !(Math.abs(lo) <= 180)) { pi.className = 'place-info'; pi.textContent = ''; return; }
+    pi.className = 'place-info';
+    pi.textContent = `${$('#f-place').value.trim() || 'Yer'} · ${fmtCoord(la, true)} ${fmtCoord(lo, false)}${Number.isFinite(tz) ? ` · UTC${tz >= 0 ? '+' : '−'}${String(Math.abs(tz)).replace('.', ',')} (doğum tarihi için)` : ''}`;
   }
 
   // ------------------------------------------------------------ kişisel kayıtlar: günlük, olaylar, kişiler
@@ -2171,13 +2261,19 @@
     $('#sform').addEventListener('submit', ev => {
       ev.preventDefault();
       const r = readForm();
-      if (r.err) { $('#f-err').textContent = r.err; return; }
-      S = Object.assign({}, S, r.o);
-      const wasNew = !HAS; HAS = true;
-      store.set(KEY, Object.assign(prefsOf(S), birthOf(S)));
-      Q_UT = null; compute(); renderAll(); applyGate();
-      $('#f-err').textContent = 'Hesaplandı. Kişisel sekmeler açıldı.';
-      if (wasNew) location.hash = 'bugun';
+      if (r.err) { $('#f-err').textContent = r.err; const f = $('#' + r.focus); if (f) f.focus(); return; }
+      const btn = $('#f-go'); btn.disabled = true; btn.textContent = 'Haritan hesaplanıyor…'; $('#f-err').textContent = '';
+      setTimeout(() => {
+        try {
+          S = Object.assign({}, S, r.o);
+          const wasNew = !HAS; HAS = true;
+          store.set(KEY, Object.assign(prefsOf(S), birthOf(S)));
+          Q_UT = null; compute(); renderAll(); applyGate();
+          $('#f-err').textContent = 'Hesaplandı. Kişisel sekmeler açıldı.';
+          if (wasNew) location.hash = 'bugun';
+        } catch (e) { console.error(e); $('#f-err').textContent = 'Hesap tamamlanamadı: ' + (e.message || e) + ' Tarih, saat ve yeri kontrol edip yeniden dene.'; }
+        btn.disabled = false; btn.textContent = 'Hesapla';
+      }, 40);
     });
     $('#rp-dl').addEventListener('click', downloadReport);
     $('#rp-print').addEventListener('click', () => { try { window.print(); } catch (e) { $('#rp-msg').textContent = 'Bu görünümde yazdırma kapalı; raporu indirip açtıktan sonra yazdır.'; } });

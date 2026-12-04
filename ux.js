@@ -1,0 +1,173 @@
+/* Semaname — kullanım katmanı: alt çubuk (mobil), görünüm paneli (yazı boyutu, tema), klavye gezinmesi,
+ * odak yönetimi, kart paylaşımı, ana ekrana ekleme / çevrimdışı. Yalnızca DOM ile çalışır; hesap koduna dokunmaz. */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const ROOT = document.documentElement;
+
+  // ---- tema ve yazı boyutu
+  const ZOOMS = [0.9, 1, 1.12, 1.25, 1.4];
+  let theme = LS.get('semaname.tema') || 'light', zi = Math.max(0, Math.min(ZOOMS.length - 1, parseInt(LS.get('semaname.yazi') || '1', 10)));
+  if (isNaN(zi)) zi = 1;
+  function applyTheme() {
+    const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) ROOT.dataset.theme = 'dark'; else delete ROOT.dataset.theme;
+    const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#151613' : '#F6F7F5';
+  }
+  function applyZoom() { ROOT.style.setProperty('--zoom', ZOOMS[zi]); }
+  applyTheme(); applyZoom();
+  if (window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') applyTheme(); }); } catch (e) {}
+
+  // ---- ana ekrana ekle
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; syncSheet(); });
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  // ---- görünüm paneli
+  const sheet = document.createElement('div');
+  sheet.className = 'vsheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Görünüm ve ayarlar');
+  const FB = 'https://github.com/lilithtunnel/semaname/issues/new?title=' + encodeURIComponent('Geri bildirim: ') + '&body=' + encodeURIComponent('Ne yapmaya çalışıyordun?\n\nNe oldu?\n\nNe olmasını beklerdin?\n\n(Cihaz ve tarayıcı: )');
+  sheet.innerHTML = `<div class="vsheet-in">
+    <h2>Görünüm</h2>
+    <div class="vrow" role="group" aria-label="Yazı boyutu"><span>Yazı boyutu</span><button class="btn" type="button" data-z="-1" aria-label="Yazıyı küçült">A−</button><button class="btn" type="button" data-z="1" aria-label="Yazıyı büyüt">A+</button><b id="v-zpct"></b></div>
+    <div class="vrow" role="group" aria-label="Tema"><span>Tema</span><button class="btn" type="button" data-t="light">Açık</button><button class="btn" type="button" data-t="dark">Koyu</button><button class="btn" type="button" data-t="auto">Cihaz</button></div>
+    <div class="vrow" role="group" aria-label="Okuma biçimi"><span>Okuma</span><button class="btn" type="button" data-r="card">Kart kart</button><button class="btn" type="button" data-r="scroll">Düz liste</button></div>
+    <div class="vrow" role="group" aria-label="Uzman"><span>Uzman</span><button class="btn" type="button" data-x="1">Teknik sekmeleri göster</button></div>
+    <div class="vrow" id="v-install" hidden><span>Uygulama</span><button class="btn" type="button" id="v-add">Ana ekrana ekle</button><p class="muted" id="v-ios" hidden>Paylaş menüsünden “Ana Ekrana Ekle”yi seç.</p></div>
+    <div class="vrow"><span>Bir sorun mu var?</span><a class="btn" href="${FB}" target="_blank" rel="noopener">Geri bildirim</a></div>
+    <div class="vrow"><button class="btn solid" type="button" id="v-close">Kapat</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  let lastFocus = null;
+  function syncSheet() {
+    $('#v-zpct').textContent = Math.round(ZOOMS[zi] * 100) + '%';
+    for (const b of $$('[data-t]', sheet)) b.setAttribute('aria-pressed', String(b.dataset.t === theme));
+    const rb = $('#read-btn'), card = !rb || rb.getAttribute('aria-pressed') === 'true';
+    for (const b of $$('[data-r]', sheet)) b.setAttribute('aria-pressed', String((b.dataset.r === 'card') === card));
+    const eb = $('#expert-btn'); const xb = $('[data-x]', sheet); if (eb && xb) { const on = eb.getAttribute('aria-pressed') === 'true'; xb.setAttribute('aria-pressed', String(on)); xb.textContent = on ? 'Teknik sekmeler açık' : 'Teknik sekmeleri göster'; }
+    const inst = $('#v-install'); const can = !!deferred, ios = isIOS && !standalone();
+    inst.hidden = !(can || ios) || !!standalone(); $('#v-add').hidden = !can; $('#v-ios').hidden = can || !ios;
+    $('[data-z="-1"]', sheet).disabled = zi === 0; $('[data-z="1"]', sheet).disabled = zi === ZOOMS.length - 1;
+  }
+  function openSheet() { lastFocus = document.activeElement; syncSheet(); sheet.hidden = false; const b = $('#v-close'); if (b) b.focus(); }
+  function closeSheet() { sheet.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  sheet.addEventListener('click', e => {
+    if (e.target === sheet || e.target.id === 'v-close') return closeSheet();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.z) { zi = Math.max(0, Math.min(ZOOMS.length - 1, zi + (+b.dataset.z))); LS.set('semaname.yazi', String(zi)); applyZoom(); }
+    if (b.dataset.t) { theme = b.dataset.t; LS.set('semaname.tema', theme); applyTheme(); }
+    if (b.dataset.r) { const rb = $('#read-btn'); if (rb && (rb.getAttribute('aria-pressed') === 'true') !== (b.dataset.r === 'card')) rb.click(); }
+    if (b.dataset.x) { const eb = $('#expert-btn'); if (eb) eb.click(); }
+    if (b.id === 'v-add' && deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; syncSheet(); }); }
+    setTimeout(syncSheet, 30);
+  });
+  sheet.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]):not([hidden]), a[href]', sheet).filter(x => x.offsetParent); if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  });
+  const dbtn = $('#view-btn-d'); if (dbtn) dbtn.addEventListener('click', openSheet);
+
+  // ---- alt çubuk (mobil)
+  const ICON = {
+    dunya: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+    kisisel: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+    diger: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>',
+    ayar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+    aa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8 6l5 13M5 14h6M15 19l3.5-9 3.5 9M16.2 16h4.6"/></svg>'
+  };
+  const bn = document.createElement('nav'); bn.className = 'bnav'; bn.setAttribute('aria-label', 'Ana bölümler');
+  const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['diger', 'Araçlar'], ['ayar', 'Ayarlar'], ['aa', 'Görünüm']];
+  bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
+  document.body.appendChild(bn);
+  bn.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.bg === 'aa') return openSheet();
+    const g = $(`.groups [data-group="${b.dataset.bg}"]`); if (g) g.click();
+  });
+  function syncBn() {
+    for (const b of $$('[data-bg]', bn)) {
+      const g = $(`.groups [data-group="${b.dataset.bg}"]`); if (!g) continue;
+      b.setAttribute('aria-pressed', g.getAttribute('aria-pressed') || 'false');
+      if (g.dataset.new) b.dataset.new = g.dataset.new; else b.removeAttribute('data-new');
+    }
+  }
+  const gn = $('.groups'); if (gn) new MutationObserver(syncBn).observe(gn, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'data-new'] });
+  syncBn();
+
+  // ---- klavye: sekme listesinde ok tuşları
+  document.addEventListener('keydown', e => {
+    const t = e.target.closest && e.target.closest('[role=tab]'); if (!t || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tabs = $$('[role=tab]').filter(b => !b.hidden); const i = tabs.indexOf(t); if (i < 0) return;
+    let j = -1;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
+    if (j < 0) return; e.preventDefault(); tabs[j].click(); setTimeout(() => { const nb = $$('[role=tab]').find(b => b.getAttribute('aria-selected') === 'true'); if (nb) nb.focus(); }, 30);
+  });
+
+  // ---- odak ve sayfa başlığı: sekme değişince panel duyurulur
+  let first = true;
+  function announce() {
+    const p = $('.panel:not([hidden])'), tb = $('[role=tab][aria-selected=true]'); if (!p) return;
+    document.title = (tb ? tb.textContent.trim() + ' · ' : '') + 'Semaname';
+    if (first) { first = false; return; }
+    p.setAttribute('tabindex', '-1'); try { p.focus({ preventScroll: true }); } catch (e) {}
+  }
+  window.addEventListener('hashchange', () => setTimeout(announce, 60));
+  setTimeout(announce, 400);
+
+  // ---- kart paylaşımı (yalnızca genel sekmeler: kişisel veri içermez)
+  const SHARE_PANELS = ['tab-dunya', 'tab-dunyayil'];
+  function textOfCard(host) {
+    const els = $$('.dk-on', host); if (!els.length) return null;
+    const clean = el => { const c = el.cloneNode(true); c.querySelectorAll('summary, button, .entry-tech, .entry-n, .meta, svg, .dk-nav, .dk-bar').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const hd = els[0].querySelector('.entry-t, h3, h4, strong, b'); let title = hd ? hd.textContent.replace(/\s+/g, ' ').trim() : '';
+    const raw = els.map(clean).join(' ');
+    if (!title) { const m = raw.match(/^.{10,100}?[.!?](\s|$)/); title = m ? m[0].trim() : raw.slice(0, 70); }
+    let body = raw.startsWith(title) ? raw.slice(title.length).trim() : raw;
+    return { title, body };
+  }
+  function wrap(ctx, text, maxW) {
+    const out = []; let line = '';
+    for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+    if (line) out.push(line); return out;
+  }
+  async function shareCard(host, btn) {
+    const c = textOfCard(host); if (!c) return;
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    const F = "'Outfit','Inter',system-ui,-apple-system,'Segoe UI',sans-serif";
+    x.fillStyle = '#F6F7F5'; x.fillRect(0, 0, W, H); x.strokeStyle = '#151515'; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
+    x.fillStyle = '#A8241A'; x.font = `600 28px ${F}`; x.fillText('SEMANAME · GÖKYÜZÜNDE GÖRÜNEN ANLAM', 90, 120);
+    x.fillStyle = '#72726C'; x.font = `400 28px ${F}`; x.fillText(new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long' }).format(new Date()), 90, 165);
+    x.fillStyle = '#151515'; x.font = `600 62px ${F}`; let y = 270;
+    for (const l of wrap(x, c.title, W - 180).slice(0, 4)) { x.fillText(l, 90, y); y += 76; }
+    y += 20; x.fillStyle = '#3D3D3A'; x.font = `400 40px ${F}`;
+    let lines = wrap(x, c.body, W - 180); const max = Math.floor((H - 200 - y) / 58);
+    if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/[\s.,;:]*$/, '') + '…'; }
+    for (const l of lines) { x.fillText(l, 90, y); y += 58; }
+    x.fillStyle = '#72726C'; x.font = `400 26px ${F}`; x.fillText('Yorum, kişisel doğum verisi içermez.', 90, H - 90);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) return;
+    const file = new File([blob], 'semaname-kart.png', { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.title }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'semaname-kart.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    if (btn) { const o = btn.textContent; btn.textContent = 'İndirildi'; setTimeout(() => { btn.textContent = o; }, 1800); }
+  }
+  function addShare() {
+    for (const bar of $$('.dk-bar')) {
+      if (bar.querySelector('.dk-share')) continue;
+      const pn = bar.closest('.panel'); if (!pn || !SHARE_PANELS.includes(pn.id)) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-share'; b.textContent = 'Paylaş'; b.setAttribute('aria-label', 'Bu kartı görsel olarak paylaş');
+      b.addEventListener('click', () => shareCard(bar.nextElementSibling, b)); bar.appendChild(b);
+    }
+  }
+  let shT = 0; new MutationObserver(() => { clearTimeout(shT); shT = setTimeout(addShare, 150); }).observe(document.body, { childList: true, subtree: true });
+  addShare();
+
+  // ---- çevrimdışı / ana ekran (yalnızca kendi alan adında, manifest varsa)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && $('link[rel=manifest]')) {
+    window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
+  }
+})();

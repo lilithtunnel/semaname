@@ -2,7 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>try{var __t=localStorage.getItem('semaname.tema');if(__t==='dark'||(__t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches&&__t==='auto'))document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <title>Semaname</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%23151515%22/%3E%3Cpath%20d=%22M43%2021c-2-5-7-7-11-7-6%200-10%203.5-10%208%200%204.500%204%206.500%2010%209s11%204.500%2011%2010c0%204.500-5%208-11.500%208-5%200-10-2.500-12-8%22%20fill=%22none%22%20stroke=%22%23F6F7F5%22%20stroke-width=%227%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2248%22%20r=%225%22%20fill=%22%23A8241A%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +26,7 @@
   --hair: #CDCEC8;
   --rubric: #A8241A;
   --rubric-wash: #F2DDD8;
+  --card: #FFFFFF;
   --font-display: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-news: 'Outfit', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -387,7 +393,7 @@ tr.ap-cur td { background: var(--rubric-wash); }
 /* rapor */
 .rp-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
 .rp { display: grid; gap: 28px; }
-.rp-slide { background: #FFFFFF; border: 1px solid var(--ink); padding: 34px 40px 30px; min-height: 520px; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; break-inside: avoid; page-break-after: always; box-shadow: 6px 6px 0 var(--paper-2); }
+.rp-slide { background: var(--card); border: 1px solid var(--ink); padding: 34px 40px 30px; min-height: 520px; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; break-inside: avoid; page-break-after: always; box-shadow: 6px 6px 0 var(--paper-2); }
 .rp-slide header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
 .rp-slide header h2 { font: 600 31px/1.1 var(--font-display); }
 .rp-slide header span { text-transform: uppercase; letter-spacing: .1em; color: var(--rubric); font-size: 12px; white-space: nowrap; }
@@ -464,7 +470,7 @@ body.nochart #lords-d, body.nochart .ticker { display: none !important; }
 body.nochart .panel.gated > :not(.gate) { display: none !important; }
 .panel > .gate { display: none; }
 body.nochart .panel.gated > .gate { display: grid; }
-.gate { gap: 10px; border: 1px solid var(--ink); background: #FFFFFF; padding: 26px 28px; box-shadow: 6px 6px 0 var(--paper-2); max-width: 720px; }
+.gate { gap: 10px; border: 1px solid var(--ink); background: var(--card); padding: 26px 28px; box-shadow: 6px 6px 0 var(--paper-2); max-width: 720px; }
 .gate .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .gate .btn { text-decoration: none; display: inline-flex; align-items: center; }
 .gate.mini { display: grid; padding: 18px 20px; box-shadow: none; }
@@ -487,7 +493,7 @@ body.nochart .panel.gated > .gate { display: grid; }
 [data-dk-mode="card"] { touch-action: pan-y; }
 [data-dk-mode="card"] > .dk-u:not(.dk-on) { display: none !important; }
 .hr-grid[data-dk-mode="card"] { display: block; }
-[data-dk-mode="card"] > .dk-on.dk-first { background: #FFFFFF; border: 1px solid var(--ink); padding: 18px 22px 20px; box-shadow: 6px 6px 0 var(--paper-2); animation: rd-next .36s cubic-bezier(.2, .7, .2, 1) both; }
+[data-dk-mode="card"] > .dk-on.dk-first { background: var(--card); border: 1px solid var(--ink); padding: 18px 22px 20px; box-shadow: 6px 6px 0 var(--paper-2); animation: rd-next .36s cubic-bezier(.2, .7, .2, 1) both; }
 [data-dk-mode="card"] > .dk-on.dk-rest { margin-top: 12px; animation: rd-next .36s cubic-bezier(.2, .7, .2, 1) both; }
 [data-dk-mode="card"].back > .dk-on { animation-name: rd-prev; }
 [data-dk-mode="card"] > .dk-on .entry-t { font-size: 19px; }
@@ -517,7 +523,7 @@ body.nochart .panel.gated > .gate { display: grid; }
 .rp-fit .rp-slide footer { font-size: 0.85em; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  html, body { background: #FFFFFF; }
+  html, body { background: var(--card); }
   .mast, .lords-h, #lords, .tabs-bar, .panel:not(#tab-rapor), #tab-rapor > div:first-child, .rp-bar, .rp-fit { display: none !important; }
   main, .wrap, .rp-doc { padding: 0 !important; margin: 0 !important; max-width: none !important; }
   #tab-rapor { display: block !important; }
@@ -603,21 +609,21 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 .double { border: 0; height: 2px; background: var(--ink); }
 .mast-meta { border-bottom: 0; color: var(--muted); }
 .lords { gap: 12px; border: 0; margin-top: 8px; }
-.lord, .lord:first-child { background: #fff; border: 1px solid var(--hair); border-radius: var(--r); padding: 16px 16px 14px; }
+.lord, .lord:first-child { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 16px 16px 14px; }
 .lord.soon { border-color: var(--rubric); }
 .lord .main { font-size: 18px; font-weight: 600; }
 .lord .sub, .block .meta, .deck, .note, .wait, .month-th, .legend-z, .verdict, .entry-c, .err-line { font-style: normal; }
-.block { border-top: 0; background: #fff; border: 1px solid var(--hair); border-radius: var(--r); padding: 18px 20px 20px; gap: 10px; }
+.block { border-top: 0; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r); padding: 18px 20px 20px; gap: 10px; }
 .block .block { border: 0; padding: 0; background: none; }
 .btn { border-radius: 999px; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; padding: 6px 16px; }
 .btn.solid { background: var(--ink); }
-input[type=date], input[type=time], input[type=text], select { border: 1px solid var(--hair); border-radius: 8px; padding: 6px 10px; background: #fff; font-size: 15px; }
+input[type=date], input[type=time], input[type=text], select { border: 1px solid var(--hair); border-radius: 8px; padding: 6px 10px; background: var(--card); font-size: 15px; }
 .tabs-bar { background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); }
 .groups button { font-size: 13px; letter-spacing: 0.08em; }
 .tabs button { font-size: 14px; font-weight: 500; }
 .tabs button[aria-selected="true"] { border-bottom-width: 2px; }
-.synth { border-radius: var(--r); border-color: var(--hair); background: #fff; }
-.welcome { border-radius: var(--r); border-color: var(--hair); background: #fff; }
+.synth { border-radius: var(--r); border-color: var(--hair); background: var(--card); }
+.welcome { border-radius: var(--r); border-color: var(--hair); background: var(--card); }
 .today-line { font-style: normal; font-weight: 500; font-size: 17px; }
 .kicker { font-weight: 600; font-size: 11.5px; letter-spacing: 0.1em; }
 .mini-brand { font-size: 13px; font-weight: 700; }
@@ -729,9 +735,70 @@ body { font-weight: 400; letter-spacing: 0.005em; }
 .entry-h .entry-tech { margin-top: 1px; }
 .today-list .tech { margin-top: 3px; }
 .home-link{color:inherit;text-decoration:none;cursor:pointer}
+
+/* doğum formu: kısa form, yer önerileri */
+.chk { display: flex !important; align-items: center; gap: 8px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; color: var(--ink-2) !important; align-self: end; min-height: 44px; }
+.chk input { width: 20px; height: 20px; }
+.form input, .form select { min-height: 44px; font-size: 16px; }
+.sugwrap { position: relative; }
+.sug { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin: 2px 0 0; padding: 0; list-style: none; background: var(--card); border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--paper-2); max-height: 280px; overflow: auto; text-transform: none; letter-spacing: 0; }
+.sug li { padding: 11px 14px; font-size: 16px; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 10px; }
+.sug li small { color: var(--muted); font-size: 13px; }
+.sug li[aria-selected=true], .sug li:hover { background: var(--paper-2); }
+.place-info { min-height: 3.1em; margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.place-info.bad { color: var(--rubric); }
+details.adv { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 10px; }
+details.adv summary { cursor: pointer; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); min-height: 36px; display: flex; align-items: center; gap: 8px; }
+details.adv[open] > summary { margin-bottom: 12px; }
+.form input[aria-invalid=true] { border-color: var(--rubric); outline: 1px solid var(--rubric); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.gate-demo { display: grid; gap: 8px; margin: 6px 0 2px; opacity: .78; filter: blur(.4px); pointer-events: none; user-select: none; }
+.gd-card { border: 1px dashed var(--hair); background: var(--paper); padding: 10px 14px; }
+.gd-card b { font-size: 16px; display: block; } .gd-card small { color: var(--muted); font-size: 13px; } .gd-card p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.manset { margin: 14px 0 4px; padding: 10px 0 10px 16px; border-left: 3px solid var(--rubric); font: 500 21px/1.35 var(--font-display); color: var(--ink); max-width: 46ch; }
+.manset .sc { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--rubric); margin-bottom: 2px; font-weight: 600; }
+[role=tab][data-new]::after, .groups [data-group][data-new]::after { content: attr(data-new); display: inline-block; vertical-align: top; margin-left: 5px; min-width: 17px; padding: 1px 4px 0; font-size: 11px; line-height: 16px; text-align: center; background: var(--rubric); color: #fff; border-radius: 9px; letter-spacing: 0; }
+.dk-end { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--hair); background: var(--card); font-size: 16px; color: var(--ink-2); }
+.dk-end[hidden] { display: none !important; }
+.dk-end b { color: var(--ink); }
+.dk-end-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.dk-end-row .btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+html[data-theme=dark] { --paper: #151613; --paper-2: #23241F; --ink: #ECECE5; --ink-2: #C6C6BD; --muted: #9A9A91; --hair: #3B3C36; --rubric: #E8776C; --rubric-wash: #3B2521; --card: #1D1E1A; color-scheme: dark; }
+html[data-theme=dark] .btn.solid { background: var(--ink); color: var(--paper); }
+html[data-theme=dark] img, html[data-theme=dark] svg image { opacity: .92; }
+body { zoom: var(--zoom, 1); }
+.skip { position: absolute; left: -999px; top: 0; z-index: 100; background: var(--ink); color: var(--paper); padding: 10px 14px; }
+.skip:focus { left: 8px; top: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+/* alt çubuk (mobil) ve görünüm paneli */
+.bnav { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .groups [data-group] { display: none !important; }
+  .bnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  .bnav button { background: none; border: 0; padding: 8px 2px 7px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 2px; font: 600 11px/1.1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; position: relative; }
+  .bnav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav button[aria-pressed=true] { color: var(--rubric); box-shadow: inset 0 3px 0 var(--rubric); }
+  .bnav button[data-new]::after { content: attr(data-new); position: absolute; top: 4px; right: calc(50% - 26px); min-width: 16px; padding: 1px 4px 0; font-size: 10px; line-height: 15px; background: var(--rubric); color: #fff; border-radius: 8px; letter-spacing: 0; }
+}
+.vsheet { position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; background: rgba(0,0,0,.4); }
+.vsheet[hidden] { display: none; }
+.vsheet-in { background: var(--paper); border-top: 1px solid var(--ink); padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-width: 560px; width: 100%; margin: 0 auto; max-height: 86vh; overflow: auto; }
+.vsheet h2 { margin: 0; font: 600 18px var(--font-display); }
+.vrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vrow > span { min-width: 92px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.vrow .btn[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.vsheet a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.vsheet .muted { font-size: 14px; margin: 0; }
+.dk-share { margin-left: auto; background: none; border: 1px solid var(--hair); padding: 4px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; min-height: 32px; }
+.dk-share:hover { border-color: var(--rubric); color: var(--rubric); }
+@media (min-width: 761px) { .vtoggle-d { display: inline-block !important; } }
+.vtoggle-d { display: none; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main-start">İçeriğe geç</a>
 <header class="mast wrap">
   <div class="mast-top"><span class="sc">Kişisel almanak · hesap ve yorum</span><span id="mast-date"></span></div>
   <h1><a class="home-link" href="#" aria-label="Semaname, ana sayfa">Se<span>mana</span>me</a></h1>
@@ -750,14 +817,17 @@ body { font-weight: 400; letter-spacing: 0.005em; }
   </details>
 </section>
 
+<div id="main-start" tabindex="-1"></div>
 <div class="tabs-bar">
   <div class="wrap">
     <nav class="groups" aria-label="Bölüm grupları">
       <a class="mini-brand" href="#" aria-label="Semaname, başa dön">Se<span>mana</span>me</a>
       <button type="button" data-group="dunya" data-first="dunya" aria-pressed="false">Genel</button>
       <button type="button" data-group="kisisel" data-first="bugun" aria-pressed="false">Kişisel</button>
-      <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Daha fazla</button>
+      <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Araçlar</button>
+      <button type="button" data-group="ayar" data-first="ayarlar" aria-pressed="false">Ayarlar</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
+      <button type="button" id="view-btn-d" class="expert vtoggle-d" title="Yazı boyutu, tema ve diğer görünüm ayarları">Aa</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
     </nav>
     <select id="tab-select" class="tab-select" aria-label="Bölüm seç"></select>
@@ -779,8 +849,8 @@ body { font-weight: 400; letter-spacing: 0.005em; }
       <button role="tab" id="t-uranyen" data-tab="uranyen" data-expert data-group="diger" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="diger" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" id="t-test" data-tab="test" data-expert data-group="diger" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
-      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Ayarlar ve yedek</button>
-      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
+      <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayar" aria-controls="tab-ayarlar" aria-selected="false">Ayarlar ve yedek</button>
+      <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="ayar" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
     </nav>
   </div>
 </div>
@@ -1153,30 +1223,43 @@ body { font-weight: 400; letter-spacing: 0.005em; }
   <section class="panel" id="tab-ayarlar" role="tabpanel" aria-labelledby="t-ayarlar" hidden>
     <div class="spread narrow-aside">
       <div class="col">
-        <div><span class="kicker">Girdi</span><h2 class="sec-h">Doğum verisi ve ayarlar</h2><p class="deck">Koordinatları “41°01′K”, “41 01 K” ya da “41.02” biçiminde gir; güney ve batı için G/B ya da eksi işareti kullan. UTC farkı doğum anındaki yerel saate göredir: Türkiye 2016 öncesi kışın +2, yazın +3.</p></div>
-        <form id="sform">
-          <div class="form">
-            <label for="f-name">Ad<input type="text" id="f-name"></label>
+        <div><span class="kicker">Girdi</span><h2 class="sec-h">Doğum verisi ve ayarlar</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; geri kalanı kendiliğinden hesaplanır. Ayrıntıya girmek istersen koordinat ve hesap ayarları aşağıda açılır bölümlerde.</p></div>
+        <form id="sform" novalidate>
+          <div class="form two">
+            <label for="f-name">Ad (isteğe bağlı)<input type="text" id="f-name" autocomplete="off"></label>
             <label for="f-date">Doğum tarihi<input type="date" id="f-date" required></label>
-            <label for="f-time">Doğum saati, yerel<input type="time" id="f-time" required></label>
-            <label for="f-tz">UTC farkı, saat<input type="text" id="f-tz" inputmode="decimal" required></label>
-            <label for="f-place">Doğum yeri<input type="text" id="f-place"></label>
-            <label for="f-lat">Enlem<input type="text" id="f-lat" required></label>
-            <label for="f-lon">Boylam<input type="text" id="f-lon" required></label>
-            <label for="f-srplace">Güneş dönüşü yeri<input type="text" id="f-srplace"></label>
-            <label for="f-srlat">Dönüş enlemi<input type="text" id="f-srlat" required></label>
-            <label for="f-srlon">Dönüş boylamı<input type="text" id="f-srlon" required></label>
-            <label for="f-hsys">Ev sistemi<select id="f-hsys"><option value="P">Placidus</option><option value="K">Koch</option><option value="W">Burç evleri</option><option value="O">Porphyry</option></select></label>
-            <label for="f-node">Ay düğümü<select id="f-node"><option value="true">Gerçek düğüm</option><option value="mean">Ortalama düğüm</option></select></label>
-            <label for="f-zr">ZR yıl uzunluğu<select id="f-zr"><option value="360">360 gün (Valens)</option><option value="365.2422">365,24 gün</option></select></label>
-            <label for="f-orb">Transit orbu<select id="f-orb"><option value="1">1°</option><option value="1.5">1,5°</option><option value="2">2°</option></select></label>
+            <label for="f-time">Doğum saati<input type="time" id="f-time" required></label>
+            <label class="chk" for="f-notime"><input type="checkbox" id="f-notime"> Saatimi bilmiyorum (öğlen 12:00 varsayılır)</label>
+            <label for="f-place" class="wide sugwrap">Doğum yeri<input type="text" id="f-place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-place" aria-autocomplete="list" placeholder="Şehir ya da ilçe yazmaya başla"><ul class="sug" id="sug-place" role="listbox" hidden></ul></label>
           </div>
+          <p class="place-info" id="f-pinfo" role="status" aria-live="polite"></p>
+          <details class="adv" id="adv-coord">
+            <summary>Koordinat ve saat farkı <span class="muted">(yer seçince kendiliğinden dolar)</span></summary>
+            <div class="form">
+              <label for="f-lat">Enlem<input type="text" id="f-lat" required></label>
+              <label for="f-lon">Boylam<input type="text" id="f-lon" required></label>
+              <label for="f-tz">UTC farkı, saat<input type="text" id="f-tz" inputmode="decimal" required></label>
+            </div>
+            <p class="meta">Listede olmayan bir yer için koordinatı “41°01′K”, “41 01 K” ya da “41.02” biçiminde gir; güney ve batı için G/B ya da eksi işareti kullan.</p>
+          </details>
+          <details class="adv">
+            <summary>Güneş dönüşü yeri ve hesap ayarları</summary>
+            <div class="form">
+              <label for="f-srplace" class="sugwrap">Güneş dönüşü yeri<input type="text" id="f-srplace" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-srplace" aria-autocomplete="list"><ul class="sug" id="sug-srplace" role="listbox" hidden></ul></label>
+              <label for="f-srlat">Dönüş enlemi<input type="text" id="f-srlat" required></label>
+              <label for="f-srlon">Dönüş boylamı<input type="text" id="f-srlon" required></label>
+              <label for="f-hsys">Ev sistemi<select id="f-hsys"><option value="P">Placidus</option><option value="K">Koch</option><option value="W">Burç evleri</option><option value="O">Porphyry</option></select></label>
+              <label for="f-node">Ay düğümü<select id="f-node"><option value="true">Gerçek düğüm</option><option value="mean">Ortalama düğüm</option></select></label>
+              <label for="f-zr">ZR yıl uzunluğu<select id="f-zr"><option value="360">360 gün (Valens)</option><option value="365.2422">365,24 gün</option></select></label>
+              <label for="f-orb">Transit orbu<select id="f-orb"><option value="1">1°</option><option value="1.5">1,5°</option><option value="2">2°</option></select></label>
+            </div>
+          </details>
           <div class="form-actions">
-            <button class="btn solid" type="submit">Hesapla</button>
-            <button class="btn" type="button" id="f-reset">Kayıtlı haritayı sil</button>
+            <button class="btn solid" type="submit" id="f-go">Hesapla</button>
+            <button class="btn" type="button" id="f-reset">Bilgilerimi sil</button>
             <span class="err-line" id="f-err" role="alert"></span>
           </div>
-          <p class="note" style="margin-top:14px">Burada girdiğin başka birinin doğum bilgileri saklanmaz: sayfa her açılışta senin haritanla gelir. Yalnızca ev sistemi, düğüm, salınım yılı ve orb tercihleri hatırlanır.</p>
+          <p class="note priv" style="margin-top:14px">Bilgilerin yalnızca bu tarayıcıda saklanır; hesap burada yapılır, hiçbir sunucuya gönderilmez. İstediğin an “Bilgilerimi sil” ile kaldırırsın. Yalnızca ev sistemi, düğüm, salınım yılı ve orb tercihleri silmeden sonra da hatırlanır.</p>
         </form>
       </div>
       <div class="col aside-note">
@@ -1281,6 +1364,8 @@ body { font-weight: 400; letter-spacing: 0.005em; }
 <script src="engine.js"></script>
 <script src="yorum.js"></script>
 <script src="lab.js"></script>
+<script src="cities.js"></script>
 <script src="app.js"></script>
+<script src="ux.js"></script>
 </body>
 </html>
