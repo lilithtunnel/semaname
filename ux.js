@@ -83,21 +83,35 @@
     detay: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>',
     sec: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
     an: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    diger: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>',
     ayar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
     aa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
   };
   const bn = document.createElement('nav'); bn.className = 'bnav'; bn.setAttribute('aria-label', 'Ana bölümler');
-  const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['diger', 'Daha fazla']];
+  const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['more', 'Daha fazla']];
   bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
   document.body.appendChild(bn);
+  const MORE = [['deneysel', 'Deneysel'], ['diger', 'Diğer'], ['daha', 'Daha fazla']];
+  const mm = document.createElement('div'); mm.className = 'bmore'; mm.hidden = true;
+  mm.innerHTML = MORE.map(([g, l]) => `<button type="button" data-mg="${g}">${l}</button>`).join('');
+  document.body.appendChild(mm);
+  const mc = document.createElement('style');
+  mc.textContent = '.bmore{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:4px;background:var(--paper);border:1px solid var(--hair);padding:6px}.bmore[hidden]{display:none}.bmore button{flex:1;background:none;border:0;padding:12px 4px;font:500 15px var(--font-body);color:var(--ink);cursor:pointer}.bmore button[aria-pressed="true"]{color:var(--rubric);text-decoration:underline;text-underline-offset:4px}@media(min-width:761px){.bmore{display:none!important}}';
+  document.head.appendChild(mc);
+  mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = $(`.groups [data-group="${b.dataset.mg}"]`); mm.hidden = true; if (g) g.click(); });
+  document.addEventListener('click', e => { if (!mm.hidden && !e.target.closest('.bmore, [data-bg="more"]')) mm.hidden = true; });
   bn.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.bg === 'aa') return openSheet();
+    if (b.dataset.bg === 'more') { mm.hidden = !mm.hidden; return; }
+    mm.hidden = true;
     const g = $(`.groups [data-group="${b.dataset.bg}"]`); if (g) g.click();
   });
   function syncBn() {
+    const on = MORE.some(([g]) => { const x = $(`.groups [data-group="${g}"]`); return x && x.getAttribute('aria-pressed') === 'true'; });
     for (const b of $$('[data-bg]', bn)) {
+      if (b.dataset.bg === 'more') { b.setAttribute('aria-pressed', String(on)); continue; }
+      for (const m of $$('[data-mg]', mm)) { const x = $(`.groups [data-group="${m.dataset.mg}"]`); m.setAttribute('aria-pressed', x ? x.getAttribute('aria-pressed') || 'false' : 'false'); }
       const g = $(`.groups [data-group="${b.dataset.bg}"]`); if (!g) continue;
       b.setAttribute('aria-pressed', g.getAttribute('aria-pressed') || 'false');
       if (g.dataset.new) b.dataset.new = g.dataset.new; else b.removeAttribute('data-new');
