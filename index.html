@@ -1225,6 +1225,7 @@ body { zoom: var(--zoom, 1); }
     <div class="qbar" id="ura-bar">
       <label class="check" for="ura-tnp"><input type="checkbox" id="ura-tnp" checked> Varsayımsal noktalar</label>
       <label for="ura-orb">Orb<select id="ura-orb"><option value="0.5">0,5°</option><option value="1" selected>1°</option><option value="1.5">1,5°</option></select></label>
+      <label for="ura-dsel">Kadran<select id="ura-dsel"><option value="360">360°</option><option value="90" selected>90°</option><option value="45">45°</option></select></label>
       <label for="ura-pt" class="wide-range">İşaretçi<input type="range" id="ura-pt" min="0" max="89.75" step="0.25" value="0"></label>
       <span id="ura-ptv" class="muted"></span>
     </div>
@@ -1235,7 +1236,7 @@ body { zoom: var(--zoom, 1); }
         <div class="block"><span class="kicker">Transit</span><h3>Şu an kadranda</h3><p class="meta">Jüpiter’den Plüton’a transitlerin kişisel noktalara ve kişisel noktalı orta noktalara orb içindeki temasları.</p><div class="entries" id="ura-tr"></div></div>
       </div>
       <div class="col">
-        <figure class="plate"><div id="ura-dial"></div><figcaption>90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
+        <figure class="plate"><div id="ura-dial"></div><figcaption id="ura-dcap">90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
         <div class="block"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
         <div class="block"><span class="kicker">Cetvel</span><h3>Diğer resimler</h3><div class="tbl-wrap" id="ura-all"></div></div>
         <div class="block"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><div class="tbl-wrap" id="ura-fac"></div></div>

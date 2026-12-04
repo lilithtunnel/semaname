@@ -2212,32 +2212,34 @@
 
   // ------------------------------------------------------------ uranyen kadran
   const URA_AB = { Cupido: 'KU', Hades: 'HA', Zeus: 'ZE', Kronos: 'KR', Apollon: 'AP', Admetos: 'AD', Vulkanus: 'VU', Poseidon: 'PO', MC: 'MC', ASC: 'AS' };
-  const URA_ST = { tnp: true, orb: 1, ptr: null, key: 'MC', F: null };
+  const URA_ST = { tnp: true, orb: 1, dial: 90, ptr: null, key: 'MC', F: null };
   const uN = k => Y.URA[k] ? Y.URA[k].n : NM(k);
   const uG = k => k === 'MC' || k === 'ASC' ? '' : (k === 'AriesPoint' ? GL(C.SIGN_GLYPH[0]) : URA_AB[k] ? `<span class="sc">${URA_AB[k]}</span>` : GL(C.GLYPH[k])) + ' ';
-  const dialPos = lon => { const x = C.norm(lon) % 90, d = Math.floor(x), m = Math.min(59, Math.floor((x - d) * 60 + 1e-7)); return `${d}°${String(m).padStart(2, '0')}′`; };
-  const modName = lon => ['öncü', 'sabit', 'değişken'][Math.floor((C.norm(lon) % 90) / 30)];
+  const dialPos = lon => { const x = C.norm(lon) % URA_ST.dial, d = Math.floor(x), m = Math.min(59, Math.floor((x - d) * 60 + 1e-7)); return `${d}°${String(m).padStart(2, '0')}′`; };
+  const modName = lon => URA_ST.dial === 90 ? ['öncü', 'sabit', 'değişken'][Math.floor((C.norm(lon) % 90) / 30)] : URA_ST.dial === 360 ? C.SIGNS[Math.floor(C.norm(lon) / 30)] : 'kadran';
   const devTxt = d => `${d < 0 ? '−' : '+'}${Math.floor(Math.abs(d))}°${String(Math.round((Math.abs(d) % 1) * 60)).padStart(2, '0')}′`;
   const ASP8 = d => ({ 0: 'kavuşum', 45: 'yarım kare', 90: 'kare', 135: 'bir buçuk kare', 180: 'karşıt' })[Math.round(Math.abs(C.sdiff(d, 0)) / 45) * 45];
   function dialSvg(F, ptr, orb) {
+    const D = URA_ST.dial, K = 360 / D, STEP = D === 360 ? 1 : D === 90 ? 0.5 : 0.25, LAB = D === 360 ? 30 : 5, UNIT = D === 360 ? 10 : 1;
     const W = 560, cx = 280, cy = 280, R0 = 262, R1 = 238, R2 = 205, R3 = 120;
-    const ang = v => (90 + v * 4) * Math.PI / 180, P = (v, r) => [cx + r * Math.cos(ang(v)), cy - r * Math.sin(ang(v))], f = x => x.toFixed(1);
-    let s = `<svg viewBox="0 0 ${W} ${W}" class="dial-svg" role="img" aria-label="90 derecelik kadran">`;
+    const ang = v => (90 + v * K) * Math.PI / 180, P = (v, r) => [cx + r * Math.cos(ang(v)), cy - r * Math.sin(ang(v))], f = x => x.toFixed(1);
+    let s = `<svg viewBox="0 0 ${W} ${W}" class="dial-svg" role="img" aria-label="${D} derecelik kadran">`;
     s += `<circle cx="${cx}" cy="${cy}" r="${R0 + 4}" class="w-bg"/><circle cx="${cx}" cy="${cy}" r="${R0}" class="d-ring"/><circle cx="${cx}" cy="${cy}" r="${R1}" class="d-ring"/><circle cx="${cx}" cy="${cy}" r="${R3}" class="d-hair"/>`;
-    for (let d = 0; d < 90; d += 0.5) {
-      const len = d % 5 === 0 ? 10 : d % 1 === 0 ? 5 : 2.5, [a, b] = P(d, R1), [x, y] = P(d, R1 + len);
+    for (let d = 0; d < D - 1e-9; d += STEP) {
+      const len = d % LAB === 0 ? 10 : d % UNIT === 0 ? 5 : 2.5, [a, b] = P(d, R1), [x, y] = P(d, R1 + len);
       s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-tick"/>`;
-      if (d % 5 === 0) { const [tx, ty] = P(d, R0 - 7); s += `<text x="${f(tx)}" y="${f(ty)}" class="d-num">${d}</text>`; }
+      if (d % LAB === 0) { const [tx, ty] = P(d, R0 - 7); s += `<text x="${f(tx)}" y="${f(ty)}" class="d-num">${d}</text>`; }
     }
-    for (const [v, t] of [[15, 'öncü'], [45, 'sabit'], [75, 'değişken']]) { const [x, y] = P(v, R3 - 16); s += `<text x="${f(x)}" y="${f(y)}" class="d-mod">${t}</text>`; }
-    for (const v of [0, 30, 60]) { const [a, b] = P(v, R3), [x, y] = P(v, R1); s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-hair"/>`; }
+    if (D === 90) for (const [v, t] of [[15, 'öncü'], [45, 'sabit'], [75, 'değişken']]) { const [x, y] = P(v, R3 - 16); s += `<text x="${f(x)}" y="${f(y)}" class="d-mod">${t}</text>`; }
+    const hair = D === 90 ? [0, 30, 60] : D === 360 ? [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330] : [0, 22.5];
+    for (const v of hair) { const [a, b] = P(v, R3), [x, y] = P(v, R1); s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-hair"/>`; }
     if (ptr != null) {
-      const [a, b] = P(ptr, R1 + 2), [x, y] = P(ptr + 45, R1 + 2), [c1, c2] = P(ptr + 22.5, R1 - 4), [d1, d2] = P(ptr + 67.5, R1 - 4);
+      const [a, b] = P(ptr, R1 + 2), [x, y] = P(ptr + D / 2, R1 + 2), [c1, c2] = P(ptr + D / 4, R1 - 4), [d1, d2] = P(ptr + D * 0.75, R1 - 4);
       s += `<line x1="${f(c1)}" y1="${f(c2)}" x2="${f(d1)}" y2="${f(d2)}" class="d-ptr2"/><line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="d-ptr"/><circle cx="${f(a)}" cy="${f(b)}" r="4" class="d-dot"/>`;
     }
-    const items = F.map(x => ({ k: x.key, lon: (C.norm(x.lon) % 90) * 4, v: C.norm(x.lon) % 90 }));
-    for (const it of spread(items, 9)) {
-      const v = it.v, hit = ptr != null && Math.abs(C.dmod(v, ptr, 45)) <= orb;
+    const items = F.map(x => ({ k: x.key, lon: (C.norm(x.lon) % D) * K, v: C.norm(x.lon) % D }));
+    for (const it of spread(items, D === 360 ? 5 : 9)) {
+      const v = it.v, hit = ptr != null && Math.abs(C.dmod(v, ptr, D / 2)) <= orb;
       const [a, b] = P(v, R1), [c, d] = P(v, R1 - 7), [x, y] = P(it.d / 4, R2);
       const ab = URA_AB[it.k] || (it.k === 'AriesPoint' ? null : null);
       const lab = it.k === 'AriesPoint' ? C.SIGN_GLYPH[0] : URA_AB[it.k] || C.GLYPH[it.k];
@@ -2251,8 +2253,10 @@
     const F = C.uranianFactors(N, URA_ST.tnp);
     URA_ST.F = F;
     const fk = k => F.find(x => x.key === k);
-    if (URA_ST.ptr == null) { const m = fk(URA_ST.key) || fk('MC'); URA_ST.ptr = C.norm(m.lon) % 90; }
-    const orb = URA_ST.orb, M = 45;
+    if (URA_ST.ptr == null) { const m = fk(URA_ST.key) || fk('MC'); URA_ST.ptr = C.norm(m.lon) % URA_ST.dial; }
+    const orb = URA_ST.orb, M = URA_ST.dial / 2;
+    $('#ura-pt').max = String(URA_ST.dial - 0.25);
+    const cap = $('#ura-dcap'); if (cap) cap.textContent = `${URA_ST.dial}° kadran. Kırmızı işaretçinin iki ucu (0° ve ${URA_ST.dial / 2}°) aynı ekseni gösterir; kesikli çizgiler ${URA_ST.dial / 4}° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.`;
     $('#ura-dial').innerHTML = dialSvg(F, URA_ST.ptr, orb);
     $('#ura-pt').value = String(Math.round(URA_ST.ptr * 4) / 4);
     $('#ura-ptv').textContent = `${dialPos(URA_ST.ptr)} (${modName(URA_ST.ptr)})${URA_ST.key ? ' · ' + uN(URA_ST.key) : ''}`;
@@ -2302,7 +2306,7 @@
   function uraPick(k) {
     const F = URA_ST.F || C.uranianFactors(N, URA_ST.tnp), x = F.find(f => f.key === k);
     if (!x) return;
-    URA_ST.key = k; URA_ST.ptr = C.norm(x.lon) % 90; renderUranyen();
+    URA_ST.key = k; URA_ST.ptr = C.norm(x.lon) % URA_ST.dial; renderUranyen();
   }
 
   // ------------------------------------------------------------ akış
@@ -2457,9 +2461,10 @@
     $('#bg-copy').addEventListener('click', copyBulletin);
     $('#ura-dial').addEventListener('click', ev => { const g = ev.target.closest('[data-ura]'); if (g) uraPick(g.dataset.ura); });
     $('#ura-dial').addEventListener('keydown', ev => { const g = ev.target.closest('[data-ura]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); uraPick(g.dataset.ura); } });
-    $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % 90, URA_ST.ptr, 90)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
+    $('#ura-pt').addEventListener('input', ev => { URA_ST.ptr = +ev.target.value; URA_ST.key = null; const F = URA_ST.F || []; const hit = F.find(f => Math.abs(C.dmod(C.norm(f.lon) % URA_ST.dial, URA_ST.ptr, URA_ST.dial)) < 0.13); if (hit) URA_ST.key = hit.key; renderUranyen(); });
     $('#ura-tnp').addEventListener('change', ev => { URA_ST.tnp = ev.target.checked; if (URA_ST.key && C.TNP.includes(URA_ST.key) && !URA_ST.tnp) { URA_ST.key = 'MC'; URA_ST.ptr = null; } renderUranyen(); });
     $('#ura-orb').addEventListener('change', ev => { URA_ST.orb = +ev.target.value; renderUranyen(); });
+    $('#ura-dsel').addEventListener('change', ev => { URA_ST.dial = +ev.target.value; URA_ST.pg = {}; URA_ST.ptr = null; if (!URA_ST.key) URA_ST.key = 'MC'; renderUranyen(); });
     $('#bk-export').addEventListener('click', exportBackup);
     $('#bk-file').addEventListener('change', importBackup);
     window.addEventListener('hashchange', () => { showTab(location.hash.slice(1)); const bar = $('.tabs-bar'); if (window.scrollY > bar.offsetTop) window.scrollTo({ top: bar.offsetTop }); });
