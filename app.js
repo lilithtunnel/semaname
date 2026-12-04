@@ -271,19 +271,19 @@
   const VERBS = {
     Sun: [['öne çıkabilir', 'belirginleşebilir'], ['sarsılabilir', 'sınanabilir'], ['güçlenebilir', 'toparlanabilir']],
     Moon: [['yüzeye çıkabilir', 'daha belirgin olabilir'], ['karışabilir', 'dalgalanabilir'], ['yatışabilir', 'yumuşayabilir']],
-    Mercury: [['daha meşgul olabilir', 'hızlanabilir'], ['karışabilir', 'dağılabilir'], ['berraklaşabilir', 'rahatlayabilir']],
+    Mercury: [['daha meşgul olabilir', 'daha hızlı çalışabilir'], ['karışabilir', 'dağılabilir'], ['berraklaşabilir', 'toparlanabilir']],
     Venus: [['ısınabilir', 'öne çıkabilir'], ['gerilebilir', 'biraz sürtüşmeli geçebilir'], ['yumuşayabilir', 'yoluna girebilir']],
-    Mars: [['kabarabilir', 'artabilir'], ['kırılabilir', 'sinire dönüşebilir'], ['canlanabilir', 'yoluna girebilir']],
+    Mars: [['kabarabilir', 'artabilir'], ['kırılabilir', 'sabırsızlığa dönüşebilir'], ['canlanabilir', 'doğru yöne akabilir']],
     Jupiter: [['büyüyebilir', 'artabilir'], ['abartıya kayabilir', 'fazla kabarabilir'], ['yeşerebilir', 'güç bulabilir']],
-    Saturn: [['artabilir', 'ağırlaşabilir'], ['üstüne binebilir', 'seni zorlayabilir'], ['yoluna girebilir', 'yerine oturabilir']],
+    Saturn: [['artabilir', 'ağırlaşabilir'], ['üstüne binebilir', 'seni zorlayabilir'], ['hafifleyebilir', 'yerine oturabilir']],
     Uranus: [['aniden kabarabilir', 'yükselebilir'], ['sabırsızlığa dönüşebilir', 'seni sarsabilir'], ['yeni bir kapı açabilir', 'yol bulabilir']],
     Neptune: [['ağır basabilir', 'belirginleşebilir'], ['gerçeklikten uzaklaşabilir', 'bulanıklaşabilir'], ['ilham verebilir', 'sana yön gösterebilir']],
     Pluto: [['derinleşebilir', 'iyice büyüyebilir'], ['bastırılamaz hâle gelebilir', 'seni zorlayabilir'], ['sessizce olgunlaşabilir', 'yol bulabilir']],
-    Chiron: [['öne çıkabilir', 'daha çok hissedilebilir'], ['sızlayabilir', 'canını yakabilir'], ['iyileşmeye açılabilir', 'hafifleyebilir']],
+    Chiron: [['öne çıkabilir', 'daha çok hissedilebilir'], ['sızlayabilir', 'canını yakabilir'], ['hafifleyebilir', 'yatışabilir']],
     ASC: [['daha çok dikkat çekebilir', 'belirginleşebilir'], ['yıpranabilir', 'yanlış anlaşılabilir'], ['iyi karşılanabilir', 'daha rahat okunabilir']],
-    MC: [['gündeme gelebilir', 'öne çıkabilir'], ['sıkışabilir', 'seni daha çok yorabilir'], ['açılabilir', 'hareketlenebilir']],
+    MC: [['öne çıkabilir', 'hareketlenebilir'], ['sıkışabilir', 'seni daha çok yorabilir'], ['rahatlayabilir', 'hareketlenebilir']],
     NorthNode: [['belirginleşebilir', 'gündeme gelebilir'], ['sorgulanabilir', 'bulanıklaşabilir'], ['netleşebilir', 'kendini gösterebilir']],
-    Fortune: [['öne çıkabilir', 'artabilir'], ['biraz zayıflayabilir', 'dalgalanabilir'], ['açılabilir', 'yüzüne gülebilir']],
+    Fortune: [['artabilir', 'açılabilir'], ['biraz zayıflayabilir', 'dalgalanabilir'], ['açılabilir', 'yüzüne gülebilir']],
     Spirit: [['belirginleşebilir', 'gündeme gelebilir'], ['uzaklaşabilir', 'bulanıklaşabilir'], ['netleşebilir', 'yaklaşabilir']]
   };
   const hashS = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
@@ -311,7 +311,7 @@
     switch (e.tech) {
       case 'transit': case 'prog': case 'progAngle': case 'sa': return headTransit(e.body, e.target, e.asp);
       case 'station': return e.body === 'Mercury' ? (e.dir === 'R' ? 'Yazışmalarda ve planlarda bir süre aksama olabilir' : 'Yazışmalar ve planlar yeniden akmaya başlıyor') : `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'bir süre geri planda kalabilir' : 'yeniden ilerlemeye başlıyor'}`;
-      case 'ingress': return `${STHEME[e.body] || 'Bir konu'} yeni bir döneme giriyor`;
+      case 'ingress': return `${e.body === 'Mercury' ? 'Düşünme ve konuşma biçimin' : (STHEME[e.body] || 'Bir konu')} yeni bir döneme giriyor`;
       case 'house': return `${STHEME[e.body] || 'Bir konu'} ${houseShort(e.house)} tarafına ${e.retro ? 'geri dönüyor' : 'kayıyor'}`;
       case 'eclipse': return `${hLoc(e.house)} büyük bir dönüm noktası var`;
       default: return null;
@@ -1247,7 +1247,7 @@
   // Günün manşeti: günün en önemli üç göstergesinin sentezi. Adaylar puanlanır (Ay döngüsü, istasyon, burç geçişi,
   // sıkı açı, Ay'ın burcu ve boşluğu, Merkür geri), en yüksek üçü seçilir ve konuşma diliyle tek cümlede birleşir.
   // Teknik göstergeler altındaki küçük satırda kalır.
-  const MOON_CLAUSE = ['tempo yüksek, sabırsızlık artabilir', 'yavaş ve sağlam gitmek iyi gelir', 'konuşma ve mesaj trafiği yoğun', 'duygular yüzeyde, ev ve aile öne çıkar', 'görünür olmak ve takdir görmek öne çıkar', 'ayrıntı ve düzen işleri iyi gider', 'anlaşmak ve uzlaşmak kolay', 'duygular yoğun ve ağır olabilir', 'hareket etmek ve geniş düşünmek iyi gelir', 'ciddiyet ve sorumluluk öne çıkar', 'arkadaş çevresi ve ortak işler öne çıkar', 'sezgiler güçlü, kesin kararlar için erken'];
+  const MOON_CLAUSE = ['tempo yüksek, sabırsızlık artabilir', 'yavaş ve sağlam gitmek iyi gelir', 'konuşma ve mesaj trafiği yoğun', 'duygular yüzeyde, ev ve aile öne çıkar', 'görünür olmak ve takdir görmek ön planda', 'ayrıntı ve düzen işleri iyi gider', 'anlaşmak ve uzlaşmak kolay', 'duygular yoğun ve ağır olabilir', 'hareket etmek ve geniş düşünmek iyi gelir', 'ciddiyet ve sorumluluk öne çıkar', 'arkadaş çevresi ve ortak işler öne çıkar', 'sezgiler güçlü, kesin kararlar için erken'];
   const PW = { Sun: 6, Moon: 4, Mercury: 4, Venus: 4, Mars: 5, Jupiter: 6, Saturn: 7, Uranus: 7, Neptune: 6, Pluto: 7, NorthNode: 3, Chiron: 3 };
   const SPEED_ORD = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron', 'NorthNode'];
   const lcF = s => s ? s.charAt(0).toLocaleLowerCase('tr-TR') + s.slice(1) : s;
