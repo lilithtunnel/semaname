@@ -1324,7 +1324,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-read';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #stz-read';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2678,6 +2678,7 @@
     const el = $('#stz-read'); if (!el || !HAS) return;
     const noT = S.noTime === '1';
     const res = C.crossSynthesis(N, N.lat, N.lon, N.houses.hsys, noT);
+    const pl = $('#stz-plain'); if (pl) pl.innerHTML = Y.synthesisPlain(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
     el.innerHTML = Y.synthesisCards(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
     let h = `<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
     for (const r of res) h += `<tr><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`;

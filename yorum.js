@@ -1559,6 +1559,32 @@
   // ---------------------------------------------------------------- katmanlar arası sentez
   const SYN_TH = { Sun: 'Kimliğin ve özgüvenin', Moon: 'Duyguların ve güven ihtiyacın', Mercury: 'Kafan ve konuşma biçimin', Venus: 'İlişkilerin ve değer verdiklerin', Mars: 'Hevesin ve öfken', Jupiter: 'Umutların ve büyüme isteğin', Saturn: 'Sorumlulukların ve sınırların', Uranus: 'Değişim ve özgürlük isteğin', Neptune: 'Hayallerin ve belirsizliklerin', Pluto: 'İçindeki yoğun değişim isteği', NorthNode: 'Gideceğin yön', Chiron: 'Hassas yerlerin', ASC: 'Dışarıya verdiğin imaj', MC: 'İş hayatın ve hedeflerin' };
   const cap1 = t => t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
+  const SYN_PLAIN = {
+    Sun: 'Kim olduğun ve nerede göründüğün sorusu, hayatında farklı dönemlerde farklı biçimlerde sana geri dönebilir. Kendini ortaya koymakla geri çekilmek arasında gidip geliyor olabilirsin.',
+    Moon: 'Güvende hissetmek, gündelik kararlarının arkasındaki sessiz ölçü olabilir. Moralin ve ortamın, yaptığın işlerden daha çok seni etkiliyor olabilir.',
+    Mercury: 'Kafandaki ses, söylediğin ve söyleyemediğin şeyler sık sık gündeme geliyor olabilir. Düşünmek, yazmak ve anlatmak sana hem güç hem yük olabilir.',
+    Venus: 'Neye değer verdiğin ve kimi yakın tuttuğun hayatında tekrar tekrar karşına çıkıyor olabilir. İlişkilerde, parada ve zevklerde “bu bana değer mi” sorusu sık gelebilir.',
+    Mars: 'Harekete geçmek, istediğini söylemek ve öfkeni yönetmek senin için belirgin bir konu olabilir. Hevesin hızlı yükselip hızlı düşebilir.',
+    Jupiter: 'Umut etmek, büyümek ve “işler yoluna girer” duygusu hayatında belirleyici olabilir. Bazen fazla iyimserlik, bazen yeterince inanamamak seni sınayabilir.',
+    Saturn: 'Sorumluluk, sınırlar ve kendine koyduğun kurallar hayatında ağır basıyor olabilir. Sabırla kurduğun şeyler seni taşıyabilir, ama kendine fazla yüklenebilirsin.',
+    Uranus: 'Özgür kalmak ve kalıpları bozmak isteği hayatında tekrar eden bir tema olabilir. Ani değişiklikler seni hem heyecanlandırıp hem şaşırtabilir.',
+    Neptune: 'Hayal ile gerçek arasındaki çizgi senin için bulanık olabilir; sezgilerin güçlü ama net karar vermek zor gelebilir.',
+    Pluto: 'Derinde yoğun bir değişim ve kontrol konusu çalışıyor olabilir. Bırakmakta zorlandığın şeyler hayatının dönüm noktalarını belirleyebilir.',
+    NorthNode: 'Alışkanlıklarının dışında, seni ileri taşıyacak bir yön duygusu hayatında tekrar tekrar belirebilir.',
+    Chiron: 'Eskiden kalan hassas bir nokta hayatında beklenmedik yerlerde dokunuyor olabilir; aynı yer zamanla başkalarına yardım ettiğin yer de olabilir.',
+    ASC: 'Dışarıya nasıl göründüğün ve insanlarla ilk temasın, hayatında beklediğinden çok iş görüyor olabilir.',
+    MC: 'İşte ne yapmak istediğin ve toplum içinde nasıl bir yerin olacağı sorusu hayatında sık sık gündeme geliyor olabilir.'
+  };
+  // Aynı sıralamanın gündelik dille anlatımı: teknik terim yok, her kart teknik kartın karşılığıdır.
+  function synthesisPlain(res) {
+    const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
+    if (!top.length) { out.push('<b>Öne çıkan bir konu yok.</b> Haritanda hiçbir konu birden fazla yerde belirgin biçimde tekrar etmiyor; yorumları tek tek okumak daha verimli olabilir.'); return out; }
+    out.push(`<b>Kısaca.</b> Haritanın birbirinden bağımsız birkaç yerinde aynı konular tekrar ediyor: ${top.map(r => (SYN_TH[r.key] || HKEY(r.key)).toLocaleLowerCase('tr-TR')).join('; ')}. Bu bir kehanet değil, “nereye bakmalı” ipucu: tekrar eden konular hayatında sana daha sık geri dönüyor olabilir.`);
+    for (const r of top) out.push(`<b>${SYN_TH[r.key] || HKEY(r.key)} haritanda sık sık öne çıkıyor.</b> ${SYN_PLAIN[r.key] || ''} <b>Gözlem sorusu.</b> ${P[r.key].ask || ''}`);
+    out.push('<b>Nereden başlamalı?</b> Yukarıdaki ilk iki konuyu geçen yıllarına bakarak kendine sor: gerçekten tekrar eden bir hikâye var mı? Varsa o konu sana ait bir tema olabilir; yoksa bu sıralama sana yalnızca bir fikir vermiştir.');
+    return out;
+  }
+
   function synthesisCards(res) {
     const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
     out.push(`<b>Hepsi birlikte ne diyor?</b> Doğum haritan, 2–12. harmonikler ve dokuz persona haritası ayrı ayrı çok sayıda temas üretiyor; bunların bir kısmı rastlantıyla da çıkar. Burada hepsi birlikte taranıyor: bir nokta birden fazla katmanda tekrar ediyorsa öne alınıyor. Bu bir hüküm değil, “nereye daha çok bakmalı” sıralaması.`);
@@ -1618,6 +1644,6 @@
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
-    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisCards
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisCards, synthesisPlain
   };
 });
