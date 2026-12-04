@@ -39,133 +39,313 @@
   // ------------------------------------------------------------------ gezegenler
   const P = {
     Sun: {
-      core: 'Güneş yaşam gücünün, iradenin ve kimliğin merkezidir: neyle parladığın, seni neyin görünür kıldığı. Gelenekte otoriteyi, babayı ve itibarı; psikolojik düzeyde bilinçli benliği temsil eder.',
+      core: 'Güneş haritanın merkezidir: neyi “kendim” diye yaşadığın, hangi işte “ben buradayım” dediğin, nerede parlayıp nerede gölgede kaldığın. Gelenekte hayatın yönünü, babayı, otoriteyi ve itibarı gösterir; psikolojik düzeyde bilinçli benliğin, iradenin ve kendini gerçekleştirme isteğinin simgesidir. Güneş’in burcu çoğu zaman ne olduğunu değil, ne olmaya çalıştığını anlatır.',
       target: 'kimliğin, iraden ve görünürlüğün',
-      lord: 'Güneş’in yönettiği dönemlerde görünürlük, onay ve yön meseleleri öne çıkar: neyi temsil ettiğin, kimin önünde durduğun, emeğinin tanınıp tanınmadığı.',
-      prog: 'İlerletilmiş Güneş, kimliğinin yıllar içinde olgunlaşan yönünü gösterir.'
+      lord: 'Güneş’in yönettiği dönemlerde “kimim ve neyi temsil ediyorum” sorusu öne çıkar: görünürlük, onay, yön ve otoriteyle ilişki. Emeğinin görülüp görülmediği, kimin önünde durduğun bu dönemde daha belirgin hissedilebilir.',
+      prog: 'İlerletilmiş Güneş, kimliğinin yıllar boyunca yavaşça yön değiştiren yanını gösterir: bugün “ben” dediğin şeyin, yıllar önceki “ben”den nasıl ayrıştığını.',
+      ask: 'Hangi işte ya da hangi anda “tam olarak kendim”i yaşıyorsun, ve hayatının ne kadarı bu ana benziyor?'
     },
     Moon: {
-      core: 'Ay bedenin, duyguların ve gündelik ihtiyaçların gezegenidir: güvende hissetmek için neye ihtiyaç duyduğun, nasıl beslendiğin, nasıl tepki verdiğin. Gelenekte anneyi, evi, halkı ve değişken koşulları; psikolojik düzeyde duygusal hafızayı ve alışkanlıkları temsil eder.',
+      core: 'Ay haritanın gündelik, bedensel ve duygusal tabanıdır: güvende hissetmek için neye ihtiyaç duyduğun, yorulunca nereye çekildiğin, kimin yanında rahatladığın. Gelenekte anneyi, evi, halkı ve değişken koşulları; psikolojik düzeyde duygusal hafızayı ve çocukluktan kalan alışkanlıkları gösterir. Ay çoğunlukla düşünmeden verdiğin tepkide kendini belli eder.',
       target: 'duygusal güvenliğin, beden ritmin ve aidiyet ihtiyacın',
-      lord: 'Ay’ın yönettiği dönemlerde duygusal iklim, beden, ev ve yakın ilişkiler öne çıkar; koşullar daha hızlı değişir, ruh hâli olayların pusulası olur.',
-      prog: 'İlerletilmiş Ay, birkaç yıllık duygusal odağını gösterir: neye ihtiyaç duyduğunu ve ilginin nereye aktığını.'
+      lord: 'Ay’ın yönettiği dönemlerde duygusal iklim, beden, ev ve yakın ilişkiler öne çıkar. Koşullar daha hızlı değişir; ruh hâli olayları anlamak için bir pusula işlevi görür.',
+      prog: 'İlerletilmiş Ay, birkaç yıllık duygusal odağını gösterir: bu aralıkta neye ihtiyaç duyduğunu ve ilginin nereye aktığını.',
+      ask: 'Yorulduğunda ya da incindiğinde ilk neye sarılıyorsun, ve bu seni gerçekten besliyor mu?'
     },
     Mercury: {
-      core: 'Merkür zihnin, dilin ve alışverişin gezegenidir: nasıl düşündüğün, öğrendiğin, yazdığın ve pazarlık ettiğin. Gelenekte kardeşleri, belgeleri, ticareti ve gençleri; psikolojik düzeyde algı ve bağlantı kurma biçimini temsil eder.',
+      core: 'Merkür zihnin çalışma biçimidir: neyi nasıl fark ettiğin, nasıl öğrendiğin, nasıl söze ve yazıya döktüğün, nasıl pazarlık ettiğin. Gelenekte kardeşleri, belgeleri, ticareti ve gençleri; psikolojik düzeyde algı biçimini ve bağlantı kurma tarzını temsil eder. Merkür’ün burcu “ne düşündüğünden” çok “nasıl düşündüğünü” anlatır.',
       target: 'düşünme biçimin, sözün, yazışmaların ve belgelerin',
-      lord: 'Merkür’ün yönettiği dönemlerde yazı, sözleşme, sınav, eğitim, yol ve haberleşme yoğunlaşır; zihin meşguldür, karar için bilgi toplanır.',
-      prog: 'İlerletilmiş Merkür, düşünme ve konuşma biçimindeki yavaş dönüşümü gösterir.'
+      lord: 'Merkür’ün yönettiği dönemlerde yazı, sözleşme, sınav, eğitim, yol ve haberleşme yoğunlaşır. Zihin meşguldür; karar vermeden önce bilgi toplama ve ayrıntıları ayıklama zamanıdır.',
+      prog: 'İlerletilmiş Merkür, düşünme ve konuşma biçimindeki yavaş değişimi gösterir: ilgi alanlarının ve ifade tarzının yıllar içinde nasıl evrildiğini.',
+      ask: 'Zihnin boşta kaldığında nereye gidiyor, ve bunu söze dökerken ne kadar kendin oluyorsun?'
     },
     Venus: {
-      core: 'Venüs çekimin, uyumun ve değerin gezegenidir: neyi sevdiğin, kimi yakın tuttuğun, güzellik ve keyifle ilişkin. Gelenekte aşkı, evliliği, sanatı ve kazancı; psikolojik düzeyde ilişki kurma ve değer verme kapasitesini temsil eder.',
+      core: 'Venüs neyi çekici, değerli ve güzel bulduğunun haritasıdır: kime yaklaştığın, neye sahip çıktığın, yakınlığı hangi koşulda “iyi” saydığın. Gelenekte aşkı, evliliği, sanatı, uyumu ve kazancı; psikolojik düzeyde sevme ve sevilmeyi kabul etme kapasitesini gösterir.',
       target: 'ilişkilerin, sevgi ve değer duygun, zevkin ve kazancın',
-      lord: 'Venüs’ün yönettiği dönemlerde ilişkiler, uzlaşma, estetik ve keyif alanları, bazen de para ve kazanç öne çıkar; insanlar ve bağlar belirleyici olur.',
-      prog: 'İlerletilmiş Venüs, sevgi ve değer anlayışının olgunlaşan yönünü gösterir.'
+      lord: 'Venüs’ün yönettiği dönemlerde ilişkiler, uzlaşma, estetik ve keyif alanları; bazen de para ve kazanç öne çıkar. İnsanlar ve bağlar olayların akışını belirler.',
+      prog: 'İlerletilmiş Venüs, sevgi ve değer anlayışının yıllar içinde olgunlaşan yönünü gösterir: neyi seçtiğini ve neye artık “hayır” dediğini.',
+      ask: 'Sevgiyi ya da değeri hak etmek için bir şey yapman gerektiğine inandığın bir yer var mı?'
     },
     Mars: {
-      core: 'Mars eylemin, cesaretin ve kesip ayırmanın gezegenidir: nasıl istediğin, nasıl mücadele ettiğin, öfkeyi nasıl taşıdığın. Gelenekte çatışmayı, ateşi, kazayı ve rekabeti; psikolojik düzeyde iradenin dışa dönük gücünü ve sınır çizme kapasitesini temsil eder.',
+      core: 'Mars harekete geçme biçimindir: neyi nasıl istediğin, nasıl mücadele ettiğin, öfkeyi nasıl taşıdığın, ne zaman “yeter” dediğin. Gelenekte çatışmayı, rekabeti, ateşi ve kazayı; psikolojik düzeyde iradenin dışa dönük gücünü ve sınır çizme yeteneğini gösterir. Bastırıldığında öfkeye, sahiplenildiğinde cesarete yaklaşır.',
       target: 'eyleme geçme gücün, cesaretin ve öfkeyle ilişkin',
-      lord: 'Mars’ın yönettiği dönemlerde hız, rekabet, çatışma ve cesaret isteyen kararlar öne çıkar; enerji yüksektir, acelecilik ve sürtüşme riski de.',
-      prog: 'İlerletilmiş Mars, arzunun ve mücadele tarzının yavaş yön değiştirmesini gösterir.'
+      lord: 'Mars’ın yönettiği dönemlerde hız, rekabet, çatışma ve cesaret isteyen kararlar öne çıkar. Hareket alanı geniştir; aceleciliğe ve sürtüşmeye de açıktır.',
+      prog: 'İlerletilmiş Mars, arzunun ve mücadele tarzının yavaşça yön değiştirmesini gösterir: neyin hâlâ savaşmaya değer olduğunu.',
+      ask: 'Öfkelendiğinde ya da bir şeyi çok istediğinde bunu bedeninde ilk nerede hissediyorsun, ve o hissi nereye yönlendiriyorsun?'
     },
     Jupiter: {
-      core: 'Jüpiter büyümenin, anlamın ve korumanın gezegenidir: nerede genişlediğin, neye inandığın, kimden destek gördüğün. Gelenekte bolluğu, hukuku, yüksek öğrenimi, yolculuğu ve hamileri; psikolojik düzeyde güveni ve anlam arayışını temsil eder.',
+      core: 'Jüpiter anlamın ve genişlemenin gezegenidir: nerede güvenle büyüdüğün, neye inandığın, kimden destek gördüğün. Gelenekte bolluğu, hukuku, yüksek öğrenimi, yolculuğu ve koruyucuları; psikolojik düzeyde güveni, iyimserliği ve anlam arayışını gösterir. Armağanı cömertliktir, bedeli ölçüyü kaçırmaktır.',
       target: 'inançların, büyüme alanın ve seni koruyan yapılar',
-      lord: 'Jüpiter’in yönettiği dönemlerde genişleme, öğrenme, yolculuk, hukuki ve kurumsal destek, akıl hocaları ve anlam arayışı öne çıkar.'
+      lord: 'Jüpiter’in yönettiği dönemlerde genişleme, öğrenme, yolculuk, hukuki ve kurumsal destek, akıl hocaları ve anlam arayışı öne çıkar; iyi şansın yanında “fazlaya kaçma” riski de bulunur.',
+      ask: 'Hayatında seni gerçekten büyüten ve güven veren şey ne, ve ona ne kadar sahip çıkıyorsun?'
     },
     Saturn: {
-      core: 'Satürn zamanın, sınırın ve yapının gezegenidir: neyin kalıcı olduğu, neyi taşıyabildiğin, nerede yük ve sorumluluk hissettiğin. Gelenekte gecikmeyi, kaybı, yaşlıları, otoriteyi ve disiplini; psikolojik düzeyde korkuyu, olgunluğu ve ustalığı temsil eder.',
+      core: 'Satürn zamanın, sınırın ve yapının gezegenidir: neyin kalıcı olduğu, neyi taşıyabildiğin, nerede yük ve sorumluluk hissettiğin. Gelenekte gecikmeyi, kaybı, yaşlıları, otoriteyi ve disiplini; psikolojik düzeyde korkuyu, olgunlaşmayı ve ustalığı gösterir. Satürn’ün baskı kurduğu alan, yıllar içinde emeğin ve ustalığın biriktiği alana dönüşebilir.',
       target: 'sorumlulukların, sınırların ve uzun vadeli yapıların',
-      lord: 'Satürn’ün yönettiği dönemlerde ciddiyet, sorumluluk, kurumsal yapı, sınav ve uzun soluklu emek öne çıkar; ödül gecikebilir ama kalıcıdır.'
+      lord: 'Satürn’ün yönettiği dönemlerde ciddiyet, sorumluluk, kurumsal yapı, sınav ve uzun soluklu emek öne çıkar; ödül gecikebilir ama kalıcı olma eğilimindedir.',
+      ask: 'Hangi sorumluluğu taşırken hem yoruluyor hem de kendini sağlam hissediyorsun?'
     },
-    Uranus: { core: 'Uranüs ani değişimin, özgürleşmenin ve kopuşun gezegenidir: beklenmedik olan, kalıbı bozan, bireyselliği uyandıran.', target: 'özgürlük ve değişim ihtiyacın' },
-    Neptune: { core: 'Neptün çözülmenin, hayalin ve teslimiyetin gezegenidir: sınırların eridiği, ilhamla yanılsamanın aynı kaynaktan beslendiği yer.', target: 'ideallerin, hayal gücün ve sezgin' },
-    Pluto: { core: 'Plüton dönüşümün, gücün ve derinliğin gezegenidir: yıkıp yeniden kurduğu, saklı olanı yüzeye çıkardığı alan.', target: 'güç ilişkilerin, kontrol ihtiyacın ve dönüşüm kapasiten' },
+    Uranus: {
+      core: 'Uranüs kalıbı bozan, beklenmedik olanı getiren ve bireyselleşmeyi uyandıran gezegendir: nerede “böyle devam etmem” dediğin, neyin birden çatladığı. Bir kuşak gezegeni olduğu için burcu bir kuşağın ortak sarsıntı alanını, evi ise bu sarsıntının sana kişisel olarak nereden geldiğini gösterir.',
+      target: 'özgürlük ve değişim ihtiyacın',
+      ask: 'Hangi konuda “böyle devam etmem” demeyi erteliyorsun?'
+    },
+    Neptune: {
+      core: 'Neptün sınırların inceldiği yerdir: ilhamla yanılsamanın, şefkatle kaçışın aynı kaynaktan beslendiği alan. Bir kuşak gezegeni olduğu için burcu ortak bir hayali ve ortak bir sisi, evi ise bunun hayatında nerede hissedildiğini gösterir.',
+      target: 'ideallerin, hayal gücün ve sezgin',
+      ask: 'Hangi konuda gördüğünle görmek istediğin arasındaki fark bulanıklaşıyor?'
+    },
+    Pluto: {
+      core: 'Plüton gücün, kontrolün ve derinliğin gezegenidir: neyi gömdüğün, neyi bırakmakta zorlandığın, nerede yıkılıp yeniden kurulduğun. Bir kuşak gezegeni olduğu için burcu kuşağın ortak sınavını, evi ise yoğunluğun, takıntının ve yeniden doğuş kapasitesinin sende nerede çalıştığını gösterir.',
+      target: 'güç ilişkilerin, kontrol ihtiyacın ve dönüşüm kapasiten',
+      ask: 'Hangi konuda kontrolü bırakmak seni en çok korkutuyor, ve bırakırsan ne olacağını düşünüyorsun?'
+    },
     NorthNode: {
-      core: 'Ay düğümleri tutulma eksenidir: Kuzey Düğüm büyütür ve ileri çeker, Güney Düğüm eksiltir ve bıraktırır.',
+      core: 'Ay düğümleri tutulma eksenidir: Kuzey Düğüm hayatın seni çağırdığı, henüz rahat olmadığın büyüme yönünü; Güney Düğüm ustalaştığın ama tekrara dönüşmüş konforlu kalıbı gösterir. Eksenin iki ucu birbirine düşman değildir: biri yönü, öbürü bagajı anlatır.',
       target: 'büyüme yönün ve bırakman gerekenler',
-      lord: 'Kuzey Düğüm dönemi kısa bir yükseliş ve artış geçişidir: yeni bağlantılar, büyüme fırsatları ve öne çıkma.'
+      lord: 'Kuzey Düğüm dönemi kısa bir yükseliş ve artış geçişidir: yeni bağlantılar, büyüme fırsatları ve öne çıkma.',
+      ask: 'Alıştığın ve çok iyi yaptığın hangi şey seni artık büyütmüyor, ve henüz beceremediğin hangi şey seni çağırıyor?'
     },
     SouthNode: { core: '', target: 'bırakman gerekenler', lord: 'Güney Düğüm dönemi kısa bir azalma, arınma ve kapanış geçişidir: sadeleşme, vedalaşma ve yük atma.' },
     Chiron: {
-      core: 'Kiron, Satürn ile Uranüs arasında dolanan küçük bir gök cismidir (1977’de keşfedildi). Modern astrolojide yarayı ve o yaradan doğan şifa becerisini temsil eder: tam iyileşmeyen ama başkalarına yol göstermeyi öğreten hassas nokta.',
-      target: 'en hassas noktan ve oradan doğan şifa becerin'
+      core: 'Kiron, Satürn ile Uranüs arasında dolanan küçük bir gök cismidir (1977’de keşfedildi). Modern astrolojide yarayı ve o yaradan doğan şifa becerisini temsil eder: tam kapanmayan ama başkalarına yol göstermeyi öğreten hassas nokta. Gösterdiği alanda kendini yetersiz ya da dışarıda hissetmek yaygındır; zamanla aynı alan, başkalarına yol gösterebildiğin yer olabilir.',
+      target: 'en hassas noktan ve oradan doğan şifa becerin',
+      ask: 'Hangi konuda en çok kırılgan hissediyorsun, ve aynı konuda başkasına yol göstermeyi hiç denedin mi?'
     },
     ASC: { target: 'bedenin, kimliğin ve hayata yön veren tavrın' },
     MC: { target: 'kariyerin, statün ve toplum içindeki yerin' },
     Fortune: {
-      core: 'Talih Noktası, Güneş ile Ay arasındaki mesafenin Yükselen’den ölçülmesiyle bulunur: beden, sağlık, maddi koşullar ve başına gelenler; seçmediğin ama yaşadığın akış.',
-      target: 'bedenin, maddi koşulların ve talihin akışı'
+      core: 'Talih Noktası, Güneş ile Ay arasındaki mesafenin Yükselen’den ölçülmesiyle bulunur: beden, sağlık, maddi koşullar ve başına gelenler; seçmediğin ama içinde yaşadığın akış. Burası genellikle çaba harcamadan rahat ettiğin alanı gösterir.',
+      target: 'bedenin, maddi koşulların ve talihin akışı',
+      ask: 'Hangi alanda çaba harcamadan rahat ediyorsun, ve bu rahatlığı yeterince kullanıyor musun?'
     },
     Spirit: {
-      core: 'Ruh Noktası aynı mesafenin ters yönden ölçülmesidir: irade, zihin, mesleki yönelim ve eylem; ne yapmayı seçtiğin.',
-      target: 'iraden, mesleki yönelimin ve bilinçli seçimlerin'
+      core: 'Ruh Noktası aynı mesafenin ters yönden ölçülmesidir: irade, zihin, mesleki yönelim ve eylem; ne yapmayı seçtiğin. Talih Noktası “sana gelen”i, Ruh Noktası “senin yaptığın”ı anlatır.',
+      target: 'iraden, mesleki yönelimin ve bilinçli seçimlerin',
+      ask: 'Kimse seni zorlamasa, zamanını bilinçle nereye harcardın?'
     }
   };
 
   // ------------------------------------------------------------------ burçlar
   const SIGN = [
-    { light: 'atılgan, hızlı ve öncü', shadow: 'sabırsız ve aceleci', zr: 'başlatma, cesaret ve rekabet; kendini ortaya koyma' },
-    { light: 'sabırlı, duyusal ve sağlam', shadow: 'inatçı ve değişime kapalı', zr: 'kaynak biriktirme, istikrar ve maddi güvenliği sağlamlaştırma' },
-    { light: 'meraklı, çok yönlü ve iletişimsel', shadow: 'dağınık ve kararsız', zr: 'öğrenme, yazışma, çoklu ilgiler ve bağlantı ağları' },
-    { light: 'koruyucu, duygusal ve besleyici', shadow: 'alıngan ve kabuğuna çekilen', zr: 'aile, ev, kökler ve duygusal güvenlik; bir topluluk içinde yer edinme' },
-    { light: 'cömert, yaratıcı ve görünür', shadow: 'gururlu ve onaya bağımlı', zr: 'görünürlük, yaratıcılık, liderlik ve tanınma' },
-    { light: 'analitik, titiz ve hizmet odaklı', shadow: 'eleştirel ve endişeli', zr: 'beceri, düzen, ayrıntı işi ve hizmet; yeteneklerin inceltilmesi' },
-    { light: 'dengeli, ilişkisel ve estetik', shadow: 'kararsız ve fazla uzlaşmacı', zr: 'ortaklıklar, sözleşmeler, uzlaşma ve sosyal denge' },
-    { light: 'yoğun, derin ve stratejik', shadow: 'gizli ve tavizsiz', zr: 'derinleşme, kriz ve dönüşüm, ortak kaynaklar ve güç ilişkileri' },
-    { light: 'geniş görüşlü, inançlı ve maceracı', shadow: 'abartılı ve sabırsız', zr: 'yolculuk, eğitim, inanç, hukuk ve ufuk genişletme' },
-    { light: 'yapı kuran, hırslı ve sabırlı', shadow: 'mesafeli ve kontrolcü', zr: 'kurumsal emek, sorumluluk, uzun vadeli hedefler ve otoriteyle ilişki' },
-    { light: 'bağımsız, ilkeli ve topluluk odaklı', shadow: 'mesafeli ve inatçı', zr: 'gruplar, ağlar, ilkeler, yenilik ve kolektif projeler' },
-    { light: 'sezgisel, şefkatli ve sınırsız', shadow: 'dağınık ve kaçışa yatkın', zr: 'sezgi, inziva, şefkat, ruhsal arayış ve belirsizlikle barışma' }
+    { light: 'doğrudan, atılgan ve başlatıcı', shadow: 'sabırsız, tek hamlelik ve çabuk bırakan', zr: 'başlatma, cesaret ve rekabet; kendini ortaya koyma' },
+    { light: 'sabırlı, duyusal ve güvenilir', shadow: 'inatçı, sahiplenici ve değişime direnen', zr: 'kaynak biriktirme, istikrar ve maddi güvenliği sağlamlaştırma' },
+    { light: 'meraklı, çevik ve konuşkan', shadow: 'dağınık, yüzeyde kalan ve karar veremeyen', zr: 'öğrenme, yazışma, çoklu ilgiler ve bağlantı ağları' },
+    { light: 'koruyucu, sezgisel ve besleyici', shadow: 'alıngan, geçmişe tutunan ve kabuğuna çekilen', zr: 'aile, ev, kökler ve duygusal güvenlik; bir topluluk içinde yer edinme' },
+    { light: 'cömert, yaratıcı ve görünür', shadow: 'gururlu, onay arayan ve gözden düşmeyi kaldıramayan', zr: 'görünürlük, yaratıcılık, liderlik ve tanınma' },
+    { light: 'titiz, analitik ve hizmet odaklı', shadow: 'eleştirel, mükemmeliyetçi ve kaygıya eğilimli', zr: 'beceri, düzen, ayrıntı işi ve hizmet; yeteneklerin inceltilmesi' },
+    { light: 'dengeli, ilişkisel ve estetik', shadow: 'kararsız, çatışmadan kaçınan ve fazla uzlaşan', zr: 'ortaklıklar, sözleşmeler, uzlaşma ve sosyal denge' },
+    { light: 'yoğun, derin ve stratejik', shadow: 'gizli, kontrolcü ve tavizsiz', zr: 'derinleşme, kriz ve yeniden yapılanma, ortak kaynaklar ve güç ilişkileri' },
+    { light: 'geniş görüşlü, inançlı ve maceracı', shadow: 'abartılı, vaaz verici ve sabırsız', zr: 'yolculuk, eğitim, inanç, hukuk ve ufuk genişletme' },
+    { light: 'yapı kuran, hırslı ve sabırlı', shadow: 'mesafeli, katı ve kendine acımasız', zr: 'kurumsal emek, sorumluluk, uzun vadeli hedefler ve otoriteyle ilişki' },
+    { light: 'bağımsız, ilkeli ve topluluk odaklı', shadow: 'kopuk, inatçı ve duygudan kaçan', zr: 'gruplar, ağlar, ilkeler, yenilik ve kolektif projeler' },
+    { light: 'sezgisel, şefkatli ve sınırsız', shadow: 'dağılan, kaçışa yatkın ve sınır koyamayan', zr: 'sezgi, inziva, şefkat, ruhsal arayış ve belirsizlikle barışma' }
   ];
+
+  // ------------------------------------------------------------------ gezegen × burç (natal yorumun özgün katmanı)
+  // Her dizi 12 burç için (Koç … Balık) tek bir deneyim cümlesi taşır. Dignity burada anlatılmaz; dignityTxt() ayrıca söyler.
+  const PS = {
+    Sun: [
+      'Kendin olmayı eylemle öğrenirsin: bir şeyi uzun uzun düşünmeden önce denersin ve kim olduğunu çoğu zaman attığın ilk adımda fark edersin. Beklemek bu yerleşimin en zor sınavıdır.',
+      'Kimliğin elle tutulur şeylerde kök salar: emek, beden, mekân ve güvenilirlik. Acele edilen yerde huzursuz olur, zamanla kurulan şeyde kendini bulursun; değişimin yavaş ama kalıcıdır.',
+      'Kendini fikirler, sorular ve bağlantılar arasında bulursun; “ben kimim” sorusunun tek bir cevabı olmaması seni hem özgürleştirir hem yorar. Sözün ve merakın taşıyıcı gücündür.',
+      'Kimliğin ait olduğun yerler ve baktığın insanlarla biçimlenir; güvende hissettiğinde parlar, tehdit altında kabuğuna çekilirsin. Duygusal hafızan güçlü bir pusuladır ama seni geçmişe de bağlayabilir.',
+      'Kalbinle yaşadığın şeyi görünür kılmak istersin. Takdir seni besler, ama asıl yakıtın içten gelen yaratıcı bir coşkudur; gururun incindiğinde bile cömertliğin devrede kalır.',
+      'Kendini işe yarar olmak ve bir şeyi gerçekten iyi yapmak üzerinden tanımlarsın. Ayrıntıya gösterdiğin özen armağanın, “yeterince iyi değil” duygusu ise bedelindir.',
+      'Kimliğini ilişkide, karşındakiyle kurduğun dengede keşfedersin; adalet ve estetik duygun güçlüdür. “Ben ne istiyorum” sorusunu “biz nasıl uyuşuruz”un önüne koymayı öğrenmek bu yerleşimin sınavıdır.',
+      'Yüzeyle yetinmezsin; kim olduğunu krizlerde, kayıplarda ve sır sayılan şeylerin altında bulursun. Yoğunluğun seni korur, korunman ise zamanla yalnızlık getirebilir.',
+      'Kimliğin anlam arayışıyla yürür: öğrenmek, uzağa gitmek, bir inanca ya da büyük bir soruya bağlanmak seni canlı tutar. Kısıtlanmak sana en ağır gelen şeydir.',
+      'Kendini sorumluluk ve ustalık üzerinden kurarsın; hedeflerin uzun vadelidir ve zamanla karşılığını verir. Kendine acımasız davranmak bu yerleşimin sessiz bedeli olabilir.',
+      'Kimliğin bir fikre, bir topluluğa ya da bir ilkeye bağlanabilir; farklı olmaktan çekinmezsin ama kopuk kalma riskin de vardır. İnsana mesafeli, insanlık için sıcak olmak bu yerleşimin tipik geriliminden biridir.',
+      'Sınırların geçirgen olduğu yerde kendini bulursun: sezgi, şefkat, hayal gücü. Başkasının duygusunu kendi duygun sanmak ve onda kaybolmak bu yerleşimin sınavıdır.'
+    ],
+    Moon: [
+      'Duygusal tepkin hızlı ve doğrudandır: hissettiğini hemen eyleme çevirir, sonra geçip gidersin. Güven, kendi başına karar verebilmekten gelir; beklemek ve bastırmak seni tüketir.',
+      'Güven duygun beden, düzen ve tanıdık duyularla kurulur: iyi bir yemek, bildik bir oda, sabit bir rutin. Sakinleşme kapasiten yüksektir ama değişim duygusal bir tehdit gibi hissedilebilir.',
+      'Hissettiğini adlandırınca rahatlarsın; konuşmak, yazmak ya da bir şeyi anlatmak duyguyu işlemenin yoludur. Duyguyla düşünceyi karıştırabilir, hissetmek yerine açıklamaya kayabilirsin.',
+      'Duygusal sezgin güçlüdür ve ihtiyaçlarını bilmen kolaydır. Bakım verdiğinde ve bakım gördüğünde güvende hissedersin; dalgalanmaları taşıma biçimin ilişkilerinin tonunu belirler.',
+      'Görülmeye ve sevildiğini hissetmeye ihtiyaç duyarsın; sıcaklığın ve cömertliğin dışarı akar. Gurur duygusal bir kalkan olabilir: incindiğinde bunu göstermek zor gelir.',
+      'Güven duygun düzen, işe yararlılık ve kontrol edilebilir ayrıntılarla bağlıdır. Endişeye çözüm üretmeye eğilimlisin; kendine şefkat göstermek çoğu zaman daha zor bir beceridir.',
+      'Duygusal denge ilişkide aranır; ortamdaki gerilimi hemen hisseder ve yatıştırmak istersin. Kendi duygunu ikinci plana atmak, uyumu korumanın bedeli olabilir.',
+      'Duygular derin, yoğun ve çoğu zaman gizli yaşanır; güven kolay verilmez. Rahatlık kendiliğinden gelmez, yoğunluğun içinden geçilerek kazanılır; gerçek bir bağ kurulduğunda sadakat çok güçlüdür.',
+      'Duygusal olarak özgürlüğe ve anlama ihtiyaç duyarsın; açık hava, hareket ve iyimserlik seni iyileştirir. Yakınlık sıkıştırıcı ya da yük gibi gelirse uzaklaşma eğilimin devreye girebilir.',
+      'Duygularını ölçülü ve kontrollü taşırsın; güven başarı ve sorumluluk duygusuyla kurulur. İhtiyaç duymayı zayıflık saymak ve kendine yumuşak davranmayı ertelemek bu yerleşimin sınavıdır.',
+      'Duygusal alan, bağımsızlık ve mesafeyle güvende hisseder; duyguları analiz etmek rahatlatır. Yakınlıkla özgürlüğü bir arada tutmak öğrenilmesi gereken bir dengedir.',
+      'Duygusal gözeneklerin açıktır: çevrendekilerin ruh hâlini kolayca içine alırsın. Yalnızlık, sanat ve doğa dinlendirir; sınır koymayı ve kaçışla dinlenmeyi birbirinden ayırmayı öğrenmek önemlidir.'
+    ],
+    Mercury: [
+      'Zihin hızlıdır ve sonuca atlar; ilk içgüdüyle konuşur, ayrıntıya sonra dönersin. Doğrudanlığı ve tartışmayı seversin; sabırla dinlemek öğrenilen bir beceridir.',
+      'Zihin yavaş ama sağlam çalışır; bir şeyi anlamak için zaman ve somut bir örnek ister. Bir kez karar verdiğinde fikrini değiştirmek zordur; pratik zekân ve sağduyun güçlü yanındır.',
+      'Zihin çevik, meraklı ve çok yönlüdür; bilgiyi hızla toplar, bağlantıları kurarsın. Derinlik için tek bir konuda kalmayı öğrenmek asıl meydan okumadır.',
+      'Düşünce duygusal hafızayla iç içedir: bir şeyi anlamak çoğu zaman önce onu hissetmekle başlar. Ruh hâlin zihnin kalitesini doğrudan etkiler.',
+      'Konuşma ve yazı etkileme gücü taşır; fikirlerini içtenlikle ve dramatik bir sıcaklıkla anlatırsın. Fikrine itiraz edilmesi, sana itiraz edilmiş gibi hissedilebilir.',
+      'Analitik, ayrıntıcı ve doğruluğa düşkün bir zihnin var. Eleştirel gücün armağan, kendi fikirlerine uyguladığın acımasız titizlik ise bedeldir.',
+      'Düşünce iki tarafı da tartar; adil, diplomatik ve estetik bir dil kurarsın. Karar noktasında “ama öbür taraf da” demek seni uzun süre bekletebilir.',
+      'Zihin görünenin altını kazar; motivasyonları, sırları ve gizli bağlantıları sezersin. Araştırmacı ve sorgulayıcı bir gücün var; şüpheyi ve her şeyi kendine saklama eğilimini dengelemek gerekir.',
+      'Büyük resmi, kavramları ve ilkeleri görürsün; ayrıntıyı sıkıcı bulabilirsin. Dürüst ve cesur konuşursun; kestirme genellemeler ve düşünmeden söylenmiş sözler ilişkilerde hata payı doğurabilir.',
+      'Düşünce planlı, ciddi ve sonuç odaklıdır; az ama ağır konuşursun. Kendi görüşüne karşı sert bir iç eleştirmen taşıyabilirsin; mizahın çoğu zaman kuru ve gecikmeli gelir.',
+      'Zihin özgün, soyut ve sistem kuran bir tarzda çalışır; kalıpların dışında düşünürsün. Fikirlerini anlatırken herkes senin hızında yetişemeyebilir, sabırla anlatmak gerekir.',
+      'Zihin sezgiyle, imgeyle ve müzikle çalışır; mantıksal sıralama zorlaşabilir. Yaratıcı ve empatik algın güçlüdür, belge ve ayrıntıda dışarıdan bir kontrol desteği işe yarar.'
+    ],
+    Venus: [
+      'Çekim hızlı ve doğrudandır; ilk adımı atmayı ve peşinden gitmeyi seversin. Sabırsızlık ve “hemen şimdi” hâli ilişkinin ritmini zorlayabilir.',
+      'Sevgi duyusal, sadık ve sabırlıdır; beden, zevk ve güvenilirlik değer ölçütündür. Sahip çıkmak hem bağlılığın hem sahiplenmenin kapısını açar.',
+      'Sevgi sohbetle ve meraklı bir oyunla başlar; zihin çekiciliği önceliklidir. Bağlılık, çeşitlilik ihtiyacıyla zaman zaman sınanabilir.',
+      'Sevgi bakım vermek ve bir yuva kurmak biçiminde ifade edilir; güvenli bağlanma arzun güçlüdür. Alınganlık ve geçmiş kırgınlıkları taşımak yakınlığın gölgesidir.',
+      'Sevgi cömert, tutkulu ve gösterişli yaşanır; takdir edilmek ve öne çıkarılmak istersin. Sevildiğini kanıtlama arzusu kalbi hem ısıtır hem yorar.',
+      'Sevgi küçük hizmetlerle, dikkatle ve iyileştirme çabasıyla gösterilir. Kusursuzluk beklentisi yakınlığı zorlaştırabilir; kendini eleştirmeden sevmek öğrenilen bir beceridir.',
+      'Uyum, zarafet ve adalet duygusu güçlüdür; ilişki kurmak doğal gelir. İlişkiyi korumak için kendi isteğini ertelemek zamanla birikebilir.',
+      'Sevgi tam, yoğun ve her şeyi ya da hiçbir şeyi ister; sadakat ve güven derinleşme biçimidir. Kıskançlık ve kontrol, yakınlığın riskli tarafıdır.',
+      'Sevgi özgürlük ve ortak bir ufukla beslenir; seni ilham veren, büyüten kişiye bağlanırsın. Bağlanma ile kaçma arasında gidip gelmek ilişkilerin sınavı olabilir.',
+      'Sevgi ciddiyet, sadakat ve zamanla kanıtlanır; ilişkiyi yapı ve sorumlulukla kurarsın. Duyguyu göstermekte ağır, bağlandığında kalıcı olabilirsin.',
+      'Sevgi arkadaşlık ve fikir ortaklığı üzerinden kurulur; bağımsızlık ilişkide vazgeçilmezdir. Yakınlık ve mesafe dengesini sürekli yeniden müzakere etmek gerekir.',
+      'Sevgi şefkatli, fedakâr ve sınırsızdır; sanat ve ruhsal yakınlık seni besler. İdealleştirme ve kendini feda etme eğilimi sınır koymayı gerektirir.'
+    ],
+    Mars: [
+      'Eylem doğrudan, hızlı ve cesurdur; engele hemen yüklenirsin. Sabırsızlık ve “önce yap sonra düşün” hâli, öğrenilmesi gereken fren noktasıdır.',
+      'Yavaş başlar ama başlayınca durdurulması zordur; sabır ve dayanıklılığın güçlüdür. Öfken geç alevlenir ve geç söner.',
+      'Eylem zihinle yürür: tartışma, söz ve çoklu görevle mücadele edersin. Gücün dağılabilir; bir hedefe kilitlenmek önemli bir öğrenmedir.',
+      'Öfke doğrudan söylenmez; dolaylı, edilgen ya da korumacı biçimde dışa vurulur. Sevdiklerini korumak güçlü bir motivasyondur; sınırı açıkça söylemek öğrenilen bir beceridir.',
+      'Eylem gururlu, cömert ve görünürdür; bir şeyi sahneleyerek ya da tüm kalbinle yaparsın. Onurun zedelendiğinde öfken büyür; takdir arayışı motivasyonunun bir parçasıdır.',
+      'Mücadele ayrıntı, beceri ve verimlilik üzerinden yürür; titizlikle çalışırsın. Eleştirel güç kendine çevrilirse tükenmişlik ve gerginlik getirebilir.',
+      'Doğrudan çatışmadan kaçınır, kararı kendi başına almak yerine tartışmaya girersin. İlişkide adalet için savaşırsın; öfkeni ifade etmek ilişkiyi tehdit gibi hissettirebilir.',
+      'Derin, stratejik ve ısrarcı bir iradedir; hedefe odaklanma gücün yüksektir. Öfke sessizce birikir, gerektiğinde keskin çıkar; güç mücadelelerinde kontrolü bırakmak sınavdır.',
+      'Eylem inanç ve maceradan beslenir; büyük hedefler seni harekete geçirir. Aceleci genellemeler ve fazla vaat tehlikesi yolculuğun gölgesidir.',
+      'Eylem disiplinli, stratejik ve dayanıklıdır; hedefe uzun soluklu çalışarak ulaşırsın. Hırs ve kontrol, iç baskıya dönüşmemelidir.',
+      'Mücadele bir ilke ya da topluluk için verilir; kalıpları kırmaya yönelik eylemi seversin. Soğuk ya da öngörülemez öfke tepkileri yakınlarını şaşırtabilir.',
+      'Eylem belirsiz bir akıştan beslenir; ilhama ve şefkate dayalı davranırsın. Doğrudan istemek ve sınır koymak zor gelir; gücün dağılmaması için net bir yön gerekir.'
+    ],
+    Jupiter: [
+      'Büyüme cesur girişimlerle gelir; fırsatları sezip atılırsın. Heves hızla yükselir, takip eksikliği ise bedeldir.',
+      'Büyüme sabırlı birikimle olur; maddi güvenlik, güzellik ve zevk anlam taşır. Konfora fazla yaslanmak gelişimi yavaşlatabilir.',
+      'Merak ve bilgi bolluğu vardır ama anlam bütünlüğü zor kurulur. Çok şey öğrenip az şeyin derinine inme riski taşırsın.',
+      'Cömertlik, koruma ve duygusal bolluk büyüme alanındır; aile ve ev destek kaynağıdır. Sahiplenici korumacılık fazla yumuşaklığa dönebilir.',
+      'Cömert, sıcak ve kendine güvenlisin; liderlik ve yaratıcılık büyüme alanındır. Gösteriş ve abartılı beklenti ölçüyü kaçırtabilir.',
+      'Ayrıntıya gösterilen özen anlamdan koparabilir; hizmet ve beceri geliştirerek büyürsün. İyimserlik ile titizlik arasında denge kurmak gerekir.',
+      'İlişkiler, adalet ve ortaklık büyümenin kapısıdır; uyum ve işbirliğiyle genişlersin. Başkasına fazla bağlı kalmak kendi yönünü gölgeleyebilir.',
+      'Derinlik, ortak kaynaklar ve krizlerden geçerek büyürsün; zorluğu anlamlandırma gücün vardır. Fazla kontrol ya da gizlilik desteği engelleyebilir.',
+      'İnanç, öğrenme ve yolculukla genişleme doğal akışındır. Aşırı iyimserlik ve ölçüsüz vaatler dikkat ister.',
+      'Büyüme yavaş ve emekle gelir; iyimserlik gerçeklikle sınanır. Zamanla kurulan itibar kalıcı ve güvenilirdir.',
+      'Topluluk, ilke ve yenilik büyüme alanındır; insanlık için bir ideale inanırsın. Soyut ideal ile kişisel bağ arasında mesafe kalabilir.',
+      'Şefkat, sezgi ve ruhsal anlam bolluğu büyüme alanındır. Sınırsızlık ve kaçış eğilimi dengelenmeli; yardım ederken kendini tüketme riski vardır.'
+    ],
+    Saturn: [
+      'Eylem ve inisiyatif konusunda temkin, korku ya da erteleme görülebilir; kendi başına başlatma gücü zamanla kazanılan bir olgunluktur.',
+      'Güvenlik, para ve değerler konusunda ciddi bir duruş vardır; sahip olduğunu koruma kaygısı taşırsın. Emekle kurulan kalıcı güvence ödülündür.',
+      'Düşünce ve ifade konusunda disiplin ve zaman zaman çekingenlik görülür; sözün ağırlığını bilirsin. Yavaş ama derin öğrenirsin.',
+      'Duygusal güvenlik ve aile konusunda sorumluluk yükü taşırsın; kendini bakıma muhtaç hissetmeyi zor kabul edersin. Zamanla duygusal olgunluk ve güvenilir bir yuva kurma kapasitesi gelişir.',
+      'Görünür olma ve onay konusunda iç baskı hissedilebilir; kendini sergilemek ciddi bir mesele gibi gelir. Yaratıcılığın zamanla ve disiplinle serbest kalır.',
+      'İşe, düzene ve sağlığa disiplinli bir yaklaşım vardır; mükemmeliyetçilik ve eleştirel bir iç ses eşlik edebilir. Ustalık zamanla gelir.',
+      'İlişkilerde adalet, sözleşme ve bağlılık konusunda ciddiyet vardır; bağlar geç ama kalıcı kurulur. Yük bir ilişkiyle paylaşıldığında hafifler.',
+      'Güç, güven ve yakınlık konularında derin bir temkin taşırsın; kayıp korkusu ve kontrol ihtiyacı sınanır. Duygusal olgunlukla derin, güvenilir bağlar kurulabilir.',
+      'İnanç ve anlam konusunda ciddi, sorgulayan bir tutum vardır; öğrenme disiplinle gelir. Şüphe ile inanç arasındaki yolculuk ustalığa dönüşebilir.',
+      'Sorumluluk, yapı ve uzun vadeli hedef duygusu güçlüdür; olgunluğu erken yaşta öğrenmiş olabilirsin. İş yükü ve kendine sertlik dengelenmelidir.',
+      'Topluluk, ilke ve sistemler üzerinde ciddi bir sorumluluk hissedersin; mesafeli ama güvenilirsin. Yeniliği disiplinle birleştirmek bu yerleşimin armağanıdır.',
+      'Belirsizlik, inanç ve kaygıyla ilişkide sınır ve yapı kurma çabası vardır; görünmeyen korkularla yüzleşme gündemdedir. Ruhsal bir disiplinle huzur bulunabilir.'
+    ],
+    Uranus: [
+      'Bu kuşakta özgürlük arayışı doğrudan eyleme ve cesur başlangıçlara döner; bireysellik “ilk olma” cesaretiyle ilişkilidir.',
+      'Bu kuşakta değişim değerler, para ve doğayla ilişkide kendini gösterir; güvenlik tanımlarının sarsılması gündemdedir.',
+      'Bu kuşakta zihin, iletişim ve teknoloji alanında ani sıçramalar yaşanır; bilgiyi dolaşıma sokma biçimi yenilenir.',
+      'Bu kuşakta ev, aile ve aidiyet kavramı sorgulanır; kökler ile özgürlük arasındaki gerilim belirginleşir.',
+      'Bu kuşakta yaratıcılık, ifade ve liderlik kalıpları kırılır; kendini göstermenin yeni yolları aranır.',
+      'Bu kuşakta çalışma, sağlık ve gündelik düzen yeniden kurulur; verimlilik ve hizmet anlayışı dönüşür.',
+      'Bu kuşakta ilişki ve ortaklık biçimleri sarsılır; bağlılık ile bağımsızlık arasında yeni dengeler aranır.',
+      'Bu kuşakta güç, ortak kaynaklar ve yakınlık konularında ani yüzleşmeler yaşanır; saklı olan beklenmedik biçimde açığa çıkar.',
+      'Bu kuşakta inançlar, eğitim ve dünya görüşü sarsılır; ufku genişleten ani gelişmeler ve yeni anlam arayışları öne çıkar.',
+      'Bu kuşakta kurumlar, otorite ve toplumsal yapılar çatırdar; kökten yapısal yenilik zorunlu hâle gelir.',
+      'Bu kuşakta özgürlük, topluluk ve teknoloji doğal bir alanda buluşur; kolektif bir bilinçle yenilik çağrısı güçlüdür.',
+      'Bu kuşakta sezgi, ruhsallık ve ortak hayal gücü beklenmedik biçimde uyanır; sınırlar teknoloji ve ruhsallık arasında yeniden çizilir.'
+    ],
+    Neptune: [
+      'Bu kuşakta ortak hayal ve idealler cesur başlangıçlarla ilişkilidir; sezgi eyleme dökülmek ister.',
+      'Bu kuşakta değerler, maddi güvence ve doğa idealleştirilir; ortak hayal somut olana bağlanma çabasıyla yaşanır.',
+      'Bu kuşakta algı, iletişim ve bilgi akışı sezgiye ve imgeye açılır; gerçek ile hayal arasındaki çizgi bulanıklaşabilir.',
+      'Bu kuşakta ev, aile ve ruhsal köklerle ilgili ortak bir hayal, özlem ve duyarlılık vardır.',
+      'Bu kuşakta yaratıcılık, sanat ve romantik ideal, parıltı ile hayal kırıklığı arasında gidip gelir.',
+      'Bu kuşakta hizmet, şefkat ve şifa ideali güçlüdür; çalışma ve sağlık konusunda yanılsama ve ilham iç içedir.',
+      'Bu kuşakta ilişki ve ortaklıkta ideal beklentiler yüksektir; gerçek ile hayal arasında sınanma yaşanır.',
+      'Bu kuşakta güç, cinsellik ve ortak kaynaklar konusunda saklı olanı sezme gücü vardır; bulanıklık ve gizem derinleşir.',
+      'Bu kuşakta inanç, ruhsallık ve evrensel anlam arayışı öne çıkar; idealizm ve kafa karışıklığı yan yanadır.',
+      'Bu kuşakta kurumlara ve otoriteye duyulan inanç çözülür; yeni bir ortak ideal arayışı doğar.',
+      'Bu kuşakta topluluk, teknoloji ve insanlık ideali iç içe geçer; ortak hayal güçlü, ama sınır belirsiz olabilir.',
+      'Bu kuşakta sezgi, şefkat ve ruhsal arayış kendi burcunda genişler; ortak hayal sınırsız ama dağınık olabilir.'
+    ],
+    Pluto: [
+      'Bu kuşakta güç ve dönüşüm temaları eylem, kimlik ve “ben” duygusu etrafında yoğunlaşır.',
+      'Bu kuşakta güç, değerler ve maddi kaynaklar etrafında köklü bir yeniden yapılanma yaşanır.',
+      'Bu kuşakta bilgi, iletişim ve söz üzerinden güç mücadeleleri ve yeniden biçimlenme belirginleşir.',
+      'Bu kuşakta aile, ev ve ulus kavramları etrafında derin bir dönüşüm ve duygusal yoğunluk yaşanır.',
+      'Bu kuşakta kişisel güç, liderlik ve yaratıcı ifade etrafında yoğun bir yeniden doğuş yaşanır.',
+      'Bu kuşakta çalışma, sağlık ve hizmet sistemleri köklü biçimde yeniden yapılanır; verimlilik ve kusursuzluk takıntısı sorgulanır.',
+      'Bu kuşakta ilişki, evlilik ve ortaklık anlayışı derinden dönüşür; güç dengesi ve adalet temaları yoğunlaşır.',
+      'Bu kuşakta güç, yakınlık ve ortak kaynaklar en yoğun hâlinde yaşanır; ölüm, kriz ve yeniden doğuş temaları belirginleşir.',
+      'Bu kuşakta inanç, eğitim ve dünya görüşü etrafında köklü sorgulamalar yaşanır; kolektif anlam sistemleri değişir.',
+      'Bu kuşakta kurumlar, devlet ve toplumsal otorite yapıları köklü bir sınavdan geçer; güç ve sorumluluk yeniden tanımlanır.',
+      'Bu kuşakta topluluk, teknoloji ve kolektif güç temaları dönüşür; birey ile toplum arasındaki denge yeniden kurulur.',
+      'Bu kuşakta sezgi, ruhsallık ve kolektif bilinçaltı derinden yeniden yapılanır; sınırlar ve kimlikler çözülüp yeniden kurulur.'
+    ]
+  };
 
   // ------------------------------------------------------------------ evler
   const HOUSE = [null,
     { short: 'beden ve kimlik', topic: 'beden, kimlik ve yön',
-      long: '1. ev bedenin, mizacın ve hayata başlama biçimindir: insanlar seni nasıl görür, sen kendini nasıl ortaya koyarsın.',
-      year: '1. ev yılı yeni bir on iki yıllık döngünün başlangıcıdır. Odak sensin: beden, görünüş, kimlik ve hayatına vereceğin yön. Bu yıl atılan adımlar sonraki on iki yılın tonunu belirler.' },
+      long: '1. ev bedenin, mizacın ve dünyaya ilk görünüşündür: insanlar seni nasıl karşılar, sen kendini nasıl ortaya koyarsın, bir işe ilk adımı nasıl atarsın.',
+      year: '1. ev yılı yeni bir on iki yıllık döngünün başlangıcıdır. Odak sensin: beden, görünüş, kimlik ve hayatına vereceğin yön. Bu yıl atılan adımlar sonraki yılların tonunu belirleme eğilimindedir.',
+      ask: 'Kendini dünyaya nasıl sunuyorsun, ve bu sunuşun ne kadarı gerçekten sana ait?' },
     { short: 'para ve kaynaklar', topic: 'para, kaynaklar ve geçim',
-      long: '2. ev kaynaklarındır: gelir, birikim, sahip olduğun şeyler ve bunları nasıl kazandığın; psikolojik düzeyde öz değer duygusu.',
-      year: '2. ev yılı para, gelir, birikim ve öz değer konularını öne çıkarır. Neye sahip olduğun ve neye değer verdiğin sorgulanır; kazanç yolları ve harcamalar belirleyici olur.' },
+      long: '2. ev kaynaklarındır: gelirin, birikimin, sahip olduklarının ve bunları nasıl kazandığının evi. Psikolojik düzeyde öz değer duygusunun, “yeterli miyim” sorusunun yeridir.',
+      year: '2. ev yılı para, gelir, birikim ve öz değer konularını öne çıkarır. Neye sahip olduğun ve neye değer verdiğin sorgulanır; kazanç yolları ve harcama alışkanlıkları belirleyici olur.',
+      ask: 'Para ve değer konusunda kendine en çok hangi cümleyi söylüyorsun?' },
     { short: 'yakın çevre ve iletişim', topic: 'kardeşler, yakın çevre ve iletişim',
-      long: '3. ev yakın çevrendir: kardeşler, komşular, kısa yolculuklar, yazışma ve gündelik öğrenme; gelenekte gündelik inanç ve ritüellerin de yeri.',
-      year: '3. ev yılı iletişim, yazı, kısa yollar, kardeşler ve yakın çevreyle yoğunlaşır. Kurslar, belgeler ve yazışmalar gündeme gelir; zihin her zamankinden hareketlidir.' },
+      long: '3. ev yakın çevrendir: kardeşler, komşular, kısa yolculuklar, yazışma ve gündelik öğrenme; gelenekte gündelik inanç ve ritüellerin de yeri. Zihnin hangi kanallardan beslendiğini gösterir.',
+      year: '3. ev yılı iletişim, yazı, kısa yollar, kardeşler ve yakın çevreyle yoğunlaşır. Kurslar, belgeler ve yazışmalar gündeme gelir; zihin her zamankinden hareketlidir.',
+      ask: 'Günlük konuşmalarında hangi konu seni gerçekten canlandırıyor, hangisi seni yoruyor?' },
     { short: 'ev ve aile', topic: 'ev, aile ve kökler',
-      long: '4. ev temelindir: ev, aile, baba (gelenekte), mülk ve kökler; ayrıca işlerin nasıl sonlandığı. Psikolojik düzeyde iç güvenliğin ve özel alanın.',
-      year: '4. ev yılı ev, aile, taşınma, mülk ve kökler etrafında döner. Dışarıdan çok içeriye bakılan, temelin sağlamlaştırıldığı ya da sarsıldığı bir yıldır.' },
+      long: '4. ev temelindir: ev, aile, kökler, mülk ve gelenekte baba figürü; ayrıca işlerin nasıl sonlandığı. Psikolojik düzeyde iç güvenliğin ve kimseye gösterilmeyen özel alanın yeridir.',
+      year: '4. ev yılı ev, aile, taşınma, mülk ve kökler etrafında döner. Dışarıdan çok içeriye bakılan, temelin sağlamlaştırıldığı ya da sarsıldığı bir yıldır.',
+      ask: 'Gerçekten evinde hissettiğin yer neresi, ve orada kendin olabiliyor musun?' },
     { short: 'aşk, çocuklar ve keyif', topic: 'aşk, çocuklar, keyif ve yaratıcılık',
-      long: '5. ev keyfin ve yaratıcılığındır: aşk ilişkileri, çocuklar, oyun, sanat ve kendini ifade etme; gelenekte iyi talihin evi.',
-      year: '5. ev yılı keyif, aşk, yaratıcılık ve çocuklarla ilgilidir. Oyuna, sanata ve kalbine alan açman istenir; risk alma ve kendini ifade etme isteği artar.' },
+      long: '5. ev keyfin ve yaratıcılığındır: aşk ilişkileri, çocuklar, oyun, sanat, risk alma ve kendini ifade etme; gelenekte iyi talihin evi.',
+      year: '5. ev yılı keyif, aşk, yaratıcılık ve çocuklarla ilgilidir. Oyuna, sanata ve kalbine alan açman istenir; risk alma ve kendini ifade etme isteği artar.',
+      ask: 'En son ne zaman bir şeyi yalnızca keyfi için, sonucunu umursamadan yaptın?' },
     { short: 'iş yükü ve sağlık', topic: 'iş yükü, sağlık ve hizmet',
-      long: '6. ev gündelik yükündür: iş rutini, rahatsızlıklar, hizmet ilişkileri ve çalışanlar; gelenekte yorgunluk ve aksaklıkların yeri.',
-      year: '6. ev yılı iş yükünü, rutini, sağlığı ve hizmet ilişkilerini öne çıkarır. Bedenin sinyallerine, çalışma koşullarına ve sürdürülebilir alışkanlıklara dikkat isteyen bir yıldır.' },
+      long: '6. ev gündelik yükündür: iş rutini, rahatsızlıklar, hizmet ilişkileri ve çalışanlar; gelenekte yorgunluk ve aksaklıkların evi. Bedenin ve alışkanlıkların sürdürülebilirliğini gösterir.',
+      year: '6. ev yılı iş yükünü, rutini, sağlığı ve hizmet ilişkilerini öne çıkarır. Bedenin sinyallerine, çalışma koşullarına ve sürdürülebilir alışkanlıklara dikkat isteyen bir yıldır.',
+      ask: 'Rutinlerinden hangisi seni besliyor, hangisi sessizce tüketiyor?' },
     { short: 'ortaklıklar', topic: 'ortaklık, evlilik ve karşı taraf',
-      long: '7. ev ötekidir: evlilik, ortaklıklar, sözleşmeler, açık rakipler ve dava karşı tarafları. Psikolojik düzeyde kendinde göremediğini başkasında buluşun.',
-      year: '7. ev yılı ilişkiler, ortaklıklar, evlilik, sözleşmeler ve karşı taraflarla geçer. Önemli kararlar başkalarıyla birlikte alınır; ilişkiler senin aynan olur.' },
+      long: '7. ev ötekidir: evlilik, ortaklık, sözleşme, açık rakipler ve dava karşı tarafları. Psikolojik düzeyde kendinde göremediğini başkasında bulma, yansıtma alanıdır.',
+      year: '7. ev yılı ilişkiler, ortaklıklar, evlilik, sözleşmeler ve karşı taraflarla geçer. Önemli kararlar başkalarıyla birlikte alınır; ilişkiler senin aynan olur.',
+      ask: 'Yakın ilişkilerinde seni en çok rahatsız eden özellik, sende henüz kullanılmayan hangi yanı gösteriyor olabilir?' },
     { short: 'ortak para ve kriz', topic: 'ortak para, borç, kriz ve dönüşüm',
-      long: '8. ev başkalarının kaynaklarıdır: ortak para, borç, miras, vergi ve sigorta; gelenekte ölüm ve korku. Psikolojik düzeyde kriz, yakınlık ve dönüşüm.',
-      year: '8. ev yılı ortak kaynaklar, borç ve alacak, vergi, miras ve krizlerle sınanır. Bırakma ve dönüşüm temaları güçlüdür; derin ve içe dönük bir yıl olabilir.' },
+      long: '8. ev başkalarının kaynaklarıdır: ortak para, borç, miras, vergi ve sigorta; gelenekte ölüm ve korku. Psikolojik düzeyde kriz, yakınlık, güven ve bırakma alanıdır.',
+      year: '8. ev yılı ortak kaynaklar, borç ve alacak, vergi, miras ve krizlerle sınanır. Bırakma ve yeniden yapılanma temaları güçlüdür; derin ve içe dönük bir yıl olabilir.',
+      ask: 'Kontrolü bırakıp başkasına güvenmen gereken yer neresi?' },
     { short: 'yolculuk, eğitim ve hukuk', topic: 'yolculuk, eğitim, inanç ve hukuk',
       long: '9. ev uzaktır: yabancı ülkeler, uzun yolculuklar, yüksek öğrenim, yayın, hukuk ve inanç; gelenekte anlamın ve kehanetin evi.',
-      year: '9. ev yılı yolculuk, yabancı bağlantılar, yüksek öğrenim, hukuk, yayın ve inanç konularını getirir. Ufuk genişler; dünya görüşünü sınayan deneyimler yaşanır.' },
+      year: '9. ev yılı yolculuk, yabancı bağlantılar, yüksek öğrenim, hukuk, yayın ve inanç konularını getirir. Ufuk genişler; dünya görüşünü sınayan deneyimler yaşanır.',
+      ask: 'Bugün hangi inanç ya da soru seni yerinden oynatmaya hazır?' },
     { short: 'kariyer', topic: 'kariyer, statü ve itibar',
-      long: '10. ev en görünür olduğun yerdir: kariyer, statü, itibar, otorite ve yaptığın iş; gelenekte eylemlerin ve başarıların evi.',
-      year: '10. ev yılı kariyeri, statüyü, görünürlüğü ve otoriteyle ilişkiyi öne çıkarır. Emeğin kamusal sonuçları ortaya çıkar; yeni görev, terfi ya da hesap verme anları yaşanabilir.' },
+      long: '10. ev en görünür olduğun yerdir: kariyer, statü, itibar, otorite ve yaptığın işin toplumdaki karşılığı; gelenekte eylemlerin ve başarıların evi.',
+      year: '10. ev yılı kariyeri, statüyü, görünürlüğü ve otoriteyle ilişkiyi öne çıkarır. Emeğin kamusal sonuçları ortaya çıkar; yeni görev, terfi ya da hesap verme anları yaşanabilir.',
+      ask: 'Yaptığın işte hangi yanının görülmesini istiyorsun, hangisinin görünmeden kalmasını?' },
     { short: 'dostlar ve destekçiler', topic: 'dostlar, destekçiler ve umutlar',
-      long: '11. ev iyi ruhun evidir: dostlar, destekçiler, gruplar, umutlar ve emekten gelen kazanç.',
-      year: '11. ev yılı dostlar, destekçiler, gruplar ve gelecek planlarıyla ilgilidir. Bağlantılar kapı açar; hedefler ve ait olunan topluluklar yeniden şekillenir.' },
+      long: '11. ev umudun ve ait olduğun topluluğundur: dostlar, destekçiler, gruplar, gelecek hayalleri ve emekten gelen kazanç; gelenekte iyi ruhun evi.',
+      year: '11. ev yılı dostlar, destekçiler, gruplar ve gelecek planlarıyla ilgilidir. Bağlantılar kapı açar; hedefler ve ait olunan topluluklar yeniden şekillenir.',
+      ask: 'Hangi grup ya da arkadaşlık seni gerçekten büyütüyor, hangisi yalnızca alışkanlık?' },
     { short: 'kapalı alanlar ve iç dünya', topic: 'kapalı alanlar, kurumlar ve iç dünya',
-      long: '12. ev görünmeyendir: inziva, hastaneler ve kurumlar, gizli düşmanlar, kayıplar ve kendini sabote etme; aynı zamanda ruhsal iç dünya.',
-      year: '12. ev yılı bir döngünün kapanışıdır. Geri çekilme, dinlenme, iç hesaplaşma ve perde arkası çalışma öne çıkar; gizli meseleler ve kurumlarla ilgili konular belirginleşir.' }
+      long: '12. ev görünmeyendir: inziva, hastaneler ve kurumlar, gizli düşmanlar, kayıplar ve kendini sabote etme; aynı zamanda ruhsal iç dünya ve dinlenme.',
+      year: '12. ev yılı bir döngünün kapanışıdır. Geri çekilme, dinlenme, iç hesaplaşma ve perde arkası çalışma öne çıkar; gizli meseleler ve kurumlarla ilgili konular belirginleşir.',
+      ask: 'Kendine bile söylemediğin, yalnız kaldığında yüzeye çıkan ne var?' }
   ];
 
   // ------------------------------------------------------------------ açılar
   const ASPECT = {
-    conj: { tone: 'Kavuşum iki ilkeyi birleştirir: etki doğrudan ve yoğundur.', verb: 'birbirine kaynaşır', phrase: 'ile kavuşur' },
-    sext: { tone: 'Sekstil bir fırsat açısıdır: çaba gösterirsen kapı açılır, kendiliğinden gelmez.', verb: 'birbirini destekleme fırsatı taşır', phrase: 'sekstil' },
-    sq: { tone: 'Kare sürtünme ve karar baskısıdır: rahatsızlık seni eyleme zorlar, ertelenen bir konu çözülmek ister.', verb: 'sürtünme içindedir; biri diğerini harekete zorlar', phrase: 'kare' },
-    tri: { tone: 'Üçgen akış ve destektir: işler kolaylaşır, ama kolaylık fark edilmeden geçip gidebilir.', verb: 'uyum içinde akar', phrase: 'üçgen' },
-    opp: { tone: 'Karşıt açı bir karşılaşmadır: konu çoğu zaman bir başkası ya da karşı taraf üzerinden yaşanır, denge kurman istenir.', verb: 'karşı karşıyadır; denge ister', phrase: 'karşıt' }    ,
+    conj: { tone: 'Kavuşum iki ilkeyi tek noktada toplar: etki doğrudan ve yoğundur, ikisini birbirinden ayırmak zorlaşır.', verb: 'birbirine kaynaşır', phrase: 'ile kavuşur' },
+    sext: { tone: 'Sekstil bir fırsat açısıdır: kapı aralıktır ama içeri adım atmak sana kalır.', verb: 'birbirini destekleme fırsatı taşır', phrase: 'sekstil' },
+    sq: { tone: 'Kare sürtünme ve karar baskısıdır: rahatsızlık seni eyleme iter, ertelenen bir konu çözülmek ister.', verb: 'sürtünme içindedir; biri diğerini harekete zorlar', phrase: 'kare' },
+    tri: { tone: 'Üçgen akış ve destektir: işler kolaylaşır, ama kolaylık fark edilmeden geçip gidebilir; bilinçle kullanılmayan kolaylık birikmez.', verb: 'uyum içinde akar', phrase: 'üçgen' },
+    opp: { tone: 'Karşıt açı bir yüzleşmedir: konu çoğu zaman bir başkası ya da karşı taraf üzerinden yaşanır; iki ucu da sahiplenip denge kurman istenir.', verb: 'karşı karşıyadır; denge ister', phrase: 'karşıt' },
     qx: { tone: 'Kuinkunks iki alanın birbirini doğrudan anlamadığı bir uyum açısıdır: ortak bir dil yoktur, ince ayar ve esneklik gerekir; küçük uyarlamalar büyük fark yaratır.', verb: 'birbirine yabancıdır; ince ayar ister', phrase: 'kuinkunks' }
   };
   // "X natal Y’ye kare açı yapar" / "X natal Y ile kavuşur"
@@ -175,24 +355,24 @@
   // transit gezegeninin açı türüne göre tonu
   const TONE = {
     Pluto: {
-      conj: 'Plüton kavuşumu bir dönüşüm eşiğidir: eski biçim çözülür, yerine daha derin ve dürüst bir biçim gelir. Kontrol etmeye çalıştıkça baskı artar.',
-      hard: 'Plüton’un sert açısı güç mücadelesi ve zorunlu değişim getirir: bastırılan şey yüzeye çıkar, ödün vermeden yüzleşmek gerekir.',
-      soft: 'Plüton’un akışlı açısı derin bir güçlenme fırsatıdır: kaynaklarını yoğunlaştırıp kalıcı bir dönüşümü sakin biçimde yapabilirsin.'
+      conj: 'Plüton kavuşumu bir eşiktir: eski biçim çözülür, yerine daha dürüst bir biçim gelir. Kontrol etmeye çalıştıkça baskı artar; bırakıldıkça süreç sadeleşir.',
+      hard: 'Plüton’un sert açısı bir güç sınavıdır: bastırılan ve saklanan yüzeye çıkar, ödün vermeden yüzleşmek gerekir. Direnmek süreci uzatır, yüzleşmek kısaltır.',
+      soft: 'Plüton’un akışlı açısı derin bir güçlenme fırsatı sunar: kaynaklarını toparlayıp kalıcı bir yeniden yapılanmayı sakin biçimde sürdürebilirsin.'
     },
     Neptune: {
       conj: 'Neptün kavuşumu alanı inceltir ve bulanıklaştırır: ilham, şefkat ve sezgi artar, sınırlar ve netlik azalır.',
-      hard: 'Neptün’ün sert açısı kafa karışıklığı, yanılsama ya da hayal kırıklığı riski taşır: belgeleri ve vaatleri iki kez kontrol et, idealize ettiğin şeyi gerçekçi tart.',
-      soft: 'Neptün’ün akışlı açısı sezgiyi ve ilhamı destekler: sanat, ruhsal pratik ve şefkat bu dönemde kolay akar.'
+      hard: 'Neptün’ün sert açısı kafa karışıklığı, yanılsama ya da hayal kırıklığı riski taşır: belgeleri ve vaatleri iki kez kontrol etmek, idealize ettiğin şeyi gerçekçi tartmak iyi gelir.',
+      soft: 'Neptün’ün akışlı açısı sezgiyi ve ilhamı destekler: sanat, ruhsal pratik ve şefkat bu dönemde daha kolay akar.'
     },
     Uranus: {
-      conj: 'Uranüs kavuşumu ani bir uyanış ve kopuş getirir: beklenmedik bir değişim seni daha özgür bir biçime zorlar.',
-      hard: 'Uranüs’ün sert açısı sarsıntı ve ani değişim getirir: plansız gelişmeler, kopuşlar ve özgürlük isteği; esnek kalan kazanır.',
+      conj: 'Uranüs kavuşumu ani bir uyanış ve kopuş getirir: beklenmedik bir gelişme seni daha özgür bir biçime davet eder.',
+      hard: 'Uranüs’ün sert açısı sarsıntı ve ani değişim getirir: plansız gelişmeler, kopuşlar ve özgürlük isteği; esnek kalan bu dönemden daha az yara alarak çıkar.',
       soft: 'Uranüs’ün akışlı açısı yenilik ve özgürleşme için uygun bir rüzgârdır: değişimi zorlanmadan başlatabilirsin.'
     },
     Saturn: {
-      conj: 'Satürn kavuşumu bir sınav ve yeniden yapılanma dönemidir: yük ağırlaşır, ama sabırla kurulan şey kalıcı olur.',
+      conj: 'Satürn kavuşumu bir sınav ve yeniden yapılanma dönemidir: yük ağırlaşır, ama sabırla kurulan şey kalıcı olma eğilimindedir.',
       hard: 'Satürn’ün sert açısı baskı, gecikme ve sorumluluk getirir: neyin taşınamaz olduğu ortaya çıkar; ya yapı kurulur ya yük bırakılır.',
-      soft: 'Satürn’ün akışlı açısı istikrar ve olgunluk getirir: disiplinli emeğin karşılığını almak ve sağlam adımlar atmak için iyi bir dönem.'
+      soft: 'Satürn’ün akışlı açısı istikrar ve olgunluk getirir: disiplinli emeğin karşılığını almak ve sağlam adımlar atmak için iyi bir dönemdir.'
     },
     Jupiter: {
       conj: 'Jüpiter kavuşumu genişleme ve fırsat getirir: bu alan büyür, destek ve iyimserlik artar; ölçüyü kaçırma riski de.',
@@ -205,7 +385,7 @@
       soft: 'Kiron’un akışlı açısı şifa ve öğretme becerisini destekler.'
     },
     NorthNode: {
-      conj: 'Bu nokta kader gündemine girer: konu büyür ve öne çıkar, bu dönemdeki karşılaşmalar anlam taşır.',
+      conj: 'Bu nokta düğüm ekseni gündemine girer: konu büyür ve öne çıkar, bu dönemdeki karşılaşmalar anlam taşıma eğilimindedir.',
       hard: 'Bu nokta bırakma gündemine girer: sadeleşme, yük atma ve eski bir kalıbın tamamlanması.',
       soft: ''
     },
@@ -214,115 +394,115 @@
     Mercury: { conj: 'Merkür kavuşumu bu konuyu konuşmaya, yazışmaya ve plana taşır.', hard: 'Merkür’ün sert açısı yanlış anlama ve aceleci kararlar için birkaç günlük bir uyarıdır.', soft: 'Merkür’ün akışlı açısı iletişim ve anlaşma için kolaylık getirir.' },
     Venus: { conj: 'Venüs kavuşumu bu alana uyum, çekim ve keyif getirir.', hard: 'Venüs’ün sert açısı ilişkilerde ve harcamalarda küçük sürtüşmeler getirebilir.', soft: 'Venüs’ün akışlı açısı ilişkiler ve keyif için birkaç günlük bir kolaylıktır.' },
     Mars: {
-      conj: 'Mars kavuşumu enerjiyi bu alana yığar: hız, cesaret ve girişim getirir; acele ve sürtüşme riski de.',
-      hard: 'Mars’ın sert açısı gerginlik ve sürtüşme getirir: öfke kolay alevlenir, enerjiyi bilinçli bir hedefe yönlendirmek gerekir.',
-      soft: 'Mars’ın akışlı açısı harekete geçmek için uygun bir enerji verir: girişimler daha kolay ilerler.'
+      conj: 'Mars kavuşumu gücü bu alana yığar: hız, cesaret ve girişim getirir; acele ve sürtüşme riski de.',
+      hard: 'Mars’ın sert açısı gerginlik ve sürtüşme getirir: öfke kolay alevlenir, gücü bilinçli bir hedefe yönlendirmek gerekir.',
+      soft: 'Mars’ın akışlı açısı harekete geçmek için uygun bir güç verir: girişimler daha kolay ilerler.'
     }
   };
 
   // en önemli transit çiftleri için özel çekirdek metinler
   const PAIR = {
     Pluto: {
-      Sun: 'Kimlik ve irade derinden yeniden biçimlenir: güçle, otoriteyle ve kendi gücünle ilişkin sınanır; eski bir benlik tanımı bırakılır.',
-      Moon: 'Duygusal hayat ve aidiyet köklü bir dönüşümden geçer: ev, aile ya da yakın bağlarda yoğun duygular ve bastırılmış ihtiyaçların yüzeye çıkışı.',
-      Mercury: 'Düşünme biçimi ve söz derinleşir: araştırma, sırlar ve ikna gücü; takıntılı düşünceler ya da bilgi üzerinden güç mücadeleleri.',
-      Venus: 'İlişkiler ve değerler yoğunlaşır: tutkulu bağlar, kıskançlık ya da kontrol temaları; neyi gerçekten değerli bulduğun dönüşür.',
-      Mars: 'Eylem gücü yoğunlaşır: büyük bir hedefe kilitlenme ve güç mücadeleleri; öfkenin bilinçli yönetimi kritik hâle gelir.',
-      ASC: 'Beden ve kimlik bir dönüşüm sürecine girer: görünüşün, tavrın ve hayattaki yönün köklü biçimde değişebilir.',
-      MC: 'Kariyer ve statüde köklü bir dönüşüm: güç yapılarıyla karşılaşma, otorite değişimleri, mesleki yönün yeniden tanımlanması.',
-      Jupiter: "İnançlar, büyüme alanı ve seni koruyan yapılar derinden sınanır: neye güvendiğin ve neyi büyütmek istediğin yeniden tartılır; aşırılık bırakılıp sahici olana dönülür.",
-      Saturn: "Sorumluluklar, sınırlar ve uzun vadeli yapılar köklü bir yeniden kuruluştan geçer: dayanmayan çöker, dayanıklı olan daha sağlam biçimde yeniden inşa edilir.",
-      Uranus: "Özgürlük ve değişim ihtiyacı yoğun bir dönüşüm yaşar: uzun süredir bastırılan bir kopuş ya da sıçrama olgunlaşır; değişimin yönü bilinçle seçilirse yıkıcı olmaktan çıkar.",
-      Neptune: "İdealler, hayal gücü ve sezgi derin bir arınmaya girer: yanılsamalar çözülür, ruhsal arayış daha sahici ve daha sade bir yere oturur.",
-      Pluto: "Güç ilişkilerin ve dönüşüm kapasiten kendi eksenine döner: hayatın en derin yeniden yapılanma dönemlerinden biridir; kontrol bırakıldıkça süreç kolaylaşır.",
-      NorthNode: "Büyüme yönün ve bırakman gerekenler yoğun biçimde gündeme gelir: kaderi andıran karşılaşmalar ve köklü kararlar yolu netleştirir.",
-      Fortune: "Beden ve yaşam koşullarında köklü bir yeniden düzenlenme: maddi ve fiziksel zeminin dönüşür, neyin sana gerçekten iyi geldiği ortaya çıkar.",
-      Spirit: "İrade ve mesleki yön derinden yeniden tanımlanır: hangi işe ve hangi amaca gerçekten kendini verdiğin sorgulanır."
+      Sun: 'Kimliğin ve iraden derin bir yeniden biçimlenmeye girer: güçle, otoriteyle ve kendi gücünle ilişkin sınanır; “ben” dediğin tanımın bir kısmı artık sana dar gelebilir.',
+      Moon: 'Duygusal hayat ve aidiyet derinleşir: ev, aile ya da yakın bağlarda yoğun duygular ve uzun süredir bastırılan ihtiyaçlar yüzeye çıkabilir.',
+      Mercury: 'Düşünme biçimi ve söz derinleşir: araştırma, sırlar ve ikna gücü öne çıkar; takıntılı düşünceler ya da bilgi üzerinden güç mücadeleleri görülebilir.',
+      Venus: 'İlişkiler ve değerler yoğunlaşır: tutkulu bağlar, kıskançlık ya da kontrol temaları gündeme gelir; neyi gerçekten değerli bulduğun yeniden biçimlenir.',
+      Mars: 'Eylem gücü yoğunlaşır: büyük bir hedefe kilitlenme ve güç mücadeleleri görülebilir; öfkenin bilinçle yönetilmesi kritik hâle gelir.',
+      ASC: 'Beden ve kimlik yeniden biçimlenme sürecine girer: görünüşün, tavrın ve hayattaki yönün köklü biçimde değişebilir.',
+      MC: 'Kariyer ve statüde köklü bir yeniden yapılanma gündemdedir: güç yapılarıyla karşılaşma, otorite değişimleri ve mesleki yönün yeniden tanımlanması.',
+      Jupiter: 'İnançların, büyüme alanın ve seni koruyan yapılar derinden sınanır: neye güvendiğin ve neyi büyütmek istediğin yeniden tartılır; aşırılık bırakılıp sahici olana dönülür.',
+      Saturn: 'Sorumluluklar, sınırlar ve uzun vadeli yapılar köklü bir yeniden kuruluştan geçer: dayanmayan çöker, dayanıklı olan daha sağlam biçimde yeniden inşa edilir.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı yoğun bir yeniden biçimlenme yaşar: uzun süredir bastırılan bir kopuş ya da sıçrama olgunlaşır; yön bilinçle seçilirse yıkıcı olmaktan çıkar.',
+      Neptune: 'İdealler, hayal gücü ve sezgi derin bir arınmaya girer: yanılsamalar çözülür, ruhsal arayış daha sahici ve daha sade bir yere oturur.',
+      Pluto: 'Güç ilişkilerin ve yeniden biçimlenme kapasiten kendi eksenine döner: hayatın en derin yeniden yapılanma dönemlerinden biridir; kontrol bırakıldıkça süreç kolaylaşır.',
+      NorthNode: 'Büyüme yönün ve bırakman gerekenler yoğun biçimde gündeme gelir: kaderi andıran karşılaşmalar ve köklü kararlar yolu netleştirir.',
+      Fortune: 'Beden ve yaşam koşullarında köklü bir yeniden düzenlenme görülür: maddi ve fiziksel zeminin yeniden kurulur, neyin sana gerçekten iyi geldiği ortaya çıkar.',
+      Spirit: 'İrade ve mesleki yön derinden yeniden tanımlanır: hangi işe ve hangi amaca gerçekten kendini verdiğin sorgulanır.'
     },
     Neptune: {
-      Sun: 'Kimlik duygusu incelir: yön kaybı ya da ilham dolu bir arayış; ideal bir benlik ile gerçek arasında gidip gelme.',
-      Moon: 'Duygusal hassasiyet ve sezgi artar: evde ya da ailede belirsizlik, şefkat ve fedakârlık temaları; sınır koymak zorlaşır.',
-      Mercury: 'Zihin sezgisel ve dağınık olur: yaratıcı yazı için güçlü, belge ve sözleşmeler için dikkat isteyen bir dönem.',
-      Venus: 'Aşk ve değerler idealize edilir: romantik ilham ve ruhsal bağlar; hayal kırıklığı ve yanlış yere yatırım riski.',
-      Mars: 'Eylem enerjisi dağılır ya da yön değiştirir: motivasyon kaybı ve belirsiz hedefler; şefkatli eylem ve sanat için iyi.',
-      ASC: 'Kişisel sınırlar ve beden hassaslaşır: başkalarının seni farklı algılaması, yorgunluk ya da ilham; kimlik bulanıklaşır.',
-      MC: 'Kariyer yönü belirsizleşir ya da idealize edilir: yaratıcı, ruhsal ya da hizmet odaklı yönelim; kurumsal belirsizlik ve dedikodu riski.',
-      Jupiter: "İnançlar ve umutlar bulanıklaşır ya da ruhsal bir derinlik kazanır: büyük vaatlere ve idealizme karşı dikkatli olmak, ama ilhama da açık kalmak gerekir.",
-      Saturn: "Sorumluluklar ve sınırlar çözülme eğilimi gösterir: eski yapılar belirsizleşir, neyin gerçekten sana ait olduğunu yeniden sezmen gerekir; sınırları bilinçle korumak önemlidir.",
-      Uranus: "Özgürlük ve değişim ihtiyacı sezgisel bir hâl alır: yön belirsiz ama ilham doludur; kopuşlar hayalle karışabilir, kararları somut verilere dayandırmak iyi olur.",
-      Neptune: "İdealler ve sezgi kendi eksenine döner: hayallerin ve ruhsal arayışın yeniden gözden geçirildiği, nesiller arası bir dönüm noktasıdır.",
-      Pluto: "Güç ve dönüşüm temaları ruhsal bir derinlik kazanır: kontrol bırakılıp teslimiyet öğrenilirken çözülmeler yoğun ve sessiz yaşanır.",
-      NorthNode: "Büyüme yönün sisli ama ilham vericidir: yolun nereye gittiğini mantıktan çok sezgiyle hissedersin; gerçek ile hayali ayırmak için sakin kalmak gerekir.",
-      Fortune: "Beden ve yaşam koşullarında belirsizlik ve hassasiyet artar: sağlık, enerji ve maddi düzen dikkatle izlenmeli, aşırı fedakârlıktan kaçınılmalıdır.",
-      Spirit: "İrade ve mesleki yön bulanıklaşır ya da ilham kazanır: ne istediğini net söylemek zorlaşır, ama yaratıcı ve hizmet odaklı bir arayış açılabilir."
+      Sun: 'Kimlik duygusu incelir: yön kaybı ile ilham dolu bir arayış iç içe geçebilir; ideal bir benlik ile gerçek benlik arasında gidip gelme görülür.',
+      Moon: 'Duygusal hassasiyet ve sezgi artar: evde ya da ailede belirsizlik, şefkat ve fedakârlık temaları öne çıkar; sınır koymak zorlaşabilir.',
+      Mercury: 'Zihin sezgisel ve dağınık hâle gelir: yaratıcı yazı için güçlü, belge ve sözleşmeler için dikkat isteyen bir dönemdir.',
+      Venus: 'Aşk ve değerler idealize edilir: romantik ilham ve ruhsal bağlar mümkündür; hayal kırıklığı ve yanlış yere yatırım riski de vardır.',
+      Mars: 'Eylem gücü dağılır ya da yön değiştirir: motivasyon dalgalanması ve belirsiz hedefler görülebilir; şefkatli eylem ve sanat için uygun bir iklimdir.',
+      ASC: 'Kişisel sınırlar ve beden hassaslaşır: başkalarının seni farklı algılaması, yorgunluk ya da ilham görülebilir; kimlik bir süre bulanıklaşır.',
+      MC: 'Kariyer yönü belirsizleşir ya da idealize edilir: yaratıcı, ruhsal ya da hizmet odaklı yönelimler ağırlık kazanır; kurumsal belirsizlik ve dedikodu riski de bulunur.',
+      Jupiter: 'İnançlar ve umutlar bulanıklaşır ya da ruhsal bir derinlik kazanır: büyük vaatlere ve idealizme karşı dikkatli olmak, ama ilhama açık kalmak gerekir.',
+      Saturn: 'Sorumluluklar ve sınırlar çözülme eğilimi gösterir: eski yapılar belirsizleşir, neyin gerçekten sana ait olduğunu yeniden sezmen gerekir; sınırları bilinçle korumak önemlidir.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı sezgisel bir hâl alır: yön belirsiz ama ilham doludur; kopuşlar hayalle karışabilir, kararları somut verilere dayandırmak iyi gelir.',
+      Neptune: 'İdealler ve sezgi kendi eksenine döner: hayallerin ve ruhsal arayışın yeniden gözden geçirildiği, nesiller arası bir dönüm noktasıdır.',
+      Pluto: 'Güç ve yeniden biçimlenme temaları ruhsal bir derinlik kazanır: kontrol bırakılıp teslimiyet öğrenilirken çözülmeler yoğun ve sessiz yaşanır.',
+      NorthNode: 'Büyüme yönün sisli ama ilham vericidir: yolun nereye gittiğini mantıktan çok sezgiyle hissedersin; gerçek ile hayali ayırmak için sakin kalmak gerekir.',
+      Fortune: 'Beden ve yaşam koşullarında belirsizlik ve hassasiyet artar: sağlık, dayanıklılık ve maddi düzen dikkatle izlenmeli, aşırı fedakârlıktan kaçınılmalıdır.',
+      Spirit: 'İrade ve mesleki yön bulanıklaşır ya da ilham kazanır: ne istediğini net söylemek zorlaşır, ama yaratıcı ve hizmet odaklı bir arayış açılabilir.'
     },
     Uranus: {
-      Sun: 'Kimlik ani biçimde özgürleşmek ister: beklenmedik değişimler, otoriteyle kopuş ya da yeni bir yön.',
-      Moon: 'Duygusal hayatta ve evde ani değişim: taşınma, aile düzeninde sarsıntı, duygusal özgürlük ihtiyacı.',
-      Mercury: 'Zihin hızlanır ve yenilenir: yeni fikirler, teknoloji, ani haberler ve düşünce kalıplarının kırılması.',
-      Venus: 'İlişkilerde ani gelişmeler: beklenmedik çekim, ayrılık ya da ilişkide özgürlük talebi; değerlerin yenilenmesi.',
-      Mars: 'Ani eylem ve sabırsızlık: beklenmedik girişimler ve cesur değişimler; kazalara ve öfke patlamalarına dikkat.',
-      ASC: 'Kimlik ve görünüşte ani değişim: yeni bir tarz, beklenmedik başlangıçlar, özgürleşme isteği.',
-      MC: 'Kariyerde ani dönüşler: iş değişikliği, beklenmedik fırsatlar ya da kopuşlar; mesleki özgürlük ihtiyacı.',
-      Jupiter: "İnançlar ve büyüme alanı beklenmedik fırsatlarla sarsılır: ufku açan ani gelişmeler, yeni görüşler; aşırı iddialı kararlardan kaçınmak gerekir.",
-      Saturn: "Sorumluluklar ve sabit yapılar özgürlük ihtiyacıyla çatışır: eski düzen çatırdar, yeni bir yapı için esneklik gerekir; sabırla kurulan değişim kalıcı olur.",
-      Uranus: "Özgürlük ve değişim ihtiyacı kendi eksenine döner: hayatın ortasındaki büyük sorgulama dönemi; neyi hâlâ yaşamak istediğine dair köklü bir yeniden doğuş.",
-      Neptune: "İdealler ve sezgi beklenmedik biçimde uyanır: ani ilhamlar ve yanılsamalar birlikte gelir; sezgiyi sağlam bir pratik adımla taşımak gerekir.",
-      Pluto: "Güç ve dönüşüm temaları ani gelişmelerle hızlanır: bastırılmış bir şey beklenmedik biçimde yüzeye çıkar, kopuş ve yenilenme iç içedir.",
-      NorthNode: "Büyüme yönün sürprizlerle belirginleşir: beklenmedik karşılaşmalar ve kopuşlar seni yeni bir yola iter.",
-      Fortune: "Beden ve yaşam koşullarında ani değişimler: rutin bozulur, yaşam tarzında ya da maddi zeminde beklenmedik bir yenilenme gündeme gelir.",
-      Spirit: "İrade ve mesleki yön beklenmedik bir şekilde değişebilir: ani bir iş ya da amaç değişikliği, yeni bir meslek fikri belirir."
+      Sun: 'Kimlik ani biçimde özgürleşmek ister: beklenmedik değişimler, otoriteyle kopuş ya da yeni bir yön gündeme gelebilir.',
+      Moon: 'Duygusal hayatta ve evde ani değişim görülür: taşınma, aile düzeninde sarsıntı, duygusal özgürlük ihtiyacı.',
+      Mercury: 'Zihin hızlanır ve yenilenir: yeni fikirler, teknoloji, ani haberler ve düşünce kalıplarının kırılması gündemdedir.',
+      Venus: 'İlişkilerde ani gelişmeler yaşanabilir: beklenmedik bir çekim, ayrılık ya da ilişkide özgürlük talebi; değerler yenilenir.',
+      Mars: 'Ani eylem ve sabırsızlık öne çıkar: beklenmedik girişimler ve cesur değişimler görülür; kazalara ve öfke patlamalarına karşı dikkat gerekir.',
+      ASC: 'Kimlik ve görünüşte ani değişim yaşanabilir: yeni bir tarz, beklenmedik başlangıçlar ve özgürleşme isteği.',
+      MC: 'Kariyerde ani dönüşler görülebilir: iş değişikliği, beklenmedik fırsatlar ya da kopuşlar; mesleki özgürlük ihtiyacı artar.',
+      Jupiter: 'İnançlar ve büyüme alanı beklenmedik fırsatlarla sarsılır: ufku açan ani gelişmeler ve yeni görüşler gelir; fazla iddialı kararlardan kaçınmak gerekir.',
+      Saturn: 'Sorumluluklar ve sabit yapılar özgürlük ihtiyacıyla çatışır: eski düzen çatırdar, yeni bir yapı için esneklik gerekir; sabırla kurulan değişim kalıcı olur.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı kendi eksenine döner: hayatın ortasındaki büyük sorgulama dönemidir; neyi hâlâ yaşamak istediğine dair köklü bir yeniden doğuş gündemdedir.',
+      Neptune: 'İdealler ve sezgi beklenmedik biçimde uyanır: ani ilhamlar ve yanılsamalar birlikte gelir; sezgiyi sağlam bir pratik adımla taşımak gerekir.',
+      Pluto: 'Güç ve yeniden biçimlenme temaları ani gelişmelerle hızlanır: bastırılmış bir şey beklenmedik biçimde yüzeye çıkar, kopuş ve yenilenme iç içedir.',
+      NorthNode: 'Büyüme yönün sürprizlerle belirginleşir: beklenmedik karşılaşmalar ve kopuşlar seni yeni bir yola iter.',
+      Fortune: 'Beden ve yaşam koşullarında ani değişimler görülebilir: rutin bozulur, yaşam tarzında ya da maddi zeminde beklenmedik bir yenilenme gündeme gelir.',
+      Spirit: 'İrade ve mesleki yön beklenmedik bir şekilde değişebilir: ani bir iş ya da amaç değişikliği, yeni bir meslek fikri belirir.'
     },
     Saturn: {
-      Sun: 'Kimlik ve iradede bir olgunlaşma sınavı: yorgunluk, sorumluluk ve otoriteyle hesaplaşma; gerçekçi hedefler ve kalıcı başarı için yapı kurma.',
-      Moon: 'Duygusal ağırlık ve yalnızlık hissi: ev ve ailede sorumluluk, bedenin dinlenme ihtiyacı; duygusal olgunlaşma.',
-      Mercury: 'Zihinsel yük ve ciddiyet: sınavlar, belgeler ve sözleşmeler; yavaş ama sağlam düşünme, eleştiriyle başa çıkma.',
-      Venus: 'İlişkilerde ciddiyet ve sınav: bağlılık ya da ayrılık kararları, mesafe; değer ve para konularında gerçekçilik.',
-      Mars: 'Eylem engelle karşılaşır: hayal kırıklığı, sabırsızlık ve bastırılmış öfke; disiplinli, uzun soluklu çaba.',
-      ASC: 'Beden ve kimlik ağırlaşır: yorgunluk, sorumluluk ve ciddi kararlar; kişisel sınırların ve hayat yönünün yeniden yapılanması.',
-      MC: 'Kariyerde hesap verme dönemi: emeğin karşılığı ya da eksikliği görünür olur; otoriteyle ilişki, sorumluluk ve yapısal değişiklikler.',
-      Saturn: 'Satürn döngüsünün dönüm noktası: hayatın yapısı, sorumluluklar ve olgunluk düzeyi gözden geçirilir; son yedi yılın emeği sınanır.',
-      Uranus: "Özgürlük ve değişim ihtiyacı sorumlulukla yüzleşir: yenilik için somut bir düzen kurma sınavı; aceleyle kopmak yerine planlı bir değişim sağlam sonuç verir.",
-      Neptune: "İdealler ve hayal gücü gerçekle sınanır: hayallerin somutlaşması ya da çözülmesi gündemdedir; neyin gerçekten inşa edilebilir olduğu görünür.",
-      Pluto: "Güç ilişkilerin ve dönüşüm kapasiten ağır bir sınavdan geçer: kontrol ve sorumluluk meseleleri yoğunlaşır, dayanıklılık kazandıran sabırlı bir yeniden yapılanma.",
-      NorthNode: "Büyüme yönün sorumluluk gerektirir: yolun kararlılık ve emek istediği, ertelenen bir görevin yüzleştirildiği bir dönem.",
-      Fortune: "Beden ve yaşam koşulları ciddiyet ister: düzen, enerji yönetimi ve maddi sınırlar gündeme gelir; sabırla kurulan rutinler karşılığını verir.",
-      Spirit: "İrade ve mesleki yön sınanır: emek ve disiplin gerektiren bir sorumluluk, kariyerde gerçekçi bir yeniden değerlendirme.",
-      Jupiter: "İnançlar ve büyüme alanı gerçeklikle sınanır: umutların emekle desteklenmesi gerekir; sabırla kurulan büyüme kalıcı olur."
+      Sun: 'Kimlik ve iradede bir olgunlaşma sınavı vardır: yorgunluk, sorumluluk ve otoriteyle hesaplaşma; gerçekçi hedefler ve kalıcı başarı için yapı kurma zamanıdır.',
+      Moon: 'Duygusal ağırlık ve yalnızlık hissi öne çıkabilir: ev ve ailede sorumluluk, bedenin dinlenme ihtiyacı ve duygusal olgunlaşma gündemdedir.',
+      Mercury: 'Zihinsel yük ve ciddiyet artar: sınavlar, belgeler ve sözleşmeler öne çıkar; yavaş ama sağlam düşünme ve eleştiriyle başa çıkma gerekir.',
+      Venus: 'İlişkilerde ciddiyet ve sınanma görülür: bağlılık ya da ayrılık kararları, mesafe; değer ve para konularında gerçekçilik gerekir.',
+      Mars: 'Eylem engelle karşılaşır: hayal kırıklığı, sabırsızlık ve bastırılmış öfke görülebilir; disiplinli, uzun soluklu çaba karşılığını verir.',
+      ASC: 'Beden ve kimlik ağırlaşır: yorgunluk, sorumluluk ve ciddi kararlar gündemdedir; kişisel sınırların ve hayat yönünün yeniden yapılanması söz konusudur.',
+      MC: 'Kariyerde hesap verme dönemi gelir: emeğin karşılığı ya da eksikliği görünür olur; otoriteyle ilişki, sorumluluk ve yapısal değişiklikler öne çıkar.',
+      Saturn: 'Satürn döngüsünün dönüm noktasıdır: hayatın yapısı, sorumluluklar ve olgunluk düzeyi gözden geçirilir; son yılların emeği sınanır.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı sorumlulukla yüzleşir: yenilik için somut bir düzen kurma sınavıdır; aceleyle kopmak yerine planlı bir değişim sağlam sonuç verir.',
+      Neptune: 'İdealler ve hayal gücü gerçekle sınanır: hayallerin somutlaşması ya da çözülmesi gündemdedir; neyin gerçekten inşa edilebilir olduğu görünür.',
+      Pluto: 'Güç ilişkilerin ve yeniden biçimlenme kapasiten ağır bir sınavdan geçer: kontrol ve sorumluluk meseleleri yoğunlaşır; dayanıklılık kazandıran sabırlı bir yeniden yapılanma sürer.',
+      NorthNode: 'Büyüme yönün sorumluluk gerektirir: yolun kararlılık ve emek istediği, ertelenen bir görevle yüzleşilen bir dönemdir.',
+      Fortune: 'Beden ve yaşam koşulları ciddiyet ister: düzen, dinlenme ve maddi sınırlar gündeme gelir; sabırla kurulan rutinler karşılığını verir.',
+      Spirit: 'İrade ve mesleki yön sınanır: emek ve disiplin gerektiren bir sorumluluk ve kariyerde gerçekçi bir yeniden değerlendirme gündemdedir.',
+      Jupiter: 'İnançlar ve büyüme alanı gerçeklikle sınanır: umutların emekle desteklenmesi gerekir; sabırla kurulan büyüme kalıcı olur.'
     },
     Jupiter: {
-      Sun: 'Kimlik ve iradede genişleme: tanınma, güven artışı ve fırsatlar; görünürlük artar.',
-      Moon: 'Duygusal ferahlama ve destek: ev, aile ve bedende iyileşme; cömertlik ve koruma.',
-      Mercury: 'Zihinsel genişleme: öğrenme, yayın, yolculuk, iyi haberler ve olumlu sözleşmeler.',
-      Venus: 'İlişkilerde ve keyifte bolluk: yeni bağlar, uzlaşma, kazanç ve sanatsal fırsatlar.',
-      Mars: 'Eylemde güven ve atılım: girişimler desteklenir, cesur adımlar karşılık bulur.',
-      ASC: 'Kişisel genişleme ve iyimserlik: yeni başlangıçlar, destekçiler, beden ve kimlikte ferahlık.',
-      MC: 'Kariyerde büyüme ve tanınma: yeni görev, terfi, mesleki destek ve itibar artışı.',
-      Jupiter: 'Jüpiter döngüsünün dönüm noktası: büyüme, inanç ve fırsat anlayışın yeni bir evreye geçer.',
-      Saturn: "Sorumluluklar ve uzun vadeli yapılar için destek ve fırsat gelir: emeğin görünür olur, kalıcı bir adım için uygun bir dönem.",
-      Uranus: "Özgürlük ve değişim ihtiyacı büyüyerek yeni fırsatlar açar: beklenmedik, ufuk açıcı gelişmeler; fazla heyecanla verilen kararlara dikkat.",
-      Neptune: "İdealler ve sezgi genişler: ruhsal ve yaratıcı bir ilham dönemi; hayalleri somut bir adıma bağlamak ve abartıdan kaçınmak iyi olur.",
-      Pluto: "Güç ve dönüşüm kapasitesi destek bulur: derin bir değişimi cesaretle başlatmak için uygun bir pencere; hırs ve aşırılık dengelenmelidir.",
-      NorthNode: "Büyüme yönün destek görür: anlamlı karşılaşmalar ve fırsatlar yolu aydınlatır, doğru kapıları açar.",
-      Fortune: "Beden ve yaşam koşullarında iyileşme ve genişleme: kaynaklar artar, hayat daha konforlu ve esnek hâle gelir; aşırıya kaçmamak gerekir.",
-      Spirit: "İrade ve mesleki yön büyür: yeni bir amaç ya da iş fırsatı belirir, emeğinin karşılığını almak için uygun bir dönem."
+      Sun: 'Kimlik ve iradede genişleme yaşanır: tanınma, güven artışı ve fırsatlar gelir; görünürlük artar.',
+      Moon: 'Duygusal ferahlama ve destek gelir: ev, aile ve bedende iyileşme; cömertlik ve koruma öne çıkar.',
+      Mercury: 'Zihinsel genişleme yaşanır: öğrenme, yayın, yolculuk, iyi haberler ve olumlu sözleşmeler gündemdedir.',
+      Venus: 'İlişkilerde ve keyifte bolluk görülür: yeni bağlar, uzlaşma, kazanç ve sanatsal fırsatlar gelebilir.',
+      Mars: 'Eylemde güven ve atılım artar: girişimler desteklenir, cesur adımlar karşılık bulur.',
+      ASC: 'Kişisel genişleme ve iyimserlik yaşanır: yeni başlangıçlar, destekçiler, beden ve kimlikte ferahlık görülür.',
+      MC: 'Kariyerde büyüme ve tanınma gelir: yeni görev, terfi, mesleki destek ve itibar artışı mümkündür.',
+      Jupiter: 'Jüpiter döngüsünün dönüm noktasıdır: büyüme, inanç ve fırsat anlayışın yeni bir evreye geçer.',
+      Saturn: 'Sorumluluklar ve uzun vadeli yapılar için destek ve fırsat gelir: emeğin görünür olur, kalıcı bir adım için uygun bir dönemdir.',
+      Uranus: 'Özgürlük ve değişim ihtiyacı büyüyerek yeni fırsatlar açar: beklenmedik, ufuk açıcı gelişmeler olur; fazla heyecanla verilen kararlara dikkat etmek gerekir.',
+      Neptune: 'İdealler ve sezgi genişler: ruhsal ve yaratıcı bir ilham dönemidir; hayalleri somut bir adıma bağlamak ve abartıdan kaçınmak iyi gelir.',
+      Pluto: 'Güç ve yeniden biçimlenme kapasitesi destek bulur: derin bir değişimi cesaretle başlatmak için uygun bir penceredir; hırs ve aşırılık dengelenmelidir.',
+      NorthNode: 'Büyüme yönün destek görür: anlamlı karşılaşmalar ve fırsatlar yolu aydınlatır, doğru kapıları açar.',
+      Fortune: 'Beden ve yaşam koşullarında iyileşme ve genişleme görülür: kaynaklar artar, hayat daha konforlu ve esnek hâle gelir; aşırıya kaçmamak gerekir.',
+      Spirit: 'İrade ve mesleki yön büyür: yeni bir amaç ya da iş fırsatı belirir, emeğinin karşılığını almak için uygun bir dönemdir.'
     },
     Chiron: {
-      Sun: "Kimlik ve özdeğer duygusundaki hassas bir nokta öne çıkar: kendini gösterme konusundaki eski bir yara görünür olur ve şefkatle ele alınırsa iyileşir.",
-      Moon: "Duygusal güvenlik ve aidiyet yaraları gündeme gelir: çocukluktan gelen bir hassasiyet tetiklenir; kendine bakım ve nazik bir yaklaşım iyileştiricidir.",
-      Mercury: "Düşünme ve söz konusundaki hassas noktalar açılır: kendini ifade etme, anlaşılmama ya da eleştirilme yaraları; açık ve yumuşak konuşmak şifa verir.",
-      Venus: "Sevgi, değer ve ilişkilerdeki hassasiyetler gündeme gelir: sevilmeye değer olma duygusu sınanır; kendine duyulan şefkat ilişkileri de iyileştirir.",
-      Mars: "Eylem ve öfke konusundaki yaralar görünür olur: kendini ortaya koyma, sınır çizme ve sinirle başa çıkma biçimi gözden geçirilir.",
-      Jupiter: "İnanç ve umut konusundaki hassasiyetler öne çıkar: neye inandığın ve neyi hak ettiğin sorgulanır; yeniden güven kurmak iyileştiricidir.",
-      Saturn: "Sorumluluk, yetersizlik ve otorite yaraları gündeme gelir: kendini yeterli görme konusunda eski bir kalıp yüzleşilir ve olgunlaşır.",
-      Uranus: "Aykırılık, dışlanma ve özgürlük yaraları açılır: farklı olmanın bedeli ve armağanı birlikte görünür.",
-      Neptune: "Hayal ve sezgi konusundaki hassas noktalar yüzeye çıkar: hayal kırıklıkları ve fedakârlık kalıpları fark edilir, şefkatle ele alınır.",
-      Pluto: "Güç, kontrol ve dönüşüm yaraları derinden dokunulur: yoğun ama iyileştirici bir yüzleşme; bastırılmış olan nazikçe açığa çıkar.",
-      NorthNode: "Büyüme yönün bir yarayla ilişkilidir: yolunu açan şey, uzun süredir kaçınılan bir hassasiyetin farkına varmaktır.",
-      Fortune: "Beden ve yaşam koşulları konusunda hassas bir nokta öne çıkar: sağlığa, enerjiye ve maddi güvenliğe nazik bir dikkat gerekir.",
-      Spirit: "İrade ve mesleki yön konusundaki yaralar görünür olur: kendini kanıtlama ve amaç duygusu üzerine bir yeniden değerlendirme.",
-      ASC: "Beden ve kimlik hassasiyetleri öne çıkar: kendini nasıl gösterdiğin ve dünyaya nasıl göründüğün konusunda eski bir yara fark edilir, nazikçe ele alınır.",
-      MC: "Kariyer, statü ve toplum içindeki yer konusunda hassasiyetler gündeme gelir: tanınma ve kendini kanıtlama yaraları görünür olur."
+      Sun: 'Kimlik ve öz değer duygusundaki hassas bir nokta öne çıkar: kendini gösterme konusundaki eski bir yara görünür olur ve şefkatle ele alınırsa iyileşir.',
+      Moon: 'Duygusal güvenlik ve aidiyet yaraları gündeme gelir: çocukluktan gelen bir hassasiyet tetiklenir; kendine bakım ve nazik bir yaklaşım iyileştiricidir.',
+      Mercury: 'Düşünme ve söz konusundaki hassas noktalar açılır: kendini ifade etme, anlaşılmama ya da eleştirilme yaraları görünür; açık ve yumuşak konuşmak şifa verir.',
+      Venus: 'Sevgi, değer ve ilişkilerdeki hassasiyetler gündeme gelir: sevilmeye değer olma duygusu sınanır; kendine duyulan şefkat ilişkileri de iyileştirir.',
+      Mars: 'Eylem ve öfke konusundaki yaralar görünür olur: kendini ortaya koyma, sınır çizme ve sinirle başa çıkma biçimi gözden geçirilir.',
+      Jupiter: 'İnanç ve umut konusundaki hassasiyetler öne çıkar: neye inandığın ve neyi hak ettiğin sorgulanır; yeniden güven kurmak iyileştiricidir.',
+      Saturn: 'Sorumluluk, yetersizlik ve otorite yaraları gündeme gelir: kendini yeterli görme konusunda eski bir kalıpla yüzleşilir ve olgunlaşılır.',
+      Uranus: 'Aykırılık, dışlanma ve özgürlük yaraları açılır: farklı olmanın bedeli ve armağanı birlikte görünür.',
+      Neptune: 'Hayal ve sezgi konusundaki hassas noktalar yüzeye çıkar: hayal kırıklıkları ve fedakârlık kalıpları fark edilir, şefkatle ele alınır.',
+      Pluto: 'Güç, kontrol ve yeniden biçimlenme yaraları derinden dokunulur: yoğun ama iyileştirici bir yüzleşmedir; bastırılmış olan nazikçe açığa çıkar.',
+      NorthNode: 'Büyüme yönün bir yarayla ilişkilidir: yolunu açan şey, uzun süredir kaçınılan bir hassasiyetin farkına varmaktır.',
+      Fortune: 'Beden ve yaşam koşulları konusunda hassas bir nokta öne çıkar: sağlığa, güce ve maddi güvenliğe nazik bir dikkat gerekir.',
+      Spirit: 'İrade ve mesleki yön konusundaki yaralar görünür olur: kendini kanıtlama ve amaç duygusu üzerine bir yeniden değerlendirme yaşanır.',
+      ASC: 'Beden ve kimlik hassasiyetleri öne çıkar: kendini nasıl gösterdiğin ve dünyaya nasıl göründüğün konusunda eski bir yara fark edilir, nazikçe ele alınır.',
+      MC: 'Kariyer, statü ve toplum içindeki yer konusunda hassasiyetler gündeme gelir: tanınma ve kendini kanıtlama yaraları görünür olur.'
     }
   };
 
@@ -566,6 +746,7 @@
         out.text = `${HOUSE[e.house].year} Yılın lordu ${NAME[e.lord]}: ${P[e.lord].lord}`;
         notes.push(planetCondition(n, e.lord));
         notes.push(`Yıl boyunca ${GEN[e.lord]} transitleri ve ona gelen açılar yılın ana tetikleyicileridir.`);
+      if (HOUSE[e.house].ask) notes.push(`Yıl sorusu: ${HOUSE[e.house].ask}`);
         break;
       }
       case 'profMonth':
@@ -676,6 +857,7 @@
       return parts.join(' ');
     }
     parts.push(`Senin haritanda ${C.SIGNS[pt.sign]} burcunda ${SIGN[pt.sign].light} bir nitelik kazanır; gölgede ${SIGN[pt.sign].shadow} olabilir.`);
+    if (PS[k] && PS[k][pt.sign]) parts.push(PS[k][pt.sign]);
     parts.push(HOUSE[pt.house].long.replace(/^\d+\. ev /, `${pt.house}. evde; bu ev `));
     const dg = dignityTxt(n, k); if (dg) parts.push(dg);
     const st = SECT[n.isDay ? 'day' : 'night'][k]; if (st) parts.push(st);
@@ -689,6 +871,7 @@
       return `${NAME[o]} ile ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} (${num(a.dev)}°): ${KEY[k]} ile ${KEY[o]} ${ASPECT[a.asp].verb}.`;
     });
     if (asp.length) parts.push('Öne çıkan açılar: ' + asp.join(' '));
+    if (P[k].ask) parts.push('Gözlem sorusu: ' + P[k].ask);
     return parts.join(' ');
   }
   function natalSummary(n) {
@@ -1327,7 +1510,7 @@
   }
 
   return {
-    NAME, GEN, DAT, KEY, P, SIGN, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
+    NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
