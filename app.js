@@ -2261,7 +2261,7 @@
     $('#ura-tree-h').innerHTML = URA_ST.key ? `${uG(URA_ST.key)}${uN(URA_ST.key)} = …` : `${dialPos(URA_ST.ptr)} = …`;
     const rows = tree.direct.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.key)}${uN(x.key)}${URA_ST.key ? ` <span class="muted">(${ASP8(C.sdiff(fk(x.key).lon, fk(URA_ST.key).lon))})</span>` : ''}</span></div>`)
       .concat(tree.mids.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.a)}${uN(x.a)}/${uG(x.b)}${uN(x.b)}<br><span class="muted" style="font-size:15px">${esc(Y.uraTheme(x.a, x.b))}</span></span></div>`));
-    $('#ura-tree').innerHTML = rows.length ? `<div class="tree">${rows.join('')}</div>` : '<p class="muted">Bu noktada orb içinde başka etken ya da orta nokta yok.</p>';
+    if (rows.length) pager($('#ura-tree'), rows, 5, sl => `<div class="tree">${sl.join('')}</div>`, 'tree'); else $('#ura-tree').innerHTML = '<p class="muted">Bu noktada orb içinde başka etken ya da orta nokta yok.</p>';
     // kişisel resimler
     const pics = C.uranianPictures(F, orb, M);
     const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
@@ -2271,15 +2271,19 @@
     persEl.innerHTML = pers.length ? pers.map(g => g.list.map(pic).join('')).join('') : '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
     // diğer resimler
     const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
-    const PG = 10, pages = Math.max(1, Math.ceil(others.length / PG));
-    URA_ST.opage = Math.min(URA_ST.opage || 0, pages - 1);
-    const drawOth = () => {
-      const pg = URA_ST.opage, sl = others.slice(pg * PG, pg * PG + PG);
-      $('#ura-all').innerHTML = others.length ? `<div style="min-height:${PG * 40 + 44}px"><table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${sl.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table></div>` +
-        (pages > 1 ? `<nav style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn" style="flex:1;width:auto" data-op="-1"${pg === 0 ? ' disabled' : ''}>← Önceki</button><span class="muted" style="white-space:nowrap">${pg * PG + 1}–${pg * PG + sl.length} / ${others.length}</span><button type="button" class="btn" style="flex:1;width:auto" data-op="1"${pg >= pages - 1 ? ' disabled' : ''}>Sonraki →</button></nav>` : '') : '<p class="muted">Yok.</p>';
-      for (const b of $$('#ura-all [data-op]')) b.addEventListener('click', () => { URA_ST.opage += +b.dataset.op; drawOth(); });
-    };
-    drawOth();
+    // Sayfalı liste: öğeleri n'şerli sayfalara böler, altta önceki/sonraki koyar
+    function pager(el, items, n, draw, key) {
+      const pages = Math.max(1, Math.ceil(items.length / n));
+      URA_ST.pg = URA_ST.pg || {};
+      URA_ST.pg[key] = Math.min(URA_ST.pg[key] || 0, pages - 1);
+      const go = () => {
+        const pg = URA_ST.pg[key], sl = items.slice(pg * n, pg * n + n);
+        el.innerHTML = draw(sl) + (pages > 1 ? `<nav style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn" style="flex:1;width:auto" data-op="-1"${pg === 0 ? ' disabled' : ''}>← Önceki</button><span class="muted" style="white-space:nowrap">${pg * n + 1}–${pg * n + sl.length} / ${items.length}</span><button type="button" class="btn" style="flex:1;width:auto" data-op="1"${pg >= pages - 1 ? ' disabled' : ''}>Sonraki →</button></nav>` : '');
+        for (const b of el.querySelectorAll('[data-op]')) b.addEventListener('click', () => { URA_ST.pg[key] += +b.dataset.op; go(); });
+      };
+      go();
+    }
+    pager($('#ura-all'), others, 10, sl => `<table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${sl.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table>`, 'oth');
     // etkenler
     $('#ura-fac').innerHTML = `<table><thead><tr><th>Nokta</th><th>Zodyak</th><th>Kadran</th></tr></thead><tbody>${F.map(x => `<tr><td>${uG(x.key)}${uN(x.key)}</td><td>${posL(x.lon)}</td><td>${dialPos(x.lon)} <span class="muted">${modName(x.lon)}</span></td></tr>`).join('')}</tbody></table>`;
     // güneş arkı
