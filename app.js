@@ -1814,7 +1814,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['mitoloji', 'dekan', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dekan', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'an', 'sinastri'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3346,14 +3346,14 @@
   const ZPTS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
   const ZS_ST = { ay: 'lahiri' };
   const zNm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
-  function zodLayers() {
-    const noT = noTime(), ay = C.ayanamsa(N.ut, ZS_ST.ay), dr = C.draconicChart(N, noT);
+  function zodLayers(c = N) {
+    const noT = c === N ? noTime() : false, ay = C.ayanamsa(c.ut, ZS_ST.ay), dr = C.draconicChart(c, noT);
     const keys = ZPTS.concat(noT ? [] : ['ASC', 'MC']);
     const trop = {}, sid = {}, dra = {}, hel = {};
-    for (const k of keys) { trop[k] = N.pts[k].lon; sid[k] = C.norm(N.pts[k].lon - ay); if (dr.pts[k]) dra[k] = dr.pts[k].lon; }
+    for (const k of keys) { trop[k] = c.pts[k].lon; sid[k] = C.norm(c.pts[k].lon - ay); if (dr.pts[k]) dra[k] = dr.pts[k].lon; }
     dra.NorthNode = 0;
     const fa = C.ayanamsa(N.ut, 'fagan');
-    for (const k of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Earth']) hel[k] = C.norm(C.helioLon(k, N.ut) - fa);
+    for (const k of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Earth']) hel[k] = C.norm(C.helioLon(k, c.ut) - fa);
     return { noT, ay, keys, trop, sid, dra, hel, dr };
   }
 
@@ -3404,13 +3404,7 @@
       const q = D.pts[k], txt = byName[(Y.NAME && Y.NAME[k]) || NM(k)]; if (!q || !txt) continue;
       dCards.push(zqCard('draconic', k, `${G(k)}${NM(k)}`, `${C.SIGNS[q.sign]} ${dms(q.lon).t} · doğumda ${C.SIGNS[C.signOf(q.nat)]}${Z.noT ? '' : ' · doğum haritanın ' + q.onNatal + '. evine düşer'}`, txt.join(' ') + `\nDrakonik zodyak Kuzey Düğüm’den başlar: bu konum, ${PP(k)} için doğum haritasındaki kişilik katmanının altındaki ruhsal zemini ve ${zTone(q.sign)} bir sözleşmeyi anlatır. Doğumdaki konumla (${C.SIGNS[C.signOf(q.nat)]}) karşılaştırınca aradaki fark, dışarıda görünen ile içeride aranan arasındaki mesafedir; gözlem hipotezi olarak okunur.`));
     }
-    const cell = (id, cls, kick, title, cards) => `<div class="zq-cell"><span class="kicker">${kick}</span><h3>${title}</h3><div id="${id}" class="zq-deck">${cards.join('')}</div></div>`;
-    return `<div class="zq">`
-      + cell('zq-h', 'h', 'Güneş katmanı · bilinç', 'Heliosentrik', hCards)
-      + cell('zq-s', 's', 'Uzay katmanı · ruh', 'Sidereal', sCards)
-      + cell('zq-t', 't', 'Zaman katmanı · kişilik', 'Tropikal', tCards)
-      + cell('zq-d', 'd', 'Ay katmanı · soy ve sözleşmeler', 'Drakonik', dCards)
-      + `</div>`;
+    return { h: hCards, s: sCards, t: tCards, d: dCards };
   }
   function zodOv() {
     const Z = zodLayers(), cell = v => v == null ? '<span class="muted">—</span>' : posL(v);
@@ -3418,10 +3412,81 @@
     const lay = MT.KATMAN.map(x => `<tr><td><b>${x.ad}</b><br><span class="muted">${x.katman} katmanı</span></td><td>${x.duzey}</td><td>${x.not}</td></tr>`).join('');
     const shifted = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
     const sunLine = `Güneş’in burcu tropikalde ${SG(C.signOf(Z.trop.Sun))} <b>${C.SIGNS[C.signOf(Z.trop.Sun)]}</b>, siderealde ${SG(C.signOf(Z.sid.Sun))} <b>${C.SIGNS[C.signOf(Z.sid.Sun)]}</b>, drakonikte ${SG(C.signOf(Z.dra.Sun))} <b>${C.SIGNS[C.signOf(Z.dra.Sun)]}</b>. Heliosentrik haritada Güneş yok; Dünya ${posL(Z.hel.Earth)}.`;
-    return zodQuad(Z) + `<div class="block"><span class="kicker">Dört katman</span><h3>Hangi katman neyi anlatır</h3><div class="tbl-wrap"><table><thead><tr><th>Zodyak</th><th>Bilinç düzeyi</th><th>Nasıl hesaplanır</th></tr></thead><tbody>${lay}</tbody></table></div></div>`
+    return `<div class="block"><span class="kicker">Dört katman</span><h3>Hangi katman neyi anlatır</h3><div class="tbl-wrap"><table><thead><tr><th>Zodyak</th><th>Bilinç düzeyi</th><th>Nasıl hesaplanır</th></tr></thead><tbody>${lay}</tbody></table></div></div>`
       + `<div class="block"><span class="kicker">Doğum anın</span><h3>Aynı noktalar, dört konum</h3><p>${sunLine}</p><p class="meta">Tropikalden sideriale ${n1(Z.ay)}° (${C.AYANAMSA[ZS_ST.ay].ad} ayanamşası) geri kayılır; ${shifted.length ? shifted.map(k => NM(k)).join(', ') + ' burç değiştirdi' : 'hiçbir gezegen burç değiştirmedi'}${Z.noT ? ' (saat bilinmediği için Yükselen ve MC yok)' : ''}.</p><div class="tbl-wrap"><table class="zod-cmp"><thead><tr><th>Nokta</th><th>Heliosentrik</th><th>Sidereal</th><th>Tropikal</th><th>Drakonik</th></tr></thead><tbody>${rows}</tbody></table></div><p class="meta">Dört katman aynı anda okunur: kişilik tropikalde, ruhun tamamlanması siderealde, soy ve sözleşmeler drakonikte, bilinç heliosentrikte. Her katman kendi başına bir hipotezdir.</p></div>`;
   }
   function renderZodOv() { const el = $('#zod-ov'); if (!el) return; if (!gateOk()) { el.innerHTML = ''; return; } el.innerHTML = zodOv(); }
+
+  /* ---- 4 Zodyak > Kişisel: dört katman, her birinde önce kartlı yorum, altında yerleşimler */
+  const ZPANE = { g: 'h', k: 'h' };
+  function zPaneShow(w) {
+    const root = $(w === 'g' ? '#tab-zgenel' : '#tab-zkisisel'); if (!root) return;
+    for (const p of $$('.zpane', root)) p.hidden = p.dataset.zp !== ZPANE[w];
+    for (const b of $$('#z' + w + '-seg [data-z]')) b.setAttribute('aria-pressed', String(b.dataset.z === ZPANE[w]));
+  }
+  let ZWIRED = false;
+  function zWire() {
+    if (ZWIRED) return; ZWIRED = true;
+    for (const w of ['g', 'k']) { const seg = $('#z' + w + '-seg'); if (seg) seg.addEventListener('click', ev => { const b = ev.target.closest('[data-z]'); if (!b) return; ZPANE[w] = b.dataset.z; zPaneShow(w); }); }
+  }
+  function renderZKisisel() {
+    zWire(); zPaneShow('k');
+    if (!gateOk()) return;
+    const Z = zodLayers(), cards = zodQuad(Z);
+    for (const k of ['h', 's', 't', 'd']) { const el = $('#zk-deck-' + k); if (el) el.innerHTML = cards[k].join(''); }
+    renderZHelio(); renderZSid(); renderZTrop();
+  }
+  /* Genel: şimdiki gökyüzü dört zodyakta (Bugün dünya şehrinin anı) */
+  function renderZGenel() {
+    zWire(); zPaneShow('g');
+    const c = dwCity(), M = C.chart({ ut: NOW, lat: c[1], lon: c[2], hsys: S.hsys }), Z = zodLayers(M);
+    const SG_ = i => Y.SIGN[i], PL10 = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+    const KAT = Object.fromEntries(MT.KATMAN.map(x => [x.k, x]));
+    const intro = (layer, key, extra) => { const x = KAT[key]; return zqCard('g-' + layer, 'giris', x.ad + ' zodyak', `${x.katman} katmanı · ${x.duzey}`, x.not + (extra ? ' ' + extra : '')); };
+    const body = (k, sg, lead) => `${Y.P[k].core} ${lead} ${C.SIGNS[sg]} burcunda ${SG_(sg).light} bir nitelik taşıyor; gölgede ${SG_(sg).shadow} olabilir.`;
+    const tail = (k, sg) => `${PP(k)} için bu konum ${zTone(sg)}; ${SG_(sg).zr} alanına işaret eder.`;
+    const pos = (lon, k) => `${C.SIGNS[C.signOf(lon)]} ${dms(lon).t}${M.pts[k] && M.pts[k].retro ? ', geri' : ''}`;
+    const tbl = (head, rows) => `<div class="block"><span class="kicker">Yerleşimler</span><h3>${head[0]}</h3><div class="tbl-wrap"><table><thead><tr>${head.slice(1).map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    // Heliosentrik
+    const HB = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], hsg = k => C.signOf(Z.hel[k]);
+    const gl = k => k === 'Earth' ? C.norm(M.pts.Sun.lon + 180) : M.pts[k].lon;
+    const hC = [intro('helio', 'helio', `Şu an Dünya ${C.SIGNS[hsg('Earth')]} burcunda, Güneş’in tam karşısında.`)];
+    for (const k of HB) {
+      const sg = hsg(k), gs = C.signOf(gl(k)), nm = k === 'Earth' ? 'Dünya' : NM(k);
+      const core = k === 'Earth' ? 'Dünya, heliosentrik haritanın gözlemcisinin durduğu yerdir: hepimizin ayakta durduğu zemin ve ortak sahne.' : null;
+      const txt = (core ? `${core} Şu an ${C.SIGNS[sg]} burcunda; sahne ${SG_(sg).light} bir tonda kurulmuş, gölgede ${SG_(sg).shadow} olabilir.` : body(k, sg, 'Güneş’ten bakıldığında şu an'))
+        + `\n${gs === sg ? `Dünya’dan görünen konumu da aynı burçta (${C.SIGNS[gs]}): ortak gündemde ve gündelik hayatta bu ilke aynı çizgide görünür.` : `Dünya’dan görünen konumu ${C.SIGNS[gs]} burcunda: gündelik hayatta ${SG_(gs).light} görünen bu ilke, Güneş’in bakışında ${SG_(sg).light} bir çizgiye çağrılır.`} ${k === 'Earth' ? '' : tail(k, sg) + ' '}Gelenek heliosentrik konumu ilkenin süzülmemiş hâli olarak okur; bir gözlem hipotezidir.`;
+      hC.push(zqCard('g-helio', k, `${G(k)}${nm}`, `${pos(Z.hel[k], k)} · Güneş’ten bakış`, txt));
+    }
+    // Sidereal
+    const moved = PL10.filter(k => C.signOf(Z.trop[k]) !== C.signOf(Z.sid[k]));
+    const sC = [intro('sid', 'sidereal', `${C.AYANAMSA[ZS_ST.ay].ad} ayanamşasıyla ${n1(Z.ay)}° geri kayılır; ${moved.length ? moved.map(k => NM(k)).join(', ') + ' bir önceki burca düşer.' : 'hiçbir gezegen burç değiştirmez.'}`)];
+    for (const k of PL10) {
+      const sg = C.signOf(Z.sid[k]), ts = C.signOf(Z.trop[k]), nk = k === 'Moon' ? naksOf(Z.sid.Moon) : null;
+      const shift = sg !== ts ? `Tropikalde ${C.SIGNS[ts]} burcunda: gündelik dilde ${SG_(ts).light} görünen ilke, ruh düzeyinde ${SG_(sg).light} bir çizgiye doğru olgunlaşıyor.` : `Tropikaldeki burcunu koruyor (${C.SIGNS[ts]}): kişilik ve ruh katmanı bu konuda aynı çizgide.`;
+      sC.push(zqCard('g-sid', k, `${G(k)}${NM(k)}`, `${pos(Z.sid[k], k)} · tropikalde ${C.SIGNS[ts]}${nk ? ' · ' + MT.NAKSHATRA[nk.i] : ''}`,
+        body(k, sg, 'Sidereal zodyakta şu an') + ' ' + shift + '\n' + tail(k, sg) + (nk ? ` Hint geleneğinde Ay’ın menzili en çok bakılan ayrıntıdır: Ay şu an ${MT.NAKSHATRA[nk.i]} nakshatrasının ${nk.pada}. padasında.` : '') + ' Hint (Jyotish) geleneği bu katmanı karmanın tamamlanması olarak okur; bir gözlem hipotezidir.'));
+    }
+    // Tropikal
+    const tC = [intro('trop', 'tropik', `Şu anın tropikal haritası: Yükselen ${C.SIGNS[C.signOf(M.houses.asc)]}.`)];
+    for (const k of PL10) {
+      const sg = C.signOf(M.pts[k].lon);
+      tC.push(zqCard('g-trop', k, `${G(k)}${NM(k)}`, `${pos(M.pts[k].lon, k)}${M.pts[k].house ? ' · ' + M.pts[k].house + '. ev' : ''}`,
+        body(k, sg, 'Şu an') + '\n' + tail(k, sg) + ` Tropikal zodyak mevsimlere bağlı olduğu için bu, kişilik ve gündelik yaşam düzeyindeki ortak havadır; ${M.pts[k].retro ? 'geri hareket ilkenin içe dönük, yeniden gözden geçirilen hâlini gösterir.' : 'doğrudan hareket ilkenin dışa dönük işlediğini gösterir.'}`));
+    }
+    // Drakonik
+    const nn = M.pts.NorthNode.lon, dC = [intro('drac', 'draconic', `Şu an Kuzey Düğüm ${C.SIGNS[C.signOf(nn)]} burcunda; drakonik zodyak buradan, 0° Koç’tan başlar.`)];
+    for (const k of PL10) {
+      const sg = C.signOf(Z.dra[k]), ts = C.signOf(Z.trop[k]);
+      dC.push(zqCard('g-drac', k, `${G(k)}${NM(k)}`, `${C.SIGNS[sg]} ${dms(Z.dra[k]).t} · tropikalde ${C.SIGNS[ts]}`,
+        body(k, sg, 'Drakonik zodyakta şu an') + `\nTropikal konumu ${C.SIGNS[ts]} burcunda: ${sg === ts ? 'iki katman aynı çizgide, dışarıda görünen ile ruhsal eğilim örtüşüyor.' : `görünen hâli ${SG_(ts).light}, ruhsal eğilimi ${SG_(sg).light}; aradaki fark ilkenin iki yüzünü gösterir.`} ${tail(k, sg)} Drakonik katman ruhsal sözleşmeler ve kalıtım düzeyi olarak okunur; bir gözlem hipotezidir.`));
+    }
+    const decks = { h: hC, s: sC, t: tC, d: dC };
+    for (const k of ['h', 's', 't', 'd']) { const el = $('#zg-deck-' + k); if (el) el.innerHTML = decks[k].join(''); }
+    const lay = { h: ['Heliosentrik konumlar', Z.hel], s: ['Sidereal konumlar', Z.sid], t: ['Tropikal konumlar', Z.trop], d: ['Drakonik konumlar', Z.dra] };
+    const put = (k, keys, nm) => { const [t, L] = lay[k]; const el = $('#zg-pos-' + k); if (el) el.innerHTML = tbl([t, 'Nokta', 'Konum', 'Tropikal'], keys.map(x => [`${G(x)}${nm(x)}`, posL(L[x]), x === 'Earth' ? posL(gl(x)) : posL(Z.trop[x])])); };
+    put('h', HB, k => k === 'Earth' ? 'Dünya' : NM(k)); put('s', PL10, NM); put('t', PL10, NM); put('d', PL10, NM);
+  }
   function zodWheel(pts, asc, cusps, aspects, label) {
     return wheel({ houses: { asc, mc: C.norm(asc + 270), cusps }, pts, aspects }, null, label);
   }
@@ -3609,10 +3674,12 @@
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'dekan', 'dekankisisel', 'zodyak', 'zhelio', 'zsidereal', 'ztropik', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'dekan', 'dekankisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
+  const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
   function showTab(id) {
+    if (ZOLD[id]) { ZPANE.k = ZOLD[id]; id = 'zkisisel'; }
     if (!TABS.includes(id)) {
       const el = id && document.getElementById(id), pn = el && el.closest('.panel');
       if (pn) { showTab(pn.id.slice(4)); setTimeout(() => el.scrollIntoView(), 30); return; }
@@ -3641,9 +3708,8 @@
       if (id === 'dekan') renderDekan(false);
       if (id === 'dekankisisel') renderDekan(true);
       if (id === 'zodyak') renderZodOv();
-      if (id === 'zhelio') renderZHelio();
-      if (id === 'zsidereal') renderZSid();
-      if (id === 'ztropik') renderZTrop();
+      if (id === 'zgenel') renderZGenel();
+      if (id === 'zkisisel') renderZKisisel();
       if (id === 'cevrim' || id === 'cevrimkisisel') { renderCevrim(id === 'cevrim' ? 'g' : 'k'); cvWire(); }
       if (id === 'satranc' || id === 'satranckisisel') {
         const w = id === 'satranc' ? 'g' : 'k';
