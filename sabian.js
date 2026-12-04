@@ -336,6 +336,72 @@
     'Zirveden aşağıya bakan bir yürüyüşçü: tamamlanan çaba, yeni bir bakış açısı sunuyor olabilir.',
     'Bir sonraki burca açılan bir pencere: yapı, yeniliğe ve ortak düşünceye alan açıyor olabilir.'
   ].forEach((s, i) => { T[i + 271] = s; });
+  // 301–330
+  [
+    'Yeni bir fikrin ilk kıvılcımı: bu açıda farklı düşünme isteği, ortak bir amaca bağlanıyor olabilir.',
+    'Pencereden görülen geniş bir gökyüzü: bakış açısı genişledikçe kişisel mesele küçülüyor olabilir.',
+    'Bir topluluğun ortak toplantısı: ait olmak, bireysel özgünlükle dengelenmeyi bekliyor olabilir.',
+    'Kuralları yeniden yazan bir grup: değişim, birlikte düşünüldüğünde kolaylaşıyor olabilir.',
+    'Uzaktan gelen bir arkadaş mektubu: bağ, mesafeye rağmen sürebilir.',
+    'Alışılmadık bir buluş: yenilik, anlaşılmayı beklerken yalnızlık getirebilir.',
+    'Kapıyı herkese açan bir ev: cömert açıklık, kendi sınırını korumayı gerektirebilir.',
+    'Aynı hedefe yürüyen farklı insanlar: farklılık, ortak yönde güce dönüşüyor olabilir.',
+    'Eski bir geleneğin yeniden yorumlanması: miras, çağa uydurulunca canlı kalıyor olabilir.',
+    'Soğuk bir sabahta açılan bir pencere: ferah bir bakış, rahatsız edici de olabilir.',
+    'Aniden yanan bir lamba: kavrayış, beklenmedik bir anda geliyor olabilir.',
+    'Uzak bir yıldıza yönelen teleskop: merak, mesafeyi kısaltıyor olabilir.',
+    'Kalabalıkta kendi sesini bulan biri: bağımsızlık, topluluk içinde daha net duyuluyor olabilir.',
+    'Bir arkadaşın haklı eleştirisi: dürüst geri bildirim, ilişkiyi güçlendirebilir.',
+    'Yeni teknolojiyle tanışan biri: öğrenme isteği, alışkanlığı sarsıyor olabilir.',
+    'Kuşların birlikte yön değiştirmesi: grup, bireyin tek başına göremediğini görüyor olabilir.',
+    'Soğuk, parlak bir gece: mesafeli bir netlik, duygusal yakınlığı geride bırakabilir.',
+    'Ortak bir hayale emek veren iki kişi: ideal, ortak çabayla somutlaşıyor olabilir.',
+    'Bir kuralı sorgulayan öğrenci: eleştiri, yeniliğin başlangıcı olabilir.',
+    'Radyoda duyulan beklenmedik bir şarkı: tesadüf, bir anlam taşıyor olabilir.',
+    'Geleceğe yazılan bir mektup: umut, bugünkü seçimi ağırlaştırıyor olabilir.',
+    'Bir toplantıda sessiz kalan biri: söylenmeyen fikir, bir arkadaşın desteğiyle ortaya çıkabilir.',
+    'Kendi yoluna sapan bir nehir kolu: farklılık, doğal bir akış bulabilir.',
+    'Birlikte kurulan bir çadır: dayanışma, geçici bir sığınağı bile sağlam yapıyor olabilir.',
+    'Yıldızlara bakan çocuk: hayal gücü, ciddiyetle karşılandığında gelişiyor olabilir.',
+    'Herkesin değil birkaçının anladığı bir şaka: yakınlık, ortak bir anlayışla kuruluyor olabilir.',
+    'Yeni bir dernek kuran grup: ortak amaç, bağlılık ve sorumluluk getiriyor olabilir.',
+    'Soğuk havada paylaşılan sıcak bir içecek: küçük bir jest, bağı pekiştiriyor olabilir.',
+    'Dışarıdan bakan bir gözlemci: mesafe, objektif bir görüş sağlıyor olabilir.',
+    'Bir sonraki burca açılan bir sis: kavrayış, hassasiyete ve duyguya yumuşuyor olabilir.'
+  ].forEach((s, i) => { T[i + 301] = s; });
+  // 331–360
+  [
+    'Sisle kaplı bir sahil: bu açıda sınırlar belirsizleşiyor, sezgi öne çıkıyor olabilir.',
+    'Suyun üstünde ilerleyen sessiz bir kayık: akışa bırakmak, bazen en iyi yön olabilir.',
+    'Uzaktan gelen bir ninni: teselli, kaynağı bilinmese de rahatlatıyor olabilir.',
+    'Yağmurda ıslanan bir pencere: duygu, açıklık ve bulanıklık arasında gidip gelebilir.',
+    'Derin denizde parlayan bir ışık: iç dünya, karanlıkta kendi ışığını üretiyor olabilir.',
+    'Rüyadan yeni uyanmış biri: gerçek ile hayal arasında bir geçiş yaşanıyor olabilir.',
+    'Suya bırakılan bir dilek: umut, kontrolü bırakmakla bağlantılı olabilir.',
+    'Bir şarkının sessiz nakaratı: söylenmeyen duygu, havayı belirliyor olabilir.',
+    'Sakin bir gölün yansıması: dinginlik, derindeki hareketi gizliyor olabilir.',
+    'Kırık bir sandalın onarılması: şefkat, kendi yaralarını da kapsıyor olabilir.',
+    'Yalnız bir balıkçının gün doğumu: sabır, sessizlikte karşılık buluyor olabilir.',
+    'Dalgaların ardındaki ufuk: özlem, bir yöne işaret ediyor olabilir.',
+    'Gözyaşıyla gülen biri: duygular, birbirine karışarak anlam kazanıyor olabilir.',
+    'Eski bir duanın fısıldanması: inanç, sade bir biçimde yaşanıyor olabilir.',
+    'Sisin içinden çıkan bir yabancı: belirsiz olan, merakla karşılanınca yakınlaşıyor olabilir.',
+    'Okyanusa karışan bir nehir: bireysel sınır, daha büyük bir bütünde eriyor olabilir.',
+    'Uykuya dalmadan önce son düşünce: ince bir sezgi, sakin bir zihinde belirginleşiyor olabilir.',
+    'Bir hastaya okunan masal: şefkat, kelimelerden çok sesle taşınıyor olabilir.',
+    'Kıyıda bırakılan bir deniz kabuğu: geçmişin izi, sessiz bir hatıra olarak duruyor olabilir.',
+    'Gece boyunca süren bir yağmur: duygusal arınma, zamana ihtiyaç duyuyor olabilir.',
+    'Yarı karanlık bir odada yanan mum: ruhani bir sükûnet, küçük bir ışıkla yetinebilir.',
+    'İki akıntının birleştiği nokta: farklı duygular, birleşerek yeni bir akış kuruyor olabilir.',
+    'Gökyüzünde eriyen bir bulut: bağlanma, bırakmayı da içeriyor olabilir.',
+    'Hayalle gerçek arasında bir köprü: ilham, uygulamaya dönüşmeyi bekliyor olabilir.',
+    'Kuyruğunu çeviren bir balık: yön değişikliği, farkına varılmadan yaşanıyor olabilir.',
+    'Deniz fenerinin son turu: rehberlik, karanlığa doğru azalıyor olabilir.',
+    'Eski bir şarkıyı mırıldanan biri: hatıra, bugünü yumuşatıyor olabilir.',
+    'Kıyıya çekilen bir ağ: emek, sabırla toplanıyor olabilir.',
+    'Dalga sonrası ıslak kum: iz, çabuk silinse de hissi bırakıyor olabilir.',
+    'Döngünün sonunda sessiz bir deniz: bitiş, yeni bir başlangıcın tohumunu taşıyor olabilir.'
+  ].forEach((s, i) => { T[i + 331] = s; });
 
   function index(sep) { return Math.min(360, Math.floor(sep) + 1); }
   function label(d) { return `${SIGNS[Math.floor((d - 1) / 30)]} ${((d - 1) % 30) + 1}°`; }
