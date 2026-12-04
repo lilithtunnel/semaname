@@ -275,6 +275,23 @@ select { cursor: pointer; }
 textarea { font: inherit; font-size: 15px; letter-spacing: 0; color: var(--ink); background: transparent; border: 1px solid var(--hair); border-bottom-color: var(--ink); padding: 6px 8px; border-radius: 0; resize: vertical; width: 100%; }
 textarea.plain { font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: #FBFBFA; margin-top: 10px; }
 .form.one { grid-template-columns: 1fr; }
+.an-list { list-style: none; margin: 0; padding: 0; }
+.an-list li { padding: 6px 0; border-top: 1px solid var(--hair, rgba(128,128,128,.25)); }
+.an-tag { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 0 6px; border: 1px solid var(--muted); border-radius: 2px; color: var(--muted); margin-right: 6px; }
+.an-tag.warn { color: var(--rubric); border-color: var(--rubric); }
+.pl-nav { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.pl-nav .btn { white-space: nowrap; }
+.pl-dots { display: flex; flex: 1; justify-content: center; flex-wrap: wrap; gap: 2px 4px; }
+.pl-dots button { background: none; border: 0; padding: 4px 6px; cursor: pointer; color: var(--muted); font-size: 17px; min-width: 30px; min-height: 36px; }
+.pl-dots button[aria-pressed="true"] { color: var(--rubric); box-shadow: inset 0 -2px 0 var(--rubric); }
+.pl-card[hidden] { display: none; }
+.pn-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+.pn-cols h4 { margin: 0 0 6px; font-size: .8em; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #777); font-weight: 600; }
+.pn-cols ul { list-style: none; margin: 0; padding: 0; }
+.pn-cols li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
+.pn-cols li .d { min-width: 5.6em; font-variant-numeric: tabular-nums; }
+.pn-cols li .r { margin-left: auto; color: var(--muted, #777); font-size: .9em; white-space: nowrap; }
+@media (max-width: 620px) { .pn-cols { grid-template-columns: 1fr; } }
 .form.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
 .form .wide { grid-column: 1 / -1; }
 label.check { display: flex !important; align-items: center; gap: 8px; font-variant-caps: normal !important; letter-spacing: 0 !important; font-size: 15px !important; color: var(--ink) !important; }
@@ -777,7 +794,7 @@ body { zoom: var(--zoom, 1); }
 @media (max-width: 760px) {
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .groups [data-group] { display: none !important; }
-  .bnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  .bnav { display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
   .bnav button { background: none; border: 0; padding: 8px 2px 7px; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 2px; font: 600 12px/1.1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; position: relative; }
   .bnav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .bnav button[aria-pressed=true] { color: var(--rubric); box-shadow: inset 0 3px 0 var(--rubric); }
@@ -852,7 +869,8 @@ body { zoom: var(--zoom, 1); }
   .tab-select { display: none !important; }
   .tabs { display: flex !important; overflow-x: auto; justify-content: flex-start; gap: 0 22px; scroll-snap-type: x proximity; }
   .tabs button { flex: 0 0 auto; min-height: 44px; padding: 12px 0 10px; font-size: 13px; scroll-snap-align: start; }
-  .bnav { grid-template-columns: repeat(4, 1fr); }
+  .bnav { grid-template-columns: repeat(7, 1fr); }
+  .bnav button { font-size: 11px; letter-spacing: 0; padding-left: 0; padding-right: 0; }
   .home-link { display: inline-block; padding: 9px 0; }
 }
 </style>
@@ -884,6 +902,9 @@ body { zoom: var(--zoom, 1); }
       <a class="mini-brand" href="#" aria-label="Semaname, başa dön">Se<span>mana</span>me</a>
       <button type="button" data-group="dunya" data-first="dunya" aria-pressed="false">Genel</button>
       <button type="button" data-group="kisisel" data-first="bugun" aria-pressed="false">Kişisel</button>
+      <button type="button" data-group="detay" data-first="sinastri" aria-pressed="false">Detay</button>
+      <button type="button" data-group="gunsec" data-first="gunsec" aria-pressed="false">Gün seç</button>
+      <button type="button" data-group="an" data-first="an" aria-pressed="false">An seç</button>
       <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Araçlar</button>
       <button type="button" data-group="ayar" data-first="ayarlar" aria-pressed="false">Ayarlar</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
@@ -894,6 +915,7 @@ body { zoom: var(--zoom, 1); }
     <nav class="tabs" role="tablist" aria-label="Bölümler">
       <button role="tab" id="t-dunya" data-tab="dunya" data-group="dunya" aria-controls="tab-dunya" aria-selected="false">Bugün dünya</button>
       <button role="tab" id="t-dunyayil" data-tab="dunyayil" data-group="dunya" aria-controls="tab-dunyayil" aria-selected="false">Bu yıl dünya</button>
+      <button role="tab" id="t-ay" data-tab="ay" data-group="dunya" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
       <button role="tab" id="t-natal" data-tab="natal" data-group="kisisel" aria-controls="tab-natal" aria-selected="false">Doğum haritan</button>
       <button role="tab" id="t-bugun" data-tab="bugun" data-group="kisisel" aria-controls="tab-bugun" aria-selected="false">Bugün sen</button>
       <button role="tab" id="t-buay" data-tab="buay" data-group="kisisel" aria-controls="tab-buay" aria-selected="false">Bu ay sen</button>
@@ -901,13 +923,13 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">On iki ay</button>
-      <button role="tab" id="t-ay" data-tab="ay" data-group="diger" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
-      <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="diger" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
-      <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="diger" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
+      <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="gunsec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
+      <button role="tab" id="t-an" data-tab="an" data-group="an" aria-controls="tab-an" aria-selected="false">An seç</button>
+      <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
       <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="diger" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
-      <button role="tab" id="t-huber" data-tab="huber" data-expert data-group="diger" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
-      <button role="tab" id="t-uranyen" data-tab="uranyen" data-expert data-group="diger" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
+      <button role="tab" id="t-huber" data-tab="huber" data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
+      <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="diger" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" id="t-test" data-tab="test" data-expert data-group="diger" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
       <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayar" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
@@ -1011,6 +1033,7 @@ body { zoom: var(--zoom, 1); }
     </div>
     <section id="nat-rulers" class="block"></section>
     <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Burç gücü puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, gezgin (peregrin) −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
+    <div class="block" id="nat-pn-blk"><span class="kicker">Önceki ve sonraki</span><h3>Doğum haritana gelen son ve yaklaşan açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar. Solda geçenler, sağda gelecekler; en yakın tarih en üstte.</p><div class="pn-cols" id="nat-pn"></div></div>
     <div class="block"><span class="kicker">Cetvel</span><h3>Açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5).</p><div class="tbl-wrap" id="nat-asp"></div></div>
   </section>
 
@@ -1107,6 +1130,32 @@ body { zoom: var(--zoom, 1); }
   </section>
 
   <!-- GÜN SEÇ -->
+  <!-- AN SEÇ (horary) -->
+  <section class="panel" id="tab-an" role="tabpanel" aria-labelledby="t-an" hidden>
+    <div><span class="kicker">Soru haritası</span><h2 class="sec-h">An seç</h2><p class="deck">Bir soru zihnine düştüğü ya da sorulduğu anın haritası, o sorunun cevabını taşır; buna horary denir. Soruyu, konusunu, yeri ve anı seç. Önce haritanın yoruma elverişli olup olmadığına, sonra soranla sorulan konunun gezegenlerinin birbirine yaklaşıp yaklaşmadığına bakılır. Sonuç kesin hüküm değil, eğilimdir.</p></div>
+    <form class="qbar" id="anform">
+      <label for="an-q">Soru<input type="text" id="an-q" placeholder="İsteğe bağlı: soruyu kısaca yaz" maxlength="140"></label>
+      <label for="an-house">Konu<select id="an-house"></select></label>
+      <label for="an-city">Yer<select id="an-city"></select></label>
+      <label for="an-date">Tarih<input type="date" id="an-date" required></label>
+      <label for="an-time">Saat<input type="time" id="an-time" value="12:00"></label>
+      <button class="btn solid" type="submit">Haritayı çiz</button>
+      <button class="btn" type="button" id="an-now">Şu an</button>
+    </form>
+    <p class="meta">Saat, bu cihazın saat dilimine göre okunur. Soru başka bir ülkede soruldu ise saati o ülkenin saatinden değil, bu cihazdaki karşılığıyla gir.</p>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Önce</span><h3>Harita yoruma elverişli mi?</h3><div id="an-check"></div></div>
+        <div class="block"><span class="kicker">Soran ve sorulan</span><h3>İki gezegenin durumu</h3><div id="an-sig"></div></div>
+        <div class="block"><span class="kicker">Okuma</span><h3>Cevaba doğru</h3><div class="prose" id="an-read"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="an-wheel"></div><figcaption id="an-cap">Soru anının haritası.</figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Konumlar</h3><div class="tbl-wrap" id="an-pos"></div></div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" id="tab-gunsec" role="tabpanel" aria-labelledby="t-gunsec" hidden>
     <div><span class="kicker">Seçim astrolojisi</span><h2 class="sec-h">Gün seç</h2><p class="deck">Bir iş için uygun gün ve saati arar. Ay’ın boşlukta olup olmadığı, geri giden gezegenler, tutulmalar, Ay’ın evresi ve burcu, Ay’ın sıradaki açısı, seçim haritasının köşeleri ve Ay’ın senin haritana değdiği yerler puanlanır. Hesap, Bilgilerim sekmesindeki güneş dönüşü yerine (bulunduğun yer) göre yapılır.</p></div>
     <form class="qbar" id="gsform">

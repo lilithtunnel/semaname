@@ -522,8 +522,26 @@
     $('#nat-planets').innerHTML = keys.map(k => {
       const p = n.pts[k], d = n.dig[k];
       const dg = d ? ` · burç gücü ${d.score > 0 ? '+' : ''}${d.score}` : '';
-      return `<div class="block"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
+      return `<div class="block pl-card" data-pl="${k}"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     }).join('');
+    {
+      const box = $('#nat-planets'), cards = [...box.querySelectorAll('.pl-card')];
+      if (cards.length) {
+        const cur = Math.min(+box.dataset.cur || 0, cards.length - 1);
+        box.dataset.cur = cur;
+        const nav = `<div class="pl-nav" role="group" aria-label="Gezegenler"><button type="button" class="btn" data-pl-go="-1">‹ Önceki</button><div class="pl-dots">${cards.map((c, i) => `<button type="button" data-pl-i="${i}" aria-label="${esc(NM(c.dataset.pl))}" title="${esc(NM(c.dataset.pl))}">${G(c.dataset.pl).trim() || esc(NM(c.dataset.pl))}</button>`).join('')}</div><button type="button" class="btn" data-pl-go="1">Sonraki ›</button></div>`;
+        box.insertAdjacentHTML('afterbegin', nav);
+        const show = i => {
+          i = (i + cards.length) % cards.length; box.dataset.cur = i;
+          cards.forEach((c, j) => { c.hidden = j !== i; });
+          for (const b of box.querySelectorAll('[data-pl-i]')) b.setAttribute('aria-pressed', String(+b.dataset.plI === i));
+        };
+        box.onclick = ev => { const b = ev.target.closest('[data-pl-go],[data-pl-i]'); if (!b) return; show(b.dataset.plGo ? +box.dataset.cur + +b.dataset.plGo : +b.dataset.plI); };
+        box.onkeydown = ev => { if (ev.target.closest('input,textarea,select')) return; if (ev.key === 'ArrowLeft') { show(+box.dataset.cur - 1); } else if (ev.key === 'ArrowRight') { show(+box.dataset.cur + 1); } };
+        let sx = null; box.ontouchstart = ev => { sx = ev.touches[0].clientX; }; box.ontouchend = ev => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) show(+box.dataset.cur + (dx < 0 ? 1 : -1)); };
+        show(cur);
+      }
+    }
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
@@ -553,6 +571,16 @@
       hh += `<tr><td>${i}. <span class="muted">${Y.HOUSE[i].short}</span></td><td>${posL(l)}</td><td>${G(r)}${SH(r)}</td><td>${rp.house}. ev</td></tr>`;
     }
     $('#nat-houses').innerHTML = hh + '</tbody></table>';
+    {
+      const el = $('#nat-pn'); 
+      if (el) {
+        let evs = []; try { evs = C.transitEvents(n, NOW - 800, NOW + 800).filter(e => !e.fast && e.pass > 0); } catch (err) { console.error(err); }
+        const rel = u => { const dd = Math.round(u - NOW); if (dd === 0) return 'bugün'; if (dd < 0) return -dd < 60 ? `${-dd} gün önce` : `${Math.round(-dd / 30)} ay önce`; return dd < 60 ? `${dd} gün sonra` : `${Math.round(dd / 30)} ay sonra`; };
+        const li = e => `<li><span class="d">${fd(e.ut)}</span><span>${G(e.body)}${NM(e.body)} ${aspG(e.asp)} ${G(e.target)}${NM(e.target)}${e.retro ? ' <span class="muted">geri</span>' : ''}</span><span class="r">${rel(e.ut)}</span></li>`;
+        const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 8), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 8);
+        el.innerHTML = `<div><h4>Önceki</h4><ul>${prev.map(li).join('') || '<li><span class="muted">Son iki yılda tam açı yok.</span></li>'}</ul></div><div><h4>Sonraki</h4><ul>${next.map(li).join('') || '<li><span class="muted">Önümüzdeki iki yılda tam açı yok.</span></li>'}</ul></div>`;
+      }
+    }
     let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
     for (const a of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${cap(Y.KEY[a.a])} ile ${Y.KEY[a.b]} arasında ${Y.ASPECT[a.asp].rel}</td></tr>`;
     $('#nat-asp').innerHTML = ha + '</tbody></table>';
@@ -1445,7 +1473,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar'];
+  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar', 'an'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -2294,7 +2322,90 @@
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
     scheduleEvents();
   }
-  const TABS = ['dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  // ------------------------------------------------------------ an seç (horary)
+  const AN_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+  function anSetInputs(ut) {
+    const d = D(ut), p = n => String(n).padStart(2, '0');
+    $('#an-date').value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    $('#an-time').value = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function anUt() {
+    const v = $('#an-date').value, t = $('#an-time').value || '12:00';
+    if (!v) return NOW;
+    const [y, m, d] = v.split('-').map(Number), [hh, mm] = t.split(':').map(Number);
+    return C.utFromDate(new Date(y, m - 1, d, hh, mm));
+  }
+  function anState(c, k) {
+    const p = c.pts[k], d = c.dig[k] || {}, bits = [];
+    if (d.domicile) bits.push('kendi evinde'); if (d.exalt) bits.push('yücelimde'); if (d.trip && !d.domicile && !d.exalt) bits.push('üçlük yöneticisi olarak destekli');
+    if (d.detriment) bits.push('zarar burcunda'); if (d.fall) bits.push('düşüşte');
+    if (d.peregrine) bits.push('peregrin (burcunda hiçbir ağırlığı yok)');
+    if (p.retro) bits.push('geri hareketli');
+    if (k !== 'Sun' && Math.abs(C.sdiff(p.lon, c.pts.Sun.lon)) < 8.5) bits.push('Güneş’e çok yakın (yanık)');
+    const strong = d.domicile || d.exalt, weak = d.detriment || d.fall || d.peregrine;
+    return { bits, tone: strong ? 'güçlü' : weak ? 'zayıf' : 'orta' };
+  }
+  function renderAn() {
+    if (!$('#an-city')) return;
+    const sel = $('#an-city'), hs = $('#an-house');
+    if (!sel.options.length) {
+      sel.innerHTML = `<optgroup label="Türkiye">${CITIES.filter(c => c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup><optgroup label="Dünya">${CITIES.filter(c => !c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup>`;
+      sel.value = 'İstanbul';
+      hs.innerHTML = Y.HOUSE.slice(1).map((h, i) => `<option value="${i + 1}">${i + 1}. ev · ${esc(h.short)}</option>`).join('');
+      hs.value = '7';
+      anSetInputs(NOW);
+    }
+    const ut = anUt(), city = cityOf(sel.value) || CITIES[0], q = +hs.value || 7;
+    const c = C.chart({ ut, lat: city[1], lon: city[2], hsys: S.hsys || 'P' });
+    $('#an-wheel').innerHTML = wheel(c, null, 'Soru anının haritası');
+    const qt = ($('#an-q').value || '').trim();
+    $('#an-cap').textContent = `${qt ? qt + ' · ' : ''}${fdt(ut)} · ${city[0]} · Yükselen ${C.SIGNS[C.signOf(c.houses.asc)]}`;
+    // yoruma elverişlilik
+    const chk = [], ascDeg = c.houses.asc % 30, moon = c.pts.Moon;
+    let voc = null; try { voc = C.moonVOC(ut); } catch (err) { console.error(err); }
+    const ok = t => chk.push(['ok', t]), warn = t => chk.push(['warn', t]);
+    if (ascDeg < 3) warn(`Yükselen ${C.SIGNS[C.signOf(c.houses.asc)]} burcunun ilk derecelerinde (${dms(c.houses.asc).t}). Gelenek buna “soru henüz olgunlaşmamış” der; konu tam netleşmemiş, bilgin eksik olabilir.`);
+    else if (ascDeg > 27) warn(`Yükselen burcun son derecelerinde (${dms(c.houses.asc).t}). Gelenek buna “iş işten geçmiş olabilir” der; durumun büyük kısmı çoktan belirlenmiş olabilir.`);
+    else ok(`Yükselen ${dms(c.houses.asc).t}: ne çok erken ne çok geç bir derece.`);
+    if (voc && voc.voc) warn(`Ay boşlukta: ${C.SIGNS[voc.sign]} burcundan çıkana kadar (${fdt(voc.end)}) başka gezegenle tam açı yapmıyor. Gelenekte bu, sorunun çoğu zaman bir yere varmayabileceğine işaret eder.`);
+    else if (voc && voc.next) ok(`Ay boşlukta değil; sıradaki açısı ${NM(voc.next.body)} ile, ${fdt(voc.next.ut)}.`);
+    if (moon.lon >= 195 && moon.lon < 225) warn('Ay “Via Combusta”da (Terazi 15° ile Akrep 15° arası). Gelenekte bu bölge, Ay’ın yardım etmediği ve yargının bulanıklaştığı bir yer sayılır.');
+    if (c.pts.Saturn.house === 7) warn('Satürn 7. evde. Gelenekte bu, yargıcın (astrologun) hata yapmaya açık olduğu bir işaret sayılır; sonucu daha temkinli oku.');
+    $('#an-check').innerHTML = `<ul class="an-list">${chk.map(([k, t]) => `<li class="${k}"><span class="an-tag ${k}">${k === 'ok' ? 'Uygun' : 'Dikkat'}</span> ${t}</li>`).join('')}</ul>${chk.some(x => x[0] === 'warn') ? '<p class="meta">Bu işaretler soruyu geçersiz kılmaz; yorumu daha ihtiyatlı okumak gerektiğini söyler.</p>' : ''}`;
+    // soran ve sorulan
+    const s1 = C.signOf(c.houses.asc), r1 = C.RULER[s1];
+    const r2 = q === 1 ? 'Moon' : C.RULER[C.signOf(c.houses.cusps[q])];
+    const row = (lab, k, why) => { const st = anState(c, k), p = c.pts[k]; return `<div class="lord-row"><span class="sc">${lab}</span><div class="txt"><span class="head">${G(k)}${NM(k)} · ${SG(p.sign)} ${C.SIGNS[p.sign]} ${dms(p.lon).t} · ${p.house}. ev · <b>${st.tone}</b></span><p>${esc(why)}${st.bits.length ? ' Durumu: ' + esc(st.bits.join(', ')) + '.' : ' Özel bir güç ya da zayıflık işareti yok.'}</p></div></div>`; };
+    $('#an-sig').innerHTML = row('Soran', r1, `Yükselen ${C.SIGNS[s1]} olduğu için soran kişiyi ${NM(r1)} temsil eder.`) +
+      (r2 === r1 ? `<p class="meta">Soran ve sorulan aynı gezegen: kişi kendi durumu ya da kendi eylemi hakkında soruyor.</p>` : row('Sorulan', r2, q === 1 ? 'Soru kişinin kendisiyle ilgili olduğu için Ay ortak gösterge alınır.' : `${q}. ev (${Y.HOUSE[q].short}) ${C.SIGNS[C.signOf(c.houses.cusps[q])]} ile başladığı için bu konuyu ${NM(r2)} temsil eder.`));
+    // okuma
+    const out = [];
+    const pa = c.pts[r1], pb = c.pts[r2];
+    const hit = r1 === r2 ? null : c.aspects.find(x => (x.a === r1 && x.b === r2) || (x.a === r2 && x.b === r1));
+    const nameOf = k => C.ASP[k].name.toLocaleLowerCase('tr-TR');
+    if (r1 === r2) out.push('Soran ile sorulan aynı gezegen olduğu için iki taraf arasında bir bağ aramak gerekmez; cevap o gezegenin gücüne, evine ve Ay ile ilişkisine bağlıdır.');
+    else if (hit) {
+      const kind = C.ASP[hit.asp].kind, ap = hit.applying;
+      const aName = `${NM(r1)} ile ${NM(r2)} arasında ${nameOf(hit.asp)} açısı var (orb ${n1(hit.dev)}°)`;
+      if (ap === true && (kind === 'soft' || kind === 'conj')) out.push(`${aName} ve açı yaklaşıyor. Bu, istenen şeyin gerçekleşmeye doğru gittiğini düşündüren, geleneksel olarak en olumlu işaretlerden biridir.`);
+      else if (ap === true) out.push(`${aName} ve açı yaklaşıyor, ama zorlayıcı bir açı. Sonuç gerçekleşebilir; ancak itiraz, gecikme ya da sürtünmeyle gelme eğilimindedir.`);
+      else if (ap === false) out.push(`${aName}, ama açı ayrılıyor. Fırsatın bir kısmı geçmiş olabilir; konu daha önce gündeme gelmiş, şimdi gevşiyor olabilir.`);
+      else out.push(`${aName}. İki gezegen arasında bir bağ var; yaklaşıp ayrıldığına bu hesapla karar veremiyoruz.`);
+    } else out.push(`${NM(r1)} ile ${NM(r2)} arasında doğrudan bir açı yok. Gelenekte bu, konunun kendiliğinden ilerlemeyebileceğine ve bir aracıya ihtiyaç duyabileceğine işaret eder.`);
+    if (voc && voc.next) out.push(`Ay’a bakınca: Ay, ${NM(voc.next.body)} ile ${nameOf(voc.next.asp)} yapacak (${fdt(voc.next.ut)}). Ay’ın sıradaki açısı, olayın bir sonraki adımını gösteren gösterge olarak okunur${voc.next.body === r1 || voc.next.body === r2 ? '; üstelik bu gezegen soran ya da sorulanın kendisi, bu da bağı güçlendirir' : ''}.`);
+    { const pl = voc && voc.aspects ? voc.aspects.filter(x => x.ut <= ut).pop() : null; if (pl) out.push(`Ay’ın az önceki son açısı ${NM(pl.body)} ile idi (${fdt(pl.ut)}): konunun yakın geçmişini bu gezegenin konusu anlatır.`); }
+    const sa = anState(c, r1), sb = r2 === r1 ? sa : anState(c, r2);
+    if (sb.tone === 'güçlü') out.push(`Sorulan konunun göstergesi güçlü: konu kendi ağırlığıyla yürüyebilir.`);
+    else if (sb.tone === 'zayıf') out.push(`Sorulan konunun göstergesi zayıf: konu desteğe ihtiyaç duyabilir ya da istediğin biçimde olmayabilir.`);
+    if (sa.tone === 'zayıf') out.push(`Soranın göstergesi zayıf: bu süreçte kendini güçsüz ya da bilgisiz hissedebilirsin.`);
+    out.push('Bu okuma Lilly’nin geleneksel horary kurallarının sadeleştirilmiş halidir; aracılar, toplanan ya da aktarılan ışık, yabancı gezegen müdahalesi gibi ayrıntılara girmez. Net bir soruyu, gerçekten merak ettiğin anda, yalnızca bir kez sormak yöntemin ruhuna uygundur.');
+    $('#an-read').innerHTML = out.map(t => `<p>${t}</p>`).join('');
+    // cetvel
+    let t = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>`;
+    for (const k of [...AN_BODIES, 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC']) { const p = c.pts[k]; if (!p) continue; t += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td></tr>`; }
+    $('#an-pos').innerHTML = t + '</tbody></table>';
+  }
+  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -2317,6 +2428,7 @@
       if (id === 'dunya') renderDunya();
       if (id === 'dunyayil') renderDunyaYil();
       if (id === 'buay') renderBuAy();
+      if (id === 'an') renderAn();
     } catch (err) { console.error(err); }
   }
   function wire() {
@@ -2337,6 +2449,8 @@
     $('#t-run').addEventListener('click', runTest);
     $('#rx-run').addEventListener('click', runRect);
     $('#gsform').addEventListener('submit', runElect);
+    $('#anform').addEventListener('submit', ev => { ev.preventDefault(); renderAn(); });
+    $('#an-now').addEventListener('click', () => { anSetInputs(C.utFromDate(new Date())); renderAn(); });
     $('#pform').addEventListener('submit', partnerSubmit);
     $('#p-list').addEventListener('click', partnerAction);
     $('#bg-copy').addEventListener('click', copyBulletin);
