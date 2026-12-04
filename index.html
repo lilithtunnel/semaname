@@ -890,16 +890,16 @@ body { zoom: var(--zoom, 1); }
 .vsheet .muted { font-size: 14px; margin: 0; }
 .dk-share { margin-left: auto; background: none; border: 1px solid var(--hair); padding: 4px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; min-height: 32px; }
 .dk-share:hover { border-color: var(--rubric); color: var(--rubric); }
-@media (min-width: 761px) { .vtoggle-d { display: inline-block !important; } }
+@media (min-width: 761px) { .vtoggle-d { display: inline-block !important; } .mast-top { justify-content: space-between; align-items: center; } }
 .vtoggle-d { display: none; }
 
 /* ===== UX teftiş düzeltmeleri ===== */
 .tabs button[data-sub] { color: var(--muted); }
 .tabs button[data-subfirst] { margin-left: 14px; padding-left: 18px; border-left: 1px solid var(--hair); }
-.mast-top { justify-content: flex-end; }
+.mast-top { justify-content: space-between; align-items: center; }
 /* Uzman / Kart üst çubuktan kalktı; Görünüm panelinde */
 #expert-btn, #read-btn { display: none !important; }
-.groups .vtoggle-d { font-size: 13px; padding: 6px 14px; min-height: 36px; border-radius: 999px; letter-spacing: .04em; text-transform: none; }
+.mast-top .vtoggle-d { font-size: 13px; padding: 6px 14px; min-height: 36px; border-radius: 999px; letter-spacing: .04em; text-transform: none; }
 /* rozet: sayısız küçük nokta */
 [role=tab][data-new]::after, .groups [data-group][data-new]::after { content: ''; min-width: 0; width: 8px; height: 8px; padding: 0; margin-left: 6px; border-radius: 50%; vertical-align: super; }
 .bnav button[data-new]::after { content: ''; min-width: 0; width: 9px; height: 9px; padding: 0; top: 9px; right: calc(50% - 20px); border-radius: 50%; }
@@ -1096,7 +1096,7 @@ body { zoom: var(--zoom, 1); }
 <body>
 <a class="skip" href="#main-start">İçeriğe geç</a>
 <header class="mast wrap">
-  <div class="mast-top"><span id="mast-date"></span><button type="button" id="view-btn-m" class="vtoggle-m" aria-label="Görünüm ve ayarlar">Aa</button></div>
+  <div class="mast-top"><button type="button" id="view-btn-d" class="expert vtoggle-d" title="Yazı boyutu, tema, okuma biçimi ve teknik sekmeler">Görünüm</button><span id="mast-date"></span><button type="button" id="view-btn-m" class="vtoggle-m" aria-label="Görünüm ve ayarlar">Aa</button></div>
   <h1><a class="home-link" href="#" aria-label="Semaname, ana sayfa">Se<span>mana</span>me</a></h1>
   <p class="logline">Gökyüzünde Görünen Anlam</p>
   <div class="double"></div>
@@ -1131,7 +1131,6 @@ body { zoom: var(--zoom, 1); }
       <button type="button" data-group="satranc" data-first="satranc" aria-pressed="false">Satranç</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
-      <button type="button" id="view-btn-d" class="expert vtoggle-d" title="Yazı boyutu, tema, okuma biçimi ve teknik sekmeler">Görünüm</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
     </nav>
     <select id="tab-select" class="tab-select" aria-label="Bölüm seç"></select>
