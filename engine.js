@@ -228,6 +228,20 @@
     const t = T(ut);
     return housesFromRamc(norm(A.SiderealTime(t) * 15 + lon), A.e_tilt(t).tobl, lat, hsys);
   }
+  // Regiomontanus: ekvator MC noktasından başlayarak 30°lik eşit yaylara bölünür; her yayın ucu ile ufkun kuzey-güney noktalarından geçen daire ekliptiği keser.
+  function regioCusp(ramc, eps, lat, off, asc, mc) {
+    const f = lat * DEG, th = off * DEG, ep = eps * DEG, q = (270 - ramc) * DEG;
+    const N = [-Math.sin(f), 0, Math.cos(f)], E = [Math.cos(th), Math.sin(th), 0], P = [Math.sin(ep) * Math.cos(q), Math.sin(ep) * Math.sin(q), Math.cos(ep)];
+    const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const d = cr(cr(N, E), P), m = Math.hypot(d[0], d[1], d[2]);
+    if (!(m > 1e-9)) return NaN;
+    const ra = (Math.atan2(d[1], d[0]) * RAD + ramc), dec = Math.asin(d[2] / m);
+    const lam = norm(Math.atan2(Math.sin(ra * DEG) * Math.cos(ep) + Math.tan(dec) * Math.sin(ep), Math.cos(ra * DEG)) * RAD);
+    // iki karşıt noktadan, beklenen yaydaki olanı seç (11 ve 12: MC–Yükselen arası; 2 ve 3: Yükselen–IC arası)
+    const lo = off < 90 ? mc : asc, hi = off < 90 ? asc : norm(mc + 180), span = norm(hi - lo);
+    const inArc = x => norm(x - lo) <= span;
+    return inArc(lam) ? lam : norm(lam + 180);
+  }
   function housesFromRamc(ramc, eps, lat, hsys) {
     hsys = hsys || settings.hsys;
     const asc = ascFromRamc(ramc, eps, lat), mc = eclFromRa(ramc, eps);
@@ -235,6 +249,8 @@
     if (hsys === 'W') {
       const s0 = signOf(asc) * 30;
       for (let i = 1; i <= 12; i++) c[i] = norm(s0 + (i - 1) * 30);
+    } else if (hsys === 'E') {
+      for (let i = 1; i <= 12; i++) c[i] = norm(asc + (i - 1) * 30);
     } else {
       if (hsys === 'P') {
         c[11] = placidusCusp(ramc, eps, lat, 1 / 3, true); c[12] = placidusCusp(ramc, eps, lat, 2 / 3, true);
@@ -248,6 +264,9 @@
         } else c[11] = NaN;
       } else if (hsys === 'O') {
         c = porphyry(asc, mc);
+      } else if (hsys === 'R') {
+        c[11] = regioCusp(ramc, eps, lat, 30, asc, mc); c[12] = regioCusp(ramc, eps, lat, 60, asc, mc);
+        c[2] = regioCusp(ramc, eps, lat, 120, asc, mc); c[3] = regioCusp(ramc, eps, lat, 150, asc, mc);
       }
       if ([c[11], c[12], c[2], c[3]].some(v => !Number.isFinite(v))) { c = porphyry(asc, mc); used = 'O'; fallback = true; }
       c[1] = asc; c[10] = mc; c[4] = norm(mc + 180); c[7] = norm(asc + 180);
@@ -784,6 +803,40 @@
   }
 
 
+  // ---------------------------------------------------------------- ay dönüşü
+  // Ay'ın doğum haritasındaki konumuna döndüğü an (yaklaşık 27,3 günde bir)
+  function lunarReturnAfter(natal, from, lat, lon, hsys) {
+    const aim = natal.pts.Moon.lon, f = u => sdiff(bodyLon('Moon', u), aim);
+    let a = from, fa = f(a);
+    for (let i = 0; i < 70; i++) {
+      const b = a + 0.5, fb = f(b);
+      if (fa < 0 && fb >= 0 && Math.abs(fb - fa) < 90) {
+        const ut = bisect(f, a, b, fa), c = chart({ ut, lat, lon, hsys });
+        c.natalHouseOfAsc = houseOf(c.houses.asc, natal.houses.cusps);
+        for (const k in c.pts) c.pts[k].natalHouse = houseOf(c.pts[k].lon, natal.houses.cusps);
+        return c;
+      }
+      a = b; fa = fb;
+    }
+    return null;
+  }
+  // ut anında yürürlükte olan (önceki) ve sonraki ay dönüşü
+  function lunarReturns(natal, ut, lat, lon, hsys) {
+    let prev = lunarReturnAfter(natal, ut - 29, lat, lon, hsys);
+    if (prev && prev.ut > ut) prev = lunarReturnAfter(natal, ut - 58, lat, lon, hsys);
+    let cur = prev; const list = [];
+    for (let i = 0; i < 4 && cur; i++) { list.push(cur); cur = lunarReturnAfter(natal, cur.ut + 20, lat, lon, hsys); }
+    const idx = list.filter(x => x.ut <= ut).length - 1;
+    return { prev: idx >= 0 ? list[idx] : null, next: list[idx + 1] || null };
+  }
+  // Davison: iki doğum anının ve iki doğum yerinin orta noktası için kurulan gerçek harita
+  function davison(a, b, hsys) {
+    const ut = (a.ut + b.ut) / 2, lat = (a.lat + b.lat) / 2, lon = ((a.lon + sdiff(b.lon, a.lon) / 2 + 540) % 360) - 180;
+    const c = chart({ ut, lat, lon, hsys });
+    c.davison = true;
+    return c;
+  }
+
   // ---------------------------------------------------------------- Huber yaş noktası (Koch evleri, ev başına 6 yıl)
   const GOLD = (Math.sqrt(5) - 1) / 2; // 0,618: düşük nokta; 0,382: denge noktası
   const AP_ASP = { 0: 'conj', 30: 'ss', 60: 'sext', 90: 'sq', 120: 'tri', 150: 'qx', 180: 'opp' };
@@ -1259,7 +1312,7 @@
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,
     transitEvents, ingressEvents, stationEvents, eclipseEvents, lunations, progressionEvents, solarArcEvents, timeLordEvents, allEvents,
-    progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, snapshot,
+    progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, lunarReturns, lunarReturnAfter, davison, snapshot,
     anniversaryUt, ageAt, meanNode, trueNode, meanApogee,
     housesFromRamc, ascFromRamc, raFromEcl, bisect, crossings, range, POINT_KEYS, GOLD, AP_ASP,
     TNP, URA_PERSONAL, uranianFactors, midpointsOf, uranianPictures, midpointTree, uranianTransits, uranianArcEvents, dmod,

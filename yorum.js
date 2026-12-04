@@ -1100,7 +1100,7 @@
       return `- ${NAME[k]}: ${posTxt(p.lon)}${p.retro ? ' (geri)' : ''}, ${p.house}. ev${rh.length ? `, ${rh.join('/')}. ev yöneticisi` : ''}${d ? `, dignity puanı ${d.score}` : ''}`;
     });
     const asp = n.aspects.filter(a => a.dev <= 3).slice(0, 12).map(a => `${NAME[a.a]} ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} ${NAME[a.b]} (${num(a.dev)}°)`);
-    return `${n.isDay ? 'Gündüz' : 'Gece'} haritası, harita yöneticisi ${NAME[n.chartRuler]}, ev sistemi ${({ P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' })[n.houses.hsys]}.\n${lines.join('\n')}\nSıkı natal açılar: ${asp.join('; ')}.`;
+    return `${n.isDay ? 'Gündüz' : 'Gece'} haritası, harita yöneticisi ${NAME[n.chartRuler]}, ev sistemi ${({ P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry', E: 'eşit ev', R: 'Regiomontanus' })[n.houses.hsys]}.\n${lines.join('\n')}\nSıkı natal açılar: ${asp.join('; ')}.`;
   }
   function lordsBrief(n, sn) {
     const p = sn.profection, f = sn.firdar;
@@ -1195,6 +1195,30 @@
     const angular = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].filter(k => [1, 4, 7, 10].includes(sr.pts[k].house)).length;
     out.push(angular >= 4 ? 'Kişisel gezegenlerin çoğu köşe evlerde: hareketli, görünür ve kararların hızlı alındığı bir yıl.' : angular <= 1 ? 'Kişisel gezegenlerin azı köşe evlerde: dış olaylardan çok iç süreçlerin ağır bastığı bir yıl.' : '');
     if (prof && (prof.sign === as || C.RULER[prof.sign] === lord)) out.push(`Dönüş yükseleni profeksiyon yılıyla aynı yönü gösteriyor (yılın lordu ${NAME[prof.lord]}): iki teknik aynı konuyu vurguluyor.`);
+    return out.filter(Boolean);
+  }
+
+  // Ay dönüşü: Ay'ın doğum konumuna döndüğü anın haritası, yaklaşık bir ayı anlatır
+  function lrText(n, lr) {
+    const out = [];
+    const a = lr.houses.asc, as = C.signOf(a), nh = lr.natalHouseOfAsc;
+    out.push(`Ay dönüşü Yükselen’i ${C.SIGNS[as]} burcunda ve natal ${nh}. evine düşüyor: bu ay ${HOUSE[nh].topic} konuları ön plana çıkabilir. ${C.SIGNS[as]} yükselen aya ${SIGN[as].light} bir ton verir.`);
+    const mh = lr.pts.Moon.house, ms = lr.pts.Moon.sign;
+    out.push(`Dönüş Ay’ı doğum konumunda, yani ${C.SIGNS[ms]} burcunda ve dönüş haritasının ${mh}. evinde: bu ay duygusal ihtiyaçlar ${HOUSE[mh].short} alanında hissedilir. Ay doğum haritandaki yerine döndüğü için kendini tanıdık, “evde” hissedebilir ya da eski kalıplar yeniden canlanabilir.`);
+    const sh = lr.pts.Sun.house;
+    out.push(`Dönüş Güneş’i ${C.SIGNS[lr.pts.Sun.sign]} burcunda, ${sh}. evde: bu ayın bilinçli odağı ve emeği ${HOUSE[sh].topic} tarafına akabilir.`);
+    const lord = C.RULER[as], lp = lr.pts[lord];
+    out.push(`Dönüş yükseleninin yöneticisi ${NAME[lord]}, ${lp.house}. evde (${HOUSE[lp.house].short})${lp.retro ? ' ve geri harekette; bu ayın işleri gözden geçirme ve gecikmeyle ilerleyebilir' : ''}. Ayın yönünü bu alan ve bu gezegenin durumu belirler.`);
+    const ang = [];
+    for (const k of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) {
+      for (const [lab, lon] of [['Yükselen', lr.houses.asc], ['MC', lr.houses.mc], ['Alçalan', C.norm(lr.houses.asc + 180)], ['IC', C.norm(lr.houses.mc + 180)]]) {
+        if (Math.abs(C.sdiff(lr.pts[k].lon, lon)) <= 5) ang.push(`${NAME[k]} ${lab} üzerinde: ${SR_ANGLE[k]}`);
+      }
+    }
+    if (ang.length) out.push(`Köşelerdeki gezegenler ayın en belirgin imzasıdır. ${cap(joinSemi(ang))}.`);
+    const angular = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].filter(k => [1, 4, 7, 10].includes(lr.pts[k].house)).length;
+    out.push(angular >= 4 ? 'Kişisel gezegenlerin çoğu köşe evlerde: hareketli, görünür ve olaylı bir ay.' : angular <= 1 ? 'Kişisel gezegenlerin azı köşe evlerde: dış olaylardan çok iç süreçlerin ağır bastığı, sakin bir ay.' : 'Köşe evlerdeki gezegen sayısı orta düzeyde: ay hem iç hem dış olaylarla dengeli geçebilir.');
+    out.push('Ay dönüşü haritası kısa vadeli bir göstergedir ve yaklaşık 27 gün geçerlidir; yıllık çerçeve için Güneş dönüşüne, günlük ritim için Bugün sen sekmesine bak.');
     return out.filter(Boolean);
   }
 
@@ -1366,11 +1390,11 @@
       : `Onun ${POSS3[planet]} senin ${house}. evine düşüyor: ${KEY[planet]}, senin ${HOUSE[house].topic} alanını canlandırır.`;
   }
   function compositeText(c) {
-    const out = [];
+    const out = [], KN = c.davison ? 'Davison' : 'Kompozit';
     const s = c.pts.Sun, m = c.pts.Moon, v = c.pts.Venus, a = c.pts.ASC;
-    out.push(`Kompozit harita iki haritanın orta noktalarından kurulur ve ilişkinin kendisini ayrı bir varlık gibi anlatır. Kompozit Güneş ${C.SIGNS[s.sign]} burcunda, ${s.house}. evde: ilişkinin amacı ve merkezi ${HOUSE[s.house].topic} alanındadır; ${SIGN[s.sign].light} bir ortak kimlik.`);
-    out.push(`Kompozit Ay ${C.SIGNS[m.sign]} burcunda, ${m.house}. evde: birlikteyken duygusal ihtiyaçlar ${HOUSE[m.house].short} üzerinden karşılanır.`);
-    out.push(`Kompozit Venüs ${C.SIGNS[v.sign]} burcunda, ${v.house}. evde: sevgi ve uyum ${HOUSE[v.house].short} alanında beslenir. Kompozit Yükselen ${C.SIGNS[a.sign]}: ilişki dışarıya ${SIGN[a.sign].light} görünür.`);
+    out.push(`${c.davison ? 'Davison haritası iki doğum anının ve iki doğum yerinin tam orta noktası için kurulan gerçek bir gökyüzü haritasıdır; ilişkinin “doğum anı” gibi okunur.' : 'Kompozit harita iki haritanın orta noktalarından kurulur ve ilişkinin kendisini ayrı bir varlık gibi anlatır.'} ${KN} Güneş ${C.SIGNS[s.sign]} burcunda, ${s.house}. evde: ilişkinin amacı ve merkezi ${HOUSE[s.house].topic} alanındadır; ${SIGN[s.sign].light} bir ortak kimlik.`);
+    out.push(`${KN} Ay ${C.SIGNS[m.sign]} burcunda, ${m.house}. evde: birlikteyken duygusal ihtiyaçlar ${HOUSE[m.house].short} üzerinden karşılanır.`);
+    out.push(`${KN} Venüs ${C.SIGNS[v.sign]} burcunda, ${v.house}. evde: sevgi ve uyum ${HOUSE[v.house].short} alanında beslenir. ${KN} Yükselen ${C.SIGNS[a.sign]}: ilişki dışarıya ${SIGN[a.sign].light} görünür.`);
     const hard = c.aspects.filter(x => ['Saturn', 'Pluto', 'Mars'].includes(x.a) || ['Saturn', 'Pluto', 'Mars'].includes(x.b)).filter(x => ['sq', 'opp', 'conj'].includes(x.asp) && x.dev <= 4).slice(0, 2);
     if (hard.length) out.push('Dikkat isteyen bağlar: ' + hard.map(x => `${NAME[x.a]} ile ${NAME[x.b]} ${C.ASP[x.asp].name.toLocaleLowerCase('tr-TR')} (${KEY[x.a]} ile ${KEY[x.b]} arasında ${ASPECT[x.asp].rel})`).join('; ') + '.');
     return out;
@@ -1645,7 +1669,7 @@
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
-    srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
+    srText, lrText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
     HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisDeck
   };

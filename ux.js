@@ -91,7 +91,7 @@
   const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['more', 'Daha fazla']];
   bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
   document.body.appendChild(bn);
-  const MORE = [['deneysel', 'Deneysel'], ['diger', 'Diğer'], ['daha', 'Daha fazla']];
+  const MORE = [['deneysel', 'Deneysel'], ['sonuc', 'Sonuç'], ['sinama', 'Sınama'], ['diger', 'Diğer']];
   const mm = document.createElement('div'); mm.className = 'bmore'; mm.hidden = true;
   mm.innerHTML = MORE.map(([g, l]) => `<button type="button" data-mg="${g}">${l}</button>`).join('');
   document.body.appendChild(mm);
@@ -103,7 +103,7 @@
   bn.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.bg === 'aa') return openSheet();
-    if (b.dataset.bg === 'more') { mm.hidden = !mm.hidden; return; }
+    if (b.dataset.bg === 'more') { for (const m of $$('[data-mg]', mm)) { const x = $(`.groups [data-group="${m.dataset.mg}"]`); m.hidden = !x || x.hidden; } mm.hidden = !mm.hidden; return; }
     mm.hidden = true;
     const g = $(`.groups [data-group="${b.dataset.bg}"]`); if (g) g.click();
   });

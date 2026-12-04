@@ -145,6 +145,9 @@ main.wrap { padding-top: 32px; padding-bottom: 80px; }
 .leader { flex: 1; border-bottom: 1px dotted var(--ink-2); transform: translateY(-5px); min-width: 24px; }
 .entry-h time { color: var(--rubric); font-size: 16px; white-space: nowrap; font-style: normal; }
 .entry-p { max-width: 70ch; }
+.seg { display: flex; gap: 6px; margin: 4px 0 12px; }
+.seg .btn { flex: 1; width: auto; }
+.seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .stz-btn { display: block; margin-top: 10px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 15px; color: var(--rubric); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .stz-why { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--rule, #ccc); color: var(--ink-2); font-size: 15px; }
 .stz-why[hidden] { display: none; }
@@ -1048,11 +1051,12 @@ body { zoom: var(--zoom, 1); }
       <a class="mini-brand" href="#" aria-label="Semaname, başa dön">Se<span>mana</span>me</a>
       <button type="button" data-group="dunya" data-first="dunya" aria-pressed="false">Genel</button>
       <button type="button" data-group="kisisel" data-first="bugun" aria-pressed="false">Kişisel</button>
-      <button type="button" data-group="detay" data-first="sinastri" aria-pressed="false">Detay</button>
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
-      <button type="button" data-group="deneysel" data-first="harmonik" aria-pressed="false">Deneysel</button>
-      <button type="button" data-group="diger" data-first="takvim" aria-pressed="false">Diğer</button>
-      <button type="button" data-group="daha" data-first="gunluk" aria-pressed="false">Daha fazla</button>
+      <button type="button" data-group="deneysel" data-first="harmonik" data-expert aria-pressed="false">Deneysel</button>
+      <button type="button" data-group="detay" data-first="sinastri" aria-pressed="false">Detay</button>
+      <button type="button" data-group="sonuc" data-first="takvim" aria-pressed="false">Sonuç</button>
+      <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
+      <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
       <button type="button" id="view-btn-d" class="expert vtoggle-d" title="Yazı boyutu, tema, okuma biçimi ve teknik sekmeler">Görünüm</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
@@ -1066,23 +1070,25 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-bugun" data-tab="bugun" data-group="kisisel" aria-controls="tab-bugun" aria-selected="false">Bugün sen</button>
       <button role="tab" id="t-buay" data-tab="buay" data-group="kisisel" aria-controls="tab-buay" aria-selected="false">Bu ay sen</button>
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
-      <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
+      <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun vade</button>
       <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
-      <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
-      <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="sec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" id="t-an" data-tab="an" data-group="sec" aria-controls="tab-an" aria-selected="false">An seç</button>
-      <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="daha" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
-      <button role="tab" id="t-huber" data-tab="huber" data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
-      <button role="tab" id="t-uranyen" data-tab="uranyen" data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
       <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
-      <button role="tab" id="t-harmonik" data-tab="harmonik" data-sub="deneysel" data-subfirst data-group="deneysel" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
-      <button role="tab" id="t-persona" data-tab="persona" data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
-      <button role="tab" id="t-cografya" data-tab="cografya" data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
-      <button role="tab" id="t-sentez" data-tab="sentez" data-group="detay" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
-      <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="daha" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
-      <button role="tab" id="t-test" data-tab="test" data-expert data-group="daha" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
+      <button role="tab" id="t-gdonus" data-tab="gdonus" data-group="detay" aria-controls="tab-gdonus" aria-selected="false">Güneş dönüşü</button>
+      <button role="tab" id="t-adonus" data-tab="adonus" data-group="detay" aria-controls="tab-adonus" aria-selected="false">Ay dönüşü</button>
+      <button role="tab" id="t-huber" data-tab="huber" data-expert data-group="detay" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
+      <button role="tab" id="t-uranyen" data-tab="uranyen" data-expert data-group="detay" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
+      <button role="tab" id="t-harmonik" data-tab="harmonik" data-expert data-sub="deneysel" data-subfirst data-group="deneysel" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
+      <button role="tab" id="t-persona" data-tab="persona" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
+      <button role="tab" id="t-sentez" data-tab="sentez" data-expert data-group="deneysel" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
+      <button role="tab" id="t-cografya" data-tab="cografya" data-expert data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
+      <button role="tab" id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
+      <button role="tab" id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
+      <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
+      <button role="tab" id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olaylar</button>
       <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
       <button role="tab" id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
     </nav>
@@ -1234,7 +1240,7 @@ body { zoom: var(--zoom, 1); }
 
   <!-- DÖNEMLER -->
   <section class="panel" id="tab-donemler" role="tabpanel" aria-labelledby="t-donemler" hidden>
-    <div><span class="kicker">Hayat boyu</span><h2 class="sec-h">Uzun dönemler</h2><p class="deck">Zodyakal salınım hayatı bölümlere ayırır: Ruh Noktası eylem ve kariyer anlatısını, Talih Noktası beden ve koşullar anlatısını açar.</p></div>
+    <div><span class="kicker">Hayat boyu</span><h2 class="sec-h">Uzun vade</h2><p class="deck">Zodyakal salınım hayatı bölümlere ayırır: Ruh Noktası eylem ve kariyer anlatısını, Talih Noktası beden ve koşullar anlatısını açar.</p></div>
     <div class="zr-life" id="zr-life"></div>
     <div class="legend-z"><span><i style="background:var(--rubric)"></i>Talih’ten 10.: zirve</span><span><i style="background:var(--rubric-wash)"></i>Talih’ten 1. ve 7.</span><span><i style="background:repeating-linear-gradient(135deg,var(--rubric-wash) 0 3px,transparent 3px 7px)"></i>Talih’ten 4.</span><span><i style="background:var(--ink);width:2px"></i>bugün</span></div>
     <div class="spread">
@@ -1486,6 +1492,36 @@ body { zoom: var(--zoom, 1); }
     </div>
   </section>
 
+  <!-- GÜNEŞ DÖNÜŞÜ -->
+  <section class="panel" id="tab-gdonus" role="tabpanel" aria-labelledby="t-gdonus" hidden>
+    <div><span class="kicker">Yıllık harita</span><h2 class="sec-h">Güneş dönüşü</h2><p class="deck">Güneş’in doğum konumuna geri döndüğü an kurulan harita, doğum gününden doğum gününe uzanan yılı anlatır. Harita Bilgilerim’deki dönüş yeri için kurulur; yer değişirse Yükselen ve evler değişir.</p></div>
+    <div class="qbar"><label for="sd-sel">Yıl<select id="sd-sel"></select></label></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Yorum</span><h3 id="sd-h">Dönüş haritası</h3><p class="meta" id="sd-meta"></p><div class="prose" id="sd-read"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="sd-wheel"></div><figcaption id="sd-cap"></figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Dönüş haritasındaki noktalar</h3><div class="tbl-wrap" id="sd-tbl"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AY DÖNÜŞÜ -->
+  <section class="panel" id="tab-adonus" role="tabpanel" aria-labelledby="t-adonus" hidden>
+    <div><span class="kicker">Aylık harita</span><h2 class="sec-h">Ay dönüşü</h2><p class="deck">Ay, doğum haritandaki konumuna yaklaşık 27 günde bir döner. O anın haritası bir sonraki dönüşe kadar süren ayın tonunu ve odağını gösterir. Harita Bilgilerim’deki dönüş yeri için kurulur.</p></div>
+    <div class="qbar"><label for="ld-sel">Dönüş<select id="ld-sel"></select></label></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Yorum</span><h3 id="ld-h">Dönüş haritası</h3><p class="meta" id="ld-meta"></p><div class="prose" id="ld-read"></div></div>
+      </div>
+      <div class="col">
+        <figure class="plate"><div id="ld-wheel"></div><figcaption id="ld-cap"></figcaption></figure>
+        <div class="block"><span class="kicker">Cetvel</span><h3>Dönüş haritasındaki noktalar</h3><div class="tbl-wrap" id="ld-tbl"></div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- SENTEZ -->
   <section class="panel" id="tab-sentez" role="tabpanel" aria-labelledby="t-sentez" hidden>
     <div><span class="kicker">Katmanlar birlikte</span><h2 class="sec-h">Sentez</h2><p class="deck">Doğum haritası, harmonikler ve persona haritaları tek tek çok şey söyler. Burada hepsi aynı anda taranır ve aynı noktayı birden fazla katmanda gösteren temalar öne alınır. Sıralama bir hüküm değil, nereye daha çok bakacağını gösteren bir ipucudur.</p></div>
@@ -1532,9 +1568,9 @@ body { zoom: var(--zoom, 1); }
     </div>
   </section>
 
-  <!-- OLAYLAR VE TEST -->
+  <!-- OLAYLAR -->
   <section class="panel" id="tab-test" role="tabpanel" aria-labelledby="t-test" hidden>
-    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olaylar ve test</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
+    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olaylar</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Arşiv</span><h3>Olaylar</h3><div class="tbl-wrap" id="ev-list"></div></div>
@@ -1611,7 +1647,7 @@ body { zoom: var(--zoom, 1); }
               <label for="f-srplace" class="sugwrap">Güneş dönüşü yeri<input type="text" id="f-srplace" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-srplace" aria-autocomplete="list"><ul class="sug" id="sug-srplace" role="listbox" hidden></ul></label>
               <label for="f-srlat">Dönüş enlemi<input type="text" id="f-srlat" required></label>
               <label for="f-srlon">Dönüş boylamı<input type="text" id="f-srlon" required></label>
-              <label for="f-hsys">Ev sistemi<select id="f-hsys"><option value="P">Placidus</option><option value="K">Koch</option><option value="W">Burç evleri</option><option value="O">Porphyry</option></select></label>
+              <label for="f-hsys">Ev sistemi<select id="f-hsys"><option value="P">Placidus</option><option value="K">Koch</option><option value="W">Burç evleri (Whole Sign)</option><option value="E">Eşit ev (Equal)</option><option value="R">Regiomontanus</option></select></label>
               <label for="f-node">Ay düğümü<select id="f-node"><option value="true">Gerçek düğüm</option><option value="mean">Ortalama düğüm</option></select></label>
               <label for="f-zr">ZR yıl uzunluğu<select id="f-zr"><option value="360">360 gün (Valens)</option><option value="365.2422">365,24 gün</option></select></label>
               <label for="f-orb">Transit orbu<select id="f-orb"><option value="1">1°</option><option value="1.5">1,5°</option><option value="2">2°</option></select></label>

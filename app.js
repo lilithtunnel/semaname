@@ -322,7 +322,7 @@
   function renderHeader() {
     { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerin' : 'Hesapla'; }
     if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>'; return; }
-    const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
+    const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry', E: 'eşit ev', R: 'Regiomontanus' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
     $('#mast-date').textContent = F.long.format(new Date());
     $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''}<span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''}${S.node === 'mean' ? ' · ortalama düğüm' : ''}</span><br><a href="#hesapla" class="calc-link">değiştir</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
@@ -537,7 +537,7 @@
       if (d.fall) c.push(['minus', 'düşüş']); if (d.peregrine) c.push(['minus', 'gezgin']);
       return c.map(([k, t]) => `<span class="dg ${k}">${t}</span>`).join('');
     };
-    const hsName = { P: 'Placidus', K: 'Koch', W: 'Burç evi', O: 'Porphyry' }[n.houses.hsys];
+    const hsName = { P: 'Placidus', K: 'Koch', W: 'Burç evi', O: 'Porphyry', E: 'Eşit ev', R: 'Regiomontanus' }[n.houses.hsys];
     const all = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'].filter(k => n.pts[k]);
     let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">${hsName}</th><th class="r">Burç evi</th><th class="r">Hız °/gün</th><th>Burç gücü</th><th class="r">Puan</th><th>Sınır · dekan</th></tr></thead><tbody>`;
     for (const k of all) {
@@ -1323,7 +1323,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
+    const HOSTS = '#sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2429,11 +2429,16 @@
     const ovMe = p.notime ? '<p class="muted">İkinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.map(k => `<p>${Y.overlayText(k, sy.aInB[k], 'me')}</p>`).join('');
     const ovThem = pa.notime ? '<p class="muted">Birinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.filter(k => !(p.notime && k === 'Moon')).map(k => `<p>${Y.overlayText(k, sy.bInA[k], 'other')}</p>`).join('');
     let all = `<table><thead><tr><th>${whoA}</th><th>Açı</th><th>${who}</th><th class="r">Orb</th><th class="r">Ağırlık</th></tr></thead><tbody>${sy.aspects.map(x => `<tr><td>${G(x.a)}${PN(x.a)}</td><td>${aspG(x.asp)}</td><td>${G(x.b)}${PN(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="r">${n1(x.w)}</td></tr>`).join('')}</tbody></table>`;
+    const inner_komp = `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>`;
+    const dv = co ? C.davison(A, B, S.hsys || 'P') : null;
+    const compBlock = co ? `<div class="seg" role="group" aria-label="Harita türü"><button type="button" class="btn" data-syn-mode="komp" aria-pressed="true">Kompozit</button><button type="button" class="btn" data-syn-mode="dav" aria-pressed="false">Davison</button></div>` +
+      `<div data-syn-pane="komp">${inner_komp}</div>` +
+      `<div data-syn-pane="dav" hidden><figure class="plate"><div>${wheel(dv, null, 'Davison haritası')}</div><figcaption>Davison haritası: iki doğum anının ortası (${fdt(dv.ut)}) ve iki doğum yerinin orta noktası için kurulmuş gerçek bir harita; evler bu yer ve zamandan hesaplanır.</figcaption></figure><div class="block"><span class="kicker">Davison</span><h3>İlişkinin doğum anı</h3><div class="prose">${Y.compositeText(dv).map(t => `<p>${t}</p>`).join('')}</div></div><p class="meta">Kompozit ile Davison aynı soruya iki yoldan bakar: kompozit noktaların matematiksel ortasıdır, Davison gerçekten var olan bir gökyüzüdür (gezegenler birbirine gerçek açılar yapar, geri hareket görünür). İkisi çoğu zaman benzer çıkar; ayrıştıklarında hangisinin sana daha çok şey söylediğine bakabilirsin.</p></div>` : '';
     $('#syn-out').innerHTML = `<div class="spread"><div class="col"><div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${whoA} ve ${who}</h2><p class="deck">Metinler birinci kişinin gözünden yazılır: “senin” birinci kişiyi (${whoA}), “onun” ikinci kişiyi (${who}) anlatır.</p>${(p.notime || pa.notime) ? '<p class="deck">Bir kişinin doğum saati bilinmediği için Ay birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
       `<div class="block"><span class="kicker">Sinastri</span><h3>Öne çıkan açılar</h3><p class="meta">Ağırlık, iki gezegenin ilişki açısından önemi ve açının sıkılığıyla hesaplanır. Dış gezegenlerin birbiriyle açıları nesil açısı olduğu için atlanır.</p><div class="entries">${top || '<p class="muted">Orb içinde açı yok.</p>'}</div></div>` +
       `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${whoA} gezegenleri ${who} evlerinde</h3><div class="prose">${ovMe}</div></div>` +
       `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${who} gezegenleri ${whoA} evlerinde</h3><div class="prose">${ovThem}</div></div></div>` +
-      `<div class="col">${co ? `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>` : ''}` +
+      `<div class="col">${co ? compBlock : ''}` +
       `<div class="block"><span class="kicker">Cetvel</span><h3>Bütün sinastri açıları</h3><div class="tbl-wrap">${all}</div></div></div></div>`;
     $('#syn-out').scrollIntoView({ block: 'start' });
   }
@@ -2688,6 +2693,45 @@
     $('#stz-tbl').innerHTML = h + '</tbody></table>';
   }
 
+  // ------------------------------------------------------------ güneş ve ay dönüşü
+  const DON_ST = { sy: null, ly: 0 };
+  function donTable(c) {
+    let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Dönüş evi</th><th class="r">Natal ev</th></tr></thead><tbody>`;
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode']) { const t = c.pts[k]; if (t) h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(t.lon)}${t.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${t.house}</td><td class="r">${t.natalHouse}</td></tr>`; }
+    return h + `<tr><td>Yükselen</td><td>${posL(c.houses.asc)}</td><td class="r">1</td><td class="r">${c.natalHouseOfAsc}</td></tr></tbody></table>`;
+  }
+  function renderDonus() {
+    if (!HAS || !$('#sd-read')) return;
+    const so = srOpts(), noT = S.noTime === '1';
+    const note = noT ? '<p class="note">Doğum saatini bilmediğin için dönüş haritasının evleri natal evlere göre yaklaşıktır; Yükselen ve ev yorumlarına temkinli bak.</p>' : '';
+    // güneş dönüşü
+    const y0 = D(NOW).getFullYear(), ys = [y0 - 1, y0, y0 + 1, y0 + 2].map(y => ({ y, sr: C.solarReturn(N, y, so.srLat, so.srLon, S.hsys) })).filter(x => x.sr);
+    if (DON_ST.sy == null) { const cur = ys.filter(x => x.sr.ut <= NOW).pop(); DON_ST.sy = cur ? cur.y : y0; }
+    $('#sd-sel').innerHTML = ys.map(x => `<option value="${x.y}"${x.y === DON_ST.sy ? ' selected' : ''}>${x.y} dönüşü · ${fdl(x.sr.ut)}${x.sr.ut <= NOW && (ys.find(z => z.y === x.y + 1) || { sr: { ut: Infinity } }).sr.ut > NOW ? ' (şimdiki yıl)' : ''}</option>`).join('');
+    const sy = ys.find(x => x.y === DON_ST.sy) || ys[0];
+    if (sy) {
+      const sr = sy.sr;
+      $('#sd-h').textContent = `${sy.y} Güneş dönüşü`;
+      $('#sd-meta').innerHTML = `${fdt(sr.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. ev`;
+      $('#sd-read').innerHTML = Y.srText(N, sr, C.profectionAt(N, sr.ut + 0.01)).map(t => `<p>${t}</p>`).join('') + note;
+      $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
+      $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
+      $('#sd-tbl').innerHTML = donTable(sr);
+    }
+    // ay dönüşü
+    const lr = C.lunarReturns(N, NOW, so.srLat, so.srLon, S.hsys), list = [lr.prev, lr.next].filter(Boolean);
+    if (!list.length) { $('#ld-read').innerHTML = '<p class="muted">Ay dönüşü hesaplanamadı.</p>'; return; }
+    DON_ST.ly = Math.min(DON_ST.ly, list.length - 1);
+    $('#ld-sel').innerHTML = list.map((c, i) => `<option value="${i}"${i === DON_ST.ly ? ' selected' : ''}>${fdl(c.ut)}${c === lr.prev ? ' (şimdiki ay)' : ' (sonraki)'}</option>`).join('');
+    const c = list[DON_ST.ly];
+    $('#ld-h').textContent = `Ay dönüşü · ${fdl(c.ut)}`;
+    $('#ld-meta').innerHTML = `${fdt(c.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(c.houses.asc)}, natal ${c.natalHouseOfAsc}. ev`;
+    $('#ld-read').innerHTML = Y.lrText(N, c).map(t => `<p>${t}</p>`).join('') + note;
+    $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
+    $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
+    $('#ld-tbl').innerHTML = donTable(c);
+  }
+
   function renderUranyen() {
     if (!$('#ura-dial')) return;
     if (!URA_ST.init) { URA_ST.init = 1; uraDialSetup(); }
@@ -2763,7 +2807,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -2852,7 +2896,7 @@
     for (const k of [...AN_BODIES, 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC']) { const p = c.pts[k]; if (!p) continue; t += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td></tr>`; }
     $('#an-pos').innerHTML = t + '</tbody></table>';
   }
-  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  const TABS = ['an', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {
@@ -2864,7 +2908,7 @@
     const btn = $(`[role=tab][data-tab="${id}"]`), grp = btn ? btn.dataset.group : 'kisisel';
     LAST_IN_GROUP[grp] = id;
     for (const b of $$('[role=tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.hidden = b.dataset.group !== grp || (b.dataset.expert !== undefined && !EXPERT && b.dataset.tab !== id); }
-    for (const g of $$('.groups [data-group]')) g.setAttribute('aria-pressed', String(g.dataset.group === grp));
+    for (const g of $$('.groups [data-group]')) { g.setAttribute('aria-pressed', String(g.dataset.group === grp)); g.hidden = g.dataset.expert !== undefined && !EXPERT && g.dataset.group !== grp; }
     for (const p of $$('.panel')) p.hidden = p.id !== 'tab-' + id;
     if (btn) { const nav = btn.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, btn.offsetLeft - nav.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2); }
     document.body.classList.toggle('expert', EXPERT); $('#expert-btn').setAttribute('aria-pressed', String(EXPERT));
@@ -2910,6 +2954,9 @@
     $('#har-n').addEventListener('change', ev => { HAR_ST.n = +ev.target.value; renderHarmonik(); });
     $('#har-orb').addEventListener('change', ev => { HAR_ST.orb = +ev.target.value; renderHarmonik(); });
     $('#per-sel').addEventListener('change', ev => { PER_ST.k = ev.target.value; renderPersona(); });
+    $('#syn-out').addEventListener('click', ev => { const b = ev.target.closest('[data-syn-mode]'); if (!b) return; const box = $('#syn-out'); for (const x of $$('[data-syn-mode]', box)) x.setAttribute('aria-pressed', String(x === b)); for (const p of $$('[data-syn-pane]', box)) p.hidden = p.dataset.synPane !== b.dataset.synMode; });
+    $('#sd-sel').addEventListener('change', ev => { DON_ST.sy = +ev.target.value; renderDonus(); });
+    $('#ld-sel').addEventListener('change', ev => { DON_ST.ly = +ev.target.value; renderDonus(); });
     $('#ura-tnp').addEventListener('change', ev => { URA_ST.tnp = ev.target.checked; if (URA_ST.key && C.TNP.includes(URA_ST.key) && !URA_ST.tnp) { URA_ST.key = 'MC'; URA_ST.ptr = null; } renderUranyen(); });
     $('#ura-orb').addEventListener('change', ev => { URA_ST.orb = +ev.target.value; renderUranyen(); });
     $('#ura-dsel').addEventListener('change', ev => { URA_ST.dial = +ev.target.value; URA_ST.orb = uraDialSetup(); URA_ST.pg = {}; URA_ST.ptr = null; if (!URA_ST.key) URA_ST.key = 'MC'; renderUranyen(); });
