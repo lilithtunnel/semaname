@@ -1094,8 +1094,9 @@ body { zoom: var(--zoom, 1); }
 .sq-p.own .sq-disc { stroke: var(--rubric); stroke-width: 3.5; }
 .sq-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 8px 0 22px; align-items: start; }
 .sq-info2 { align-items: start; }
-.sq-info2 > .block { margin: 0; min-width: 0; }
-.sq-seven { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.sq-info2 > .block, .sq-info2 > .col > .block { margin: 0 0 24px; min-width: 0; }
+.sq-info2 > .col { min-width: 0; }
+.sq-seven { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sq-seven .sq7 { border: 1px solid var(--hair); background: var(--card); padding: 8px 8px 9px; font-size: 13px; line-height: 1.4; min-width: 0; }
 .sq-seven .sq7 h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; padding-bottom: 5px; border-bottom: 1px solid var(--hair); }
 .sq-seven .sq7 .st { margin-top: 6px; padding-top: 5px; border-top: 1px dotted var(--hair); }
@@ -1103,10 +1104,11 @@ body { zoom: var(--zoom, 1); }
 .sq-seven .sq7 .muted { display: block; white-space: normal; overflow-wrap: anywhere; }
 .sq-seven .sq7, .sq-seven .sq7 * { text-transform: none; letter-spacing: normal; }
 .sq-seven .sq7 .st > b { text-transform: uppercase; letter-spacing: .08em; }
-@media (max-width: 1100px) { .sq-seven { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .sq-seven { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .sq-seven { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sq-pair .plate { margin: 0; min-width: 0; }
 .sq-pair .kicker { display: block; text-align: center; }
+.sq-info2 .kicker { text-align: left; }
 @media (max-width: 760px) { .sq-pair { grid-template-columns: 1fr; } }
 #sq-pop { position: fixed; z-index: 60; max-width: 360px; background: var(--card); border: 1px solid var(--ink); box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 12px 14px 12px; display: none; }
 #sq-pop.on { display: block; }
@@ -1915,10 +1917,12 @@ body { zoom: var(--zoom, 1); }
       <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
     </div>
     <div class="sq-pair sq-info2">
+      <div class="col">
       <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
+      <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
+      </div>
       <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
     </div>
-    <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
   </section>
   <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
     <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel satranç</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
@@ -1929,10 +1933,12 @@ body { zoom: var(--zoom, 1); }
       <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
     </div>
     <div class="sq-pair sq-info2">
+      <div class="col">
       <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
+      <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
+      </div>
       <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqk-how"></div></div>
     </div>
-    <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
   </section>
 
   <!-- AÇIKLAMALAR -->
