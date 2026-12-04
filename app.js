@@ -264,48 +264,53 @@
 
 
   // ------------------------------------------------------------ başlıklar: iş arkadaşına aynen aktarılabilecek konuşma dili
-  // Ölçüt: bir kişi bu satırı okuyunca "bu aralar şöyleymiş" diye masada aynı kelimelerle anlatabilmeli.
-  // Özne: karşındakinin günlük hayatta kullandığı bir şey ("Moralin", "Hevesin"); yüklem: gündelik bir fiil. Teknik gösterge ayrı satırda.
-  const STHEME = { Sun: 'Kendine güvenin', Moon: 'Moralin', Mercury: 'Düşüncelerin', Venus: 'İlişkilerin', Mars: 'Hevesin', Jupiter: 'Umutların', Saturn: 'Sorumlulukların', Uranus: 'Değişim isteğin', Neptune: 'Hayallerin', Pluto: 'İçindeki büyük değişim isteği', Chiron: 'Kırılgan olduğun konular', ASC: 'Dışarıya verdiğin imaj', MC: 'İş hayatın', NorthNode: 'Nereye gideceğin', Fortune: 'Şansın', Spirit: 'Hedeflerin' };
-  const MOVES = {
-    Saturn: [['ağırlaşıyor', 'ciddileşiyor'], ['sıkışıyor', 'zorlanıyor'], ['yerine oturuyor', 'sağlamlaşıyor']],
-    Jupiter: [['büyüyor', 'genişliyor'], ['biraz şişiyor', 'fazla kabarıyor'], ['rahatlıyor', 'destek buluyor']],
-    Mars: [['kabarıyor', 'hızlanıyor'], ['geriliyor', 'gerginleşiyor'], ['açılıyor', 'yol alıyor']],
-    Venus: [['ısınıyor', 'öne çıkıyor'], ['biraz pürüzleniyor', 'biraz gerginleşiyor'], ['yumuşuyor', 'yoluna giriyor']],
-    Mercury: [['gündeme geliyor', 'öne çıkıyor'], ['karışıyor', 'birbirine giriyor'], ['netleşiyor', 'berraklaşıyor']],
-    Sun: [['öne çıkıyor', 'dikkat çekiyor'], ['sınanıyor', 'yıpranıyor'], ['toparlanıyor', 'güç buluyor']],
-    Moon: [['öne çıkıyor', 'belirginleşiyor'], ['dalgalanıyor', 'inip çıkıyor'], ['sakinleşiyor', 'rahatlıyor']],
-    Uranus: [['birden değişebiliyor', 'sürprize açık'], ['sarsılıyor', 'tutarsızlaşıyor'], ['yeniye açılıyor', 'esniyor']],
-    Neptune: [['belirsizleşiyor', 'muğlaklaşıyor'], ['bulanıklaşıyor', 'sisleniyor'], ['ilhamla doluyor', 'yumuşuyor']],
-    Pluto: [['kökten değişiyor', 'derinleşiyor'], ['sert sınanıyor', 'zorlanıyor'], ['sessizce değişiyor', 'derinden toparlanıyor']],
-    Chiron: [['hassaslaşıyor', 'kırılganlaşıyor'], ['sızlıyor', 'kırılganlaşıyor'], ['iyileşmeye açılıyor', 'toparlanıyor']],
-    NorthNode: [['yön buluyor', 'yönünü arıyor'], ['sorgulanıyor', 'yeniden düşünülüyor'], ['yoluna giriyor', 'doğru yöne akıyor']]
+  // Ölçüt: bir kişi bu satırı okuyunca masada aynı kelimelerle anlatabilmeli. Okura hitap eder ("Moralin…"), kesin hüküm vermez ("-ebilir").
+  // Fiil gezegenden değil öznenin kendisinden seçilir (heves kaçar, güven sarsılır, hedef uzaklaşır); gezegenin ayrıntısı teknik satırda kalır.
+  const STHEME = { Sun: 'Özgüvenin', Moon: 'Duyguların', Mercury: 'Kafan', Venus: 'İlişkilerin', Mars: 'Hevesin', Jupiter: 'Umutların', Saturn: 'Sorumlulukların', Uranus: 'Değişim isteğin', Neptune: 'Hayallerin', Pluto: 'İçindeki değişim isteği', Chiron: 'Hassas yerlerin', ASC: 'Dışarıya verdiğin imaj', MC: 'İş hayatın', NorthNode: 'Gideceğin yön', Fortune: 'Şansın', Spirit: 'Hedeflerin' };
+  // Her özne için [kavuşum, sert açı, yumuşak açı] x iki varyant
+  const VERBS = {
+    Sun: [['öne çıkabilir', 'belirginleşebilir'], ['sarsılabilir', 'sınanabilir'], ['güçlenebilir', 'toparlanabilir']],
+    Moon: [['yüzeye çıkabilir', 'daha belirgin olabilir'], ['karışabilir', 'dalgalanabilir'], ['yatışabilir', 'yumuşayabilir']],
+    Mercury: [['daha meşgul olabilir', 'hızlanabilir'], ['karışabilir', 'dağılabilir'], ['berraklaşabilir', 'rahatlayabilir']],
+    Venus: [['ısınabilir', 'öne çıkabilir'], ['gerilebilir', 'biraz sürtüşmeli geçebilir'], ['yumuşayabilir', 'yoluna girebilir']],
+    Mars: [['kabarabilir', 'artabilir'], ['kırılabilir', 'sinire dönüşebilir'], ['canlanabilir', 'yoluna girebilir']],
+    Jupiter: [['büyüyebilir', 'artabilir'], ['abartıya kayabilir', 'fazla kabarabilir'], ['yeşerebilir', 'güç bulabilir']],
+    Saturn: [['artabilir', 'ağırlaşabilir'], ['üstüne binebilir', 'seni zorlayabilir'], ['yoluna girebilir', 'yerine oturabilir']],
+    Uranus: [['aniden kabarabilir', 'yükselebilir'], ['sabırsızlığa dönüşebilir', 'seni sarsabilir'], ['yeni bir kapı açabilir', 'yol bulabilir']],
+    Neptune: [['ağır basabilir', 'belirginleşebilir'], ['gerçeklikten uzaklaşabilir', 'bulanıklaşabilir'], ['ilham verebilir', 'sana yön gösterebilir']],
+    Pluto: [['derinleşebilir', 'iyice büyüyebilir'], ['bastırılamaz hâle gelebilir', 'seni zorlayabilir'], ['sessizce olgunlaşabilir', 'yol bulabilir']],
+    Chiron: [['öne çıkabilir', 'daha çok hissedilebilir'], ['sızlayabilir', 'canını yakabilir'], ['iyileşmeye açılabilir', 'hafifleyebilir']],
+    ASC: [['daha çok dikkat çekebilir', 'belirginleşebilir'], ['yıpranabilir', 'yanlış anlaşılabilir'], ['iyi karşılanabilir', 'daha rahat okunabilir']],
+    MC: [['gündeme gelebilir', 'öne çıkabilir'], ['sıkışabilir', 'seni daha çok yorabilir'], ['açılabilir', 'hareketlenebilir']],
+    NorthNode: [['belirginleşebilir', 'gündeme gelebilir'], ['sorgulanabilir', 'bulanıklaşabilir'], ['netleşebilir', 'kendini gösterebilir']],
+    Fortune: [['öne çıkabilir', 'artabilir'], ['biraz zayıflayabilir', 'dalgalanabilir'], ['açılabilir', 'yüzüne gülebilir']],
+    Spirit: [['belirginleşebilir', 'gündeme gelebilir'], ['uzaklaşabilir', 'bulanıklaşabilir'], ['netleşebilir', 'yaklaşabilir']]
   };
   const hashS = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   const capF = s => s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : s;
   function headTransit(body, target, asp) {
     const k = (C.ASP[asp] || {}).kind, i = k === 'conj' ? 0 : k === 'hard' ? 1 : k === 'soft' ? 2 : -1;
-    const subj = STHEME[target] || `${Y.NAME[target]} konusu`, m = MOVES[body];
-    if (!m) return `${subj} gündemde`;
-    if (i < 0) return `${subj} biraz ince ayar istiyor`;
-    return `${subj} ${m[i][hashS(body + target + asp) % m[i].length]}`;
+    const subj = STHEME[target] || `${Y.NAME[target]} konusu`, v = VERBS[target];
+    if (!v) return `${subj} gündemde`;
+    if (i < 0) return `${subj} biraz ince ayar isteyebilir`;
+    return `${subj} ${v[i][hashS(body + target + asp) % v[i].length]}`;
   }
   const houseShort = h => (Y.HOUSE[h] || {}).short || `${h}. ev`;
   // "… yeni bir sayfa açılıyor" gibi cümlelerin başına gelen, konuşma dilindeki yer ifadesi
-  const HLOC = [null, 'Kendinle ilgili', 'Para konusunda', 'Çevrenle ve yazışmalarda', 'Evde ve ailede', 'Aşk ve keyif işlerinde', 'Günlük işlerde ve sağlıkta', 'İlişkilerde ve ortaklıklarda', 'Ortak para ve borç konularında', 'Eğitim, yolculuk ve hukukta', 'İş hayatında', 'Arkadaş çevrende', 'İç dünyanda'];
+  const HLOC = [null, 'Kendine dair', 'Para konusunda', 'Yakın çevrende ve yazışmalarda', 'Evde ve ailede', 'Aşk ve keyif işlerinde', 'Günlük işlerde ve sağlıkta', 'İlişkilerde ve ortaklıklarda', 'Ortak para ve borç konularında', 'Eğitim, yolculuk ve hukukta', 'İş hayatında', 'Arkadaş çevrende', 'İç dünyanda'];
   const hLoc = h => HLOC[h] || `${h}. ev konusunda`;
   function lunHead(l) {
     const s = hLoc(l.house);
-    return l.eclipse ? `${s} büyük bir dönüm noktası var` : l.type === 'new' ? `${s} yeni bir sayfa açılıyor` : `${s} bir konu sonuca bağlanıyor`;
+    return l.eclipse ? `${s} büyük bir dönüm noktası var` : l.type === 'new' ? `${s} yeni bir sayfa açılıyor` : `${s} bir mesele kapanıyor`;
   }
   function skyMoonHead(body, asp) {
-    const v = ({ conj: 'öne çıkarıyor', sext: 'yumuşatıyor', tri: 'yumuşatıyor', sq: 'geriyor', opp: 'geriyor' })[asp] || 'etkiliyor';
-    return `Gün içinde ${(STHEME[body] || 'bir konu').toLocaleLowerCase('tr-TR')} moralini ${v}`;
+    const v = ({ conj: ['duyguların biraz belirginleşebilir', 'duyguların daha çok sezilebilir'], sext: ['moralin düzelebilir', 'moralin biraz açılabilir'], tri: ['moralin düzelebilir', 'moralin biraz açılabilir'], sq: ['moralin biraz bozulabilir', 'sabrın biraz zorlanabilir'], opp: ['moralin biraz bozulabilir', 'sabrın biraz zorlanabilir'] })[asp] || ['ruh hâlin biraz değişebilir'];
+    return `Gün içinde ${v[hashS(body + asp) % v.length]}`;
   }
   function plainHead(e) {
     switch (e.tech) {
       case 'transit': case 'prog': case 'progAngle': case 'sa': return headTransit(e.body, e.target, e.asp);
-      case 'station': return `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'bir süre geri plana çekiliyor' : 'yeniden ilerlemeye başlıyor'}`;
+      case 'station': return e.body === 'Mercury' ? (e.dir === 'R' ? 'Yazışmalarda ve planlarda bir süre aksama olabilir' : 'Yazışmalar ve planlar yeniden akmaya başlıyor') : `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'bir süre geri planda kalabilir' : 'yeniden ilerlemeye başlıyor'}`;
       case 'ingress': return `${STHEME[e.body] || 'Bir konu'} yeni bir döneme giriyor`;
       case 'house': return `${STHEME[e.body] || 'Bir konu'} ${houseShort(e.house)} tarafına ${e.retro ? 'geri dönüyor' : 'kayıyor'}`;
       case 'eclipse': return `${hLoc(e.house)} büyük bir dönüm noktası var`;
