@@ -837,6 +837,113 @@
     return '';
   }
 
+  // Transit kavuşumu için hedefe özgü metinler (bible 4.3, 5): PAIR ve PAIR_ALT sert/akışlı açıyı, bu tablo kavuşumu taşır.
+  // Kavuşumda iki ilke aynı noktada birleşir: ne sert ne akışlı, yoğunlaşma ve odak dilidir. TONE[gezegen].conj genel karakteri ayrıca verir.
+  const PAIR_CONJ = {
+    Pluto: {
+      Sun: 'Kimliğin ve iraden tek bir yoğun noktada buluşur: kim olduğunu yeniden tanımlamak ağır ama sahici gelebilir. Armağanı kendi gücünü sahiplenmek, gölgesi her şeyi tek başına dönüştürmeye çalışmaktır.',
+      Moon: 'Duygusal temelin tek bir yoğunlukta toplanır: güvende hissetmenin ne demek olduğunu baştan düşünüyor olabilirsin. Armağanı derin bir duygusal dürüstlük, gölgesi hislerini tamamen içine gömmektir.',
+      Mercury: 'Düşünce ve söz tek bir konuya kilitlenebilir: ne söylediğin ve nasıl ikna ettiğin ağırlık kazanır. Armağanı kökten bir kavrayış, gölgesi aynı fikri durmadan çevirip durmaktır.',
+      Venus: 'Sevgi ve değer duygun tek bir noktada yoğunlaşır: neye gerçekten bağlandığını açıkça görebilirsin. Armağanı derin bir bağ, gölgesi sahiplenme ve kontrol isteğidir.',
+      Mars: 'İrade ve eylem gücü tek bir hedefe toplanır: kararlılığın artar, öfken de daha yoğun hissedilebilir. Armağanı büyük bir dayanıklılık, gölgesi gücü zorlamak için kullanmaktır.',
+      ASC: 'Dünyaya görünüşün ve hayata yaklaşma biçimin yeni bir şekle hazırlanır; başkalarının seni nasıl gördüğü de bu dönüşümle birlikte değişebilir. Armağanı yenilenmiş bir duruş, gölgesi eski maskeye sarılmaktır.',
+      MC: 'Meslek yönün ve toplumdaki yerin tek bir dönüşüm noktasında toplanır: neyi temsil etmek istediğini daha net seçebilirsin. Armağanı gerçek bir yetki, gölgesi görünür olmak uğruna kendini zorlamaktır.',
+      Jupiter: 'İnanç ve büyüme isteği tek bir yoğunlukta birleşir: gerçekten inandığın şey açığa çıkar. Armağanı güçlü bir anlam duygusu, gölgesi inancı güç aracına çevirmektir.',
+      Saturn: 'Sorumluluk ve yapı tek bir yoğun noktada yeniden tartılır: taşıyabildiklerin kalır. Armağanı sağlam bir temel, gölgesi yükü tek başına omuzlamaktır.',
+      Uranus: 'Değişim isteği ve dönüştürme gücü aynı noktada buluşur: eski bir kalıp bütünüyle yenilenebilir. Armağanı cesur bir yenilik, gölgesi her şeyi bir anda yıkma isteğidir.',
+      Neptune: 'Hayal ve dönüşüm aynı yerde birleşir: neyin ideal, neyin yanılsama olduğu ağır ağır ayrışabilir. Armağanı sahici bir sezgi, gölgesi kaçış arayışıdır.',
+      Pluto: 'Plüton kendi noktasına döner: kuşağının dönüşüm teması senin hayatında kişisel bir karşılık bulur. Armağanı derin bir yeniden doğuş, gölgesi kontrolü bırakmaktan korkmaktır.',
+      NorthNode: 'Büyüme yönün ve bırakman gerekenler tek bir noktada yoğunlaşır: yolunu belirleyen bir karşılaşma ya da karar gelebilir. Armağanı yön duygusu, gölgesi eskiye dönme isteğidir.',
+      Fortune: 'Beden ve yaşam koşullarındaki denge noktan yoğunlaşır: neyin sana gerçekten iyi geldiğini ayırt etmek kolaylaşabilir.',
+      Spirit: 'İrade ve mesleki yönün tek bir dönüşüm noktasında toplanır: kendi amacını sahiplenmen gündeme gelebilir. Armağanı kendine ait bir yön, gölgesi hepsini bırakıp sıfırdan başlama dürtüsüdür.'
+    },
+    Neptune: {
+      Sun: 'Kimlik ve irade yumuşar ve belirsizleşir: kim olduğunu anlatmak zorlaşabilir, ilham ise artabilir. Armağanı kapsayıcı bir hayal gücü, gölgesi kendini başkalarının beklentisinde kaybetmektir.',
+      Moon: 'Duygusal sınırlar incelir: çevrenin ruh hâlini fazla hissedebilir, sezgilerin güçlenebilir. Armağanı şefkat, gölgesi kendi duygularını başkalarınınkinden ayıramamaktır.',
+      Mercury: 'Düşünce rüya gibi akar: sezgisel kavrayış artar, kesin ve ayrıntılı düşünmek zorlaşabilir. Armağanı yaratıcı bir ifade, gölgesi önemli şeyleri gözden kaçırmaktır.',
+      Venus: 'Sevgi ve çekim idealleşir: yakınlık derinleşebilir, karşındakini olduğundan farklı görme ihtimali de artar. Armağanı şiirsel bir bağ, gölgesi hayal edilen kişiye bağlanmaktır.',
+      Mars: 'Eylem gücü dağılabilir: neyi neden yaptığını netleştirmek zaman alır. Armağanı ilhamla hareket etmek, gölgesi yönsüz çabadır.',
+      ASC: 'Dışarıya görünüşün yumuşar ve belirsizleşir: insanlar seni farklı farklı algılıyor olabilir. Armağanı çekici bir esneklik, gölgesi kim olduğunu bulanıklaştırmaktır.',
+      MC: 'Meslek yönünde bir sis ve ilham birlikte gelir: ne yapmak istediğin netleşmeden önce bir arayış dönemi yaşanabilir. Armağanı ilham veren bir yön, gölgesi hedefsizliktir.',
+      Jupiter: 'İnanç ve umut genişler ve idealleşir: manevi bir arayış güçlenebilir. Armağanı geniş bir şefkat, gölgesi ölçüsüz bir iyimserliktir.',
+      Saturn: 'Yapılar ile hayaller aynı noktada buluşur: hayal edileni somutlaştırmak ya da bırakmak gündeme gelebilir. Armağanı gerçekçi bir ilham, gölgesi umutsuzlukla hayalperestlik arasında gidip gelmektir.',
+      Uranus: 'Yenilik isteği ile ideal arayışı birleşir: kuşaksal bir hayal kişisel bir cesarete dönüşebilir. Armağanı ilham verici bir atılım, gölgesi gerçeklikten uzak bir plandır.',
+      Neptune: 'Neptün kendi noktasına döner: ruhsal ve yaratıcı arayış yeni bir evreye girer. Armağanı derin bir sezgi, gölgesi gerçeklikten kopmaktır.',
+      Pluto: 'İdeal ile dönüşüm aynı noktada birleşir: hayallerin derin bir sınamadan geçmesi söz konusu olabilir. Armağanı sahici bir inanç, gölgesi yanılsamaya sığınmaktır.',
+      NorthNode: 'Büyüme yönün sisli ama ilham verici bir ışıkta görünür: yolunu mantıktan çok sezgiyle bulabilirsin. Armağanı sezgisel bir yön, gölgesi her işarete anlam yüklemektir.',
+      Fortune: 'Beden ve yaşam koşullarında bir hassasiyet ve yumuşama olabilir: dinlenme ve sezgi ihtiyacı öne çıkar.',
+      Spirit: 'İrade ve mesleki yön ideallerle buluşur: işini bir anlamla bağlamak istiyor olabilirsin. Armağanı ilham veren bir amaç, gölgesi somut adım atmayı ertelemektir.'
+    },
+    Uranus: {
+      Sun: 'Kimlik ve iradede ani bir uyanış olabilir: kendine özgü olanı göstermek ve eski rolden sıyrılmak istersin. Armağanı özgünlük, gölgesi sabırsız bir kopuştur.',
+      Moon: 'Duygusal alışkanlıklar ve ev düzeni beklenmedik biçimde değişebilir: alıştığın güven biçimi yeniden düşünülür. Armağanı duygusal özgürlük, gölgesi dengesizliktir.',
+      Mercury: 'Zihin hızlanır ve yenilik arar: ani fikirler, teknoloji ve beklenmedik haberler öne çıkabilir. Armağanı özgün bir bakış, gölgesi dağınıklıktır.',
+      Venus: 'İlişkilerde ve zevklerde beklenmedik bir yenilik olabilir: ani çekimler ya da bağların yeniden tanımlanması görülebilir. Armağanı taze bir yakınlık, gölgesi bağlılıktan kaçmaktır.',
+      Mars: 'Eylem gücü ani ve atılgan olur: yeni bir başlangıç için güçlü bir dürtü hissedebilirsin. Armağanı cesur bir hamle, gölgesi düşünmeden atılmaktır.',
+      ASC: 'Dışarıya görünüşünde ve hayata yaklaşımında ani bir yenilenme olabilir: kendini farklı göstermek istersin. Armağanı özgün bir duruş, gölgesi istikrarsızlıktır.',
+      MC: 'Meslek yönünde ani bir değişim ya da yeni bir yol açılabilir: alışılmış kariyer kalıbı sorgulanır. Armağanı yenilikçi bir yön, gölgesi ani bir kopuştur.',
+      Jupiter: 'İnanç ve fırsat alanında beklenmedik bir genişleme olabilir: yeni bir bakış ya da şans yüzüne çıkar. Armağanı atılım, gölgesi dikkatsiz bir risktir.',
+      Saturn: 'Yapılar ile yenilik aynı noktada buluşur: eski düzen gevşeyip yenisi kurulabilir. Armağanı planlı bir yenilik, gölgesi katılıkla başıboşluk arasında gidip gelmektir.',
+      Uranus: 'Uranüs kendi noktasına döner: özgürleşme teması hayatının ortasında yeni bir evreye girer. Armağanı kendine ait bir yol, gölgesi huzursuzluktur.',
+      Neptune: 'Yenilik isteği ile ideal arayışı birleşir: yeni bir ilham ya da ruhsal uyanış gelebilir. Armağanı yaratıcı bir atılım, gölgesi gerçeklikten kopuk bir heyecandır.',
+      Pluto: 'Özgürleşme isteği ile dönüşüm gücü aynı noktada toplanır: köklü bir yenilenme hazırlanıyor olabilir. Armağanı cesur bir yeniden kuruluş, gölgesi yıkıcı bir acelecilik.',
+      NorthNode: 'Büyüme yönünde beklenmedik bir kapı açılabilir: tanımadığın bir çevre ya da fırsat yolunu değiştirebilir. Armağanı sürpriz bir yön, gölgesi kararsızlıktır.',
+      Fortune: 'Beden ve yaşam koşullarında ani bir değişiklik ve yenilenme isteği olabilir: rutinler sarsılabilir.',
+      Spirit: 'İrade ve mesleki yönde yeni bir atılım gelebilir: kendine özgü bir amaç ortaya çıkar. Armağanı özgün bir yön, gölgesi sürekli yön değiştirmektir.'
+    },
+    Saturn: {
+      Sun: 'Kimlik ve iradene bir ağırlık ve netlik gelir: sorumluluk almak ve kendi sınırını çizmek gündeme girer. Armağanı olgun bir otorite, gölgesi kendine fazla sert davranmaktır.',
+      Moon: 'Duygusal hayata ciddiyet gelir: ev, aile ve kendine bakım konusunda sorumluluk artabilir. Armağanı duygusal olgunluk, gölgesi ihtiyaçlarını bastırmaktır.',
+      Mercury: 'Zihin yavaşlar ve derinleşir: dikkatli düşünmek, planlamak ve söz vermek ağırlık kazanır. Armağanı sağlam bir kavrayış, gölgesi aşırı kuşkucu düşünmektir.',
+      Venus: 'İlişkilerde ve değer duygusunda ciddiyet gelir: bağlılık ya da sınır kararları öne çıkabilir. Armağanı kalıcı bir bağ, gölgesi duyguyu kısıtlamaktır.',
+      Mars: 'Eylem gücü disiplin kazanır: uzun vadeli bir hedef için kararlı adımlar atabilirsin. Armağanı sabırlı bir dayanıklılık, gölgesi tıkanma ve bastırılmış öfkedir.',
+      ASC: 'Beden ve kimlik ağırlık kazanır: kendine ve hayatına daha ciddi bakmaya başlıyor olabilirsin. Armağanı olgun bir duruş, gölgesi kendini kapatmaktır.',
+      MC: 'Meslek yönünde yeni bir sorumluluk dönemi başlar: emeğin ve konumun tartılır. Armağanı hak edilmiş bir yer, gölgesi yükün altında ezilmektir.',
+      Jupiter: 'Büyüme ve yapı aynı noktada buluşur: umutlar emekle sınanır. Armağanı gerçekçi bir genişleme, gölgesi fırsatlardan çekinmektir.',
+      Saturn: 'Satürn kendi noktasına döner: hayatının yapısı, sorumlulukları ve olgunluğu bir kez daha gözden geçirilir. Armağanı sağlam bir temel, gölgesi yeterince yapmadığını düşünmektir.',
+      Uranus: 'Düzen ile değişim aynı noktada buluşur: yeniliği kalıcı bir yapıya dönüştürme sınavı gelir. Armağanı planlı bir yenilenme, gölgesi sıkışmışlık hissidir.',
+      Neptune: 'Gerçeklik ile ideal aynı noktada buluşur: hayal edileni somutlaştırmak ya da bırakmak gündeme gelebilir. Armağanı gerçekçi bir ilham, gölgesi umutsuzluktur.',
+      Pluto: 'Yapı ve dönüşüm aynı noktada yoğunlaşır: kontrol ve sorumluluk meseleleri derinleşebilir. Armağanı kalıcı bir yeniden kuruluş, gölgesi her şeyi sıkı denetime almaktır.',
+      NorthNode: 'Büyüme yönün sorumluluk ve emek ister: ertelenen bir göreve dönüş zamanı gelmiş olabilir. Armağanı kararlı bir yön, gölgesi yükün ağırlığıdır.',
+      Fortune: 'Beden ve yaşam koşullarına düzen ve ciddiyet gelir: rutinler ve sınırlar gündemdedir. Sabırla kurulan düzen karşılığını verir.',
+      Spirit: 'İrade ve mesleki yön gerçekçi bir tartıdan geçer: emek ve disiplin isteyen bir amaç netleşebilir.'
+    },
+    Jupiter: {
+      Sun: 'Kimlik ve iradene bir genişleme ve cesaret gelir: kendini daha açık göstermek kolaylaşabilir. Armağanı cömert bir özgüven, gölgesi kendini olduğundan büyük görmektir.',
+      Moon: 'Duygusal hayat ferahlar: ev, aile ve kendine bakım konusunda bir bolluk ve güven hissi olabilir. Armağanı sıcak bir güven, gölgesi aşırıya kaçmaktır.',
+      Mercury: 'Zihin açılır: öğrenme, yayın, yolculuk ve iyi haberler gündeme gelebilir. Armağanı büyük resmi görmek, gölgesi ayrıntıyı atlamaktır.',
+      Venus: 'İlişkilerde ve zevklerde bir bolluk ve sıcaklık olabilir: yeni bir yakınlık ya da keyifli bir dönem gelebilir. Armağanı cömert bir sevgi, gölgesi fazla vaat etmektir.',
+      Mars: 'Eylem gücü cesaret ve iyimserlik kazanır: yeni bir girişim için güçlü bir ivme olabilir. Armağanı büyük bir atılım, gölgesi kapasiteyi aşmaktır.',
+      ASC: 'Kişisel bir ferahlık ve yeni başlangıçlar dönemi: kendine güvenin ve çevrenin desteği artabilir. Armağanı umutlu bir duruş, gölgesi gösterişe kaymaktır.',
+      MC: 'Meslek yönünde fırsat ve görünürlük artar: terfi, tanınma ya da yeni bir alan gündeme gelebilir. Armağanı açılan bir kapı, gölgesi fazla yüklenmektir.',
+      Jupiter: 'Jüpiter kendi noktasına döner: yaklaşık on iki yıllık büyüme döngüsü yeniden başlar. Armağanı yeni bir inanç ve hedef, gölgesi sonuçları hesaba katmadan genişlemektir.',
+      Saturn: 'Büyüme ile yapı aynı noktada buluşur: hayalin sağlam bir plana oturması mümkündür. Armağanı kalıcı bir ilerleme, gölgesi temkinle cesaret arasında kalmaktır.',
+      Uranus: 'Fırsat ve yenilik aynı noktada buluşur: beklenmedik bir şans ya da yeni bir yol açılabilir. Armağanı bir atılım, gölgesi aşırı risktir.',
+      Neptune: 'İnanç ve ilham birleşir: manevi ya da yaratıcı bir açılma yaşanabilir. Armağanı geniş bir şefkat, gölgesi hayalle gerçeği karıştırmaktır.',
+      Pluto: 'Büyüme ve dönüşüm gücü aynı noktada toplanır: kalıcı bir etki alanı kurulabilir. Armağanı derin bir büyüme, gölgesi fazlasını ele geçirme isteğidir.',
+      NorthNode: 'Büyüme yönüne destek gelir: anlamlı bir karşılaşma ya da fırsat doğru kapıyı açabilir. Armağanı yolunu bulmak, gölgesi her kapıya girmeye çalışmaktır.',
+      Fortune: 'Beden ve yaşam koşullarında bir ferahlık ve bolluk dönemi olabilir: koşullar lehine dönebilir.',
+      Spirit: 'İrade ve mesleki yönde genişleme olur: bir hedef daha büyük bir çerçeveye oturabilir. Armağanı kendine güvenen bir yön, gölgesi fazla iddialı planlardır.'
+    },
+    Chiron: {
+      Sun: 'Kendini göstermeyle ilgili hassas bir nokta yüzeye çıkar: öz değer duygusu tetiklenebilir. Şefkatle ele alınırsa bu nokta başkalarına da yol gösteren bir güce dönüşebilir.',
+      Moon: 'Duygusal güvenlik ve bakım gereksinimleriyle ilgili eski bir hassasiyet açılır: ev ve aile konuları yeniden duyulur. Armağanı şefkat, gölgesi eski bir yarayı sessizce taşımaktır.',
+      Mercury: 'Düşünme ve söz konusundaki hassas noktalar görünür olur: anlaşılma ve ifade edilme yaraları tetiklenebilir. Armağanı şifa veren bir söz, gölgesi kendini susturmaktır.',
+      Venus: 'Sevgi ve değer duygusundaki hassas nokta açılır: yakınlık ve kabul edilme konuları yeniden gündeme gelebilir. Armağanı derin bir şefkat, gölgesi sevilmeyeceğini varsaymaktır.',
+      Mars: 'Eylem ve öfkeyle ilgili hassas bir nokta tetiklenir: kendini savunma ve harekete geçme biçimin sorgulanabilir. Armağanı yaralı bir cesaretin şifası, gölgesi kendini geri çekmektir.',
+      Jupiter: 'İnanç ve anlam arayışındaki hassas nokta açılır: neye güvenebileceğin yeniden sorgulanır. Armağanı yaradan doğan bir bilgelik, gölgesi umut etmekten çekinmektir.',
+      Saturn: 'Sorumluluk ve yeterlilikle ilgili hassas bir nokta görünür olur: kendine koyduğun ağır ölçüler fark edilir. Armağanı kendine karşı gerçekçi bir şefkat, gölgesi her şeyi taşımak zorunda hissetmektir.',
+      Uranus: 'Farklı olmak ve aidiyetle ilgili eski bir hassasiyet açılır: seni ayıran şeyin aynı zamanda armağanın olduğu görünür. Gölgesi dışlanmışlık hissidir.',
+      Neptune: 'Hayal ve ruhsal arayıştaki hassas nokta açılır: hayal kırıklıkları şefkatle yeniden okunur. Armağanı kapsayıcı bir sezgi, gölgesi kaçıştır.',
+      Pluto: 'Derin güç ve kontrol konusundaki hassasiyet yüzeye çıkar: çok eski bir yük görünür olabilir. Armağanı kökten bir iyileşme, gölgesi aynı yükü bir kez daha saklamaktır.',
+      NorthNode: 'Büyüme yönün ile hassas bir nokta kesişir: yolunu açan şey kaçınılan bir hassasiyetin farkına varmak olabilir. Küçük bir adım yeterli olabilir.',
+      Fortune: 'Beden ve yaşam koşullarındaki hassasiyetler görünür olur: kendine nasıl baktığın fark edilir ve nazikçe ele alınabilir.',
+      Spirit: 'İrade ve mesleki yöndeki hassas bir nokta açılır: kendi amacını sahiplenmek konusundaki çekingenlik görünür olur. Armağanı yaradan doğan bir amaç.',
+      ASC: 'Beden ve kimlik hassasiyetleri öne çıkar: kendini nasıl gösterdiğin ve nasıl göründüğün konusunda eski bir yara fark edilir. Nazikçe ele alınırsa bu, başkalarını da rahatlatan bir sahicilik olabilir.',
+      MC: 'Meslek yönü ve toplumdaki yerinle ilgili bir hassas nokta açılır: görünür olmak ve yeterli hissetmek konusu yeniden duyulur. Armağanı yaradan doğan bir uzmanlık.'
+    }
+  };
+
   // ------------------------------------------------------------------ olay yorumu
   function explain(n, e) {
     const out = { text: '', note: '' };
@@ -848,7 +955,8 @@
         // Jüpiter PAIR metni genişleme dilinde: kare/karşıtta, diğerleri (Plüton…Kiron) için sekstil/üçgende PAIR_ALT
         const useAlt = e.body === 'Jupiter' ? (k === 'hard') : (k === 'soft');
         const alt = useAlt && PAIR_ALT[e.body] && PAIR_ALT[e.body][e.target];
-        const pair = alt || pairBase;
+        const conjTx = k === 'conj' && PAIR_CONJ[e.body] && PAIR_CONJ[e.body][e.target];
+        const pair = conjTx || alt || pairBase;
         let lead;
         if (e.body === 'NorthNode') {
           lead = e.asp === 'conj'
@@ -2851,7 +2959,7 @@
 
   return {
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
-    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
+    explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
