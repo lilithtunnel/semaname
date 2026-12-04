@@ -1,5 +1,5 @@
 /* Semaname — çevrimdışı önbellek. Önce ağ (güncel kalsın), ağ yoksa önbellek. Sürümü değiştirince eski önbellek silinir. */
-const VER = 'semaname-v39';
+const VER = 'semaname-v40';
 const FILES = ['./', 'index.html', 'app.js', 'engine.js', 'yorum.js', 'rapor.js', 'lab.js', 'cities.js', 'harita-veri.js', 'ux.js', 'lib/astronomy.browser.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
