@@ -451,7 +451,7 @@
     const pick = trTop || TODAY_ITEMS.find(x => x.k === 'ev') || TODAY_ITEMS.find(x => x.k === 'natal') || TODAY_ITEMS[0];
     const up = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
     $('#bg-title').textContent = pick ? up(pick.h || pick.t) : `Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}`;
-    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, trTop ? 1 : 2).map(x => `${hmU(x.ut)} ${(x.h || x.t).charAt(0).toLocaleLowerCase('tr-TR') + (x.h || x.t).slice(1)}`);
+    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, trTop ? 1 : 2).map(x => `${hmSuf(x.ut, 'loc')} ${(x.h || x.t).charAt(0).toLocaleLowerCase('tr-TR') + (x.h || x.t).slice(1)}`.replace(/’(de|da|te|ta) gün içinde /, '’$1 '));
     $('#bg-spot').textContent = `${pick ? (pick === trTop ? '' : hmU(pick.ut) + ' · ') + up(pick.t) + '. ' : ''}Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}; natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).` + (rest.length ? ' Ayrıca: ' + rest.join('; ') + '.' : '');
     const parts = [...(TODAY_TR ? [`<span><b>Şimdi</b>${esc(TODAY_TR.h)}</span>`] : []), ...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.h || x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.h || x.t)}</span>`)];
     const tk = $('#ticker'); if (!parts.length) { tk.hidden = true; return; }
@@ -1284,7 +1284,7 @@
     const vocNext = items.find(x => x.ut > now && /^Ay boşluğa gi/.test(x.t));
     let tip = null;
     if (cur.voc) tip = { clause: `yeni bir işe başlamak için saat ${hmU(cur.end)} sonrasını bekle`, tech: 'Ay boşlukta' };
-    else if (vocNext) tip = { clause: `saat ${hmU(vocNext.ut)}’den sonra yeni bir işe girişme`, tech: 'Ay boşluğa giriyor' };
+    else if (vocNext) tip = { clause: `saat ${hmSuf(vocNext.ut, 'abl')} sonra yeni bir işe girişme`, tech: 'Ay boşluğa giriyor' };
     // En yüksek puanlı üç gösterge (aynı temadan yalnızca biri)
     cand.sort((x, y) => y.score - x.score);
     const pick = [], used = new Set();
@@ -1315,7 +1315,7 @@
     $('#dw-cap').textContent = `Anın haritası, ${city[0]}, ${hm(nowD)}. Yükselen ${C.SIGNS[M.pts.ASC.sign]}, harita yöneticisi ${NM(M.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
     const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), cur = C.moonVOC(now);
     $('#dw-moon-h').innerHTML = `${SG(ms)} ${C.SIGNS[ms]} · ${pn}`;
-    $('#dw-moon').innerHTML = `<div class="prose"><p>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')} (aydınlık ${pct(ph.illum)}). Ortak ruh hâli ${Y.SIGN[ms].light}; ${M.pts.Moon.house}. evde olduğu için ${HM[M.pts.Moon.house]} konuları duygusal olarak öne çıkar.</p><p>${cur.voc ? `Ay şu an boşlukta; ${hmU(cur.end)}’de ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçince boşluk biter. Gelenekte bu saatlerde yeni işe başlanmaz.` : `Ay açı yapıyor; boşluğa ${hmU(cur.start)}’de giriyor.`}</p></div>`;
+    $('#dw-moon').innerHTML = `<div class="prose"><p>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')} (aydınlık ${pct(ph.illum)}). Ortak ruh hâli ${Y.SIGN[ms].light}; ${M.pts.Moon.house}. evde olduğu için ${HM[M.pts.Moon.house]} konuları duygusal olarak öne çıkar.</p><p>${cur.voc ? `Ay şu an boşlukta; ${hmSuf(cur.end, 'loc')} ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçince boşluk biter. Gelenekte bu saatlerde yeni işe başlanmaz.` : `Ay açı yapıyor; boşluğa ${hmSuf(cur.start, 'loc')} giriyor.`}</p></div>`;
     const d0 = new Date(nowD); d0.setHours(0, 0, 0, 0); const u0 = C.utFromDate(d0), u1 = u0 + 1, items = [];
     for (const v of C.vocPeriods(u0 - 3, u1)) { for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !items.some(x => Math.abs(x.ut - a.ut) < 1e-4)) items.push({ ut: a.ut, t: `Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}` }); if (v.end >= u0 && v.end < u1) items.push({ ut: v.end, t: `Ay ${C.SIGNS[v.nextSign]} burcuna geçer` }); if (v.start >= u0 && v.start < u1) items.push({ ut: v.start, t: 'Ay boşluğa girer' }); }
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
@@ -1689,6 +1689,12 @@
   const daysBetween = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 86400000) + 1;
   const hm = d => `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
   const hmU = ut => hm(D(ut));
+  // Saatin okunuşuna göre bulunma/ayrılma eki: 20.53’te, 22.40’tan, 19.05’ten, 21.49’dan
+  const hmSuf = (ut, kind) => {
+    const d = D(ut), h = d.getHours(), m = d.getMinutes(), n = m || h, o = n % 10;
+    const base = o ? ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][o] : ({ 0: 'da', 1: 'da', 2: 'de', 3: 'da', 4: 'ta', 5: 'de' })[n / 10];
+    return hm(d) + '’' + base + (kind === 'abl' ? 'n' : '');
+  };
   const pct = x => '%' + Math.round(x * 100);
   const sgn = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x), d);
   const seeded = store.get(L.DATA_KEY);
@@ -2409,7 +2415,7 @@
     (async () => { try { if (window.claude && window.claude.use) DL = await window.claude.use('downloads'); } catch (e) { DL = null; } })();
   } catch (err) {
     console.error(err);
-    $('#lords').innerHTML = `<p class="err-line">Hesaplama sırasında bir hata oluştu: ${esc(err.message)}. Ayarlar’daki doğum verisini kontrol et ya da “Varsayılana dön”ü dene.</p>`;
+    $('#lords').innerHTML = `<p class="err-line">Hesaplama sırasında bir hata oluştu: ${esc(err.message)}. Bilgilerim sekmesindeki doğum verisini kontrol et ya da “Varsayılana dön”ü dene.</p>`;
     try { wire(); } catch (e) { /* zaten bağlı */ }
   }
 })();

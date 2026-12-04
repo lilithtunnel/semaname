@@ -204,11 +204,11 @@
     Mars: [
       'Eylem doğrudan, hızlı ve cesurdur; engele hemen yüklenirsin. Sabırsızlık ve “önce yap sonra düşün” hâli, öğrenilmesi gereken fren noktasıdır.',
       'Yavaş başlar ama başlayınca durdurulması zordur; sabır ve dayanıklılığın güçlüdür. Öfken geç alevlenir ve geç söner.',
-      'Eylem zihinle yürür: tartışma, söz ve çoklu görevle mücadele edersin. Gücün dağılabilir; bir hedefe kilitlenmek önemli bir öğrenmedir.',
+      'Eylem zihinle yürür: tartışma, söz ve birden çok işle uğraşarak mücadele edersin. Gücün dağılabilir; bir hedefe kilitlenmek önemli bir öğrenmedir.',
       'Öfke doğrudan söylenmez; dolaylı, edilgen ya da korumacı biçimde dışa vurulur. Sevdiklerini korumak güçlü bir motivasyondur; sınırı açıkça söylemek öğrenilen bir beceridir.',
       'Eylem gururlu, cömert ve görünürdür; bir şeyi sahneleyerek ya da tüm kalbinle yaparsın. Onurun zedelendiğinde öfken büyür; takdir arayışı motivasyonunun bir parçasıdır.',
       'Mücadele ayrıntı, beceri ve verimlilik üzerinden yürür; titizlikle çalışırsın. Eleştirel güç kendine çevrilirse tükenmişlik ve gerginlik getirebilir.',
-      'Doğrudan çatışmadan kaçınır, kararı kendi başına almak yerine tartışmaya girersin. İlişkide adalet için savaşırsın; öfkeni ifade etmek ilişkiyi tehdit gibi hissettirebilir.',
+      'Doğrudan çatışmadan kaçınırsın; kendi başına karar vermek yerine tartışmaya girersin. İlişkide adalet için savaşırsın; öfkeni ifade etmek ilişkiyi tehdit gibi hissettirebilir.',
       'Derin, stratejik ve ısrarcı bir iradedir; hedefe odaklanma gücün yüksektir. Öfke sessizce birikir, gerektiğinde keskin çıkar; güç mücadelelerinde kontrolü bırakmak sınavdır.',
       'Eylem inanç ve maceradan beslenir; büyük hedefler seni harekete geçirir. Aceleci genellemeler ve fazla vaat tehlikesi yolculuğun gölgesidir.',
       'Eylem disiplinli, stratejik ve dayanıklıdır; hedefe uzun soluklu çalışarak ulaşırsın. Hırs ve kontrol, iç baskıya dönüşmemelidir.',
@@ -497,7 +497,7 @@
       Saturn: 'Sorumluluk, yetersizlik ve otorite yaraları gündeme gelir: “yeterli miyim” sorusuyla eski bir kalıpla yüzleşilir ve olgunlaşılır. Armağanı ustalık, gölgesi kendi kendine kurulan sert bir mahkemedir.',
       Uranus: 'Aykırılık, dışlanma ve özgürlük yaraları açılır: farklı olmanın bedeli ve armağanı birlikte görünür. Armağanı özgün bir ses, gölgesi dışarıda kalmayı kimliğe dönüştürmektir.',
       Neptune: 'Hayal ve sezgi konusundaki hassas noktalar yüzeye çıkar: hayal kırıklıkları ve fedakârlık kalıpları fark edilir, şefkatle ele alınır. Kurtarıcı rolüne girmeden yardım etmek bu dönemin dersidir.',
-      Pluto: 'Güç, kontrol ve yeniden biçimlenme yaraları derinden dokunulur: yoğun ama iyileştirici bir yüzleşmedir. Bastırılmış olan nazikçe, yargılanmadan açığa çıktığında yük hafifler.',
+      Pluto: 'Güç, kontrol ve yeniden biçimlenmeyle ilgili yaralara derinden dokunulur: yoğun ama iyileştirici bir yüzleşmedir. Bastırılmış olan nazikçe, yargılanmadan açığa çıktığında yük hafifler.',
       NorthNode: 'Büyüme yönün bir yarayla ilişkilidir: yolunu açan şey, uzun süredir kaçınılan bir hassasiyetin farkına varmaktır. Bu hassasiyetle ilgili küçük bir adım, büyük bir kararın yerine geçebilir.',
       Fortune: 'Beden ve yaşam koşulları konusunda hassas bir nokta öne çıkar: sağlığa, dayanıklılığa ve maddi güvenliğe nazik bir dikkat gerekir.',
       Spirit: 'İrade ve mesleki yön konusundaki yaralar görünür olur: kendini kanıtlama ve amaç duygusu üzerine bir yeniden değerlendirme yaşanır.',
@@ -604,8 +604,8 @@
     if (d.exalt) return `${NAME[p]} ${sg} burcunda yücelimde: onurlandırılmış ve desteklenen bir konumda.`;
     if (d.detriment) return `${NAME[p]} ${sg} burcunda zararında: kendi doğasına ters bir ortamda çalışır, çaba ve uyum ister.${minorTxt}`;
     if (d.fall) return `${NAME[p]} ${sg} burcunda düşüşte: değeri kolay görülmez, gücünü zorlukla kazanılan bir olgunlukla bulur.${minorTxt}`;
-    if (d.peregrine) return `${NAME[p]} ${sg} burcunda peregrin, yani esas bir dignity’si yok: yolunu burcun yöneticisi ${NAME[C.RULER[pt.sign]]} üzerinden bulur.`;
-    return `${NAME[p]} ${sg} burcunda büyük bir dignity taşımaz.${minorTxt}`;
+    if (d.peregrine) return `${NAME[p]} ${sg} burcunda gezgin (peregrin) konumda, yani bu burçtan belirgin bir güç almıyor: yolunu burcun yöneticisi ${NAME[C.RULER[pt.sign]]} üzerinden bulur.`;
+    return `${NAME[p]} ${sg} burcunda belirgin bir burç gücü taşımaz.${minorTxt}`;
   }
   function angularity(h) {
     if ([1, 4, 7, 10].includes(h)) return 'köşe ev olduğu için güçlü ve görünür';
@@ -926,73 +926,73 @@
   // ------------------------------------------------------------------ ev yöneticisine gelen açılar: ev × ev × gezegen × açı
   const HR_PLANET = {
   "Sun": [
-    "Güneş’in kavuşması {I} konularına kimlik ve irade katar: bu alan hayatının merkezî bir meselesi olur, görünürlük kazanır.",
+    "Güneş’in kavuşumu {I} konularına kimlik ve irade katar: bu alan hayatının merkezî bir meselesi olur, görünürlük kazanır.",
     "Güneş’in sert açısı {I} konularında benlik ile ihtiyaçlar arasında bir sınav getirir: kendini kanıtlama baskısı ve gurur sürtüşmesi öne çıkabilir.",
     "Güneş’in destekleyici açısı {I} konularına canlılık ve özgüven verir: kendini bu alanda rahat ve görünür biçimde ortaya koyarsın.",
     "Güneş’in kuinkunks açısı {I} konularında kimlik ile ihtiyaçların birbirine tam oturmadığını gösterir: kendini bu alanda ifade etmek için sürekli küçük ayarlamalar gerekir."
   ],
   "Moon": [
-    "Ay’ın kavuşması {I} konularını duygusal olarak hassaslaştırır: bu alanda ihtiyaçlar, tepkiler ve ruh hâli olayların pusulası olur.",
+    "Ay’ın kavuşumu {I} konularını duygusal olarak hassaslaştırır: bu alanda ihtiyaçlar, tepkiler ve ruh hâli olayların pusulası olur.",
     "Ay’ın sert açısı {I} konularında duygusal dalgalanma ve huzursuzluk getirir: alışkanlıklar ve güvenlik ihtiyacı sınanır.",
     "Ay’ın destekleyici açısı {I} konularında duygusal rahatlık ve sezgisel bir güven sağlar: bu alan seni besler.",
     "Ay’ın kuinkunks açısı {I} konularında duygu ile alışkanlıkların uyuşmadığı bir huzursuzluk getirir: ihtiyaçlarını nazikçe yeniden düzenlemek rahatlatır."
   ],
   "Mercury": [
-    "Merkür’ün kavuşması {I} konularını zihne ve söze taşır: bu alan çok düşünülür, konuşulur, yazılır ve planlanır.",
+    "Merkür’ün kavuşumu {I} konularını zihne ve söze taşır: bu alan çok düşünülür, konuşulur, yazılır ve planlanır.",
     "Merkür’ün sert açısı {I} konularında zihinsel gerilim ve yanlış anlaşılma getirir: kararlar sürekli yeniden tartılır.",
     "Merkür’ün destekleyici açısı {I} konularını kolay anlatır ve çözer: görüşmeler, yazışmalar ve öğrenme verimli ilerler.",
     "Merkür’ün kuinkunks açısı {I} konularında düşünce ile söz arasında uyumsuzluk getirir: ne demek istediğini ayarlayarak anlatman gerekir."
   ],
   "Venus": [
-    "Venüs’ün kavuşması {I} konularına uyum, çekim ve keyif katar: bu alanda yumuşaklık ve ilişki kurma kolaylığı olur.",
-    "Venüs’ün sert açısı {I} konularında değer ve ilişki sorularını gündeme getirir: aşırı uzlaşma ya da hoşnutsuzluk, neyi hak ettiğin sınanır.",
+    "Venüs’ün kavuşumu {I} konularına uyum, çekim ve keyif katar: bu alanda yumuşaklık ve ilişki kurma kolaylığı olur.",
+    "Venüs’ün sert açısı {I} konularında değer ve ilişki sorularını gündeme getirir: aşırı uzlaşma ya da hoşnutsuzluk görülür, neyi hak ettiğin sınanır.",
     "Venüs’ün destekleyici açısı {I} konularına zarafet ve kolaylık getirir: insanlar bu alanda sana sıcak yaklaşır.",
     "Venüs’ün kuinkunks açısı {I} konularında ilişki ve değer dengesini sürekli ayarlamayı gerektirir: ne verdiğin ile ne aldığın tam örtüşmez."
   ],
   "Mars": [
-    "Mars’ın kavuşması {I} konularına enerji ve atılganlık katar: bu alanda harekete geçme isteği yüksektir, sabırsızlık da olabilir.",
+    "Mars’ın kavuşumu {I} konularına enerji ve atılganlık katar: bu alanda harekete geçme isteği yüksektir, sabırsızlık da olabilir.",
     "Mars’ın sert açısı {I} konularında çatışma ve gerilim getirir: öfke ve rekabet yükselir, enerjiyi bilinçle yönlendirmek gerekir.",
     "Mars’ın destekleyici açısı {I} konularında cesaret ve verimli bir eylem gücü verir: girişim ve karar kolaylaşır.",
-    "Mars’ın kuinkunks açısı {I} konularında enerji ile hedefin uyuşmadığı bir hissi verir: eylem biçimini küçük adımlarla uyarlamak gerekir."
+    "Mars’ın kuinkunks açısı {I} konularında enerji ile hedefin birbirine oturmadığı bir his verir: eylem biçimini küçük adımlarla uyarlamak gerekir."
   ],
   "Jupiter": [
-    "Jüpiter’in kavuşması {I} konularını genişletir: bu alanda şans, cömertlik ve büyüme potansiyeli yüksektir; aşırılığa dikkat.",
+    "Jüpiter’in kavuşumu {I} konularını genişletir: bu alanda şans, cömertlik ve büyüme potansiyeli yüksektir; aşırılığa dikkat.",
     "Jüpiter’in sert açısı {I} konularında abartı ve fazla vaat riski taşır: büyüme isteği ölçüyü aşabilir.",
     "Jüpiter’in destekleyici açısı {I} konularına koruma, destek ve iyimserlik getirir: fırsatlar kolay açılır.",
     "Jüpiter’in kuinkunks açısı {I} konularında büyüme isteği ile gerçek koşulların örtüşmediğini gösterir: ölçüyü ayarlamak fırsatı verimli kılar."
   ],
   "Saturn": [
-    "Satürn’ün kavuşması {I} konularına ciddiyet, sorumluluk ve sınır getirir: bu alanda emek ve sabır gerekir, ödül kalıcıdır.",
+    "Satürn’ün kavuşumu {I} konularına ciddiyet, sorumluluk ve sınır getirir: bu alanda emek ve sabır gerekir, ödül kalıcıdır.",
     "Satürn’ün sert açısı {I} konularında gecikme, kısıtlanma ve yük getirir: bu alan seni olgunlaştıran bir sınav olur.",
     "Satürn’ün destekleyici açısı {I} konularına istikrar ve dayanıklılık verir: emekle kurulan yapılar sağlam kalır.",
-    "Satürn’ün kuinkunks açısı {I} konularında sorumluluk ile ihtiyaçların çatıştığı bir sürekli ayar baskısı getirir: yapı esnetilmeden sağlam kalmaz."
+    "Satürn’ün kuinkunks açısı {I} konularında sorumluluk ile ihtiyaçların sürekli ayar gerektirdiği bir baskı getirir: yapı esnetilmeden sağlam kalmaz."
   ],
   "Uranus": [
-    "Uranüs’ün kavuşması {I} konularına özgürlük ve ani değişim katar: bu alanda sıra dışı bir yol ve beklenmedik gelişmeler olur.",
+    "Uranüs’ün kavuşumu {I} konularına özgürlük ve ani değişim katar: bu alanda sıra dışı bir yol ve beklenmedik gelişmeler olur.",
     "Uranüs’ün sert açısı {I} konularında ani kopuş ve istikrarsızlık getirir: kalıplar sarsılır, esneklik gerekir.",
     "Uranüs’ün destekleyici açısı {I} konularına yenilik ve özgürleşme getirir: farklı bir yaklaşım denemek kolaylaşır.",
     "Uranüs’ün kuinkunks açısı {I} konularında değişim ihtiyacı ile mevcut düzen arasında huzursuz bir uyumsuzluk getirir: yenilik ince ayarla yerleşir."
   ],
   "Neptune": [
-    "Neptün’ün kavuşması {I} konularını hayal ve ilhamla sarar: bu alan idealize edilir, sınırlar belirsizleşir.",
+    "Neptün’ün kavuşumu {I} konularını hayal ve ilhamla sarar: bu alan idealize edilir, sınırlar belirsizleşir.",
     "Neptün’ün sert açısı {I} konularında belirsizlik, yanılsama ve hayal kırıklığı riski taşır: gerçeği doğrulamak önemlidir.",
     "Neptün’ün destekleyici açısı {I} konularına sezgi, şefkat ve yaratıcı ilham verir: bu alan ruhsal olarak besler.",
     "Neptün’ün kuinkunks açısı {I} konularında hayal ile gerçek arasında bulanık bir aralık açar: neyi gerçekten istediğini netleştirmek gerekir."
   ],
   "Pluto": [
-    "Plüton’un kavuşması {I} konularını yoğunlaştırır ve dönüştürür: bu alan hayatın derin, belirleyici bir meselesi olur.",
+    "Plüton’un kavuşumu {I} konularını yoğunlaştırır ve dönüştürür: bu alan hayatın derin, belirleyici bir meselesi olur.",
     "Plüton’un sert açısı {I} konularında güç mücadelesi, kontrol ve zorunlu değişim getirir: bastırılan şey yüzeye çıkar.",
     "Plüton’un destekleyici açısı {I} konularında derin bir güçlenme ve dönüşüm fırsatı sunar: kaynaklar sessizce toplanır.",
-    "Plüton’un kuinkunks açısı {I} konularında derin bir dönüşüm ihtiyacını sürekli ertelenmiş bir ayar olarak hissettirir: küçük ama kararlı değişimler yoğunluğu çözer."
+    "Plüton’un kuinkunks açısı {I} konularında derin bir dönüşüm ihtiyacını sürekli ertelenen bir ince ayar gibi hissettirir: küçük ama kararlı değişimler yoğunluğu çözer."
   ],
   "Chiron": [
-    "Kiron’un kavuşması {I} konularındaki hassas noktaya dokunur: bu alanda eski bir yara hem acır hem iyileşme fırsatı taşır.",
+    "Kiron’un kavuşumu {I} konularındaki hassas noktaya dokunur: bu alanda eski bir yara hem acır hem iyileşme fırsatı taşır.",
     "Kiron’un sert açısı {I} konularındaki yarayı tetikler: yetersizlik ya da eksiklik hissi gündeme gelir, şefkatle ele alınmalıdır.",
     "Kiron’un destekleyici açısı {I} konularındaki hassasiyeti nazikçe şifaya çevirir: deneyimin başkalarına da dokunur.",
-    "Kiron’un kuinkunks açısı {I} konularındaki hassasiyetin tam anlaşılamadığı bir yaralanma hissi verir: kendine şefkatle uyum sağlamak iyileştirir."
+    "Kiron’un kuinkunks açısı {I} konularındaki hassas noktanın tam anlaşılmadığı bir his verir: kendine şefkatle uyum sağlamak iyileştirir."
   ],
   "NorthNode": [
-    "Kuzey Düğüm’ün kavuşması {I} konularını büyüme yönünle birleştirir: bu alan hayatının anlamlı bir yolu olur.",
+    "Kuzey Düğüm’ün kavuşumu {I} konularını büyüme yönünle birleştirir: bu alan hayatının anlamlı bir yolu olur.",
     "Kuzey Düğüm’ün karşıtlığı {I} konularında geçmişe tutunma ile büyüme yönü arasında bir gerilim getirir.",
     "Kuzey Düğüm’ün destekleyici açısı {I} konularında anlamlı karşılaşmalar ve doğru yön hissi verir.",
     "Kuzey Düğüm’ün kuinkunks açısı {I} konularında büyüme yönü ile mevcut alışkanlıklar arasında ayar gerektiren bir sapma gösterir."
@@ -1267,7 +1267,7 @@
     'Chiron|Sun': "Güneş ile Kiron teması kimlik ve özdeğer konusundaki hassas noktalara dokunur: ilişki hem eski bir yarayı hatırlatabilir hem iyileştirmeye alan açabilir.",
     'MC|Sun': "Güneş ile MC teması hedeflerin ve görünürlüğün buluşmasıdır: biri öbürünün yönünü destekler, birlikte dışarıya karşı güçlü bir imge oluşur.",
     'Mars|Moon': "Ay ile Mars teması duygu ile eylemin buluşmasıdır: ilişkiye canlılık ve tepkisellik katar; öfke ve alınganlık hızlı yükselebilir.",
-    'Jupiter|Moon': "Ay ile Jüpiter teması duygusal cömertlik ve güven getirir: biri öbürünü kendini evinde ve yeterli hissettirir; fazla rahatlık sorumluluğu erteletebilir.",
+    'Jupiter|Moon': "Ay ile Jüpiter teması duygusal cömertlik ve güven getirir: biri öbürünün kendini evinde ve yeterli hissetmesini sağlar; fazla rahatlık sorumluluğu erteletebilir.",
     'Moon|Saturn': "Ay ile Satürn teması duygusal ciddiyet getirir: sadakat ve güven kurulabilir; bir taraf kendini soğuk, kısıtlanmış ya da yeterince şefkat görmemiş hissedebilir.",
     'Moon|Uranus': "Ay ile Uranüs teması duygusal dalgalanma ve heyecan getirir: ilişki sıkıcı olmaz, ama güvenlik ihtiyacı ile özgürlük ihtiyacı çarpışabilir.",
     'Moon|Neptune': "Ay ile Neptün teması ruhsal yakınlık ve empati getirir: biri öbürünün duygusunu söylenmeden sezer; sınırlar belirsizleşir, fedakârlık ve idealizasyon dikkat ister.",
