@@ -3301,9 +3301,20 @@
     const dts = S.date.split('-').reverse().join('.');
     return `<div class="block"><span class="kicker">Yaşam yolu · doğum tarihin ${dts}</span><h3>Yaşam yolu sayın ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>Haritanda bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details></div>`;
   }
+  /* Genel: gökyüzündeki yedi gezegenin yüzü, yukarıdan aşağı (Güneş, Ay, Merkür, Venüs, Mars, Jüpiter, Satürn); yalnız şimdiyi gösterir. */
+  function dekNow(L) {
+    const SEVEN = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+    const rows = SEVEN.map(k => {
+      const lon = L(k), tarif = MT.YUZ[k] ? `<b>${MT.YUZ[k].ad}</b>: ${yuzShort(k, lon)}` : (() => { const ru = SQ.decanRuler(SQ.decanOf(lon)); return `<b>Yüzün yöneticisi ${G(ru)}${NM(ru)}</b>: ${MT.YON_ETKI[ru]}`; })();
+      return `<tr><td>${G(k)}${NM(k)}</td><td>${posL(lon)}</td><td>${yuzPos(lon)}</td><td>${tarif}</td></tr>`;
+    }).join('');
+    const sec1 = `<div class="block"><span class="kicker">Şimdi</span><h3>Gökyüzünde yedi gezegenin yüzü</h3><p class="meta">Her gezegen bulunduğu burcun on derecelik diliminde, yani bir yüzde durur. Güneş ve Ay için yüzün yöneticisi, diğer beş gezegen için kendi yüz tablosu okunur.</p><div class="tbl-wrap"><table><thead><tr><th>Gezegen</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    return `${sec1}<div class="spread"><div class="col">${dekSeq(L, false)}</div><div class="col">${lpHtml(false)}</div></div>`;
+  }
   function dekHtml(nat) {
     const L = nat ? (k => N.pts[k].lon) : (k => C.bodyLon(k, NOW));
-    const keys = nat ? YUZ_KEYS.filter(k => !(k === 'MC' && noTime())) : YUZ_KEYS.filter(k => k !== 'MC');
+    if (!nat) return dekNow(L);
+    const keys = YUZ_KEYS.filter(k => !(k === 'MC' && noTime()));
     const lonOf = k => k === 'MC' ? N.pts.MC.lon : L(k);
     const rows = keys.map(k => { const y = MT.YUZ[k], lon = lonOf(k); return `<tr><td>${k === 'MC' ? 'Tepe noktası' : G(k) + NM(k)}</td><td>${posL(lon)}</td><td>${yuzPos(lon)}</td><td><b>${y.ad}</b>: ${yuzShort(k, lon)}</td></tr>`; }).join('');
     const tbl = `<div class="tbl-wrap"><table><thead><tr><th>Nokta</th><th>Konum</th><th>Yüz</th><th>Tarif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
