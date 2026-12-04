@@ -2945,7 +2945,7 @@
     ['Moon', 'Sun', 'Ay–Güneş', '29,5 gün', 'Duygu ile irade; doğum fazı, kişinin kendini ne kadar “yeni” ya da “olgun” hissettiği.'],
     ['Mars', 'Sun', 'Mars–Güneş', '2,1 yıl', 'Eylem enerjisi ve irade; girişkenliğin ritmi.'],
     ['Sun', 'Uranus', 'Uranüs–Güneş', '1 yıl', 'Uyanış, bağımsız eylem ve alışılmışı sarsan yaratıcılık; isyan enerjisinin biçimi.'],
-    ['Venus', 'Mars', 'Venüs–Mars', '2 yıl', 'Çekim, arzu, yakın ilişkide tutku ve yaratıcılığın ritmi.'],
+    ['Venus', 'Mars', 'Venüs–Mars', '11 ay', 'Çekim, arzu, yakın ilişkide tutku ve yaratıcılığın ritmi.'],
     ['Mercury', 'Uranus', 'Uranüs–Merkür', '116 gün', 'Özgün fikirlerin ifade biçimi; aralarında açı olsun olmasın zihnin sıra dışılığı.'],
     ['Jupiter', 'Saturn', 'Jüpiter–Satürn', '20 yıl', 'Ekonomi, kurumlar ve toplumsal yapının ritmi; kuşaklık ölçü.'],
     ['Saturn', 'Uranus', 'Satürn–Uranüs', '45 yıl', 'Düzen ile yenilik arasındaki gerilim; sistemlerin esnemesi ya da kırılması.'],
@@ -2966,9 +2966,14 @@
     }
     return null;
   }
+  /* Ortalama çevrim süreleri (gün); sıralama ve tarama adımı bundan çıkar. Venüs–Güneş ayrıca 584 gündür. */
+  const CV_DAYS = { 'Moon-Sun': 29.53, 'Mercury-Uranus': 116, 'Sun-Uranus': 369.7, 'Venus-Mars': 334.6, 'Mars-Sun': 779.9, 'Jupiter-Saturn': 7253, 'Saturn-Pluto': 12200, 'Saturn-Neptune': 13110, 'Saturn-Uranus': 16590, 'Uranus-Pluto': 46460, 'Uranus-Neptune': 62600, 'Neptune-Pluto': 179700 };
+  const CV_VEN_DAYS = 583.9;
+  // Adım, sürenin altıda biri değil yüzde biri kadardır: tarama yüzlerce adımda biter, kesin an ikiye bölmeyle bulunur.
+  const cvStep = days => Math.min(60, Math.max(0.25, days / 600));
   function cvNext(a, b, ut) {
-    const fast = ['Moon', 'Mars', 'Venus', 'Sun', 'Mercury'].includes(a);
-    return cvScan(x => cvIdx(cvAng(a, b, x)), a === 'Moon' ? 0.25 : fast ? 2 : 10, fast ? 365.25 * 8 : 365.25 * 600, ut);
+    const days = CV_DAYS[a + '-' + b] || 365;
+    return cvScan(x => cvIdx(cvAng(a, b, x)), cvStep(days), days * 0.8, ut);
   }
   /* Venüs: 7 evre (doğu/batı, geri/ileri, Güneş'ten hızlı/yavaş) */
   function cvVenusIdx(ut) { return cvVenusFrom(C.sdiff(C.bodyLon('Venus', ut), C.bodyLon('Sun', ut)), C.bodySpeed('Venus', ut), C.bodySpeed('Sun', ut)); }
@@ -3082,7 +3087,7 @@
     return `<ul class="cv-myth">${Array.isArray(m[i][0]) ? m[i].map(row).join('') : row(m[i])}${x}</ul>`;
   };
   function cvPrev(a, b, ut) { /* son kavuşum (çevrimin başı) */
-    const step = a === 'Moon' ? 0.5 : ['Mars', 'Venus', 'Mercury'].includes(a) ? 3 : a === 'Sun' ? 6 : 15, lim = a === 'Neptune' ? 365.25 * 520 : 365.25 * 200;
+    const days = CV_DAYS[a + '-' + b] || 365, step = cvStep(days), lim = days * 1.4;
     let t = ut, q = cvAng(a, b, t);
     while (ut - t < lim) {
       const t2 = t - step, q2 = cvAng(a, b, t2);
@@ -3099,14 +3104,14 @@
   function cvBarb() {
     if (CV_BARB) return CV_BARB;
     const B = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], y0 = 1900, y1 = 2060, pts = [];
-    for (let m = 0; m <= (y1 - y0) * 12; m++) {
-      const ut = C.utFromDate(new Date(Date.UTC(y0, m, 1)));
+    for (let m = 0; m <= (y1 - y0) * 4; m++) {
+      const ut = C.utFromDate(new Date(Date.UTC(y0, m * 3, 1)));
       const L = B.map(b => C.bodyLon(b, ut)); let s = 0;
       for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) s += Math.abs(C.sdiff(L[i], L[j]));
-      pts.push([y0 + m / 12, s]);
+      pts.push([y0 + m / 4, s]);
     }
     let ex = [];
-    for (let i = 6; i < pts.length - 6; i++) { let lo = true, hi = true; for (let k = -54; k <= 54; k++) { const q = pts[i + k]; if (!q) continue; if (q[1] < pts[i][1]) lo = false; if (q[1] > pts[i][1]) hi = false; } if (lo) ex.push(['d', pts[i]]); else if (hi) ex.push(['t', pts[i]]); }
+    for (let i = 2; i < pts.length - 2; i++) { let lo = true, hi = true; for (let k = -18; k <= 18; k++) { const q = pts[i + k]; if (!q) continue; if (q[1] < pts[i][1]) lo = false; if (q[1] > pts[i][1]) hi = false; } if (lo) ex.push(['d', pts[i]]); else if (hi) ex.push(['t', pts[i]]); }
     ex = ex.reduce((o, e) => { const l = o[o.length - 1]; if (l && l[0] === e[0] && e[1][0] - l[1][0] < 3) { if ((e[0] === 'd' ? e[1][1] < l[1][1] : e[1][1] > l[1][1])) o[o.length - 1] = e; } else o.push(e); return o; }, []);
     return CV_BARB = { pts, ex };
   }
@@ -3144,8 +3149,14 @@
       const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster';
     });
   }
-  function renderCevrim() {
-    const g = $('#cv-genel'); if (g) {
+  const cvDaysOf = p => CV_DAYS[p[0] + '-' + p[1]];
+  // Genel çevrimleri sayfa boştayken önceden hazırla: sekmeye girince hesap beklenmez (açılışı geciktirmesin diye geç ve boşta).
+  setTimeout(() => { const run = () => { try { if (NOW) renderCevrim('g'); } catch (e) { /* sekme açılınca yeniden denenir */ } }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 15000 }); else setTimeout(run, 1000); }, 6000);
+  let CV_GCACHE = null;
+  function renderCevrim(which) {
+    const g = which === 'k' ? null : $('#cv-genel'); if (g) {
+      const hourKey = Math.floor(NOW * 24);
+      if (CV_GCACHE && CV_GCACHE.k === hourKey) { g.innerHTML = CV_GCACHE.h; return; }
       const slide = p => {
         const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW), ph = cvPh(p, i);
         const when = nx ? (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) : null;
@@ -3159,10 +3170,12 @@
         return cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story, `${CV_VEN[i][1]}. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.`);
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
-      g.innerHTML = `<div id="cv-deck-g">${slide(CV_PAIRS[0]) + venus() + CV_PAIRS.slice(1).map(slide).join('')}</div>`
+      const sorted = CV_PAIRS.map(q => [cvDaysOf(q), () => slide(q)]).concat([[CV_VEN_DAYS, venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
+      g.innerHTML = `<div id="cv-deck-g">${sorted.join('')}</div>`
         + `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`;
+      CV_GCACHE = { k: hourKey, h: g.innerHTML };
     }
-    const k = $('#cv-kisisel'); if (k) {
+    const k = which === 'g' ? null : $('#cv-kisisel'); if (k) {
       if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
       const one = p => {
         const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW)), ph = cvPh(p, i), nph = cvPh(p, now);
@@ -3172,7 +3185,8 @@
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
       const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi: ${cvLc(cvEnd(CV_VEN[vi][2]))}. Bu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}).`, `${CV_VEN[vi][1]}.`);
-      k.innerHTML = `<div id="cv-deck-k">${one(CV_PAIRS[0]) + v + CV_PAIRS.slice(1).map(one).join('')}</div>`;
+      const sortedK = CV_PAIRS.map(q => [cvDaysOf(q), () => one(q)]).concat([[CV_VEN_DAYS, () => v]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
+      k.innerHTML = `<div id="cv-deck-k">${sortedK.join('')}</div>`;
     }
   }
   // ------------------------------------------------------------ Mitoloji · Dekan · 4 Zodyak
@@ -3583,7 +3597,7 @@
       if (id === 'zhelio') renderZHelio();
       if (id === 'zsidereal') renderZSid();
       if (id === 'ztropik') renderZTrop();
-      if (id === 'cevrim' || id === 'cevrimkisisel') { renderCevrim(); cvWire(); }
+      if (id === 'cevrim' || id === 'cevrimkisisel') { renderCevrim(id === 'cevrim' ? 'g' : 'k'); cvWire(); }
       if (id === 'satranc' || id === 'satranckisisel') {
         const w = id === 'satranc' ? 'g' : 'k';
         renderSatranc(w);
