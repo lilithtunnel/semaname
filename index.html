@@ -476,6 +476,32 @@ tr.ap-cur td { background: var(--rubric-wash); }
 @media (prefers-reduced-motion: reduce) { .rp[data-mode="slide"] > .rp-slide.is-on, .rp[data-mode="slide"] > .rp-slide.is-on .rp-card { animation: none; } }
 @media print { .rp > .rp-slide { display: grid !important; animation: none !important; opacity: 1 !important; transform: none !important; } .rp > .rp-slide .rp-card { animation: none !important; opacity: 1 !important; transform: none !important; } .rd-head, .rd-nav { display: none !important; } }
 @media (max-width: 760px) { .rp-grid[style*="grid-template-columns"] { grid-template-columns: 1fr !important; } }
+/* rapor: canlandırma (kapak, bölüm renkleri, ısı tonu, büyük tipografi) */
+.rp-slide { position: relative; overflow: hidden; border: 0; border-top: 6px solid var(--ink); background: linear-gradient(180deg, #fff 0, #fff 70%, var(--paper) 100%); padding: 30px 40px 22px; min-height: 520px; gap: 14px; box-shadow: 0 1px 0 var(--hair), 0 22px 44px -28px rgba(21, 21, 21, .45); }
+.rp-slide[data-ch="Yıl"] { border-top-color: var(--rubric); }
+.rp-slide[data-ch="Aylar"] { border-top-color: color-mix(in srgb, var(--rubric) calc(var(--heat, .3) * 100%), var(--ink)); background: linear-gradient(150deg, #fff 52%, color-mix(in srgb, var(--rubric) calc(var(--heat, 0) * 16%), #fff) 100%); }
+.rp-slide[data-ch="Tarihler"] { border-top-color: var(--ink-2); }
+.rp-slide::after { content: attr(data-ch); position: absolute; right: 30px; bottom: 54px; font: 700 clamp(70px, 11vw, 150px)/1 var(--font-display); letter-spacing: -.02em; text-transform: uppercase; color: rgba(21, 21, 21, .035); pointer-events: none; }
+.rp-slide > * { position: relative; z-index: 1; }
+.rp-slide > :nth-child(2) { align-self: center; }
+.rp-slide header { border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.rp-slide header h2 { font: 600 clamp(28px, 4vw, 42px)/1.05 var(--font-display); letter-spacing: -.01em; }
+.rp-slide[data-hot] header span { background: var(--rubric); color: #fff; padding: 4px 10px; letter-spacing: .12em; }
+.rp-card { background: var(--paper); padding: 12px 16px 14px; border-top-width: 4px; gap: 6px; }
+.rp-card .v { font-size: clamp(26px, 3.4vw, 36px); }
+.rp-card p { font-size: 16px; line-height: 1.45; }
+.rp-card.red { background: var(--rubric-wash); }
+.rp-quote { font-size: clamp(25px, 3.2vw, 34px) !important; line-height: 1.22; }
+.rp-list { gap: 9px; } .rp-list li { font-size: 15.5px; line-height: 1.42; }
+.rp-hbar .t { height: 18px; } .rp-slide[data-hot] .rp-hbar .t span { background: var(--rubric); }
+.rp-cover { background: radial-gradient(circle at 76% 50%, #3b1511 0, #26100e 28%, var(--ink) 62%); border-top-color: var(--rubric); min-height: 600px; }
+.rp-cover::after { content: none; }
+.rp-cover .big { font-size: clamp(44px, 7vw, 84px); letter-spacing: -.02em; }
+.rp-cover .w { box-shadow: 0 0 0 8px rgba(255, 255, 255, .08), 0 0 0 9px rgba(232, 163, 155, .55), 0 30px 70px -20px rgba(0, 0, 0, .7); max-width: 400px; }
+.rp-cover header { border-color: #E8A39B; }
+.rp-cover .lede { font-size: 19px; line-height: 1.5; color: #E4E4DD; max-width: 34ch; border-left: 3px solid var(--rubric); padding-left: 14px; }
+@media (max-width: 760px) { .rp-slide { padding: 22px 18px 18px; } .rp-slide::after { right: 14px; bottom: 40px; } .rp-cover .w { max-width: 280px; } }
+@media print { .rp-slide { box-shadow: none; } }
 /* yorum kartları: .entries listeleri ve yıl anlatısı */
 /* genel / kişisel düzen */
 #welcome { display: none !important; }
