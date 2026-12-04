@@ -293,7 +293,6 @@ select { cursor: pointer; }
 .groups button[aria-pressed="true"]::after { content: ''; display: block; height: 1px; background: var(--ink); margin-top: 2px; }
 .groups button:hover { color: var(--rubric); }
 .tabs button[hidden] { display: none; }
-.tabs #t-ayarlar { margin-left: auto; }
 @media (max-width: 760px) { .groups { gap: 0 16px; padding-top: 6px; } .groups button { white-space: nowrap; font-size: 13px; letter-spacing: 0.1em; } .mast h1 { font-size: 31px; letter-spacing: 0.07em; } }
 
 /* formlar (ek) */
@@ -421,7 +420,7 @@ tr.ap-cur td { background: var(--rubric-wash); }
   .lords { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
   .lord { flex: 0 0 76%; scroll-snap-align: start; }
   .lord:first-child { padding-left: 4px; }
-  .tabs { justify-content: flex-start; gap: 4px 20px; }
+  .tabs { justify-content: safe center; gap: 4px 20px; }
   .entry-h { flex-wrap: wrap; }
   .entry-h .leader { display: none; }
   .entry-h time { order: -1; width: 100%; font-size: 15px; }
@@ -1074,7 +1073,16 @@ body { zoom: var(--zoom, 1); }
 .sq-p.hol .sq-disc { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
 .sq-p.hol .sq-pg { fill: var(--ink); }
 .sq-p.own .sq-disc { stroke: var(--rubric); stroke-width: 3.5; }
-.sq-chess { margin-top: 26px; }
+.sq-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 8px 0 22px; align-items: start; }
+.sq-pair .plate { margin: 0; min-width: 0; }
+.sq-pair .kicker { display: block; text-align: center; }
+@media (max-width: 760px) { .sq-pair { grid-template-columns: 1fr; } }
+#sq-pop { position: fixed; z-index: 60; max-width: 360px; background: var(--card); border: 1px solid var(--ink); box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 12px 14px 12px; display: none; }
+#sq-pop.on { display: block; }
+#sq-pop h3 { margin: 0 24px 6px 0; font-size: 18px; }
+#sq-pop .prose { font-size: 15px; max-height: 50vh; overflow: auto; }
+#sq-pop .sq-x { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
+@media (max-width: 760px) { #sq-pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; max-width: none; border-width: 1px 0 0; } }
 .sq-chess .kicker { text-align: center; }
 .sq2-cell { stroke: none; }
 .sq2-l .sq2-cell { fill: var(--card); }
@@ -1863,35 +1871,25 @@ body { zoom: var(--zoom, 1); }
   <section class="panel" id="tab-satranc" role="tabpanel" aria-labelledby="t-satranc" hidden>
     <div><span class="kicker">Genel · herkes için · anlık</span><h2 class="sec-h">Genel satranç</h2><p class="deck">Gökyüzünün şu anki hâli satranç tahtasında: dış çerçevede 28 Ay menzili, içte 36 dekan. Yedi gezegen taş olarak, bulunduğu menzil ve dekan karesinde durur; Ay’ın menzili kırmızı yanar.</p></div>
     <p class="meta" id="sqg-now"></p>
-    <div class="spread sq-spread">
-      <div class="col">
-        <figure class="plate"><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
-        <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
-      </div>
-      <div class="col">
-        <div class="block"><span class="kicker" id="sqg-info-k">Seçili kare</span><h3 id="sqg-info-h">–</h3><div class="prose" id="sqg-info"></div></div>
-        <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
-        <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
-      </div>
+    <div class="sq-pair">
+      <figure class="plate"><span class="kicker">Gezegenlerle</span><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
+      <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
     </div>
+    <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqg-rank"></div></div>
     <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
+    <div class="block"><span class="kicker">Taşlar</span><h3>Tahtadaki yedi gezegen</h3><div class="tbl-wrap" id="sqg-tbl"></div></div>
   </section>
   <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
     <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel satranç</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
     <div class="chips sq-mode" id="sqk-mode" role="group" aria-label="Gösterim"><button class="chip" type="button" data-mode="natal" aria-pressed="false">Doğum anın</button><button class="chip" type="button" data-mode="now" aria-pressed="false">Şimdi</button><button class="chip" type="button" data-mode="both" aria-pressed="true">İkisi birlikte</button></div>
     <p class="meta" id="sqk-now"></p>
-    <div class="spread sq-spread">
-      <div class="col">
-        <figure class="plate"><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
-        <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
-      </div>
-      <div class="col">
-        <div class="block"><span class="kicker" id="sqk-info-k">Seçili kare</span><h3 id="sqk-info-h">–</h3><div class="prose" id="sqk-info"></div></div>
-        <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
-        <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
-      </div>
+    <div class="sq-pair">
+      <figure class="plate"><span class="kicker">Gezegenlerle</span><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
+      <figure class="plate sq-chess"><span class="kicker">Satranç taşlarıyla</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
     </div>
+    <div class="block"><span class="kicker">Dizilim</span><h3>Arka sıra ve piyonlar</h3><div id="sqk-rank"></div></div>
     <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqk-how"></div></div>
+    <div class="block"><span class="kicker">Taşların</span><h3>Doğumda ve şimdi</h3><div class="tbl-wrap" id="sqk-tbl"></div></div>
   </section>
 
   <!-- AÇIKLAMALAR -->

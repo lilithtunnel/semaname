@@ -3548,8 +3548,7 @@
     $(P + '-board').innerHTML = SQ.board({ sets, glyph: sqGl(), nm: sqNm(), signs: C.SIGNS, signGlyph: C.SIGN_GLYPH, sel, label: g ? 'Şimdiki gökyüzü, satranç tahtası' : 'Doğum anı ve şimdiki gökyüzü, satranç tahtası' });
     $(P + '-board2').innerHTML = SQ.boardChess({ sets, glyph: sqGl(), nm: sqNm(), sel, label: g ? 'Şimdiki gökyüzü, satranç taşlarıyla tahta' : 'Doğum anı ve şimdiki gökyüzü, satranç taşlarıyla tahta' });
     if (focusKey) { const e = $(P + (focusBoard || '-board') + ' [data-sq="' + focusKey + '"]'); if (e) e.focus(); }
-    const [h, body] = sqInfo(sel, sets);
-    $(P + '-info-h').innerHTML = h; $(P + '-info').innerHTML = body;
+    SQ_SETS[which] = sets; sqPopRefresh(which);
     $(P + '-tbl').innerHTML = sqTable(sets);
     $(P + '-rank').innerHTML = sqRank(isDay, sets.map(s => ({ i: sqPhase(s.lons.Moon, s.lons.Sun), hol: !!s.hol })), city);
     const nowL = sqNowLons(ut), mm = SQ.mansionOf(nowL.Moon), nx = sqMoonNext(ut, SQ.mansionStart(mm % 28 + 1));
@@ -3566,14 +3565,43 @@
       $('#sqk-how').innerHTML = SQ_HOW('Doğum tarafı, doğum yerinde kurulan haritanın gündüz ya da gece olmasına göre belirlenir.');
     }
   }
+  const SQ_SETS = {}; let SQ_PIN = null, SQ_SHOW = null;
+  function sqPopEl() {
+    let p = $('#sq-pop'); if (p) return p;
+    p = document.createElement('div'); p.id = 'sq-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-live', 'polite');
+    p.innerHTML = '<button type="button" class="sq-x" aria-label="Kapat">×</button><h3></h3><div class="prose"></div>';
+    document.body.appendChild(p);
+    p.querySelector('.sq-x').addEventListener('click', () => sqPopHide(true));
+    return p;
+  }
+  function sqPopHide(force) { if (SQ_PIN && !force) return; SQ_PIN = null; SQ_SHOW = null; sqPopEl().classList.remove('on'); }
+  function sqPopShow(w, key, ev) {
+    const sets = SQ_SETS[w]; if (!sets) return;
+    const p = sqPopEl(), [h, body] = sqInfo(key, sets);
+    SQ_SHOW = { w, key };
+    p.querySelector('h3').innerHTML = h; p.querySelector('.prose').innerHTML = body; p.classList.add('on');
+    if (window.innerWidth > 760 && ev) {
+      const r = p.getBoundingClientRect(), pad = 14;
+      let x = ev.clientX + 16, y = ev.clientY + 16;
+      if (x + r.width > window.innerWidth - pad) x = ev.clientX - r.width - 16;
+      if (y + r.height > window.innerHeight - pad) y = Math.max(pad, window.innerHeight - r.height - pad);
+      p.style.left = Math.max(pad, x) + 'px'; p.style.top = y + 'px';
+    }
+  }
+  function sqPopRefresh(w) { if (SQ_PIN && SQ_PIN.w === w) sqPopShow(w, SQ_PIN.key, null); }
   function sqWire() {
     if (SQ_WIRED) return; SQ_WIRED = true;
     for (const w of ['g', 'k']) for (const suf of ['-board', '-board2']) {
       const el = $('#sq' + w + suf); if (!el) continue;
-      const pick = ev => { const c = ev.target.closest && ev.target.closest('[data-sq]'); if (!c) return false; SQ_ST[w].sel = c.dataset.sq; renderSatranc(w, ev.type === 'keydown' ? c.dataset.sq : null, suf); return true; };
+      const pick = ev => { const c = ev.target.closest && ev.target.closest('[data-sq]'); if (!c) return false; SQ_ST[w].sel = c.dataset.sq; SQ_PIN = { w, key: c.dataset.sq }; renderSatranc(w, ev.type === 'keydown' ? c.dataset.sq : null, suf); if (ev.type === 'click') sqPopShow(w, c.dataset.sq, ev); else { const r = c.getBoundingClientRect(); sqPopShow(w, c.dataset.sq, { clientX: r.right, clientY: r.top }); } return true; };
+      el.addEventListener('mouseover', ev => { if (SQ_PIN) return; const c = ev.target.closest && ev.target.closest('[data-sq]'); if (c) sqPopShow(w, c.dataset.sq, ev); });
+      el.addEventListener('mousemove', ev => { if (SQ_PIN || window.innerWidth <= 760) return; const p = sqPopEl(); if (!p.classList.contains('on')) return; const r = p.getBoundingClientRect(); let x = ev.clientX + 16, y = ev.clientY + 16; if (x + r.width > window.innerWidth - 14) x = ev.clientX - r.width - 16; if (y + r.height > window.innerHeight - 14) y = Math.max(14, window.innerHeight - r.height - 14); p.style.left = Math.max(14, x) + 'px'; p.style.top = y + 'px'; });
+      el.addEventListener('mouseout', ev => { if (!SQ_PIN && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('[data-sq]'))) sqPopHide(); });
       el.addEventListener('click', pick);
       el.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && pick(ev)) ev.preventDefault(); });
     }
+    document.addEventListener('click', ev => { if (SQ_PIN && !(ev.target.closest && ev.target.closest('.sq-board, #sq-pop, [data-sq]'))) sqPopHide(true); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') sqPopHide(true); });
     $('#sqk-mode').addEventListener('click', ev => {
       const b = ev.target.closest('[data-mode]'); if (!b) return;
       SQ_ST.k.mode = b.dataset.mode; SQ_ST.k.sel = null;
@@ -3592,7 +3620,7 @@
     }
     const btn = $(`[role=tab][data-tab="${id}"]`), grp = btn ? btn.dataset.group : 'kisisel';
     LAST_IN_GROUP[grp] = id;
-    clearInterval(SQ_T); SQ_T = null;
+    clearInterval(SQ_T); SQ_T = null; { const pp = $('#sq-pop'); if (pp) { pp.classList.remove('on'); SQ_PIN = null; } }
     for (const b of $$('[role=tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === id)); b.hidden = b.dataset.group !== grp || (b.dataset.expert !== undefined && !EXPERT && b.dataset.tab !== id); }
     for (const g of $$('.groups [data-group]')) { g.setAttribute('aria-pressed', String(g.dataset.group === grp)); g.hidden = g.dataset.expert !== undefined && !EXPERT && g.dataset.group !== grp; }
     for (const p of $$('.panel')) p.hidden = p.id !== 'tab-' + id;
