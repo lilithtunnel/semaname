@@ -218,7 +218,7 @@
     'Yüz yüze duran iki sandalye: konuşmak için bir alan açılıyor olabilir.',
     'Düğümü çözülen bir ip: gerilim, karşılıklı sabırla gevşiyor olabilir.',
     'Bahçede yan yana açan iki çiçek: ilişki, yarışmadan da gelişebilir.',
-    'Ortada buluşulan bir yol: ödün vermek, kaybetmek olmak zorunda değil.',
+    'Ortada buluşulan bir yol: ödün vermek, kaybetmek anlamına gelmeyebilir.',
     'Zarif bir veda selamı: ayrılık, saygıyla da yapılabilir.',
     'Gümüş bir tepsi üzerinde sunulan bir seçenek: şık görünen teklif, ayrıntıda sınanmayı bekliyor olabilir.',
     'Düello öncesi bir el sıkışma: gerilim, nezaketle çerçeveleniyor olabilir.',
@@ -310,7 +310,7 @@
     'Kış sabahında açılan bir dükkân: sorumluluk, kimse görmese de yerine getiriliyor olabilir.',
     'Zirveye uzanan dar patika: ilerleme yavaş, ama kararlı olabilir.',
     'Soğuk havada tutuşturulan bir ocak: emek, sıcaklığı ancak devam ettikçe sağlıyor olabilir.',
-    'Taşıyıcı bir sütun: dayanıklılık, taşıdığı yükü gösterir ve gizler.',
+    'Taşıyıcı bir sütun: dayanıklılık, taşıdığı yükü hem gösteriyor hem gizliyor olabilir.',
     'Defterde tutulan düzenli bir hesap: disiplin, güveni yavaş yavaş inşa ediyor olabilir.',
     'Kuru bir dalın tomurcuk vermesi: uzun bekleyiş, beklenmedik bir canlılıkla karşılanabilir.',
     'Eski bir ustanın elinde bir alet: deneyim, gösterişsiz bir otorite taşıyor olabilir.',
@@ -334,7 +334,7 @@
     'Çatlayan bir buz tabakası: katı bir yapı, baskı altında değişmeye başlıyor olabilir.',
     'Zamanla olgunlaşan bir şarap: erdem, sabırla biçimleniyor olabilir.',
     'Zirveden aşağıya bakan bir yürüyüşçü: tamamlanan çaba, yeni bir bakış açısı sunuyor olabilir.',
-    'Bir sonraki burca açılan bir pencere: yapı, yeniliğe ve ortak düşünceye alan açıyor olabilir.'
+    'Bir sonraki burcun eşiğindeki açık bir pencere: yapı, yeniliğe ve ortak düşünceye alan açıyor olabilir.'
   ].forEach((s, i) => { T[i + 271] = s; });
   // 301–330
   [
