@@ -359,6 +359,11 @@
       const dg = d ? ` · dignity ${d.score > 0 ? '+' : ''}${d.score}` : '';
       return `<div class="block"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     }).join('');
+    {
+      const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
+      $('#nat-rulers').innerHTML = `<span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Altındaki maddeler o yöneticinin natal haritandaki açılarıdır.</p><div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<div class="hr-item"><h4>${r.head}</h4><p>${r.text}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${x.text}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</div>'; }).join('')}</div>`;
+      const sumEl = $('#nat-sum'); if (sumEl) sumEl.insertAdjacentHTML('beforeend', '<p><a href="#nat-rulers">Ev yöneticileri ve onlara gelen açıların yorumları aşağıda, “Ev yöneticileri” bölümünde.</a></p>');
+    }
     $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
     const dgChips = d => {
       const c = [];

@@ -50,7 +50,8 @@
     { key: 'sext', angle: 60, name: 'Sekstil', glyph: '⚹', orb: 5, kind: 'soft' },
     { key: 'sq', angle: 90, name: 'Kare', glyph: '□', orb: 7, kind: 'hard' },
     { key: 'tri', angle: 120, name: 'Üçgen', glyph: '△', orb: 7, kind: 'soft' },
-    { key: 'opp', angle: 180, name: 'Karşıt', glyph: '☍', orb: 8, kind: 'hard' }
+    { key: 'opp', angle: 180, name: 'Karşıt', glyph: '☍', orb: 8, kind: 'hard' },
+    { key: 'qx', angle: 150, name: 'Kuinkunks', glyph: '⚻', orb: 3, kind: 'minor' }
   ];
   const ASP = Object.fromEntries(ASPECTS.map(a => [a.key, a]));
 
@@ -584,12 +585,12 @@
         // ilerletilmiş ay evreleri (Güneş-Ay)
         const ph = u => sdiff(fn(u), bodyLon('Sun', progUt(natal, u)));
         const pv = uts.map(ph);
-        for (const [ang, name] of [[0, 'Yeni Ay'], [90, 'İlk Dördün'], [180, 'Dolunay'], [-90, 'Son Dördün']]) {
+        for (const [ang, name] of [[0, 'Yeni Ay'], [45, 'Hilal'], [90, 'İlk Dördün'], [135, 'Şişkin Ay'], [180, 'Dolunay'], [-135, 'Yayılan Ay'], [-90, 'Son Dördün'], [-45, 'Balsamik Ay']]) {
           for (let i = 1; i < uts.length; i++) {
             const a = sdiff(pv[i - 1], ang), b = sdiff(pv[i], ang);
             if (a < 0 && b >= 0 && Math.abs(b - a) < 90) {
               const u = bisect(x => sdiff(ph(x), ang), uts[i - 1], uts[i], a);
-              if (u >= u0 && u <= u1) ev.push({ tech: 'progPhase', ut: u, phase: name, lon: fn(u), w: 3 });
+              if (u >= u0 && u <= u1) ev.push({ tech: 'progPhase', ut: u, phase: name, lon: fn(u), w: ang % 90 === 0 ? 3 : 2 });
             }
           }
         }
