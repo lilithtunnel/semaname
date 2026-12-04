@@ -33,7 +33,7 @@
   const FB = 'https://github.com/lilithtunnel/semaname/issues/new?title=' + encodeURIComponent('Geri bildirim: ') + '&body=' + encodeURIComponent('Ne yapmaya çalışıyordun?\n\nNe oldu?\n\nNe olmasını beklerdin?\n\n(Cihaz ve tarayıcı: )');
   sheet.innerHTML = `<div class="vsheet-in">
     <h2>Ayarlar ve görünüm</h2>
-    <div class="vrow" role="group" aria-label="Sayfalar"><span>Hesabım</span><a class="btn" href="#hesapla" data-go>Doğum bilgilerim</a><a class="btn" href="#ayarlar" data-go>Yedek ve yöntem</a></div>
+    <div class="vrow" role="group" aria-label="Sayfalar"><span>Hesabım</span><a class="btn" href="#hesapla" data-go>Doğum bilgilerim</a><a class="btn" href="#ayarlar" data-go>Yedek</a></div>
     <div class="vrow" role="group" aria-label="Yazı boyutu"><span>Yazı boyutu</span><button class="btn" type="button" data-z="-1" aria-label="Yazıyı küçült">A−</button><button class="btn" type="button" data-z="1" aria-label="Yazıyı büyüt">A+</button><b id="v-zpct"></b></div>
     <div class="vrow" role="group" aria-label="Tema"><span>Tema</span><button class="btn" type="button" data-t="light">Açık</button><button class="btn" type="button" data-t="dark">Koyu</button><button class="btn" type="button" data-t="auto">Cihaz</button></div>
     <div class="vrow" role="group" aria-label="Uzman"><span>Uzman</span><button class="btn" type="button" data-x="1">Teknik sekmeleri göster</button></div>

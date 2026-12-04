@@ -24,8 +24,8 @@ Bu klasörü herhangi bir statik barındırmaya (GitHub Pages, Cloudflare Pages,
 Henüz lisans eklenmedi; lisans yoksa tüm haklar saklıdır. Açık kaynak yapmak istersen bir `LICENSE` dosyası ekle.
 
 ## Kullanım
-- Mobilde alt çubuk (Genel, Kişisel, Araçlar, Ayarlar). Ayarlar paneli: doğum bilgilerim, yedek ve yöntem, yazı boyutu, koyu tema, okuma biçimi (Kart kart / Düz liste), teknik sekmeler (Uzman). Masaüstünde aynı panel "Görünüm" düğmesiyle açılır.
-- Doğum bilgisi formu Kişisel grubundaki "Hesapla" (veri girildikten sonra "Bilgilerim") sekmesindedir; Ayarlar'da yalnızca yedek ve yöntem kalır.
+- Mobilde alt çubuk (Genel, Kişisel, Araçlar, Ayarlar). Ayarlar paneli: doğum bilgilerim, yedek, yazı boyutu, koyu tema, okuma biçimi (Kart kart / Düz liste), teknik sekmeler (Uzman). Masaüstünde aynı panel "Görünüm" düğmesiyle açılır.
+- Doğum bilgisi formu Kişisel grubundaki "Hesapla" (veri girildikten sonra "Bilgilerim") sekmesindedir; Ayarlar'da yalnızca yedek ile teknik açıklamalar kalır; yöntem anlatımı Teknik açıklamalar sekmesindedir.
 - Doğum yeri yazarken il, ilçe ve dünya şehirleri önerilir; enlem, boylam ve doğum tarihindeki UTC farkı (geçmiş yaz saati dahil) kendiliğinden dolar.
 - Genel sekmelerdeki kartlar görsel olarak paylaşılabilir (kişisel veri içermez).
 - Ana ekrana eklenebilir ve çevrimdışı açılır (`manifest.webmanifest`, `sw.js`). Dosyalar değişince `sw.js` içindeki `VER` değerini artır.

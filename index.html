@@ -276,6 +276,7 @@ select { cursor: pointer; }
 .groups button[aria-pressed="true"]::after { content: ''; display: block; height: 1px; background: var(--ink); margin-top: 2px; }
 .groups button:hover { color: var(--rubric); }
 .tabs button[hidden] { display: none; }
+.tabs #t-ayarlar { margin-left: auto; }
 @media (max-width: 760px) { .groups { gap: 0 16px; padding-top: 6px; } .groups button { white-space: nowrap; font-size: 13px; letter-spacing: 0.1em; } .mast h1 { font-size: 31px; letter-spacing: 0.07em; } }
 
 /* formlar (ek) */
@@ -1134,11 +1135,11 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
       <button role="tab" hidden id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
-      <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olaylar</button>
-      <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
+      <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olay defteri</button>
+      <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
       <button role="tab" hidden id="t-satranc" data-tab="satranc" data-group="diger" aria-controls="tab-satranc" aria-selected="false">Genel satranç</button>
       <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-group="diger" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel satranç</button>
-      <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
+      <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek</button>
     </nav>
   </div>
 </div>
@@ -1643,10 +1644,10 @@ body { zoom: var(--zoom, 1); }
 
   <!-- OLAYLAR -->
   <section class="panel" id="tab-test" role="tabpanel" aria-labelledby="t-test" hidden>
-    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olaylar</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
+    <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olay defteri</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
     <div class="spread">
       <div class="col">
-        <div class="block"><span class="kicker">Arşiv</span><h3>Olaylar</h3><div class="tbl-wrap" id="ev-list"></div></div>
+        <div class="block"><span class="kicker">Arşiv</span><h3>Olay defteri</h3><div class="tbl-wrap" id="ev-list"></div></div>
         <form class="block" id="evform">
           <span class="kicker">Yeni olay</span><h3>Olay ekle</h3>
           <div class="form">
@@ -1741,7 +1742,7 @@ body { zoom: var(--zoom, 1); }
   <section class="panel" id="tab-ayarlar" role="tabpanel" aria-labelledby="t-ayarlar" hidden>
     <div class="spread narrow-aside">
       <div class="col">
-        <div><span class="kicker">Yedek ve yöntem</span><h2 class="sec-h">Yedek, yöntem ve derin sentez</h2><p class="deck">Günlük ve olay kayıtlarının yedeği, hesabın nasıl yapıldığı ve derin sentez durumu burada. Doğum bilgini değiştirmek için <a href="#hesapla">Bilgilerim</a> sekmesine git.</p></div>
+        <div><span class="kicker">Saklama ve sentez</span><h2 class="sec-h">Yedek ve derin sentez</h2><p class="deck">Günlük ve olay defterinin yedeği ile derin sentez durumu burada. Hesabın nasıl yapıldığı <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinde. Doğum bilgini değiştirmek için <a href="#hesapla">Bilgilerim</a> sekmesine git.</p></div>
       </div>
       <div class="col aside-note">
         <span class="sc">Derin sentez</span>
@@ -1749,8 +1750,8 @@ body { zoom: var(--zoom, 1); }
       </div>
     </div>
     <div class="block" id="backup">
-      <span class="kicker">Yedek</span><h3>Günlük, olaylar ve kişiler</h3>
-      <p class="meta">Öngörü günlüğü, olay arşivi ve sinastri kişileri yalnızca bu tarayıcıda saklanır; tarayıcı verisi silinirse kaybolur. Düzenli yedek al. Yedek dosyası doğum verilerini ve kişisel kayıtlarını içerir: kimseyle paylaşma.</p>
+      <span class="kicker">Yedek</span><h3>Günlük, olay defteri ve kişiler</h3>
+      <p class="meta">Öngörü günlüğü, olay defteri ve sinastri kişileri yalnızca bu tarayıcıda saklanır; tarayıcı verisi silinirse kaybolur. Düzenli yedek al. Yedek dosyası doğum verilerini ve kişisel kayıtlarını içerir: kimseyle paylaşma.</p>
       <div class="form-actions">
         <button class="btn solid" id="bk-export" type="button">Yedeği indir</button>
         <label class="btn" for="bk-file">Yedekten yükle</label><input class="vh" type="file" id="bk-file" accept="application/json,.json">
@@ -1758,24 +1759,6 @@ body { zoom: var(--zoom, 1); }
         <span class="err-line" id="bk-msg" role="status"></span>
       </div>
       <p class="muted" id="bk-last"></p>
-    </div>
-    <div class="spread narrow-aside method">
-      <div class="col prose">
-        <div><span class="kicker">Yöntem</span><h2 class="sec-h">Nasıl hesaplanır, nasıl yorumlanır</h2></div>
-        <p class="dropcap">Sayfa üç katmandan oluşur. Hesap katmanı konumları ve zaman lordlarını bulur. Yorum katmanı her tetikleyiciyi gezegenin doğası, açının niteliği, natal noktanın anlamı, o noktanın evi ve yönettiği evler, burç gücü ve sekt (gündüz/gece) üzerinden haritana göre kurar; aynı veri her zaman aynı metni üretir. Derin sentez katmanı ise hesaplanan verileri Claude’a göndererek bir ay, bir yıl ya da bir tarih için bütünlüklü bir yorum yazdırır; her seferinde biraz farklı çıkar.</p>
-        <p>Metinler eğilim dilindedir, hüküm değildir. İsabet ölçümü Doğrulama bölümündedir: öngörü günlüğü önceden kaydedilen öngörülerin sonucunu, olay testi ise geçmiş dönüm noktalarının rastgele tarihlerle karşılaştırmasını tutar.</p>
-        <h3 class="sec-h" style="font-size:24px;margin-top:10px">Hesap doğruluğu</h3>
-        <p>Konumlar tarayıcıda astronomy-engine ile hesaplanır (görünür geosentrik konum, gerçek ekinoks). 1900–2100 arasından seçilen 41 rastgele an ve yerde Swiss Ephemeris 2.10 ile karşılaştırıldı: gezegenlerde en büyük fark 0,33′, Ay’da 1,2′, düğümlerde 0,46′, Yükselen, MC, Placidus ve Koch başlangıçlarında 0,05′, Lilith’te 7′.</p>
-        <h3 class="sec-h" style="font-size:24px;margin-top:10px">Teknikler</h3>
-        <ul>
-          <li><b>Profeksiyon:</b> burç evleriyle; yıl doğum gününden doğum gününe, aylık profeksiyon yılın eşit on ikide biri.</li>
-          <li><b>Zodyakal salınım:</b> Ruh ve Talih noktalarından; Valens yılları (Oğlak 27, Kova 30), 360 günlük yıl, L2 30 gün, L3 2,5 gün, L4 5 saat birimi; bağın çözülmesi ve Talih’e göre köşeler işaretli.</li>
-          <li><b>Firdar:</b> Ebu Ma’şer sırası, düğümler sonda; gezegen dönemleri yedi eşit alt döneme bölünür (Keldani sırası); 365,2425 günlük yıl.</li>
-          <li><b>Transitler:</b> Jüpiter, Satürn, Uranüs, Neptün, Plüton ve Mars’ın natal gezegenlere ve açılara Ptolemaik açıları; düğüm için kavuşum ve karşıt; Talih ve Ruh için kavuşum. Retro döngüsündeki geçişler tek seri olarak numaralanır.</li>
-          <li><b>İkincil progresyon:</b> bir gün bir tropikal yıl; ilerletilmiş MC güneş arkıyla, ilerletilmiş Yükselen doğum enleminde ondan türetilir. <b>Güneş arkı:</b> ilerletilmiş Güneş ile natal Güneş arasındaki fark tüm noktalara eklenir.</li>
-          <li><b>Konverjans:</b> her olay ilgili evlere (hedefin evi, hedefin ve transit gezegenin yönettiği evler, profeksiyon ve salınım burçlarının evleri) ağırlıkla dağıtılır; her ev için teknik başına en güçlü katkı alınıp toplanır.</li>
-        </ul>
-      </div>
     </div>
   </section>
   <!-- SATRANÇ: 28 menzil + 36 dekan -->
@@ -1824,11 +1807,15 @@ body { zoom: var(--zoom, 1); }
         <p><b>Yükselen (Asc) ve MC.</b> Yükselen, doğum anında doğu ufkundan yükselen burç ve derecedir; kişinin dışa dönük tavrını ve bedeni temsil eder. MC, gökyüzünün en tepe noktasıdır; kariyer ve toplumsal yerle ilişkilendirilir. Karşılarındaki noktalar Alçalan (Dsc, ilişkiler) ve IC’dir (ev, kökler).</p>
         <p><b>Ev sistemi.</b> Evlerin sınırlarını hesaplamanın farklı yöntemleri vardır. Placidus en yaygın modern sistemdir; Koch ona benzer; burç evleri (whole sign) her burcu bir ev sayan antik yöntemdir.</p>
         <p><b>Açılar.</b> İki gezegen arasındaki belirli açısal mesafeler. Kavuşum (0°) birleşme, karşıt (180°) karşılaşma, kare (90°) sürtünme, üçgen (120°) akış, sekstil (60°) fırsat, kuinkunks (150°) ince ayar ihtiyacı olarak okunur. Tam açıdan birkaç derece sapmaya izin verilir; buna orb denir.</p>
+        <p><b>Orb.</b> Bir açının tam değerinden kabul edilen sapma. Kare 90° olmalıdır ama gezegenler 88° ya da 92° de olabilir; bu sapma ne kadar küçükse açı o kadar güçlü sayılır. Sayfa yakın açıları öne çıkarır, orb büyüdükçe etkiyi hafifletir.</p>
         <p><b>Geri hareket (retro).</b> Dünya’dan bakınca bir gezegenin bir süre geriye gidiyormuş gibi görünmesi. Gezegen fiilen geri gitmez; gelenekte bu dönemler gözden geçirme ve gecikmeyle ilişkilendirilir. Gezegenin durup yön değiştirdiği güne istasyon denir.</p>
         <p><b>Ay düğümleri.</b> Ay’ın yörüngesinin Güneş’in yolunu kestiği iki nokta. Tutulmalar bu noktaların yakınında olur. Kuzey Düğüm büyüme, Güney Düğüm bırakma ile ilişkilendirilir.</p>
         <p><b>Sekt.</b> Gündüz mü gece mi doğduğun. Antik astrolojide bu, hangi gezegenin daha yardımsever, hangisinin daha zorlayıcı çalışacağını belirler. Gece doğanlar için Ay ve Venüs öne çıkar, Satürn en zorlayıcı gezegendir.</p>
         <p><b>Dignity (onur).</b> Bir gezegenin bulunduğu burçta ne kadar “rahat” olduğu. Kendi burcunda (ev sahibi) güçlü, karşı burcunda (zarar) zorlanır; yücelim ve düşüş de benzer bir güç ölçüsüdür. Peregrin, hiçbir güç kaynağı olmayan gezegen demektir. Sayfadaki puanlar 17. yüzyıl astroloğu William Lilly’nin ölçeğini kullanır.</p>
         <p><b>Talih ve Ruh noktaları.</b> Gezegen değil, hesaplanan noktalardır: Güneş ile Ay arasındaki mesafe Yükselen’den ölçülür. Talih Noktası beden ve koşulları, Ruh Noktası irade ve mesleği temsil eder. Zodyakal salınım bu iki noktadan başlar.</p>
+        <p><b>Ev yöneticisi (lord).</b> Her evin kesim çizgisi bir burca düşer; o burcun yöneticisi gezegen o evin “lordu”dur. Örneğin 10. ev Oğlak’taysa 10. evin lordu Satürn’dür. Lordun haritada nerede durduğu, o hayat alanının nereye bağlandığını gösterir. Sayfadaki “yönettiği evler” ifadesi bu bağı anlatır.</p>
+        <p><b>Köşe, ardıl ve düşen evler.</b> 1., 4., 7. ve 10. evler köşe evlerdir: hayatın en görünür, olayların en çok tetiklendiği alanlardır. 2., 5., 8. ve 11. evler ardıl, 3., 6., 9. ve 12. evler düşen evlerdir. Yükselen ve MC köşelerinden birine değen bir tetikleyici, aynı gücün düşen bir eve değmesinden daha belirgin okunur.</p>
+        <p><b>Lilith.</b> Ay’ın yörüngesinde Dünya’ya en uzak noktanın (apoje) ortalama konumu; “Kara Ay” adıyla da bilinir. Gerçek bir gök cismi değil, hesaplanmış bir noktadır. Gelenekte bastırılmış ya da sahiplenilmemiş olanla, ihtiyaç ve eksiklik temalarıyla ilişkilendirilir. Sayfada haritada ve tablolarda görünür, yorumlarda ise yalnızca ikincil bir vurgu olarak kullanılır.</p>
 
         <h3 class="sec-h" style="font-size:25px;margin-top:14px">Zamanlama teknikleri</h3>
         <p><b>Transit.</b> Gökyüzündeki gezegenlerin bugünkü konumlarının doğum haritandaki noktalarla açı yapması. Örneğin bugünkü Satürn doğumdaki Yükselen’in karşısına geldiğinde “transit Satürn Yükselen’e karşıt” denir. Yavaş gezegenlerin (Jüpiter’den Plüton’a) transitleri haftalar ya da aylar sürer; geri hareket yüzünden aynı noktadan üç kez geçebilirler.</p>
@@ -1845,6 +1832,12 @@ body { zoom: var(--zoom, 1); }
         <p><b>Konverjans ve “Ayın teması”.</b> Aynı hayat alanına (eve) farklı tekniklerin aynı dönemde değmesi. Astrologlar tek bir göstergeden çok, birkaç tekniğin üst üste bindiği anlara güvenir. Sayfa bunu her ev için sayar.</p>
         <p><b>Sayfa içi yorum ve derin sentez.</b> Sayfadaki metinler hazır yapı taşlarından (gezegenin anlamı, açının niteliği, evin konusu) kurulur ve her zaman aynı veriye aynı metni verir. Derin sentez ise hesaplanan verileri Claude’a gönderip serbest bir yorum yazdırır; yalnızca sayfa Claude içinde açıldığında çalışır.</p>
 
+<h3 class="sec-h" style="font-size:25px;margin-top:14px">Herkes için sayfalar</h3>
+        <p><b>Anın haritası (Bugün dünya).</b> Doğum bilgisi gerekmez: seçilen şehir için “şu an” bir doğum haritası gibi kurulur. Çarkta gezegenlerin o anki konumu, kenarında Yükselen ve MC görünür. Aynı yer, aynı an herkes için aynıdır; kişisel olan tek şey, bu gökyüzünün senin haritanla yaptığı açılardır, o da kişisel sekmelerde okunur.</p>
+        <p><b>Gün akışı.</b> Bugün Ay’ın gezegenlerle kesinleşen açıları, boşlukta Ay’ın başladığı saat ve varsa Yeni Ay ya da Dolunay anı, saat saat sıralanır; geçmiş olanlar soluk görünür. Ay gökyüzünde en hızlı giden gezegen olduğu için günün temposunu o belirler; yavaş gezegenler ise haftalarca ya da yıllarca aynı temayı taşır.</p>
+        <p><b>Burç geçişi ve yavaş gezegenler.</b> Jüpiter yaklaşık bir yıl, Satürn iki buçuk yıl, Uranüs yedi yıl, Neptün on dört yıl, Plüton yirmi yıl civarı bir burçta kalır. Hangi burçta oldukları, bir kuşağın ortak temasını verir. “Bu yıl dünya” sekmesi bu gezegenlerin önümüzdeki on iki ayda hangi burçlarda olacağını ve yılın önemli tarihlerini bir arada gösterir.</p>
+        <p><b>Rapor.</b> Bilgilerim sekmesindeki harita için teknik terimsiz, sunum biçiminde bir özet. Başkasına göndermek için dosya olarak indirilir; sayfanın kendisi ve senin verilerin dosyada yer almaz.</p>
+
         <h3 class="sec-h" style="font-size:25px;margin-top:14px">Ek teknikler</h3>
         <p><b>Kiron.</b> 1977’de keşfedilen, Satürn ile Uranüs arasında dolanan küçük bir gök cismi. Modern astrolojide yarayı ve o yaradan doğan şifa becerisini temsil eder. Sayfada haritada ve tablolarda görünür; transitlerde yalnızca kavuşum, kare ve karşıtı 1° orbla gösterilir.</p>
         <p><b>Ay evreleri ve boşlukta Ay.</b> Ay’ın Güneş’ten uzaklığı sekiz evreye bölünür: Yeni Ay, Hilal, İlk dördün, Şişkin Ay, Dolunay, Yayılan Ay, Son dördün ve Balsamik Ay. Ay, bulunduğu burçta gezegenlere son açısını yaptıktan sonra burç değiştirene kadar “boşlukta” sayılır; gelenekte bu saatlerde başlatılan işlerin sonuçsuz kaldığı düşünülür.</p>
@@ -1855,6 +1848,7 @@ body { zoom: var(--zoom, 1); }
         <p><b>Seçim astrolojisi (elektif).</b> Bir işe başlamak için en uygun anı seçme sanatı. Sayfa Ay’ın durumuna, geri giden gezegenlere, tutulmalara, seçilen saatin haritasının köşelerine ve o günün senin haritanla ilişkisine puan verir.</p>
 
         <p><b>Uranyen astroloji ve 90° kadran.</b> 1920’lerde Alfred Witte’nin Hamburg’da kurduğu okul. Harita 90° kadrana katlanır; böylece kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı çizgiye düşer ve tek bakışta görülür. Temel birim orta noktadır: iki gezegenin tam ortası. Üçüncü bir nokta bu orta noktaya değdiğinde “gezegen resmi” oluşur ve A/B = C diye yazılır: C, A ile B’nin birleşiminin konusunu taşır. Okul altı kişisel nokta kullanır: Koç noktası (0° Koç, dış dünya), MC (ben), Yükselen (çevre), Güneş, Ay ve Ay düğümü. Zamanlama çoğunlukla güneş arkıyla yapılır.</p>
+        <p><b>Orta nokta ve gezegen resmi.</b> İki noktanın tam ortasındaki yay orta noktadır. Üçüncü bir nokta, bu orta noktaya ya da onun 90° kadrandaki yansımalarına denk gelirse A/B = C biçiminde bir “gezegen resmi” oluşur; örneğin Güneş/Ay = Venüs. Uranyen yorum bu üç noktanın anlamlarını birleştirir. Orta nokta ağacı, seçtiğin noktaya değen bütün resimleri bir araya listeler.</p>
         <p><b>Varsayımsal noktalar.</b> Hamburg Okulu sekiz “Neptün ötesi” nokta da kullanır: Kupido, Hades, Zeus, Kronos, Apollon, Admetos, Vulkanus, Poseidon. Bunlar gözlenmiş gök cisimleri değildir; Witte ve Sieggrün’ün geçmiş olaylardan türettiği yörünge varsayımlarıdır. Sayfadaki konumları Swiss Ephemeris’in bu noktalar için kullandığı öğelerden alınır. Kozmobiyoloji (Ebertin) aynı kadranı bu noktalar olmadan kullanır; kadrandaki kutuyu kapatarak o görünüme geçebilirsin.</p>
 
         <h3 class="sec-h" style="font-size:25px;margin-top:14px">Doğrulama araçları</h3>
@@ -1863,12 +1857,26 @@ body { zoom: var(--zoom, 1); }
         <p><b>Bonferroni düzeltmesi.</b> Çok sayıda teknik birlikte sınanınca bazıları şans eseri “anlamlı” çıkar. Düzeltme, her p değerini test sayısıyla çarparak bu yanılgıyı önler.</p>
         <p><b>Rektifikasyon.</b> Doğum saatini bilinen olaylara bakarak düzeltme denemesi. Olay sayısı az, aday saat çoksa her zaman “en iyi” bir saat bulunur; bu yüzden sayfa aynı işlemi rastgele tarihlerle de yapar ve bulunan tepenin şanstan ayırt edilip edilemediğini gösterir. Resmî kayıttaki saat, güçlü bir kanıt olmadıkça değiştirilmemelidir.</p>
 
+<h3 class="sec-h" style="font-size:25px;margin-top:14px">Sayfa nasıl hesaplar ve yorumlar</h3>
+        <p>Sayfa üç katmandan oluşur. Hesap katmanı konumları ve zaman lordlarını bulur. Yorum katmanı her tetikleyiciyi gezegenin doğası, açının niteliği, natal noktanın anlamı, o noktanın evi ve yönettiği evler, burç gücü ve sekt (gündüz/gece) üzerinden haritana göre kurar; aynı veri her zaman aynı metni üretir. Derin sentez katmanı ise hesaplanan verileri Claude’a göndererek bir ay, bir yıl ya da bir tarih için bütünlüklü bir yorum yazdırır; her seferinde biraz farklı çıkar.</p>
+        <p>Metinler eğilim dilindedir, hüküm değildir. İsabet ölçümü Doğrulama bölümündedir: öngörü günlüğü önceden kaydedilen öngörülerin sonucunu, olay testi ise geçmiş dönüm noktalarının rastgele tarihlerle karşılaştırmasını tutar.</p>
+        <p><b>Hesap doğruluğu.</b> Konumlar tarayıcıda astronomy-engine ile hesaplanır (görünür geosentrik konum, gerçek ekinoks). 1900–2100 arasından seçilen 41 rastgele an ve yerde Swiss Ephemeris 2.10 ile karşılaştırıldı: gezegenlerde en büyük fark 0,33′, Ay’da 1,2′, düğümlerde 0,46′, Yükselen, MC, Placidus ve Koch başlangıçlarında 0,05′, Lilith’te 7′.</p>
+        <p><b>Tekniklerin hesap kuralları.</b> Her tekniğin hangi varsayımlarla hesaplandığı aşağıda. Başka bir programla karşılaştırırken sonuçların ayrıştığı yer çoğunlukla buradaki seçimlerdir.</p>
+        <ul>
+          <li><b>Profeksiyon:</b> burç evleriyle; yıl doğum gününden doğum gününe, aylık profeksiyon yılın eşit on ikide biri.</li>
+          <li><b>Zodyakal salınım:</b> Ruh ve Talih noktalarından; Valens yılları (Oğlak 27, Kova 30), 360 günlük yıl, L2 30 gün, L3 2,5 gün, L4 5 saat birimi; bağın çözülmesi ve Talih’e göre köşeler işaretli.</li>
+          <li><b>Firdar:</b> Ebu Ma’şer sırası, düğümler sonda; gezegen dönemleri yedi eşit alt döneme bölünür (Keldani sırası); 365,2425 günlük yıl.</li>
+          <li><b>Transitler:</b> Jüpiter, Satürn, Uranüs, Neptün, Plüton ve Mars’ın natal gezegenlere ve açılara Ptolemaik açıları; düğüm için kavuşum ve karşıt; Talih ve Ruh için kavuşum. Retro döngüsündeki geçişler tek seri olarak numaralanır.</li>
+          <li><b>İkincil progresyon:</b> bir gün bir tropikal yıl; ilerletilmiş MC güneş arkıyla, ilerletilmiş Yükselen doğum enleminde ondan türetilir. <b>Güneş arkı:</b> ilerletilmiş Güneş ile natal Güneş arasındaki fark tüm noktalara eklenir.</li>
+          <li><b>Konverjans:</b> her olay ilgili evlere (hedefin evi, hedefin ve transit gezegenin yönettiği evler, profeksiyon ve salınım burçlarının evleri) ağırlıkla dağıtılır; her ev için teknik başına en güçlü katkı alınıp toplanır.</li>
+        </ul>
+
         <h3 class="sec-h" style="font-size:25px;margin-top:14px">Dürüst bir not</h3>
         <p>Gezegen konumları kesindir: sayfa Swiss Ephemeris ile karşılaştırılarak doğrulanmıştır. Ama bu konumların olayları öngördüğüne dair kontrollü çalışmalarda güçlü bir kanıt bulunmamıştır. Bu haritanın sahibinin hayatındaki dokuz tarihi belli dönüm noktası üzerinde yaptığımız testte de hiçbir teknik rastlantıdan ayrışmadı. Bu yüzden sayfadaki her öngörü kanıtlanmış bir bilgi değil, test edilmeyi bekleyen bir hipotezdir. Doğrulama bölümündeki öngörü günlüğü ve olay testi bu sınamayı kayıt altında tutar.</p>
       </div>
       <div class="col aside-note">
         <span class="sc">Okuma sırası önerisi</span>
-        <p>Önce Temeller’i oku, sonra Genel bakış’taki metne dön. Zamanlama teknikleri bölümü, takvimdeki etiketlerin (Transit, Progresyon, Salınım, Firdar…) ne anlama geldiğini açıklar.</p>
+        <p>Önce Temeller’i oku, sonra Genel bakış’taki metne dön. Zamanlama teknikleri bölümü, takvimdeki etiketlerin (Transit, Progresyon, Salınım, Firdar…) ne anlama geldiğini açıklar. Hesabın nasıl yapıldığını merak edersen “Sayfa nasıl hesaplar” bölümüne bak.</p>
       </div>
     </div>
   </section>
