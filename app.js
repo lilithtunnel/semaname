@@ -1323,7 +1323,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
+    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1341,7 +1341,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts, #nat-planets')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #cv-deck-g, #cv-deck-k')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
@@ -3113,45 +3113,54 @@
     s += `<line x1="${X(ny)}" x2="${X(ny)}" y1="${pt}" y2="${H - pb}" stroke="var(--rubric)" stroke-dasharray="3 3"/><circle cx="${X(ny)}" cy="${Y(cur)}" r="4.5" fill="var(--rubric)"/></svg>`;
     return s;
   }
-  const cvCar = html => `<div class="cv-car"><div class="cv-bar"><span class="cv-cnt muted"></span><span><button type="button" class="btn" data-cv="-1" aria-label="Önceki">‹ Önceki</button> <button type="button" class="btn" data-cv="1" aria-label="Sonraki">Sonraki ›</button></span></div><div class="cv-track" tabindex="0">${html}</div></div>`;
-  function cvWire() {
-    for (const car of $$('.cv-car')) {
-      if (car._w) continue; car._w = 1;
-      const tr = $('.cv-track', car), cnt = $('.cv-cnt', car), cards = () => [...tr.children];
-      const cur = () => { const L = tr.scrollLeft, cs = cards(); let b = 0, d = 1e9; cs.forEach((c, i) => { const x = Math.abs(c.offsetLeft - tr.offsetLeft - L); if (x < d) { d = x; b = i; } }); return b; };
-      const upd = () => { const i = cur(); cnt.textContent = (i + 1) + ' / ' + cards().length; };
-      const go = k => { const cs = cards(), i = Math.max(0, Math.min(cs.length - 1, (tr._p != null ? tr._p : cur()) + k)); tr._p = i; tr.scrollTo({ left: cs[i].offsetLeft - tr.offsetLeft, behavior: 'smooth' }); };
-      car.addEventListener('click', ev => { const b = ev.target.closest('[data-cv]'); if (b) go(+b.dataset.cv); });
-      tr.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } });
-      tr.addEventListener('scroll', () => { clearTimeout(tr._t); tr._t = setTimeout(() => { tr._p = null; upd(); }, 120); }, { passive: true });
-      upd();
-    }
+  /* Çevrim kartları: ortak kart okuyucuya (initDecks) bağlanır; her kart tek akıcı yorum + "Gerekçeyi göster" ile teknik ayrıntı. */
+  const cvLc = t => t ? t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1) : t;
+  const cvEnd = t => String(t).replace(/[\s.;:,]+$/, '');
+  function cvMythText(key, i) {
+    const m = CV_MYTH[key]; if (!m) return '';
+    const rows = Array.isArray(m[i][0]) ? m[i] : [m[i]];
+    const names = rows.map(r => r[0]).join(' ve ');
+    return `Mitolojide bu faza ${names} yakışır: ` + rows.map(([n, t]) => `${n} (${cvLc(cvEnd(t))})`).join('; ') + '.';
   }
-  const cvBlock = (name, per, head, meta, text, myth, area) => `<div class="block cv-card"><h3>${name} <span class="cv-per">${per}</span></h3><p class="cv-head">${head}</p><p class="meta">${meta}</p><div class="prose"><p>${text}</p></div>${myth}<p class="meta">${area}</p></div>`;
+  function cvCard(scope, name, per, head, story, tech) {
+    return `<div class="block cv-card" data-dk="cv|${scope}|${esc(name)}|${esc(head)}"><h3>${name}</h3><p class="cv-head">${head}</p><div class="prose"><p class="cv-story">${story}</p></div><button type="button" class="btn cv-why-btn" aria-expanded="false">Gerekçeyi göster</button><div class="cv-why" hidden><p class="meta">Çevrim süresi ≈ ${per}. ${tech}</p></div></div>`;
+  }
+  function cvWire() {
+    const root = $('#tab-cevrim') && $('#tab-cevrim').parentNode; if (!root || root._cvw) return; root._cvw = 1;
+    root.addEventListener('click', ev => {
+      const b = ev.target.closest('.cv-why-btn'); if (!b) return;
+      const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster';
+    });
+  }
   function renderCevrim() {
     const g = $('#cv-genel'); if (g) {
       const slide = p => {
-        const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW);
-        const meta = `Açı ${n1(ang)}°${pv ? ' · çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}${nx ? ' · sıradaki faz değişimi ' + (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) + ' (' + (nx.to + 1) + '. faz' + (nx.to < i ? ', geri hareketle' : '') + ')' : ''}`;
-        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `${i + 1}. faz · ${cvPh(p, i)[0]} (%${pct})`, meta, cvPh(p, i)[1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
+        const ang = cvAng(p[0], p[1], NOW), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), nx = cvNext(p[0], p[1], NOW), pv = p[0] === 'Moon' ? null : cvPrev(p[0], p[1], NOW), ph = cvPh(p, i);
+        const when = nx ? (p[0] === 'Moon' ? F.dt.format(D(nx.ut)) : cvFmt(nx.ut)) : null;
+        const story = `${cvEnd(p[4])}. Bu çevrim şu an ${i + 1}. fazda, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)} ${when ? `Sıradaki geçiş ${when} civarında; çevrim ${nx.to + 1}. faza ${nx.to < i ? 'geri hareketle ' : ''}geçecek.` : ''}`.replace(/\s+/g, ' ').trim();
+        const tech = `Açı ${n1(ang)}°, faz içinde %${pct}${pv ? '; çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''}`;
+        return cvCard('g', p[2], p[3], `${i + 1}. faz · ${ph[0]}`, story, tech);
       };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
-        return cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, CV_VEN[i][1] + (nx ? ' · sıradaki evre ' + cvFmt(nx.ut) + ' (' + CV_VEN[nx.to][0] + ')' : ''), CV_VEN[i][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.');
+        const story = `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs şu an ${CV_VEN[i][0]} evresinde: ${cvLc(cvEnd(CV_VEN[i][2]))}. ${nx ? `Sıradaki evre ${cvFmt(nx.ut)} civarında başlayacak: ${CV_VEN[nx.to][0]}.` : ''}`.trim();
+        return cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story, `${CV_VEN[i][1]}. Yedi evre, Venüs’ün Güneş’e göre konumundan çıkar: akşam ya da sabah yıldızı olması, geri hareket ve Güneş’ten hızlı ya da yavaş gitmesi.`);
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
-      g.innerHTML = `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`
-        + `${cvCar(slide(CV_PAIRS[0]) + venus() + CV_PAIRS.slice(1).map(slide).join(''))}`;
+      g.innerHTML = `<div id="cv-deck-g">${slide(CV_PAIRS[0]) + venus() + CV_PAIRS.slice(1).map(slide).join('')}</div>`
+        + `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`;
     }
     const k = $('#cv-kisisel'); if (k) {
       if (!N) { k.innerHTML = '<p class="muted">Doğum bilgisi girildiğinde doğumdaki faz burada görünür.</p>'; return; }
       const one = p => {
-        const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW));
-        return cvBlock(p[2], 'çevrim ≈ ' + p[3], `Doğumda ${i + 1}. faz · ${cvPh(p, i)[0]} (%${pct})`, `Açı ${n1(ang)}°${p[0] === 'Moon' ? (45 - (ang - i * 45) < 5 ? ' · sonraki faz sınırına ' + n1(45 - (ang - i * 45)) + '° kala doğdun: ' + (i + 2 > 8 ? 1 : i + 2) + '. fazın özellikleri de yaşam yolunda görülebilir' : '') : ' · şimdi gökyüzünde çevrim ' + (now + 1) + '. fazda (' + cvPh(p, now)[0] + ')'}`, cvPh(p, i)[1], cvMythBlock(p[0] + '-' + p[1], i), p[4]);
+        const ang = C.norm(N.pts[p[0]].lon - N.pts[p[1]].lon), i = cvIdx(ang), pct = Math.round((ang - i * 45) / 45 * 100), now = cvIdx(cvAng(p[0], p[1], NOW)), ph = cvPh(p, i), nph = cvPh(p, now);
+        const edge = p[0] === 'Moon' && 45 - (ang - i * 45) < 5 ? ` Sonraki faz sınırına ${n1(45 - (ang - i * 45))}° kala doğdun; ${i + 2 > 8 ? 1 : i + 2}. fazın özellikleri de yaşam yolunda görülebilir.` : '';
+        const story = `${cvEnd(p[4])}. Doğduğunda bu çevrim ${i + 1}. fazdaydı, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}${edge} Bu bir karakter etiketi değil, çevrimin hangi evresinde doğduğunun tarifidir. Şimdi gökyüzünde aynı çevrim ${now + 1}. fazda (“${nph[0]}”).`.replace(/\s+/g, ' ').trim();
+        return cvCard('k', p[2], p[3], `Doğumda ${i + 1}. faz · ${ph[0]}`, story, `Doğumda açı ${n1(ang)}°, faz içinde %${pct}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''} Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.`);
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
-      const v = cvBlock('Venüs–Güneş', 'çevrim ≈ 584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, CV_VEN[vi][1] + ' · şimdi gökyüzünde Venüs ' + (vnow + 1) + '. evrede (' + CV_VEN[vnow][0] + ')', CV_VEN[vi][2], '', 'Çekim, değer verme ve ilişki kurma biçimi. Karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir.');
-      k.innerHTML = `${cvCar(one(CV_PAIRS[0]) + v + CV_PAIRS.slice(1).map(one).join(''))}<p class="meta">Faz, o çevrimin doğum anındaki konumudur; “karakter” değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır.</p>`;
+      const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi: ${cvLc(cvEnd(CV_VEN[vi][2]))}. Bu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}).`, `${CV_VEN[vi][1]}.`);
+      k.innerHTML = `<div id="cv-deck-k">${one(CV_PAIRS[0]) + v + CV_PAIRS.slice(1).map(one).join('')}</div>`;
     }
   }
   // ------------------------------------------------------------ Mitoloji · Dekan · 4 Zodyak
