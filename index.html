@@ -635,6 +635,18 @@ body { font-weight: 400; letter-spacing: 0.005em; }
 .groups button[aria-pressed="true"], .tabs button[aria-selected="true"] { font-weight: 500; }
 .btn { font-weight: 400; }
 .mini-brand { font-weight: 300; letter-spacing: 0.3em; }
+
+.sen-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin: 6px 0 4px; }
+.sen-strip > div { padding: 12px 14px; border-left: 1px solid var(--hair); display: grid; gap: 2px; }
+.sen-strip > div:first-child { border-left: 0; padding-left: 0; }
+.sen-strip .k { font: 500 11px var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rubric); }
+.sen-strip .v { font: 300 24px/1.15 var(--font-display); letter-spacing: -0.02em; }
+.sen-strip .s { font-size: 13px; color: var(--muted); }
+.sky-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; font-size: 15px; }
+.sky-now > div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); }
+.sky-now .h { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.sky-now .r { color: var(--rubric); font-size: 12px; margin-left: 4px; }
+@media (max-width: 760px) { .sen-strip > div { border-left: 0; border-top: 1px solid var(--hair); padding-left: 0; } .sen-strip > div:first-child { border-top: 0; } }
 </style>
 </head>
 <body>
@@ -661,7 +673,7 @@ body { font-weight: 400; letter-spacing: 0.005em; }
     <nav class="groups" aria-label="Bölüm grupları">
       <a class="mini-brand" href="#bugun" aria-label="Semaname, başa dön">Se<span>mana</span>me</a>
       <button type="button" data-group="ozet" data-first="bugun" aria-pressed="false">Bugün</button>
-      <button type="button" data-group="harita" data-first="natal" aria-pressed="false">Harita</button>
+      <button type="button" data-group="harita" data-first="natal" aria-pressed="false">Sen</button>
       <button type="button" data-group="takvimg" data-first="takvim" aria-pressed="false">Zaman</button>
       <button type="button" data-group="dogrulama" data-first="gunluk" aria-pressed="false">Günlük</button>
       <button type="button" data-group="diger" data-first="sinastri" aria-pressed="false">Daha fazla</button>
@@ -674,7 +686,7 @@ body { font-weight: 400; letter-spacing: 0.005em; }
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="takvimg" aria-controls="tab-takvim" aria-selected="false">On iki ay</button>
       <button role="tab" id="t-ay" data-tab="ay" data-group="takvimg" aria-controls="tab-ay" aria-selected="false">Ay döngüsü</button>
       <button role="tab" id="t-gunsec" data-tab="gunsec" data-group="takvimg" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
-      <button role="tab" id="t-natal" data-tab="natal" data-group="harita" aria-controls="tab-natal" aria-selected="false">Natal harita</button>
+      <button role="tab" id="t-natal" data-tab="natal" data-group="harita" aria-controls="tab-natal" aria-selected="false">Doğum haritan</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="harita" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-huber" data-tab="huber" data-expert data-group="harita" aria-controls="tab-huber" aria-selected="false">Yaş noktası</button>
       <button role="tab" id="t-uranyen" data-tab="uranyen" data-expert data-group="harita" aria-controls="tab-uranyen" aria-selected="false">Uranyen kadran</button>
@@ -722,7 +734,8 @@ body { font-weight: 400; letter-spacing: 0.005em; }
   <section class="panel" id="tab-natal" role="tabpanel" aria-labelledby="t-natal" hidden>
     <div class="spread">
       <div class="col">
-        <div><span class="kicker">Doğum haritası</span><h2 class="sec-h">Haritanın özü</h2></div>
+        <div><span class="kicker">Sen</span><h2 class="sec-h">Haritanın özü</h2></div>
+        <div class="sen-strip" id="sen-strip"></div>
         <div class="prose" id="nat-sum"></div>
         <div id="nat-planets" class="col"></div>
       </div>
@@ -812,11 +825,13 @@ body { font-weight: 400; letter-spacing: 0.005em; }
     </div>
     <div class="spread">
       <div class="col">
+        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak.</p><div class="entries" id="bg-slow"></div></div>
         <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Gün akışı</h3><div id="bg-today"></div></div>
         <div class="block"><span class="kicker"><span class="tag tag-ink">Yorum</span> Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
-        <div class="block"><span class="kicker">Sürmekte olan</span><h3>Yavaş transitler</h3><div class="entries" id="bg-slow"></div></div>
+        
       </div>
       <div class="col">
+        <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
         <div class="block"><span class="kicker"><span class="tag tag-fact">Gözlem</span></span><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
         <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
         <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>

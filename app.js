@@ -354,17 +354,18 @@
 
 
   // ------------------------------------------------------------ haber dili: manşet, şerit, etiketler
-  let TODAY_ITEMS = [], TODAY_CTX = null;
+  let TODAY_ITEMS = [], TODAY_CTX = null, TODAY_TR = null;
   const TAGS = { natal: ['Natal temas', 'tag-ink'], sky: ['Gökyüzü', 'tag-sky'], ev: ['Dönem', 'tag-ink'], eclipse: ['Tutulma', 'tag-eclipse'], phase: ['Ay evresi', 'tag-ink'] };
   const tagHtml = k => `<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span> `;
   function renderNews(nx) {
     const c = TODAY_CTX; if (!c) return;
-    const pick = TODAY_ITEMS.find(x => x.k === 'ev') || TODAY_ITEMS.find(x => x.k === 'natal') || TODAY_ITEMS[0];
+    const trTop = TODAY_TR && TODAY_TR.dev <= 1 ? TODAY_TR : null;
+    const pick = trTop || TODAY_ITEMS.find(x => x.k === 'ev') || TODAY_ITEMS.find(x => x.k === 'natal') || TODAY_ITEMS[0];
     const up = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
     $('#bg-title').textContent = pick ? up(pick.t) : `Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}`;
-    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, 2).map(x => `${hmU(x.ut)} ${x.t.charAt(0).toLocaleLowerCase('tr-TR') + x.t.slice(1)}`);
-    $('#bg-spot').textContent = `${pick ? hmU(pick.ut) + ' · ' : ''}Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}; natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).` + (rest.length ? ' Ayrıca: ' + rest.join('; ') + '.' : '');
-    const parts = [...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.t)}</span>`)];
+    const rest = TODAY_ITEMS.filter(x => x !== pick).slice(0, trTop ? 1 : 2).map(x => `${hmU(x.ut)} ${x.t.charAt(0).toLocaleLowerCase('tr-TR') + x.t.slice(1)}`);
+    $('#bg-spot').textContent = `${pick && pick !== trTop ? hmU(pick.ut) + ' · ' : ''}Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}; natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).` + (rest.length ? ' Ayrıca: ' + rest.join('; ') + '.' : '');
+    const parts = [...(TODAY_TR ? [`<span><b>Şimdi</b>${esc(TODAY_TR.t)}</span>`] : []), ...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.t)}</span>`)];
     const tk = $('#ticker'); if (!parts.length) { tk.hidden = true; return; }
     const html = parts.join('');
     $('#ticker-in').innerHTML = html + html; $('#ticker-in').style.setProperty('--tick', Math.max(30, parts.length * 9) + 's'); tk.hidden = false;
@@ -435,6 +436,7 @@
       const dg = d ? ` · dignity ${d.score > 0 ? '+' : ''}${d.score}` : '';
       return `<div class="block"><h3>${G(k)}${NM(k)}</h3><p class="meta">${C.SIGNS[p.sign]} ${dms(p.lon).t}${p.retro ? ', geri' : ''} · ${p.house}. ev${dg}${k === n.chartRuler ? ' · harita yöneticisi' : ''}</p><div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     }).join('');
+    { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
       $('#nat-rulers').innerHTML = `<span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Altındaki maddeler o yöneticinin natal haritandaki açılarıdır.</p><div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<details class="hr-item"><summary>${r.head}${ra && ra.aspects.length ? ` · ${ra.aspects.length} açı` : ''}</summary><p>${foldTxt(r.text)}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${foldTxt(x.text)}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</details>'; }).join('')}</div>`;
@@ -1330,8 +1332,10 @@
     TODAY_ITEMS = items; TODAY_CTX = { ms, pn, mh, nowD };
     $('#bg-today').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"><time>${hmU(x.ut)}</time><div>${tagHtml(x.k === 'natal' ? 'natal' : x.k === 'sky' ? 'sky' : 'ev')}<span class="tt">${esc(x.t)}</span></div></div>`).join('')}</div>` : '<p class="muted">Bugün kesinleşen temas yok.</p>';
     const sn = C.snapshot(N, now, srOpts());
-    const slow = contactEvents(sn, ['transit', 'slow']).filter(a => ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Mars'].includes(a.e.body));
-    $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde yavaş transit yok.</p>';
+    const slow = contactEvents(sn, ['transit']);
+    TODAY_TR = sn.transitAspects.filter(x => x.body !== 'Moon').slice(0, 1).map(x => ({ dev: x.dev, ut: now, t: `${Y.NAME[x.body]} natal ${Y.DAT[x.target]} ${x.asp === 'conj' ? 'kavuşuyor' : C.ASP[x.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapıyor'}` }))[0] || null;
+    { const sk = sn.transit, order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']; $('#bg-sky').innerHTML = order.filter(k => sk[k]).map(k => `<div><span>${G(k)}${NM(k)}${sk[k].retro ? '<span class="r">R</span>' : ''}</span><span class="h">${SG(sk[k].sign)} ${C.SIGNS[sk[k].sign]} ${Math.floor(sk[k].deg)}° · ${sk[k].house}. ev</span></div>`).join(''); }
+    $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Şu an orb içinde transit açı yok.</p>';
     const p = sn.profection, fr = sn.firdar, ap = C.agePoint(N, now);
     const zrl = lot => (sn.zr[lot] || []).slice(0, 3).map(x => `L${x.level} ${C.SIGNS[x.sign]}${x.peak ? (x.peak === 10 ? ' (zirve)' : ' (köşe)') : ''}${x.lb ? ' (bağın çözülmesi)' : ''}`).join(' · ');
     const lords = [
