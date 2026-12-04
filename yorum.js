@@ -1556,6 +1556,28 @@
     return `${H.n}. harmonikteki ${HKEY(x.a)}, doğum haritandaki ${HKEY(x.b)} ile ${an} yapıyor (${fm(x.dev, 1)}° sapma). ${theme} ${tail(t)}`;
   }
 
+  // ---------------------------------------------------------------- katmanlar arası sentez
+  const SYN_TH = { Sun: 'Kimliğin ve özgüvenin', Moon: 'Duyguların ve güven ihtiyacın', Mercury: 'Kafan ve konuşma biçimin', Venus: 'İlişkilerin ve değer verdiklerin', Mars: 'Hevesin ve öfken', Jupiter: 'Umutların ve büyüme isteğin', Saturn: 'Sorumlulukların ve sınırların', Uranus: 'Değişim ve özgürlük isteğin', Neptune: 'Hayallerin ve belirsizliklerin', Pluto: 'İçindeki yoğun değişim isteği', NorthNode: 'Gideceğin yön', Chiron: 'Hassas yerlerin', ASC: 'Dışarıya verdiğin imaj', MC: 'İş hayatın ve hedeflerin' };
+  const cap1 = t => t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
+  function synthesisCards(res) {
+    const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
+    out.push(`<b>Hepsi birlikte ne diyor?</b> Doğum haritan, 2–12. harmonikler ve dokuz persona haritası ayrı ayrı çok sayıda temas üretiyor; bunların bir kısmı rastlantıyla da çıkar. Burada hepsi birlikte taranıyor: bir nokta birden fazla katmanda tekrar ediyorsa öne alınıyor. Bu bir hüküm değil, “nereye daha çok bakmalı” sıralaması.`);
+    if (!top.length) { out.push('<b>Öne çıkan nokta yok.</b> Bu haritada hiçbir nokta birden fazla katmanda belirgin biçimde tekrar etmiyor; yorumları tek tek okumak daha verimli olabilir.'); return out; }
+    for (const r of top) {
+      const k = r.key, ev = [];
+      const nat = r.natal.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${HKEY(x.other)} ile ${AP_ASP_NAME[x.asp] || x.asp} (${fm(x.dev, 1)}°)`);
+      const extra = [r.angular ? `${r.angular}. evde (açı evi)` : '', r.ruler ? 'harita yöneticisi' : '', r.dignity ? 'burcunda güçlü' : ''].filter(Boolean);
+      if (nat.length || extra.length) ev.push(`<b>Doğum haritasında:</b> ${nat.concat(extra).join(', ')}.`);
+      const hh = r.harm.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${x.n}. harmonikteki ${HKEY(x.other)} (${HN_ASP[x.asp][0]})`);
+      if (r.harm.length >= 2) ev.push(`<b>Harmoniklerde:</b> ${r.harm.length} yerde bu noktayla temas var; örneğin ${hh.join(', ')}.`);
+      const pp = r.per.slice().sort((a, b) => a.dev - b.dev).slice(0, 3).map(x => `${PERSONA[x.persona].n.replace(' personası', '')} personasındaki ${HKEY(x.src)} (${PN_ASP[x.asp][0]})`);
+      if (r.per.length >= 2) ev.push(`<b>Persona haritalarında:</b> ${r.per.length} yerde bu noktayla temas var; örneğin ${pp.join(', ')}.`);
+      out.push(`<b>${SYN_TH[k] || HKEY(k)} birkaç katmanda birden öne çıkıyor.</b> ${cap1(P[k].target)} haritanda tekrar tekrar karşına çıkıyor olabilir. ${ev.join(' ')} <b>Gözlem sorusu.</b> ${P[k].ask || ''}`);
+    }
+    out.push('<b>Nereden başlamalı?</b> Önce yukarıdaki sıralamada ilk iki noktanın doğum haritandaki kartlarını (Doğum haritan), sonra aynı noktaların hangi persona ve harmonik kartlarında geçtiğini oku. Bir noktayı üç katmanda da aynı soruya götürebiliyorsan, orası gerçekten sana ait bir tema olabilir; yalnızca tek yerde çıkan temas ise bir tesadüf olabilir.');
+    return out;
+  }
+
   // ---------------------------------------------------------------- persona haritaları
   const PERSONA = {
     Moon: { n: 'Ay personası', who: 'güvende ve sevilmiş hissetmek isteyen, bakım veren ve bakım bekleyen iç ses', ask: 'Kendini güvende hissetmek için en çok neye ihtiyacın var ve bunu kime ya da neye bırakıyorsun?' },
@@ -1596,6 +1618,6 @@
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
-    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisCards
   };
 });

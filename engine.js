@@ -1192,8 +1192,54 @@
     return out.sort((x, y) => x.dev - y.dev);
   }
 
+  // ---------------------------------------------------------------- katmanlar arası sentez
+  // Doğum haritası, 2–12. harmonikler ve dokuz persona haritası birlikte taranır: hangi nokta kaç katmanda öne çıkıyor?
+  // Her katmanın katkısı sınırlıdır; yalnızca birden fazla katmanda tekrar eden noktalar öne alınır.
+  function crossSynthesis(natal, lat, lon, hsys, noAngles) {
+    const KEYS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].concat(noAngles ? [] : ['ASC', 'MC']);
+    const R = {};
+    for (const k of KEYS) if (natal.pts[k]) R[k] = { key: k, natal: [], harm: [], per: [], sN: 0, sH: 0, sP: 0 };
+    // doğum
+    for (const x of natal.aspects) {
+      const A = ASP[x.asp]; if (!A) continue;
+      const w = (1 - x.dev / A.orb * 0.6) * (A.kind === 'soft' ? 0.5 : 1);
+      for (const [k, o] of [[x.a, x.b], [x.b, x.a]]) if (R[k] && R[o]) { R[k].natal.push({ other: o, asp: x.asp, dev: x.dev }); R[k].sN += w * 0.6; }
+    }
+    for (const k in R) {
+      const p = natal.pts[k];
+      if (k !== 'ASC' && k !== 'MC' && [1, 4, 7, 10].includes(p.house)) { R[k].sN += 0.8; R[k].angular = p.house; }
+      if (natal.chartRuler === k) { R[k].sN += 1; R[k].ruler = true; }
+      const d = natal.dig[k]; if (d && (d.domicile || d.exalt)) { R[k].sN += 0.5; R[k].dignity = d.domicile ? 'domicile' : 'exalt'; }
+    }
+    // harmonikler (harmonik derece cinsinden 1° içindeki temaslar; doğum noktasına düşenler)
+    for (let n = 2; n <= 12; n++) {
+      const H = harmonicChart(natal, n, 3, noAngles);
+      for (const x of harmonicNatalAspects(natal, H, 1, noAngles)) {
+        if (!R[x.b]) continue;
+        R[x.b].harm.push({ n, other: x.a, asp: x.asp, dev: x.dev });
+        R[x.b].sH += 0.15 * (1 - x.dev * 0.5);
+      }
+    }
+    // persona
+    for (const c of personaCharts(natal, lat, lon, hsys)) {
+      for (const x of personaNatalAspects(natal, c, 2, noAngles)) {
+        if (!R[x.b]) continue;
+        R[x.b].per.push({ persona: c.persona, src: x.a, asp: x.asp, dev: x.dev });
+        R[x.b].sP += 0.25 * (1 - x.dev / 2 * 0.6);
+      }
+    }
+    const out = Object.values(R);
+    for (const r of out) {
+      r.sH = Math.min(r.sH, 1); r.sP = Math.min(r.sP, 1.5);
+      r.layers = (r.sN >= 1 ? 1 : 0) + (r.harm.length >= 2 ? 1 : 0) + (r.per.length >= 2 ? 1 : 0);
+      r.score = r.sN + r.sH + r.sP;
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out;
+  }
+
   return {
-    harmonicChart, harmonicNatalAspects, personaCharts, personaNatalAspects, PERSONA_KEYS, HARM_KEYS,
+    crossSynthesis, harmonicChart, harmonicNatalAspects, personaCharts, personaNatalAspects, PERSONA_KEYS, HARM_KEYS,
     A, settings, configure, norm, sdiff, utFromDate, dateFromUt, signOf, TROPICAL_YEAR,
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,

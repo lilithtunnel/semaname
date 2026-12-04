@@ -1054,6 +1054,7 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-sinastri" data-tab="sinastri" data-group="detay" aria-controls="tab-sinastri" aria-selected="false">Sinastri ve kompozit</button>
       <button role="tab" id="t-harmonik" data-tab="harmonik" data-group="detay" aria-controls="tab-harmonik" aria-selected="false">Harmonikler</button>
       <button role="tab" id="t-persona" data-tab="persona" data-group="detay" aria-controls="tab-persona" aria-selected="false">Persona haritaları</button>
+      <button role="tab" id="t-sentez" data-tab="sentez" data-group="detay" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
       <button role="tab" id="t-sorgu" data-tab="sorgu" data-expert data-group="diger" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" id="t-test" data-tab="test" data-expert data-group="diger" aria-controls="tab-test" aria-selected="false">Olaylar ve test</button>
       <button role="tab" id="t-ayarlar" data-tab="ayarlar" data-group="ayar" aria-controls="tab-ayarlar" aria-selected="false">Yedek ve yöntem</button>
@@ -1454,6 +1455,19 @@ body { zoom: var(--zoom, 1); }
       <div class="col">
         <figure class="plate"><div id="per-wheel"></div><figcaption id="per-cap"></figcaption></figure>
         <div class="block"><span class="kicker">Cetvel</span><h3>Dokuz persona</h3><div class="tbl-wrap" id="per-tbl"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SENTEZ -->
+  <section class="panel" id="tab-sentez" role="tabpanel" aria-labelledby="t-sentez" hidden>
+    <div><span class="kicker">Katmanlar birlikte</span><h2 class="sec-h">Sentez</h2><p class="deck">Doğum haritası, harmonikler ve persona haritaları tek tek çok şey söyler. Burada hepsi aynı anda taranır ve aynı noktayı birden fazla katmanda gösteren temalar öne alınır. Sıralama bir hüküm değil, nereye daha çok bakacağını gösteren bir ipucudur.</p></div>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker">Okuma</span><h3>Sana en çok tekrar eden temalar</h3><div class="prose" id="stz-read"></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Cetvel</span><h3>Katman katman puanlar</h3><p class="meta">Doğum: sıkı açılar, açı evi, harita yöneticisi, burç gücü. Harmonik: 2–12. harmoniklerde 1° içindeki temas sayısı. Persona: dokuz persona haritasında 2° içindeki temas sayısı. Harmonik ve persona katkısı sınırlıdır, çünkü rastlantıyla da çıkar.</p><div class="tbl-wrap" id="stz-tbl"></div></div>
       </div>
     </div>
   </section>
