@@ -1244,21 +1244,60 @@
     out.push(ascCard);
     return out;
   }
-  // Günün manşeti: konuşma dilinde, iş arkadaşına olduğu gibi aktarılabilecek cümle (Ay'ın burcuna göre).
-  const MOON_DAY = [
-    'Bugün tempo yüksek: işleri hızlı bitirmek kolay, ama sabırsızlık tartışma çıkarabilir.',
-    'Bugün yavaş ve sağlam gitmek iyi gelir; acele karar yerine bildiğin yoldan git.',
-    'Bugün mesaj ve konuşma trafiği yoğun; aynı anda çok iş açılır, dağılmamaya bak.',
-    'Bugün duygular yüzeyde; ev, aile ve yakın çevre konuları öne çıkar.',
-    'Bugün görünür olmak ve takdir görmek istemek öne çıkar; cömert davranan kazanır.',
-    'Bugün ayrıntı ve düzen işleri iyi gider; eksikleri toparlamak için uygun bir gün.',
-    'Bugün anlaşmak ve uzlaşmak kolay; ortak kararlar ve ikili ilişkiler için uygun.',
-    'Bugün duygular yoğun ve ağır olabilir; açık konuşmak gerginliği azaltır.',
-    'Bugün hareket etmek ve geniş düşünmek iyi gelir; planları büyütmek cazip görünür.',
-    'Bugün ciddiyet ve sorumluluk öne çıkar; işi sağlama almak için iyi bir gün.',
-    'Bugün arkadaş çevresi ve ortak işler öne çıkar; alışılmışın dışındaki fikirler tutar.',
-    'Bugün sezgiler güçlü, sınırlar bulanık; kesin kararları ertelemek akıllıca.'
-  ];
+  // Günün manşeti: günün en önemli üç göstergesinin sentezi. Adaylar puanlanır (Ay döngüsü, istasyon, burç geçişi,
+  // sıkı açı, Ay'ın burcu ve boşluğu, Merkür geri), en yüksek üçü seçilir ve konuşma diliyle tek cümlede birleşir.
+  // Teknik göstergeler altındaki küçük satırda kalır.
+  const MOON_CLAUSE = ['tempo yüksek, sabırsızlık artabilir', 'yavaş ve sağlam gitmek iyi gelir', 'konuşma ve mesaj trafiği yoğun', 'duygular yüzeyde, ev ve aile öne çıkar', 'görünür olmak ve takdir görmek öne çıkar', 'ayrıntı ve düzen işleri iyi gider', 'anlaşmak ve uzlaşmak kolay', 'duygular yoğun ve ağır olabilir', 'hareket etmek ve geniş düşünmek iyi gelir', 'ciddiyet ve sorumluluk öne çıkar', 'arkadaş çevresi ve ortak işler öne çıkar', 'sezgiler güçlü, kesin kararlar için erken'];
+  const PW = { Sun: 6, Moon: 4, Mercury: 4, Venus: 4, Mars: 5, Jupiter: 6, Saturn: 7, Uranus: 7, Neptune: 6, Pluto: 7, NorthNode: 3, Chiron: 3 };
+  const SPEED_ORD = ['Moon', 'Mercury', 'Venus', 'Sun', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron', 'NorthNode'];
+  const lcF = s => s ? s.charAt(0).toLocaleLowerCase('tr-TR') + s.slice(1) : s;
+  function dayHeadline(M, now, u0, u1, ms, pn, ph, cur, items) {
+    const cand = [];
+    const add = (theme, score, clause, tone, tech) => cand.push({ theme, score, clause: lcF(clause), tone, tech });
+    // Ay'ın burcu: gündelik ruh hâli (temel gösterge)
+    add('moon', 5, MOON_CLAUSE[ms], 0, `Ay ${C.SIGNS[ms]} burcunda`);
+    // Ay evresi: büyüyen Ay başlamak ve toplamak, küçülen Ay toparlamak ve bırakmak için
+    add('phase', 3.2, ph.elong < 180 ? 'yeni işler için enerji artıyor' : 'toparlama ve tamamlama zamanı', 0, `${pn}, aydınlık ${pct(ph.illum)}`);
+    // Ay döngüsü: bugün Yeni Ay / Dolunay / tutulma
+    for (const l of C.lunations(M, u0, u1)) add('lun', l.eclipse ? 10 : 9, lunHead(l), l.type === 'new' ? 1 : 0, l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : (l.type === 'new' ? 'Yeni Ay' : 'Dolunay') + ' ' + C.SIGNS[l.sign]);
+    // Ay'ın bugün kesinleşen açıları (yalnızca ağır gezegenlerle olanlar öne çıkar)
+    for (const it of items) { const m = /^Ay ile (.+?) (.+)$/.exec(it.t); if (!m) continue; const body = Object.keys(Y.NAME).find(k => Y.NAME[k] === m[1]); const asp = Object.keys(Y.AP_ASP_NAME || {}).find(k => Y.AP_ASP_NAME[k] === m[2]); if (!body || !asp) continue; const kind = (C.ASP[asp] || {}).kind; add('moon', 3 + (PW[body] || 3) / 3, skyMoonHead(body, asp), kind === 'soft' ? 1 : kind === 'hard' ? -1 : 0, `Ay ile ${m[1]} ${m[2].toLocaleLowerCase('tr-TR')}`); }
+    // İstasyon (dönüş) ve burç geçişleri
+    for (const k of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) {
+      const s0 = C.bodySpeed(k, u0 - 1), s1 = C.bodySpeed(k, u1 + 1);
+      if ((s0 < 0) !== (s1 < 0)) { const dir = s1 < 0 ? 'R' : 'D'; add('st' + k, k === 'Mercury' ? 9 : 8, plainHead({ tech: 'station', body: k, dir }), dir === 'R' ? -1 : 1, `${NM(k)} ${dir === 'R' ? 'geri harekete geçiyor' : 'ileri harekete dönüyor'}`); }
+    }
+    for (const k of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) {
+      const s0 = C.signOf(C.bodyLon(k, u0)), s1 = C.signOf(C.bodyLon(k, u1));
+      if (s0 !== s1) add('in' + k, { Pluto: 9, Neptune: 9, Uranus: 9, Saturn: 8.5, Jupiter: 8, Mars: 6, Sun: 5.5, Venus: 5, Mercury: 5 }[k], plainHead({ tech: 'ingress', body: k }), 0, `${NM(k)} ${C.SIGNS[s1]} burcuna geçiyor`);
+    }
+    // Sıkı açılar (anın haritasındaki gezegenler arası): hızlı olan konu, yavaş olan etki
+    for (const a of (M.aspects || [])) {
+      const asp = C.ASP[a.asp]; if (!asp || asp.kind === 'minor' || !PW[a.a] || !PW[a.b] || a.a === 'Moon' || a.b === 'Moon' || a.dev > 1.5) continue;
+      const fast = SPEED_ORD.indexOf(a.a) < SPEED_ORD.indexOf(a.b) ? a.a : a.b, slow = fast === a.a ? a.b : a.a;
+      const w = (PW[a.a] + PW[a.b]) / 2 * ({ conj: 1.2, opp: 1.1, sq: 1.1, tri: 0.9, sext: 0.8 }[a.asp] || 1) * (1.15 - a.dev / 3) * (SPEED_ORD.indexOf(fast) >= SPEED_ORD.indexOf('Jupiter') ? 0.55 : 1);
+      add('as' + fast, w, headTransit(slow, fast, a.asp), asp.kind === 'soft' ? 1 : asp.kind === 'hard' ? -1 : 0, `${NM(a.a)} ${asp.name.toLocaleLowerCase('tr-TR')} ${NM(a.b)}`);
+    }
+    // Merkür geri (sürüyor)
+    if (C.bodySpeed('Mercury', now) < 0 && !cand.some(c => c.theme === 'stMercury')) add('stMercury', 6, 'yazışmalarda ve planlarda aksama olabilir', -1, 'Merkür geri');
+    // Ay boşluğu: pratik uyarı, cümlenin sonuna gider
+    const vocNext = items.find(x => x.ut > now && /^Ay boşluğa gi/.test(x.t));
+    let tip = null;
+    if (cur.voc) tip = { clause: `yeni bir işe başlamak için saat ${hmU(cur.end)} sonrasını bekle`, tech: 'Ay boşlukta' };
+    else if (vocNext) tip = { clause: `saat ${hmU(vocNext.ut)}’den sonra yeni bir işe girişme`, tech: 'Ay boşluğa giriyor' };
+    // En yüksek puanlı üç gösterge (aynı temadan yalnızca biri)
+    cand.sort((x, y) => y.score - x.score);
+    const pick = [], used = new Set();
+    for (const c of cand) { if (used.has(c.theme)) continue; used.add(c.theme); pick.push(c); if (pick.length === (tip ? 2 : 3)) break; }
+    const all = tip ? [...pick, { clause: tip.clause, tone: 0, tech: tip.tech, tip: true }] : pick;
+    const [c1, c2, c3] = all;
+    const withToday = c => /^gün içinde/.test(c.clause) ? c.clause : 'bugün ' + c.clause;
+    const link = (x, y) => (x.tone * y.tone < 0) ? ', ama ' : (x.tone && x.tone === y.tone) ? ' ve ' : '; ';
+    let text = capF(withToday(c1));
+    if (c2) text += (c2.tip ? '. ' + capF(c2.clause) : link(c1, c2) + c2.clause) + '.'; else text += '.';
+    if (c3) text += ' ' + capF(c3.clause) + '.';
+    return { text, techs: all.map(c => c.tech) };
+  }
   function renderDunya() {
     if (!$('#dw-read')) return;
     const sel = $('#dw-city');
@@ -1281,9 +1320,7 @@
     for (const v of C.vocPeriods(u0 - 3, u1)) { for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !items.some(x => Math.abs(x.ut - a.ut) < 1e-4)) items.push({ ut: a.ut, t: `Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}` }); if (v.end >= u0 && v.end < u1) items.push({ ut: v.end, t: `Ay ${C.SIGNS[v.nextSign]} burcuna geçer` }); if (v.start >= u0 && v.start < u1) items.push({ ut: v.start, t: 'Ay boşluğa girer' }); }
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
     items.sort((a, b) => a.ut - b.ut);
-    const vocNext = items.find(x => x.ut > now && /^Ay boşluğa gi/.test(x.t));
-    const vocTail = cur.voc ? ` Şu an Ay boşlukta: yeni bir işe başlamak için saat ${hmU(cur.end)} sonrasını bekle.` : vocNext ? ` Saat ${hmU(vocNext.ut)}’den sonra yeni bir işe girişme.` : '';
-    manset('dunya', `<span class="sc">Günün manşeti</span>${MOON_DAY[ms]}${vocTail}<small>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}${cur.voc ? ' · boşlukta' : ''}</small>`);
+    { const hd = dayHeadline(M, now, u0, u1, ms, pn, ph, cur, items); manset('dunya', `<span class="sc">Günün manşeti</span>${esc(hd.text)}<small>${hd.techs.map(esc).join(' · ')}</small>`); }
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
