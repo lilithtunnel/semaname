@@ -185,7 +185,7 @@
 
   // ------------------------------------------------------------ tetikleyici kayıtları
   const GROUPS = [
-    ['transit', 'Transit'], ['fast', 'Mars transiti'], ['ingress', 'Giriş'], ['station', 'İstasyon'], ['eclipse', 'Tutulma'],
+    ['transit', 'Transit'], ['fast', 'Hızlı transit'], ['ingress', 'Giriş'], ['station', 'İstasyon'], ['eclipse', 'Tutulma'],
     ['prog', 'Progresyon'], ['sa', 'Güneş arkı'], ['zr', 'Salınım'], ['prof', 'Profeksiyon'], ['firdar', 'Firdar']
   ];
   const GLABEL = Object.fromEntries(GROUPS);
@@ -315,11 +315,12 @@
 
   // ------------------------------------------------------------ künye ve cetvel
   function renderHeader() {
-    if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Doğum haritan henüz yok. Genel sekmeleri herkes için; kişisel etkiler için <a href="#ayarlar" class="calc-link">hesapla</a>'; return; }
+    { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerim' : 'Hesapla'; }
+    if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a>'; return; }
     const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
     $('#mast-date').textContent = F.long.format(new Date());
-    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}, ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${esc(S.place || '')} ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm · <a href="#ayarlar" class="calc-link">hesapla</a>${S.noTime === '1' ? ' · <b>doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır</b>' : ''}`;
+    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''} · <a href="#hesapla" class="calc-link">değiştir</a><span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''} · ${S.node === 'mean' ? 'ortalama' : 'gerçek'} düğüm</span>${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
   }
   const zrShort = ch => ch.slice(0, 2).map(p => `L${p.level} ${SG(p.sign)} ${C.SIGNS[p.sign]} <span class="muted">(${SH(p.lord)})</span>${peak(p.peak)}${lbB(p.lb)}`).join('<br>');
   function renderLords() {
@@ -430,7 +431,7 @@
     const show = /^(Örnek|Anlık) harita$/.test(S.name) && !store.get('semaname-hos');
     w.hidden = !show; if (!show) { w.innerHTML = ''; return; }
     w.innerHTML = '<div class="welcome"><p><b>Merhaba.</b> Şu an bu anın gökyüzünün haritasına bakıyorsun (İstanbul için kuruldu). Kendi doğum haritanı görmek için doğum tarihini, saatini ve yerini gir; veriler yalnızca bu tarayıcıda kalır.</p><div class="row"><button class="btn solid" type="button" id="wl-go">Kendi haritamı kur</button><button class="btn" type="button" id="wl-skip">Anlık haritayla gez</button></div></div>';
-    $('#wl-go').addEventListener('click', () => { location.hash = 'ayarlar'; setTimeout(() => { const f = $('#f-name'); if (f) f.focus(); }, 80); });
+    $('#wl-go').addEventListener('click', () => { location.hash = 'hesapla'; setTimeout(() => { const f = $('#f-date'); if (f) f.focus(); }, 80); });
     $('#wl-skip').addEventListener('click', () => { store.set('semaname-hos', 1); renderWelcome(); });
   }
 
@@ -937,7 +938,7 @@
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
     const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #ura-pers, #tab-sorgu .prose, #tab-sinastri .prose';
-    const SKIP = '#tab-ayarlar, #tab-test, #tab-gunluk, .synth';
+    const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     let mode = 'card';
     try { if (localStorage.getItem(KEY) === 'scroll') mode = 'scroll'; } catch (e) {}
@@ -997,8 +998,10 @@
           if (d.n < MIN) continue; const id = pn.id.slice(4); per[id] = (per[id] || 0) + d.keys.filter(k => !seen.has(k)).length;
         }
         const grp = {};
-        for (const b of document.querySelectorAll('[role=tab]')) { const n = per[b.dataset.tab] || 0; if (n) b.dataset.new = n > 9 ? '9+' : String(n); else b.removeAttribute('data-new'); grp[b.dataset.group] = (grp[b.dataset.group] || 0) + n; }
-        for (const g of document.querySelectorAll('.groups [data-group]')) { const n = grp[g.dataset.group] || 0; if (n) g.dataset.new = n > 99 ? '99+' : String(n); else g.removeAttribute('data-new'); }
+        // Yalnızca "bugün" sekmelerinde sayısız küçük nokta; sayı destenin içinde ("1 / 17") görünür.
+        const DOT = ['dunya', 'bugun'];
+        for (const b of document.querySelectorAll('[role=tab]')) { const n = DOT.includes(b.dataset.tab) ? (per[b.dataset.tab] || 0) : 0; if (n) { b.dataset.new = '•'; grp[b.dataset.group] = 1; } else b.removeAttribute('data-new'); }
+        for (const g of document.querySelectorAll('.groups [data-group]')) { if (grp[g.dataset.group]) g.dataset.new = '•'; else g.removeAttribute('data-new'); }
       });
     }
     function endCard(d) {
@@ -1018,7 +1021,7 @@
       const cu = d.units[d.cur], isNew = !seen.has(d.keys[d.cur]);
       const unread = d.keys.filter(k => !seen.has(k)).length;
       const meta = metaOf(cu);
-      d.bar.querySelector('.dk-ct').innerHTML = (isNew ? '<span class="dk-new">yeni</span>' : '') + '<b>' + (d.cur + 1) + ' / ' + n + '</b>' + (meta ? ' · ' + escT(meta) : '') + (unread ? ` · <span class="dk-unread">${unread} okunmamış</span>` : ' · hepsi okundu');
+      d.bar.querySelector('.dk-ct').innerHTML = (isNew ? '<span class="dk-new">yeni</span>' : '') + '<b>' + (d.cur + 1) + ' / ' + n + '</b>' + (meta ? ' · ' + escT(meta) : '') + (unread ? '' : ' · hepsi okundu');
       const sb = d.segs.children;
       for (let j = 0; j < sb.length; j++) { sb[j].classList.toggle('on', j === d.cur); sb[j].classList.toggle('seen', seen.has(d.keys[j])); if (j === d.cur) sb[j].setAttribute('aria-current', 'true'); else sb[j].removeAttribute('aria-current'); }
       d.prev.disabled = d.cur === 0;
@@ -1071,7 +1074,7 @@
       const keep = prevKey ? d.keys.indexOf(prevKey) : -1;
       if (keep >= 0) d.cur = keep;
       else { const fu = d.keys.findIndex(k => !seen.has(k)); d.cur = fu >= 0 ? fu : 0; }
-      d.segs.innerHTML = ''; d.segs.classList.toggle('dense', d.n > 28);
+      d.segs.innerHTML = ''; d.segs.classList.toggle('dense', d.n > 28); d.segs.classList.toggle('many', d.n > 10);
       d.units.forEach((u, i) => {
         const b = mk('button', 'rd-seg'); b.type = 'button'; b.title = titleOf(u); b.setAttribute('aria-label', (i + 1) + '. ' + titleOf(u));
         const p = prOf(u); if (p) b.style.setProperty('--h', [0, 5, 9, 14][p] + 'px');
@@ -1169,8 +1172,9 @@
   // Bir anın haritasını dünya için okuyan paragraflar (her biri bir kart olur)
   function mundaneParas(M, short) {
     const out = [], P = M.pts, asc = P.ASC.sign, cr = M.chartRuler, crh = P[cr].house;
-    out.push(`<p><span class="sc red">Yükselen ${C.SIGNS[asc]}.</span> Anın ilk izlenimi ${Y.SIGN[asc].light}. Haritanın yöneticisi ${NM(cr)} ${P[cr].house}. evde: ağırlık ${HM[crh]} üzerinde. ${M.isDay ? 'Gündüz haritası; görünür, açık konuşulan konular öne çıkar.' : 'Gece haritası; perde arkası ve duygusal tepkiler daha belirleyici.'}</p>`);
-    for (const k of (short ? ['Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn'] : PLW_ORDER)) {
+    // İlk kart en kolay okunan kart olsun (Ay: günün ruh hâli); teknik "Yükselen ve yönetici" kartı sona iner.
+    const ascCard = `<p><span class="sc red">Yükselen ${C.SIGNS[asc]}.</span> Anın ilk izlenimi ${Y.SIGN[asc].light}. Haritanın yöneticisi ${NM(cr)} ${P[cr].house}. evde: ağırlık ${HM[crh]} üzerinde. ${M.isDay ? 'Gündüz haritası; görünür, açık konuşulan konular öne çıkar.' : 'Gece haritası; perde arkası ve duygusal tepkiler daha belirleyici.'}</p>`;
+    for (const k of (short ? ['Moon', 'Sun', 'Mars', 'Jupiter', 'Saturn'] : ['Moon', ...PLW_ORDER.filter(x => x !== 'Moon')])) {
       const p = P[k]; if (!p) continue;
       const dg = (M.dig && M.dig[k]) || {};
       let t = `<p><span class="sc red">${NM(k)} · ${C.SIGNS[p.sign]}, ${p.house}. ev.</span> ${capT(PLW[k])} ${Y.SIGN[p.sign].light} bir tonda işler; bu enerji ${HM[p.house]} alanında görünür olur.`;
@@ -1185,8 +1189,24 @@
       const why = kind === 'conj' ? `${PLW[a.a]} ile ${PLW[a.b]} aynı gündemde birleşir.` : kind === 'hard' ? `${PLW[a.a]} ile ${PLW[a.b]} arasında sürtünme var; bu konular baskıyla, tartışmayla gündeme gelir.` : `${PLW[a.a]} ile ${PLW[a.b]} birbirini destekler; işler bu yoldan kolaylaşır.`;
       out.push(`<p><span class="sc red">${NM(a.a)} ${kind === 'conj' ? 'ile' : '–'} ${NM(a.b)} ${nm} (${n1(a.dev)}°).</span> ${capT(why)}${a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.'}</p>`);
     }
+    out.push(ascCard);
     return out;
   }
+  // Günün manşeti: konuşma dilinde, iş arkadaşına olduğu gibi aktarılabilecek cümle (Ay'ın burcuna göre).
+  const MOON_DAY = [
+    'Bugün tempo yüksek: işleri hızlı bitirmek kolay, ama sabırsızlık tartışma çıkarabilir.',
+    'Bugün yavaş ve sağlam gitmek iyi gelir; acele karar yerine bildiğin yoldan git.',
+    'Bugün mesaj ve konuşma trafiği yoğun; aynı anda çok iş açılır, dağılmamaya bak.',
+    'Bugün duygular yüzeyde; ev, aile ve yakın çevre konuları öne çıkar.',
+    'Bugün görünür olmak ve takdir görmek istemek öne çıkar; cömert davranan kazanır.',
+    'Bugün ayrıntı ve düzen işleri iyi gider; eksikleri toparlamak için uygun bir gün.',
+    'Bugün anlaşmak ve uzlaşmak kolay; ortak kararlar ve ikili ilişkiler için uygun.',
+    'Bugün duygular yoğun ve ağır olabilir; açık konuşmak gerginliği azaltır.',
+    'Bugün hareket etmek ve geniş düşünmek iyi gelir; planları büyütmek cazip görünür.',
+    'Bugün ciddiyet ve sorumluluk öne çıkar; işi sağlama almak için iyi bir gün.',
+    'Bugün arkadaş çevresi ve ortak işler öne çıkar; alışılmışın dışındaki fikirler tutar.',
+    'Bugün sezgiler güçlü, sınırlar bulanık; kesin kararları ertelemek akıllıca.'
+  ];
   function renderDunya() {
     if (!$('#dw-read')) return;
     const sel = $('#dw-city');
@@ -1209,12 +1229,14 @@
     for (const v of C.vocPeriods(u0 - 3, u1)) { for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !items.some(x => Math.abs(x.ut - a.ut) < 1e-4)) items.push({ ut: a.ut, t: `Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}` }); if (v.end >= u0 && v.end < u1) items.push({ ut: v.end, t: `Ay ${C.SIGNS[v.nextSign]} burcuna geçer` }); if (v.start >= u0 && v.start < u1) items.push({ ut: v.start, t: 'Ay boşluğa girer' }); }
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
     items.sort((a, b) => a.ut - b.ut);
-    manset('dunya', `<span class="sc">Günün manşeti</span>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}: ortak ruh hâli ${Y.SIGN[ms].light}.${cur.voc ? ' Ay şu an boşlukta; yeni işleri biraz beklet.' : ''}`);
+    const vocNext = items.find(x => x.ut > now && /^Ay boşluğa gi/.test(x.t));
+    const vocTail = cur.voc ? ` Şu an Ay boşlukta: yeni bir işe başlamak için saat ${hmU(cur.end)} sonrasını bekle.` : vocNext ? ` Saat ${hmU(vocNext.ut)}’den sonra yeni bir işe girişme.` : '';
+    manset('dunya', `<span class="sc">Günün manşeti</span>${MOON_DAY[ms]}${vocTail}<small>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')}${cur.voc ? ' · boşlukta' : ''}</small>`);
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
     $('#dw-cta').innerHTML = HAS ? `<div class="gate mini"><span class="kicker">Kişisel</span><p>Bu gökyüzünün sana nasıl dokunduğu <a href="#bugun">Bugün sen</a> sekmesinde.</p></div>`
-      : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><a class="btn solid" href="#ayarlar">Hesapla</a></div>`;
+      : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><a class="btn solid" href="#hesapla">Hesapla</a></div>`;
   }
   // yıl taraması: burç geçişleri, istasyonlar, dış gezegen açıları
   let DY = null;
@@ -1334,7 +1356,7 @@
     $('#ba-next').innerHTML = `<p>${nth ? `Ayın teması: <b>${nth}</b>.` : 'Sakin bir ay görünüyor.'}</p><p class="muted" style="font-size:15px">Önümüzdeki on iki ayın tamamı <a href="#takvim">On iki ay</a> sekmesinde.</p>`;
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['dunya', 'dunyayil', 'ayarlar', 'aciklamalar'];
+  const OPEN_TABS = ['dunya', 'dunyayil', 'hesapla', 'ayarlar', 'aciklamalar'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -1342,7 +1364,7 @@
       p.classList.add('gated');
       if (!p.querySelector(':scope > .gate')) {
         const g = document.createElement('div'); g.className = 'gate';
-        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; yirmi saniye sürer. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="gate-demo" aria-hidden="true"><span class="sc">Örnek, senin haritan değil</span><div class="gd-card"><b>Moralin dalgalanıyor</b><small>Ay · Venüs ile kare · bugün</small><p>Akşama doğru küçük bir şeye gereğinden fazla takılabilirsin. Kararları yarına bırakmak iyi gelir.</p></div><div class="gd-card"><b>Hevesin hızlanıyor</b><small>Mars · Güneş ile üçgen · bu hafta</small><p>Ertelediğin bir işe başlamak için uygun bir pencere.</p></div></div><div class="row"><a class="btn solid" href="#ayarlar">Hesapla</a><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
+        g.innerHTML = '<span class="kicker">Kişisel</span><h2 class="sec-h">Bu bölüm senin doğum haritanla çalışır</h2><p class="deck">Doğum tarihini, saatini ve yerini gir; yirmi saniye sürer. Hesap bu tarayıcıda yapılır, bilgilerin başka hiçbir yere gönderilmez.</p><div class="gate-demo" aria-hidden="true"><span class="sc">Örnek, senin haritan değil</span><div class="gd-card"><b>Moralin dalgalanıyor</b><small>Ay · Venüs ile kare · bugün</small><p>Akşama doğru küçük bir şeye gereğinden fazla takılabilirsin. Kararları yarına bırakmak iyi gelir.</p></div><div class="gd-card"><b>Hevesin hızlanıyor</b><small>Mars · Güneş ile üçgen · bu hafta</small><p>Ertelediğin bir işe başlamak için uygun bir pencere.</p></div></div><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><a class="btn" href="#dunya">Bugün dünyaya dön</a></div>';
         p.insertBefore(g, p.firstChild);
       }
     }
@@ -2166,7 +2188,7 @@
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
     scheduleEvents();
   }
-  const TABS = ['dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'ayarlar', 'aciklamalar'];
+  const TABS = ['dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {

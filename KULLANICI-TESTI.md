@@ -12,7 +12,7 @@ Gerçek kişilerle yapılması gereken tek madde bu; uygulama içinde geri bildi
 2. "Bugün gökyüzünün genel olarak nasıl olduğunu bul."
 3. "Kendi doğum bilgilerini gir ve sana özel yorumları bul." (doğum yeri alanında takılan oldu mu, saati bilmiyorsa ne yaptı)
 4. "Bir yorumu arkadaşına göndermek istiyorsun, nasıl yaparsın?"
-5. "Yazıları daha büyük yap."
+5. "Yazıları daha büyük yap." (Ayarlar → yazı boyutu)
 6. "Yarın tekrar bakar mıydın, neden?"
 
 ## Ölçüt
