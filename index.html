@@ -971,6 +971,27 @@ body { zoom: var(--zoom, 1); }
   .rp-slide * { min-width: 0; overflow-wrap: anywhere; }
   .dk-nav .rd-segs, .dk-nav .rd-seg { height: 14px; }
 }
+
+.geo-map { width: 100%; height: auto; display: block; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r, 12px); touch-action: none; cursor: grab; user-select: none; }
+.geo-map:active { cursor: grabbing; }
+.geo-map .g-land { fill: var(--paper-2); stroke: var(--hair); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.geo-map .g-bord { fill: none; stroke: var(--hair); stroke-width: 0.5; vector-effect: non-scaling-stroke; opacity: .8; }
+.geo-map .g-grid { stroke: var(--hair); stroke-width: 0.4; vector-effect: non-scaling-stroke; opacity: .5; }
+.geo-map .g-l { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.geo-map .g-l.d { stroke-dasharray: 5 4; }
+.geo-map .g-l:hover { stroke-width: 3; }
+.geo-map .g-t { font-family: var(--font-body); fill: var(--ink-2); paint-order: stroke; stroke: var(--card); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.geo-map .g-city { fill: var(--ink); opacity: .75; }
+.geo-map .g-sel { fill: var(--rubric); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.geo-zoom { display: inline-flex; gap: 6px; }
+.geo-zoom .btn { min-width: 38px; }
+.geo-near-i { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hair); }
+.geo-near-i:first-child { border-top: 0; }
+.geo-chip { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--hair); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: 500 14px var(--font-body); cursor: pointer; }
+.geo-chip[aria-pressed="false"] { opacity: .45; }
+#geo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.geo-plate { margin: 0 0 18px; }
+.geo-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
 </style>
 </head>
 <body>
@@ -1020,6 +1041,7 @@ body { zoom: var(--zoom, 1); }
       <button role="tab" id="t-genel" data-tab="genel" data-group="kisisel" aria-controls="tab-genel" aria-selected="false">Bu yıl sen</button>
       <button role="tab" id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun dönemler</button>
       <button role="tab" id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
+      <button role="tab" id="t-cografya" data-tab="cografya" data-group="kisisel" aria-controls="tab-cografya" aria-selected="false">Coğrafi astroloji</button>
       <button role="tab" id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" id="t-takvim" data-tab="takvim" data-group="diger" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" id="t-rapor" data-tab="rapor" data-group="diger" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
@@ -1205,6 +1227,24 @@ body { zoom: var(--zoom, 1); }
     <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: her ay bir sayfa, günler ızgarada, o ayın Ay olayları listede. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
     <div class="filters"><button class="btn" type="button" id="gay-print">Yazdır / PDF</button></div>
     <div class="rp al" id="gay-root"></div>
+  </section>
+
+  <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
+    <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Çizgilerin yorumu gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
+    <div class="qbar" id="geo-bar">
+      <label for="geo-city">Yer<select id="geo-city"></select></label>
+      <div class="geo-zoom" role="group" aria-label="Yakınlaştırma"><button class="btn" type="button" id="geo-in" aria-label="Yakınlaştır">+</button><button class="btn" type="button" id="geo-out" aria-label="Uzaklaştır">−</button><button class="btn" type="button" id="geo-reset">Dünya</button></div>
+    </div>
+    <div class="chips" id="geo-chips" role="group" aria-label="Gezegen filtresi"></div>
+    <figure class="plate geo-plate"><svg id="geo-map" class="geo-map" role="img" aria-label="Dünya haritası ve gezegen çizgileri" tabindex="0"></svg><figcaption>Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, bir yere dokunarak seç. Düz çizgi: Yükselen (As) ve MC. Kesikli çizgi: Alçalan (Ds) ve IC. Çizgiler gezegenin ekliptik enlemini sıfır sayar; Ay için birkaç derecelik sapma olabilir.</figcaption></figure>
+    <div class="spread">
+      <div class="col">
+        <div class="block"><span class="kicker" id="geo-kick">Seçilen yer</span><h3 id="geo-h">–</h3><div class="prose" id="geo-now"></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Yakın çizgiler</span><h3>Bu yerde öne çıkanlar</h3><div class="prose" id="geo-near"></div></div>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="tab-aykisisel" role="tabpanel" aria-labelledby="t-aykisisel" hidden>
@@ -1656,6 +1696,7 @@ body { zoom: var(--zoom, 1); }
 <script src="rapor.js"></script>
 <script src="lab.js"></script>
 <script src="cities.js"></script>
+<script src="harita-veri.js"></script>
 <script src="app.js"></script>
 <script src="ux.js"></script>
 </body>
