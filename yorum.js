@@ -1545,6 +1545,17 @@
     return `${HKEY(a)} ile ${HKEY(b)} bu harmonikte ${x.kind === 'conj' ? 'aynı noktaya düşüyor' : 'karşıt noktalara düşüyor'} (${fm(x.dev, 1)}° sapma). Doğum haritanda aralarında ${fm(x.nat, 1)}° var; bu, ${st}° aralığın ${mult} katına yakın. ${theme} ${m.k}`;
   }
 
+  const HN_ASP = {
+    conj: ['kavuşum', t => `Bu harmonikteki ${t} teması, doğum haritandaki bu konuyla örtüşüyor; bu konuda katmanın etkisini doğrudan hissedebilirsin.`],
+    opp: ['karşıt', t => `Bu harmonikteki ${t} teması, doğum haritandaki bu konunun karşısında duruyor; katmanın temasını bu konuyla karşılaştırarak, ikisi arasında gidip gelerek yaşıyor olabilirsin.`],
+    sq: ['kare', t => `Bu harmonikteki ${t} teması, doğum haritandaki bu konuyla sürtünüyor; katmanın temasını bu konuda emek vererek öğreniyor olabilirsin.`]
+  };
+  function harmonicNatalText(H, x) {
+    const [an, tail] = HN_ASP[x.asp], t = HARM[H.n].t.toLocaleLowerCase('tr-TR');
+    const theme = x.a === x.b ? `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) hem doğum haritanda hem bu harmonikte aynı çizgiye basıyor.` : (URA[x.a] && URA[x.b]) ? uraTheme(x.a, x.b) : `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) ile ${HKEY(x.b)} (${KEY[x.b] || 'bir nokta'}) aynı konuda karşılaşıyor.`;
+    return `${H.n}. harmonikteki ${HKEY(x.a)}, doğum haritandaki ${HKEY(x.b)} ile ${an} yapıyor (${fm(x.dev, 1)}° sapma). ${theme} ${tail(t)}`;
+  }
+
   // ---------------------------------------------------------------- persona haritaları
   const PERSONA = {
     Moon: { n: 'Ay personası', who: 'güvende ve sevilmiş hissetmek isteyen, bakım veren ve bakım bekleyen iç ses', ask: 'Kendini güvende hissetmek için en çok neye ihtiyacın var ve bunu kime ya da neye bırakıyorsun?' },
@@ -1585,6 +1596,6 @@
     themes, themeSentence, synthesisPrompt, tags,
     srText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
-    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText
+    HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText
   };
 });

@@ -1162,6 +1162,19 @@
     return out;
   }
 
+  // Harmonik haritadaki noktaların doğum haritasındaki noktalarla kavuşum, karşıt ve kare temasları.
+  function harmonicNatalAspects(natal, H, orb, noAngles) {
+    const TGT = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'ASC', 'MC'];
+    const out = [];
+    for (const a of H.keys) for (const b of TGT) {
+      if (!natal.pts[b] || (noAngles && (b === 'ASC' || b === 'MC'))) continue;
+      const d = Math.abs(sdiff(H.pts[a].lon, natal.pts[b].lon));
+      const cand = [['conj', d], ['sq', Math.abs(d - 90)], ['opp', 180 - d]].filter(x => x[1] <= orb).sort((x, y) => x[1] - y[1])[0];
+      if (cand) out.push({ a, b, asp: cand[0], dev: cand[1] });
+    }
+    return out.sort((x, y) => x.dev - y.dev);
+  }
+
   // Persona haritasındaki noktaların doğum haritasındaki noktalarla kavuşum, karşıt ve kare temasları.
   // Aynı gezegenin kendisiyle temas ve persona Güneşi'nin kendi gezegenine tam kavuşumu (kuruluş gereği) sayılmaz.
   function personaNatalAspects(natal, c, orb, noAngles) {
@@ -1180,7 +1193,7 @@
   }
 
   return {
-    harmonicChart, personaCharts, personaNatalAspects, PERSONA_KEYS, HARM_KEYS,
+    harmonicChart, harmonicNatalAspects, personaCharts, personaNatalAspects, PERSONA_KEYS, HARM_KEYS,
     A, settings, configure, norm, sdiff, utFromDate, dateFromUt, signOf, TROPICAL_YEAR,
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,

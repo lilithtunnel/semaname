@@ -1138,7 +1138,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #per-read';
+    const HOSTS = '#dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2445,6 +2445,10 @@
       return `<article class="entry pr-${pr}" data-dk="har|${H.n}|${x.a}|${x.b}|${x.kind}"><header class="entry-h"><span class="entry-t">${G(x.a)}${NM(x.a)} ${x.kind === 'conj' ? 'kavuşum' : 'karşıt'} ${G(x.b)}${NM(x.b)}</span><span class="leader" aria-hidden="true"></span><time>orb ${n1(x.dev, 1)}°</time></header><p class="entry-p">${Y.harmonicPair(H, x)}</p><p class="entry-q">Gözlem sorusu: ${m.q}</p></article>`;
     });
     $('#har-list').innerHTML = rows.length ? rows.join('') : '<p class="muted">Bu orbda temas yok. Orbu genişletmeyi dene.</p>';
+    const hnAll = C.harmonicNatalAspects(N, H, 3, noT), hnEx = H.keys.length * (noT ? 11 : 13) * 24 / 360;
+    $('#har-nat-m').textContent = `Bu harmonikteki noktaların doğum haritandaki noktalara kavuşum, karşıt ya da kare yaptığı yerler (3° orb, en sıkısı başta). ${hnAll.length} temas çıktı; yalnızca rastlantıyla yaklaşık ${n1(hnEx, 0)} temas beklenir, bu yüzden en sıkı olanlara öncelik ver.`;
+    const hn = hnAll.slice(0, 14), AN = { conj: 'kavuşum', opp: 'karşıt', sq: 'kare' };
+    $('#har-nat').innerHTML = hn.length ? hn.map(x => `<article class="entry pr-${x.dev <= 0.75 ? 3 : x.dev <= 1.5 ? 2 : 1}" data-dk="harn|${H.n}|${x.a}|${x.b}|${x.asp}"><header class="entry-h"><span class="entry-t">${G(x.a)}${NM(x.a)} (${H.n}. harmonik) ${AN[x.asp]} ${G(x.b)}${NM(x.b)} (doğum)</span><span class="leader" aria-hidden="true"></span><time>orb ${n1(x.dev, 1)}°</time></header><p class="entry-p">${Y.harmonicNatalText(H, x)}</p></article>`).join('') : '<p class="muted">Bu harmonikte doğum haritandaki noktalarla 3° orb içinde kavuşum, karşıt ya da kare yok.</p>';
     // çark: harmonik Yükselen'in burcundan başlayan burç evleri
     const base = H.pts.ASC ? Math.floor(H.pts.ASC.lon / 30) * 30 : 0, cusps = [0];
     for (let i = 1; i <= 12; i++) cusps.push(C.norm(base + (i - 1) * 30));
