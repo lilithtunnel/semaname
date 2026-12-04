@@ -310,7 +310,7 @@
   function plainHead(e) {
     switch (e.tech) {
       case 'transit': case 'prog': case 'progAngle': case 'sa': return headTransit(e.body, e.target, e.asp);
-      case 'station': return e.body === 'Mercury' ? (e.dir === 'R' ? 'Yazışmalarda ve planlarda bir süre aksama olabilir' : 'Yazışmalar ve planlar yeniden akmaya başlıyor') : `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'bir süre geri planda kalabilir' : 'yeniden ilerlemeye başlıyor'}`;
+      case 'station': return e.body === 'Mercury' ? (e.dir === 'R' ? 'Yazışmalarda ve planlarda bir süre aksama olabilir' : 'Yazışmalar ve planlardaki aksama dönemi sona eriyor') : `${STHEME[e.body] || 'Bir konu'} ${e.dir === 'R' ? 'gözden geçirme dönemine giriyor' : 'gözden geçirme dönemini geride bırakıyor'}`;
       case 'ingress': return `${e.body === 'Mercury' ? 'Düşünme ve konuşma biçimin' : (STHEME[e.body] || 'Bir konu')} yeni bir döneme giriyor`;
       case 'house': return `${STHEME[e.body] || 'Bir konu'} ${houseShort(e.house)} tarafına ${e.retro ? 'geri dönüyor' : 'kayıyor'}`;
       case 'eclipse': return `${hLoc(e.house)} büyük bir dönüm noktası var`;
@@ -378,7 +378,7 @@
   let POLISH_T = null;
   function foldTxt(t) {
     const m = String(t).match(/^(.+?[a-zçğıöşü)°’][.!?])\s+([A-ZÇĞİÖŞÜ].*)$/s);
-    return m && m[2].length > 80 ? `${m[1]} <details class="more"><summary>devamı</summary>${m[2]}</details>` : t;
+    return t; // “devamı” katlaması kullanılmıyor
   }
   const TERMS = [
     ['profeksiyon', 'Her yıl doğum evinden bir ev ilerleyen yıllık sistem: yılın temasını ve “yılın lordu”nu belirler.'],
@@ -423,7 +423,7 @@
       if (pr.dataset.folded) continue;
       const ps = [...pr.children].filter(c => c.tagName === 'P');
       pr.dataset.folded = '1';
-      if (ps.length <= 3 || pr.closest('[data-nofold]')) continue;
+      continue; // “Devamını göster” kullanılmıyor: uzun metinler kart kart okunur
       const d = document.createElement('details'); d.className = 'more';
       d.innerHTML = '<summary>Devamını göster</summary>'; ps.slice(3).forEach(p => d.appendChild(p)); pr.appendChild(d);
     }
@@ -1323,7 +1323,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
+    const HOSTS = '#dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #lun-list, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2693,6 +2693,27 @@
     $('#stz-tbl').innerHTML = h + '</tbody></table>';
   }
 
+  // ------------------------------------------------------------ draconic
+  function renderDraconic() {
+    const el = $('#dr-read'); if (!el || !HAS) return;
+    const noT = S.noTime === '1';
+    const D = C.draconicChart(N, noT), as = C.draconicNatalAspects(N, D, noT);
+    el.innerHTML = Y.draconicReading(N, D, as, noT).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
+    $('#dr-note').textContent = `Kuzey Düğüm doğum haritanda ${posL(N.pts.NorthNode.lon).replace(/<[^>]+>/g, '')}; draconic haritada 0° Koç’a oturur. ${S.node === 'true' ? 'Gerçek düğüm kullanılıyor.' : 'Ortalama düğüm kullanılıyor.'}`;
+    const pts = {};
+    for (const k of D.keys) if (k !== 'ASC' && k !== 'MC') pts[k] = { lon: D.pts[k].lon, retro: D.pts[k].retro, house: D.pts[k].house };
+    const wc = { houses: { asc: D.asc, mc: D.mc, cusps: D.cusps }, pts, aspects: N.aspects.filter(x => pts[x.a] && pts[x.b]) };
+    $('#dr-wheel').innerHTML = wheel(wc, null, 'Draconic çark');
+    $('#dr-cap').textContent = 'Draconic harita: her nokta doğum boylamından Kuzey Düğüm boylamı çıkarılarak yerleşir; evler aynı kaydırmayla döner.';
+    let h = `<table><thead><tr><th>Nokta</th><th>Draconic</th><th>Doğum</th>${noT ? '' : '<th class="r">Doğum evi</th><th class="r">Draconic, doğum evinde</th>'}</tr></thead><tbody>`;
+    for (const k of D.keys) { const p = D.pts[k]; h += `<tr><td>${G(k)}${k === 'ASC' ? 'Yükselen' : NM(k)}</td><td>${posL(p.lon)}</td><td>${posL(p.nat)}</td>${noT ? '' : `<td class="r">${k === 'ASC' ? 1 : k === 'MC' ? 10 : p.house}</td><td class="r">${p.onNatal}</td>`}</tr>`; }
+    $('#dr-tbl').innerHTML = h + '</tbody></table>';
+    const AN = { conj: 'kavuşum', opp: 'karşıt', sq: 'kare', tri: 'üçgen', sext: 'sekstil' };
+    let t = `<table><thead><tr><th>Draconic</th><th>Açı</th><th>Doğum</th><th class="r">Orb</th></tr></thead><tbody>`;
+    for (const x of as.slice(0, 30)) t += `<tr><td>${G(x.a)}${x.a === 'ASC' ? 'Yükselen' : NM(x.a)}</td><td>${AN[x.asp]}</td><td>${G(x.b)}${x.b === 'ASC' ? 'Yükselen' : NM(x.b)}</td><td class="r">${n1(x.dev)}°</td></tr>`;
+    $('#dr-asp').innerHTML = as.length ? t + '</tbody></table>' : '<p class="muted">Orb içinde açı yok.</p>';
+  }
+
   // ------------------------------------------------------------ güneş ve ay dönüşü
   const DON_ST = { sy: null, ly: 0 };
   function donTable(c) {
@@ -2713,7 +2734,7 @@
       const sr = sy.sr;
       $('#sd-h').textContent = `${sy.y} Güneş dönüşü`;
       $('#sd-meta').innerHTML = `${fdt(sr.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. ev`;
-      $('#sd-read').innerHTML = Y.srText(N, sr, C.profectionAt(N, sr.ut + 0.01)).map(t => `<p>${t}</p>`).join('') + note;
+      $('#sd-read').innerHTML = Y.returnReading('year', N, sr, C.profectionAt(N, sr.ut + 0.01)).map(t => `<p>${t}</p>`).join('') + note;
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
       $('#sd-tbl').innerHTML = donTable(sr);
@@ -2726,7 +2747,7 @@
     const c = list[DON_ST.ly];
     $('#ld-h').textContent = `Ay dönüşü · ${fdl(c.ut)}`;
     $('#ld-meta').innerHTML = `${fdt(c.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(c.houses.asc)}, natal ${c.natalHouseOfAsc}. ev`;
-    $('#ld-read').innerHTML = Y.lrText(N, c).map(t => `<p>${t}</p>`).join('') + note;
+    $('#ld-read').innerHTML = Y.returnReading('month', N, c).map(t => `<p>${t}</p>`).join('') + note;
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
     $('#ld-tbl').innerHTML = donTable(c);
@@ -2807,7 +2828,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -3013,7 +3034,7 @@
       RD_CK = cvMount(k, html, RD_CK);
     }
   }
-  const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
+  const TABS = ['an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'aciklamalar'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   function showTab(id) {

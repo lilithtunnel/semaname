@@ -803,6 +803,33 @@
   }
 
 
+  // ---------------------------------------------------------------- draconic harita
+  // Zodyak Kuzey Düğüm'den başlatılır: her boylamdan Kuzey Düğüm boylamı çıkarılır. Evler aynı kaydırmayla döner.
+  const DRAC_KEYS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron', 'ASC', 'MC'];
+  function draconicChart(natal, noAngles) {
+    const nn = natal.pts.NorthNode.lon, pts = {}, keys = [];
+    for (const k of DRAC_KEYS) {
+      const p = natal.pts[k]; if (!p || (noAngles && (k === 'ASC' || k === 'MC'))) continue;
+      const lon = norm(p.lon - nn);
+      pts[k] = { key: k, nat: p.lon, lon, sign: signOf(lon), deg: lon - signOf(lon) * 30, house: p.house, onNatal: houseOf(lon, natal.houses.cusps), retro: p.retro };
+      keys.push(k);
+    }
+    const cusps = natal.houses.cusps.map((x, i) => i === 0 ? 0 : norm(x - nn));
+    return { nn, pts, keys, asc: norm(natal.houses.asc - nn), mc: norm(natal.houses.mc - nn), cusps };
+  }
+  // draconic noktası ile doğum noktası arasındaki kavuşum, karşıt, kare, üçgen, sekstil
+  function draconicNatalAspects(natal, D, noAngles) {
+    const orb = { 0: 2, 180: 2, 90: 2, 120: 1.5, 60: 1.5 }, nm = { 0: 'conj', 180: 'opp', 90: 'sq', 120: 'tri', 60: 'sext' }, out = [];
+    const NK = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].concat(noAngles ? [] : ['ASC', 'MC']);
+    for (const a of D.keys) for (const b of NK) {
+      const q = natal.pts[b]; if (!q) continue;
+      const d = Math.abs(sdiff(D.pts[a].lon, q.lon));
+      for (const ang of [0, 60, 90, 120, 180]) { const dv = Math.abs(d - ang); if (dv <= orb[ang]) out.push({ a, b, asp: nm[ang], dev: dv, same: a === b }); }
+    }
+    out.sort((x, y) => x.dev - y.dev);
+    return out;
+  }
+
   // ---------------------------------------------------------------- ay dönüşü
   // Ay'ın doğum haritasındaki konumuna döndüğü an (yaklaşık 27,3 günde bir)
   function lunarReturnAfter(natal, from, lat, lon, hsys) {
@@ -1312,7 +1339,7 @@
     SIGNS, SIGN_GLYPH, NAMES, SHORT, GLYPH, ASPECTS, ASP, RULER, MODERN_RULER, CLASSICAL, ZR_YEARS, TERMS, EXALT,
     bodyLon, bodySpeed, houses, houseOf, chart, dignities, aspectOf,
     transitEvents, ingressEvents, stationEvents, eclipseEvents, lunations, progressionEvents, solarArcEvents, timeLordEvents, allEvents,
-    progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, lunarReturns, lunarReturnAfter, davison, snapshot,
+    progressedChart, profectionAt, firdaria, firdarAt, zrL1, zrSubs, zrAt, zrPeak, zrPeriodsIn, solarReturn, solarReturnFor, lunarReturns, lunarReturnAfter, davison, draconicChart, draconicNatalAspects, snapshot,
     anniversaryUt, ageAt, meanNode, trueNode, meanApogee,
     housesFromRamc, ascFromRamc, raFromEcl, bisect, crossings, range, POINT_KEYS, GOLD, AP_ASP,
     TNP, URA_PERSONAL, uranianFactors, midpointsOf, uranianPictures, midpointTree, uranianTransits, uranianArcEvents, dmod,

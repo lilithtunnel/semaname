@@ -1222,6 +1222,178 @@
     return out.filter(Boolean);
   }
 
+  // ---------------------------------------------------------------- dönüş haritaları: katmanlı okuma (Güneş ve Ay dönüşü ortak)
+  // Dönüş evi ile doğum evi arasındaki bağ: aynı ev, karşıt, kare, üçgen, sekstil ya da yan yana
+  function houseLink(h, nh, span) {
+    const d = (h - nh + 12) % 12, a = `${HOUSE[h].short}`, b = `${HOUSE[nh].short}`;
+    if (d === 0) return `Dönüş evi ile doğum evi aynı (${h}. ev): ${a} konusu doğum haritandaki asıl sahnesine geri dönüyor; bu ${span} o alanda tanıdık kalıplar yeniden canlanır ve konu normalden daha belirgin yaşanır.`;
+    const rel = { 6: 'karşıt iki alan: biri öbürünü dengeler ya da çekiştirir, ikisi arasında gidip gelebilirsin', 3: 'kare ilişkisi: ikisi sürtünerek ilerler, bu da seni harekete geçiren bir gerilim üretir', 9: 'kare ilişkisi: ikisi sürtünerek ilerler, bu da seni harekete geçiren bir gerilim üretir', 4: 'üçgen ilişkisi: iki alan birbirini akıcı biçimde besler', 8: 'üçgen ilişkisi: iki alan birbirini akıcı biçimde besler', 2: 'sekstil ilişkisi: iki alan birbirini destekler, fırsatı sen çevirirsen verimli olur', 10: 'sekstil ilişkisi: iki alan birbirini destekler, fırsatı sen çevirirsen verimli olur', 1: 'yan yana evler: konu bir sonraki evin gündemine kayar', 11: 'yan yana evler: konu bir önceki evin gündemine yaslanır', 5: 'kuinkunks ilişkisi: iki alan birbirine uymuyor, ayarlama gerektirir', 7: 'kuinkunks ilişkisi: iki alan birbirine uymuyor, ayarlama gerektirir' }[d];
+    return `Dönüşte ${h}. evde (${a}), doğum haritanda ise ${nh}. eve (${b}) denk geliyor: ${rel}. ${HOUSE[h].topic} meselelerini bu ${span} ${HOUSE[nh].topic} alanının kalıplarıyla yaşaman olası.`;
+  }
+  const RET_ASP = {
+    conj: ['kavuşum', 'bu iki konu içiçe geçiyor; ayrı ayrı ele almak zor olabilir ve etkisi yoğun hissedilir.'],
+    opp: ['karşıt', 'bu iki konu karşılıklı duruyor; birini öbürüne karşı tutma ya da ikisi arasında gidip gelme eğilimi olabilir.'],
+    sq: ['kare', 'bu iki konu sürtünüyor; gerilim bir şeyleri harekete geçirir ama yorabilir.'],
+    tri: ['üçgen', 'bu iki konu birbirini kolayca besliyor; akıcı bir destek var, ama kendiliğinden gelen şeyi değerlendirmek sana kalıyor.'],
+    sext: ['sekstil', 'bu iki konu arasında bir fırsat kapısı var; harekete geçersen işe yarar.']
+  };
+  const EL_T = [
+    ['ateş', 'Kişisel gezegenlerde ateş ağır basıyor: girişim, heves ve hız öne çıkar; sabır ve bitirme disiplini dengeleyici olur.'],
+    ['toprak', 'Kişisel gezegenlerde toprak ağır basıyor: somut iş, para, beden ve düzen öne çıkar; fazla temkin hareketi yavaşlatabilir.'],
+    ['hava', 'Kişisel gezegenlerde hava ağır basıyor: konuşma, bağlantı, fikir ve planlar öne çıkar; fikirlerin eyleme dönmesi için ayrıca çaba gerekir.'],
+    ['su', 'Kişisel gezegenlerde su ağır basıyor: duygular, sezgi ve ilişkiler öne çıkar; sınır koymak ve duyguyu somut bir işe bağlamak dengeleyici olur.']
+  ];
+  const MOD_T = [
+    ['öncü', 'Öncü (hareketli) burçlar çoğunlukta: yeni başlangıçlar ve kararlar vurgulanıyor.'],
+    ['sabit', 'Sabit burçlar çoğunlukta: süregiden işler, direnç ve sürdürme vurgulanıyor; değişim yavaş gelir.'],
+    ['değişken', 'Değişken burçlar çoğunlukta: uyum, geçiş ve esneklik vurgulanıyor; yönün sık ayarlanması gerekebilir.']
+  ];
+  const PHASE_T = {
+    'Yeni Ay': 'Güneş ve Ay kavuşmada: yeni bir döngünün tohumu atılıyor; başlangıçlar öne çıkar.',
+    'Hilal': 'Hilal evresi: bir niyetin ilk adımları ve ilk dirençler.',
+    'İlk dördün': 'İlk dördün evresi: karar ve eylem gerektiren bir kriz noktası; engeller aşılırsa ivme kazanılır.',
+    'Şişkin Ay': 'Şişkin Ay evresi: çalışma, ayrıntı ve olgunlaştırma zamanı.',
+    'Dolunay': 'Dolunay evresi: sonuçların göründüğü, ilişkilerin ve karşıtlıkların netleştiği bir doruk.',
+    'Yayılan Ay': 'Yayılan Ay evresi: öğrenileni paylaşma, anlatma ve dağıtma zamanı.',
+    'Son dördün': 'Son dördün evresi: gözden geçirme ve eskiyi bırakma kriz noktası.',
+    'Balsamik Ay': 'Balsamik evre: dinlenme, bırakma ve yeni döngüye hazırlanma zamanı.'
+  };
+  function returnReading(kind, n, c, prof) {
+    const yr = kind === 'year', span = yr ? 'yıl' : 'ay', out = [], B = (l, t) => `<b>${l}.</b> ${t}`;
+    const as = C.signOf(c.houses.asc), nh = c.natalHouseOfAsc, lord = C.RULER[as], lp = c.pts[lord];
+    const frame = [
+      `${C.SIGNS[as]} yükselen ${span === 'yıl' ? 'yıla' : 'aya'} ${SIGN[as].light} bir tavır veriyor ve ${nh}. natal evi (${HOUSE[nh].short}) sahneye çıkarıyor: bu ${span} ${HOUSE[nh].topic} konuları gündemde.`,
+      `Dönüş Yükselen’i ${C.SIGNS[as]} burcunda; haritanın başlangıç noktası natal ${nh}. eve (${HOUSE[nh].short}) düşüyor. Bu ${span} ${HOUSE[nh].topic} konuları ilk sırada karşına çıkabilir ve dünyaya ${SIGN[as].light} bir yüzle çıkarsın.`,
+      `Bu ${span}ın kapısı ${C.SIGNS[as]} yükselenle açılıyor (${SIGN[as].light} bir ton) ve natal ${nh}. evde (${HOUSE[nh].short}) duruyor: ${HOUSE[nh].topic} konuları bu ${span} ilk dikkat çeken alan.`
+    ][(as + nh) % 3];
+    out.push(B('Çerçeve', frame + (yr ? '' : ' Ay dönüşü kısa vadelidir (yaklaşık 27 gün); yıllık çerçeve Güneş dönüşündedir.')));
+    out.push(B('Yönetici', `Yükselenin yöneticisi ${NAME[lord]}, dönüş haritasında ${lp.house}. evde (${HOUSE[lp.house].short}), natal ${lp.natalHouse}. eve denk geliyor${lp.retro ? ' ve geri harekette; işler gözden geçirme ve gecikmeyle ilerleyebilir' : ''}. ${houseLink(lp.house, lp.natalHouse, span)} ${[1, 4, 7, 10].includes(lp.house) ? 'Köşe evde olduğu için bu ' + span + ' yönü kolay fark edilir.' : ''}`));
+    const sun = c.pts.Sun, moon = c.pts.Moon;
+    out.push(B('Odak (Güneş)', `Dönüş Güneş’i ${C.SIGNS[sun.sign]} burcunda ve ${sun.house}. evde: bilinçli çaba ve görünürlük ${HOUSE[sun.house].topic} tarafına akıyor, ${SIGN[sun.sign].light} bir üslupla. ${houseLink(sun.house, sun.natalHouse, span)}`));
+    out.push(B('Duygu (Ay)', `Dönüş Ay’ı ${C.SIGNS[moon.sign]} burcunda ve ${moon.house}. evde: duygusal ihtiyaçlar ${HOUSE[moon.house].short} alanında hissedilir, ${SIGN[moon.sign].light} bir ruh hâliyle. ${houseLink(moon.house, moon.natalHouse, span)}`));
+    const roles = [['Mercury', 'Zihin ve iletişim'], ['Venus', 'Sevgi ve değer'], ['Mars', 'Enerji ve eylem']].concat(yr ? [['Jupiter', 'Büyüme ve destek'], ['Saturn', 'Sorumluluk ve sınav']] : []);
+    for (const [k, lab] of roles) {
+      const p = c.pts[k];
+      out.push(B(lab, `Dönüş ${NAME[k]} ${C.SIGNS[p.sign]} burcunda, ${p.house}. evde${p.retro ? ' (geri hareket)' : ''}: ${cap(P[k].target)} bu ${span} ${HOUSE[p.house].topic} alanında ${SIGN[p.sign].light} bir biçimde öne çıkar. ${houseLink(p.house, p.natalHouse, span)}${p.retro ? ' Geri hareket nedeniyle konu içe döner, yeniden ele alınır.' : ''}`));
+    }
+    if (yr) {
+      const outers = ['Uranus', 'Neptune', 'Pluto'].filter(k => [1, 4, 7, 10].includes(c.pts[k].house) || [c.houses.asc, c.houses.mc].some(l => Math.abs(C.sdiff(c.pts[k].lon, l)) <= 5));
+      if (outers.length) out.push(B('Yavaş gezegenler', outers.map(k => `${NAME[k]} dönüşte ${c.pts[k].house}. evde (${HOUSE[c.pts[k].house].short}): ${SR_ANGLE[k]}`).join('; ') + '. Bu gezegenler yavaş hareket ettiği için etkileri yıldan yıla sürer; dönüş haritası yalnızca hangi alana denk geldiklerini gösterir.'));
+    }
+    const ang = [];
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) {
+      for (const [lab, lon] of [['Yükselen', c.houses.asc], ['MC', c.houses.mc], ['Alçalan', C.norm(c.houses.asc + 180)], ['IC', C.norm(c.houses.mc + 180)]]) {
+        if (Math.abs(C.sdiff(c.pts[k].lon, lon)) <= 5 && !(k === 'Moon' && !yr && false)) ang.push(`${NAME[k]} ${lab} üzerinde: ${SR_ANGLE[k].replace(/yıl/g, span)}`);
+      }
+    }
+    if (ang.length) out.push(B('Köşeler', `Köşelerdeki gezegenler bu ${span}ın en belirgin imzasıdır. ${cap(joinSemi(ang))}.`));
+    // doğum haritasıyla açılar (dönüş gezegeni → doğum noktası)
+    const orbs = { conj: yr ? 3 : 2, opp: yr ? 3 : 2, sq: yr ? 3 : 2, tri: yr ? 2 : 1.5, sext: yr ? 2 : 1.5 }, asp = { 0: 'conj', 60: 'sext', 90: 'sq', 120: 'tri', 180: 'opp' };
+    const hits = [], RK = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], NK = RK.concat(['ASC', 'MC']);
+    for (const a of RK) for (const b of NK) {
+      if (a === b || (a === 'Moon' && b === 'Moon')) continue;
+      if (!yr && ['Uranus', 'Neptune', 'Pluto'].includes(a)) continue;
+      if (!n.pts[b]) continue;
+      const dd = Math.abs(C.sdiff(c.pts[a].lon, n.pts[b].lon));
+      for (const ang of [0, 60, 90, 120, 180]) { const dv = Math.abs(dd - ang); if (dv <= orbs[asp[ang]]) hits.push({ a, b, asp: asp[ang], dev: dv }); }
+    }
+    hits.sort((x, y) => x.dev - y.dev);
+    const top = hits.slice(0, yr ? 6 : 4);
+    if (top.length) {
+      out.push(B('Doğum haritanla temaslar', `Dönüş haritasındaki gezegenler, doğum haritandaki noktalarla ${yr ? '3' : '2'}° içinde ${top.length > 1 ? top.length + ' belirgin temas' : 'bir belirgin temas'} kuruyor (en sıkısı başta). Bu, bu ${span}ın doğum haritandaki hangi temalara dokunduğunu gösterir.`));
+      for (const x of top) {
+        const [an, tail] = RET_ASP[x.asp];
+        const theme = (URA[x.a] && URA[x.b]) ? uraTheme(x.a, x.b) : `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) ile ${HKEY(x.b)} (${KEY[x.b] || 'bir nokta'}) aynı konuda karşılaşıyor.`;
+        out.push(B(`Dönüş ${HKEY(x.a)} · doğum ${HKEY(x.b)} · ${an}`, `${fm(x.dev, 1)}° sapmayla: ${theme} ${cap(tail)}`));
+      }
+    }
+    // ev bağlantıları özeti
+    const same = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].filter(k => c.pts[k].house === c.pts[k].natalHouse);
+    out.push(B('Ev bağlantıları', same.length
+      ? `${same.map(k => NAME[k]).join(', ')} dönüş ve doğum haritasında aynı evde: ${same.length > 2 ? 'bu ' + span + ' doğum haritandaki temel sahnelerin çoğuna geri dönüyor; tanıdık konular yinelenir.' : 'bu gezegenlerin konuları doğum haritandaki yerlerinde vurgulanır.'}`
+      : `Kişisel gezegenlerin hiçbiri dönüşte doğum evinde durmuyor: bu ${span} konular doğum haritandaki alışılmış sahnelerden başka alanlara taşınıyor; yenilik ve alışılmadık alanlarla temas ön planda.`));
+    // denge: element ve nitelik
+    const pk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], el = [0, 0, 0, 0], md = [0, 0, 0];
+    for (const k of pk) { el[c.pts[k].sign % 4]++; md[c.pts[k].sign % 3]++; }
+    const ie = el.indexOf(Math.max(...el)), im = md.indexOf(Math.max(...md));
+    out.push(B('Denge', `${el[ie] >= 3 ? EL_T[ie][1] : 'Elementler dengeli dağılmış: hiçbir öğe baskın değil.'} ${md[im] >= 3 ? MOD_T[im][1] : ''}`.trim()));
+    const retro = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].filter(k => c.pts[k].retro);
+    if (retro.length) out.push(B('Geri hareket', `${retro.map(k => NAME[k]).join(', ')} dönüşte geri hareketli: ${retro.length > 2 ? 'bu ' + span + ' içe dönük, gözden geçirmeli ve yavaşlatıcı; yeni işler yerine yarım kalanlar tamamlanır.' : 'ilgili konular bu ' + span + ' aceleyle değil, yeniden bakarak ilerler.'}`));
+    const el0 = C.norm(moon.lon - sun.lon), pn = phaseName(el0);
+    out.push(B('Evre', `${PHASE_T[pn]} (dönüş anında Güneş–Ay açısı ${Math.round(el0)}°).`));
+    if (yr && prof && (prof.sign === as || C.RULER[prof.sign] === lord)) out.push(B('Profeksiyonla bağ', `Dönüş yükseleni profeksiyon yılıyla aynı yönü gösteriyor (yılın lordu ${NAME[prof.lord]}): iki teknik aynı konuyu vurguluyor.`));
+    out.push(B('Gözlem sorusu', yr ? `Bu yaş yılında ${HOUSE[sun.house].topic} konusunda neyi bilinçli olarak farklı yapmak istiyorsun ve doğum haritandaki ${HOUSE[sun.natalHouse].short} alanından ne taşıyorsun?` : `Bu ay ${HOUSE[sun.house].topic} konusunda küçük ama somut hangi adımı atabilirsin, ${HOUSE[moon.house].short} alanındaki duygunu nasıl beslersin?`));
+    return out.filter(Boolean);
+  }
+
+  // ---------------------------------------------------------------- draconic harita yorumları
+  const DRAC = {
+    Sun: 'ruhun merkezi, kendin için asıl ne olmak istediğin', Moon: 'ruhun duygusal ihtiyacı ve en derin güvenlik arayışı', Mercury: 'ruhun düşünme ve anlama biçimi',
+    Venus: 'ruhun sevgi, değer ve uyum arayışı', Mars: 'ruhun istek ve eylem dürtüsü', Jupiter: 'ruhun inanç ve anlam arayışı', Saturn: 'ruhun ders, sorumluluk ve sınır alanı',
+    Uranus: 'ruhun özgürleşme ve kalıp kırma isteği', Neptune: 'ruhun ideal, ilham ve aşkınlık özlemi', Pluto: 'ruhun dönüşüm ve vazgeçme alanı', Chiron: 'ruhun yara ve şifa alanı',
+    ASC: 'ruhun dışa vurmak istediği yüz', MC: 'ruhun yaşam amacı ve çağrısı'
+  };
+  const DRAC_ASP = {
+    conj: ['kavuşum', 'ruhsal eğilimle yaşanan hayat bu noktada üst üste biniyor: içinden gelen ile dışarıda yaşadığın aynı yönde; bu alan senin için güçlü ve tutarlı bir imza olabilir.'],
+    opp: ['karşıt', 'ruhsal eğilimle yaşanan hayat karşılıklı duruyor: içinden gelenin tersini yaşıyor olabilirsin; denge ancak ikisini birlikte görünce kurulur.'],
+    sq: ['kare', 'ruhsal eğilimle yaşanan hayat sürtünüyor: iç çağrı ile dış davranış arasındaki gerilim, seni zorlayan ama geliştiren bir ders olabilir.'],
+    tri: ['üçgen', 'ruhsal eğilimle yaşanan hayat uyum içinde: yeteneğin doğal akıyor; bunu fark etmek ve bilinçli kullanmak sana kalıyor.'],
+    sext: ['sekstil', 'bir fırsat kapısı: ruhsal eğilimle yaşanan hayat arasında köprü kurmak için küçük bir adım yeterli olabilir.']
+  };
+  function dracSignRel(ds, ns) {
+    const d = (ds - ns + 12) % 12;
+    if (d === 0) return 'ikisi aynı burçta: ruhsal eğilim ile yaşanan kişilik aynı çizgide, içte ve dışta tutarlılık yüksek.';
+    if (d === 4 || d === 8) return 'ikisi aynı elementten (üçgen): ruhsal eğilim ile kişilik uyumlu, doğal bir akış var.';
+    if (d === 6) return 'ikisi karşıt burçlarda: içinden gelenle yaşadığın birbirini tamamlıyor ya da çekiştiriyor; bu alanda bir denge arayışı olabilir.';
+    if (d === 3 || d === 9) return 'ikisi kare burçlarda: iç çağrı ile dış davranış arasında bir gerilim var; bu alan seni geliştiren bir ders gibi çalışır.';
+    if (d === 2 || d === 10) return 'ikisi sekstil burçlarda: iki çizgi birbirini destekler, köprüyü sen kurarsan verimli olur.';
+    return 'ikisi arasında doğrudan bir uyum ya da gerilim ilişkisi yok: ruhsal eğilim, günlük kişilikten ayrı bir yön gösteriyor olabilir.';
+  }
+  function dracHouseLink(on, h) {
+    if (on === h) return `İkisi aynı evde (${h}. ev): ruhsal eğilim ile yaşanan hayat aynı sahnede buluşuyor; ${HOUSE[h].topic} alanı senin için tutarlı ve belirgin.`;
+    const d = (on - h + 12) % 12;
+    const rel = { 6: 'karşıt iki alan: biri öbürünü dengeler ya da çekiştirir', 3: 'sürtünen iki alan: gerilim seni harekete geçirir', 9: 'sürtünen iki alan: gerilim seni harekete geçirir', 4: 'birbirini akıcı biçimde besleyen iki alan', 8: 'birbirini akıcı biçimde besleyen iki alan', 2: 'birbirini destekleyen iki alan', 10: 'birbirini destekleyen iki alan', 1: 'yan yana alanlar: iç çağrı bir sonraki evin gündemine kayıyor', 11: 'yan yana alanlar: iç çağrı bir önceki evin gündemine yaslanıyor', 5: 'birbirine uymayan iki alan: ayarlama gerektirir', 7: 'birbirine uymayan iki alan: ayarlama gerektirir' }[d];
+    return `Ruhsal eğilim (${HOUSE[on].topic}) ile yaşanan hayat (${HOUSE[h].topic}) arasında ${rel}.`;
+  }
+  function draconicReading(n, D, asps, noT) {
+    const out = [], B = (l, t) => `<b>${l}.</b> ${t}`, nsn = C.signOf(n.pts.NorthNode.lon);
+    out.push(B('Draconic nedir', `Draconic harita, zodyağın Kuzey Düğüm’den başlatılmasıyla kurulur: her noktadan düğümün boylamı çıkarılır, düğüm 0° Koç’a oturur. Doğum haritan ${C.SIGNS[nsn]} burcundaki Kuzey Düğüm’ü taşıyor; bu yüzden tüm noktalar ${Math.round(n.pts.NorthNode.lon)}° geriye kayıyor. Gelenek bu haritayı ruhun eğilimi, doğum haritasını ise bu eğilimin hayatta yaşanan hâli olarak okur. Bu bir gözlem hipotezidir; bilimsel olarak sınanmış değildir, okumayı bir ayna gibi kullan.`));
+    const planets = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].concat(noT ? [] : ['ASC', 'MC']);
+    for (const k of planets) {
+      const p = D.pts[k]; if (!p) continue;
+      const ns = C.signOf(p.nat), ds = p.sign;
+      out.push(B(`Draconic ${HKEY(k)}`, `${C.SIGNS[ds]} burcunda. Bu, ${DRAC[k]} alanının ${SIGN[ds].light} bir tonda olduğunu söyler. Doğum haritanda ${HKEY(k)} ${C.SIGNS[ns]} burcunda, yani yaşanan hâli ${SIGN[ns].light}; ${dracSignRel(ds, ns)}`));
+    }
+    if (!noT) {
+      out.push(B('Ev bağlantıları', 'Aşağıdaki kartlar, draconic noktaların doğum haritanın hangi evine düştüğünü ve doğum haritandaki gerçek yerleriyle ilişkisini gösterir. Draconic noktanın düştüğü ev ruhsal eğilimin sahnesini, doğum haritandaki ev ise yaşadığın sahneyi anlatır.'));
+      for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) {
+        const p = D.pts[k];
+        out.push(B(`Draconic ${HKEY(k)} · ev`, `Draconic ${HKEY(k)} doğum haritanın ${p.onNatal}. evine (${HOUSE[p.onNatal].short}) düşüyor; doğum haritasında ${HKEY(k)} ${p.house}. evde (${HOUSE[p.house].short}). ${dracHouseLink(p.onNatal, p.house)}`));
+      }
+      const ac = D.pts.ASC, mcp = D.pts.MC;
+      out.push(B('Draconic köşeler · ev', `Draconic Yükselen doğum haritanın ${ac.onNatal}. evine (${HOUSE[ac.onNatal].short}), draconic MC ${mcp.onNatal}. evine (${HOUSE[mcp.onNatal].short}) düşüyor: ruhun dışa vurmak istediği yüz ${HOUSE[ac.onNatal].topic} alanında, yaşam çağrısı ise ${HOUSE[mcp.onNatal].topic} alanında karşılık buluyor.`));
+    }
+    const top = asps.filter(x => !x.same).slice(0, 10);
+    if (top.length) out.push(B('Doğum haritanla açılar', `Draconic noktalar doğum haritandaki noktalarla ${top.length} belirgin açı kuruyor (kavuşum, karşıt, kare 2°; üçgen, sekstil 1,5° orb; en sıkısı başta). Her açı, ruhsal eğilimin hayatındaki hangi alanla buluştuğunu gösterir.`));
+    for (const x of top) {
+      const [an, tail] = DRAC_ASP[x.asp];
+      const theme = (URA[x.a] && URA[x.b]) ? uraTheme(x.a, x.b) : `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) ile ${HKEY(x.b)} (${KEY[x.b] || 'bir nokta'}) aynı konuda karşılaşıyor.`;
+      out.push(B(`Draconic ${HKEY(x.a)} · doğum ${HKEY(x.b)} · ${an}`, `${fm(x.dev, 1)}° sapmayla: ${theme} ${cap(tail)}`));
+    }
+    const same = asps.filter(x => x.same && ['conj', 'opp'].includes(x.asp));
+    if (same.length) out.push(B('Aynı gezegen, iki harita', `${same.map(x => `Draconic ${HKEY(x.a)} doğum ${HKEY(x.b)} ile ${DRAC_ASP[x.asp][0]} (${fm(x.dev, 1)}°)`).join('; ')}: bu gezegen için ruhsal eğilim ve yaşanan hâl doğrudan birleşiyor ya da karşılıklı duruyor; bu konu ruhsal çizginin merkezinde olabilir.`));
+    const nodeNear = [];
+    for (const k of planets) { const p = D.pts[k]; if (!p) continue; const a = Math.abs(C.sdiff(p.lon, 0)), b = Math.abs(C.sdiff(p.lon, 180)); if (a <= 5) nodeNear.push(`${HKEY(k)} Kuzey Düğüm’e ${fm(a, 1)}° mesafede`); else if (b <= 5) nodeNear.push(`${HKEY(k)} Güney Düğüm’e ${fm(b, 1)}° mesafede`); }
+    if (nodeNear.length) out.push(B('Düğüm ekseni', `Draconic haritada düğüm ekseni 0° Koç / 0° Terazi’dedir. ${cap(nodeNear.join('; '))}: bu noktalar ruhun yönüyle (Kuzey Düğüm) ya da geride bıraktığı alışkanlıkla (Güney Düğüm) doğrudan ilişkili okunur.`));
+    const el = [0, 0, 0, 0];
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']) el[D.pts[k].sign % 4]++;
+    const ie = el.indexOf(Math.max(...el));
+    out.push(B('Denge', el[ie] >= 3 ? `Draconic haritada ${EL_T[ie][1].replace('Kişisel gezegenlerde ', '').replace(/^./, c => c)}` : 'Draconic haritada elementler dengeli dağılmış: ruhsal eğilimde baskın bir öğe yok.'));
+    const sd = D.pts.Sun.sign;
+    out.push(B('Gözlem sorusu', `Draconic Güneş’inin işaret ettiği ${SIGN[sd].light} çizgi ile bugünkü hayatın arasındaki en büyük fark ne ve o çizgiye bir adım yaklaşmak neye benzer?`));
+    return out.filter(Boolean);
+  }
+
   // ------------------------------------------------------------------ Huber yaş noktası
   const HUBER = [null,
     { age: '0–6', t: 'benliğin doğuşu', d: 'beden, ilk çevre ve kendini ayrı bir varlık olarak fark etme' },
@@ -1669,7 +1841,7 @@
     NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, natalPlanet, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
-    srText, lrText, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
+    srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
     HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisDeck
   };
