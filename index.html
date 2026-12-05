@@ -1184,6 +1184,9 @@ body { zoom: var(--zoom, 1); }
 .dw-pyr { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, .6fr) minmax(0, .6fr) minmax(0, .95fr); gap: 0; align-items: start; }
 .dw-pyr > * { min-width: 0; }
 .dw-top { grid-column: 1 / 4; grid-row: 1; padding: 0 26px 26px 0; }
+.dw-yil .dw-top { grid-column: 1 / -1; } .dw-yil .dw-top .deck { max-width: 64ch; }
+.dy-chart { grid-column: 1 / 3; padding: 20px 26px 20px 0; border-top: 2px solid var(--ink); }
+.dy-slow { grid-column: 3 / 5; padding: 20px 0 20px 26px; border-top: 2px solid var(--ink); border-left: 1px solid var(--hair); align-self: stretch; align-content: start; }
 .dw-pyr > .manset { grid-column: 4; grid-row: 1; align-self: start; max-width: none; margin: 4px 0 26px; font-size: 21px; }
 .dw-c1, .dw-c2, .dw-c3 { display: grid; gap: 22px; align-content: start; padding: 20px 26px; border-top: 2px solid var(--ink); }
 .dw-c1 { grid-column: 1; padding-left: 0; } .dw-c2 { grid-column: 2 / 4; border-left: 1px solid var(--hair); } .dw-c3 { grid-column: 4; padding-right: 0; border-left: 1px solid var(--hair); }
@@ -1228,6 +1231,7 @@ body { zoom: var(--zoom, 1); }
   #dw-seq { order: 3; } #dw-lp { order: 4; } .dw-akis { order: 5; } .dw-okuma { order: 6; } .dw-acilar { order: 7; } .dw-cet { order: 8; } .dw-retro { order: 9; } .dw-pyr .dw-cta { order: 10; }
   .dw-akis, .dw-okuma, .dw-acilar, .dw-retro, .dw-cet { border: 0; padding: 0; margin: 0; }
   .dw-gs { order: 5; border: 0; padding: 0; }
+  .dw-yil .dy-chart { order: 1; border: 0; padding: 0; } .dw-yil .dy-slow { order: 2; border: 0; padding: 0; } .dw-yil .dy-an { order: 3; } .dw-yil .dy-tk { order: 4; }
   .panel .sec-h { font-size: 30px; }
 }
 /* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
@@ -1359,16 +1363,14 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- BU YIL DÜNYA -->
   <section class="panel" id="tab-dunyayil" role="tabpanel" aria-labelledby="t-dunyayil" hidden>
-    <div><span class="kicker">Herkes için · önümüzdeki on iki ay</span><h2 class="sec-h">Bu yıl dünya</h2><p class="deck" id="dy-deck"></p></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Yılın anlatısı</span><h3>Büyük hareketler</h3><div class="prose" id="dy-read" data-nofold></div></div>
-        <div class="block"><span class="kicker">Takvim</span><h3>Yılın önemli tarihleri</h3><div class="entries" id="dy-list"></div></div>
+    <div class="dw-pyr dw-yil">
+      <div class="dw-top">
+        <div><span class="kicker">Herkes için · önümüzdeki on iki ay</span><h2 class="sec-h">Bu yıl dünya</h2><p class="deck" id="dy-deck"></p></div>
       </div>
-      <div class="col">
-        <figure class="plate"><div id="dy-wheel"></div><figcaption id="dy-cap"></figcaption></figure>
-        <div class="block"><span class="kicker">Yavaş gezegenler</span><h3>Yıl boyunca burçlar</h3><div class="tbl-wrap" id="dy-slow"></div></div>
-      </div>
+      <div class="dy-chart"><figure class="plate"><div id="dy-wheel"></div><figcaption id="dy-cap"></figcaption></figure></div>
+      <div class="block dy-slow"><span class="kicker">Yavaş gezegenler</span><h3>Yıl boyunca burçlar</h3><div class="tbl-wrap" id="dy-slow"></div></div>
+      <div class="block dw-acilar dy-an"><span class="kicker">Yılın anlatısı</span><h3>Büyük hareketler</h3><div class="prose" id="dy-read" data-nofold></div></div>
+      <div class="block dw-okuma dy-tk"><span class="kicker">Takvim</span><h3>Yılın önemli tarihleri</h3><div class="entries" id="dy-list"></div></div>
     </div>
   </section>
 
@@ -2119,17 +2121,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=113"></script>
-<script defer src="engine.js?v=113"></script>
-<script defer src="yorum.js?v=113"></script>
-<script defer src="sabian.js?v=113"></script>
-<script defer src="rapor.js?v=113"></script>
-<script defer src="lab.js?v=113"></script>
-<script defer src="cities.js?v=113"></script>
-<script defer src="satranc.js?v=113"></script>
-<script defer src="veri-metin.js?v=113"></script>
-<script defer src="harita-veri.js?v=113"></script>
-<script defer src="app.js?v=113"></script>
-<script defer src="ux.js?v=113"></script>
+<script defer src="lib/astronomy.browser.min.js?v=114"></script>
+<script defer src="engine.js?v=114"></script>
+<script defer src="yorum.js?v=114"></script>
+<script defer src="sabian.js?v=114"></script>
+<script defer src="rapor.js?v=114"></script>
+<script defer src="lab.js?v=114"></script>
+<script defer src="cities.js?v=114"></script>
+<script defer src="satranc.js?v=114"></script>
+<script defer src="veri-metin.js?v=114"></script>
+<script defer src="harita-veri.js?v=114"></script>
+<script defer src="app.js?v=114"></script>
+<script defer src="ux.js?v=114"></script>
 </body>
 </html>
