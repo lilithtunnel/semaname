@@ -1225,6 +1225,14 @@ body { zoom: var(--zoom, 1); }
   .dw-gs { order: 5; border: 0; padding: 0; }
   .panel .sec-h { font-size: 30px; }
 }
+/* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
+@media (min-width: 761px) {
+  :root { --mg: 22px; }
+  .mast .logline { width: fit-content; margin: 0 auto; justify-self: center; padding: 0 .12em var(--mg) .12em; border-bottom: 1px solid var(--hair); }
+  .mast .double { display: none; }
+  .mast .mast-meta { padding: calc(var(--mg) - 5px) 0 0; border: 0; }
+  .tabs-bar { margin-top: calc(var(--mg) - 17px); }
+}
 </style>
 </head>
 <body>
@@ -2101,17 +2109,17 @@ body { zoom: var(--zoom, 1); }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=102"></script>
-<script defer src="engine.js?v=102"></script>
-<script defer src="yorum.js?v=102"></script>
-<script defer src="sabian.js?v=102"></script>
-<script defer src="rapor.js?v=102"></script>
-<script defer src="lab.js?v=102"></script>
-<script defer src="cities.js?v=102"></script>
-<script defer src="satranc.js?v=102"></script>
-<script defer src="veri-metin.js?v=102"></script>
-<script defer src="harita-veri.js?v=102"></script>
-<script defer src="app.js?v=102"></script>
-<script defer src="ux.js?v=102"></script>
+<script defer src="lib/astronomy.browser.min.js?v=103"></script>
+<script defer src="engine.js?v=103"></script>
+<script defer src="yorum.js?v=103"></script>
+<script defer src="sabian.js?v=103"></script>
+<script defer src="rapor.js?v=103"></script>
+<script defer src="lab.js?v=103"></script>
+<script defer src="cities.js?v=103"></script>
+<script defer src="satranc.js?v=103"></script>
+<script defer src="veri-metin.js?v=103"></script>
+<script defer src="harita-veri.js?v=103"></script>
+<script defer src="app.js?v=103"></script>
+<script defer src="ux.js?v=103"></script>
 </body>
 </html>
