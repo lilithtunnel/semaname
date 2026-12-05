@@ -1903,6 +1903,7 @@
     paras.push(`<p><span class="sc red">Koç girişi · ${fdl(aiu)}.</span> Güneş’in Koç burcuna girdiği an, gelenekte dünya yılının haritası sayılır. ${city[0]} için Yükselen ${C.SIGNS[ar]}: yılın havası ${Y.SIGN[ar].light}. Haritanın yöneticisi ${NM(acr)} ${A.pts[acr].house}. evde; yılın ağırlığı ${HM[A.pts[acr].house]} üzerinde. Güneş ${A.pts.Sun.house}. evde: yönetimin gündemi ${HM[A.pts.Sun.house]}.</p>`);
     $('#dy-read').innerHTML = paras.join('');
     $('#dy-wheel').innerHTML = wheel(A, null, 'Koç girişi haritası');
+    { const sq = $('#dy-seq'); if (sq) sq.innerHTML = dekSeq(k => C.bodyLon(k, aiu), false, { keys: ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], kicker: 'Koç girişi · ' + fdl(aiu), title: 'Yılın gezegen sıralaması', lead: 'Yıl boyunca' }); }
     $('#dy-cap').textContent = `Koç girişi haritası, ${fdl(aiu)} ${hmU(aiu)}, ${city[0]}. Yükselen ${C.SIGNS[ar]}, harita yöneticisi ${NM(acr)}.`;
     const L = []; DY_T.clear();
     for (const e of ev) {
@@ -3469,11 +3470,12 @@
   const dekChips = (id, keys, cur) => `<div class="chips" role="group" aria-label="Yüz tablosu" id="${id}">${keys.map(k => `<button class="chip" type="button" data-dek="${k}" aria-pressed="${k === cur}">${k === 'MC' ? 'Tepe noktası' : G(k) + NM(k)}</button>`).join('')}</div>`;
   const lpRed = n => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = String(n).split('').reduce((a, c) => a + +c, 0); return n; };
   const lifePath = ds => { const [y, m, d] = ds.split('-').map(Number); return lpRed(lpRed(d) + lpRed(m) + lpRed(y)); };
-  function dekSeq(L, nat) {
-    const arr = Object.keys(MT.SIRA).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
+  function dekSeq(L, nat, o) {
+    o = o || {};
+    const arr = (o.keys || Object.keys(MT.SIRA)).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
     const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
-    return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>${nat ? 'Gezegen sıralaması' : 'Bugünün gezegen sıralaması'}</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p class="dek-sum">${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
+    return `<div class="block"><span class="kicker">${o.kicker || (nat ? 'Doğum anın' : 'Şimdi') + ' · sıra'}</span><h3>${o.title || (nat ? 'Gezegen sıralaması' : 'Bugünün gezegen sıralaması')}</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p class="dek-sum">${o.lead || (nat ? 'Haritanda' : 'Şu an gökyüzünde')} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
   function lpHtml(nat) {
     const refRows = Object.keys(MT.YASAM).map(n => { const v = MT.YASAM[n]; return [`<b>${n}</b>`, v[0], v[1].map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ') + (v[2] ? ` (± ${n1(v[2], 2)}°)` : ''), v[3]]; });
