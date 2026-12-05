@@ -1719,7 +1719,7 @@
     const nowD = new Date(), now = C.utFromDate(nowD);
     const M = C.chart({ ut: now, lat: city[1], lon: city[2], hsys: S.hsys });
     $('#dw-title').textContent = 'Bugün dünya · ' + F.long.format(nowD);
-    $('#dw-deck').textContent = `${city[0]} için saat ${hm(nowD)} itibarıyla kurulan haritanın okuması. Yükselen ve evler şehre göre değişir; gezegenlerin burçları herkes için aynıdır.`;
+    $('#dw-deck').innerHTML = `${esc(city[0])} için saat ${hm(nowD)} itibarıyla kurulan haritanın okuması.<br>Yükselen ve evler şehre göre değişir; gezegenlerin burçları herkes için aynıdır.`;
     $('#dw-read').innerHTML = dwAspectCards(M).join('');
     $('#dw-wheel').innerHTML = wheel(M, null, 'Anın haritası');
     $('#dw-cap').textContent = `Anın haritası, ${city[0]}, ${hm(nowD)}. Yükselen ${C.SIGNS[M.pts.ASC.sign]}, harita yöneticisi ${NM(M.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
@@ -1771,11 +1771,9 @@
           box._hrs = hrs; box._now = ch ? hTxt(ch, 'Şu an · ') : ''; box._txt = hTxt;
           const chip = h => `<button type="button" class="gs-h${hrs[cur] === h ? ' now' : ''}" data-i="${hrs.indexOf(h)}" aria-label="${esc(hTxt(h))}"><span class="gl">${C.GLYPH[h.p]}</span>${hm(new Date(h.a))}</button>`;
           html = `<span class="kicker">Gezegen günü ve saati</span><h3>${NM(dayP)} günü${ch ? ` · ${NM(ch.p)} saati` : ''}</h3>`
-            + `<p>${wdN} gününü ${NM(dayP)} yönetir; gün, gün doğumuyla başlar. Bir saatin üzerine gelince ya da dokununca o saatin ne için uygun sayıldığını görürsün.</p>`
             + `<span class="gs-lab">Gündüz · gün doğumundan batımına</span><div class="gs-row">${hrs.slice(0, 12).map(chip).join('')}</div>`
             + `<span class="gs-lab">Gece · batımdan ertesi doğuma</span><div class="gs-row">${hrs.slice(12).map(chip).join('')}</div>`
-            + `<p class="gs-info" id="gs-info" aria-live="polite">${esc(box._now)}</p>`
-            + `<span class="gs-sun">Gün doğumu ${hm(r.date)} · gün batımı ${hm(st.date)} · ${city[0]} için; saatler her gün ve şehirde farklıdır.</span>`;
+            + `<p class="gs-info" id="gs-info" aria-live="polite">${esc(box._now)}</p>`;
         }
       } catch (e) { html = ''; }
       box.innerHTML = html; box.hidden = !html;
