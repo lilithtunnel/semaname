@@ -1195,9 +1195,10 @@ body { zoom: var(--zoom, 1); }
 .dw-place { display: block; max-width: 340px; width: 100%; margin: 0 auto; }
 .dw-gs { border-top: 1px solid var(--hair); padding-top: 16px; display: grid; gap: 8px; }
 .dw-gs h3 { font: 500 22px/1.2 var(--font-serif); } .dw-gs p { margin: 0; font-size: 15px; color: var(--ink-2); } .dw-gs .gs-sun { font-size: 13px; color: var(--muted); }
-.gs-row { display: flex; flex-wrap: wrap; gap: 3px; } .gs-lab { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); margin-top: 4px; }
-.gs-h { display: grid; justify-items: center; gap: 1px; min-width: 32px; padding: 4px 0 3px; border: 1px solid var(--hair); font-size: 11px; color: var(--muted); }
-.gs-h .gl { font-size: 16px; color: var(--ink); } .gs-h.now { border-color: var(--rubric); background: #fff; color: var(--rubric); font-weight: 600; }
+.gs-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; } .gs-lab { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); margin-top: 4px; }
+.gs-h { display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 4px 0 3px; border: 1px solid var(--hair); font-size: 9.5px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
+.gs-h .gl { font-size: 14px; color: var(--ink); } @media (max-width: 360px) { .gs-h { font-size: 8px; letter-spacing: -.04em; } .gs-h .gl { font-size: 12px; } }
+.gs-h.now { border-color: var(--rubric); background: #fff; color: var(--rubric); font-weight: 600; }
 .dw-place input { font: 15px var(--font-body); min-height: 40px; width: 100%; padding: 7px 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--paper); color: var(--ink); }
 .dw-place input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .dw-pyr .dw-cta { grid-column: 1 / -1; margin-top: 26px; border-top: 1px solid var(--hair); padding-top: 20px; }
@@ -2100,17 +2101,17 @@ body { zoom: var(--zoom, 1); }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=99"></script>
-<script defer src="engine.js?v=99"></script>
-<script defer src="yorum.js?v=99"></script>
-<script defer src="sabian.js?v=99"></script>
-<script defer src="rapor.js?v=99"></script>
-<script defer src="lab.js?v=99"></script>
-<script defer src="cities.js?v=99"></script>
-<script defer src="satranc.js?v=99"></script>
-<script defer src="veri-metin.js?v=99"></script>
-<script defer src="harita-veri.js?v=99"></script>
-<script defer src="app.js?v=99"></script>
-<script defer src="ux.js?v=99"></script>
+<script defer src="lib/astronomy.browser.min.js?v=100"></script>
+<script defer src="engine.js?v=100"></script>
+<script defer src="yorum.js?v=100"></script>
+<script defer src="sabian.js?v=100"></script>
+<script defer src="rapor.js?v=100"></script>
+<script defer src="lab.js?v=100"></script>
+<script defer src="cities.js?v=100"></script>
+<script defer src="satranc.js?v=100"></script>
+<script defer src="veri-metin.js?v=100"></script>
+<script defer src="harita-veri.js?v=100"></script>
+<script defer src="app.js?v=100"></script>
+<script defer src="ux.js?v=100"></script>
 </body>
 </html>
