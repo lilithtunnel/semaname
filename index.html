@@ -1240,6 +1240,11 @@ body { zoom: var(--zoom, 1); }
   #tab-genel .spread > .col:last-child, #tab-buay .spread > .col:last-child, #tab-bugun .spread > .col:last-child { grid-column: 5 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
   #tab-buay .spread, #tab-bugun .spread, #tab-donemler .spread { border-top: 2px solid var(--ink); padding-top: 20px; }
 }
+/* Ay döngüsü: solda tıklanabilir tablo, sağda deste (altılı ızgara 3-3) */
+.lun-split { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin-top: 8px; }
+.lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
+.lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; }
+@media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
 /* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
 @media (min-width: 761px) {
   :root { --mg: 22px; }
@@ -1507,7 +1512,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- AY DÖNGÜSÜ -->
   <section class="panel" id="tab-ay" role="tabpanel" aria-labelledby="t-ay" hidden>
-    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: önce tek tabloda, altında olay olay kart kart. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Ay döngüsü</h2><p class="deck">Önümüzdeki on iki ayın Yeni Ay, Dolunay ve tutulma takvimi: solda tek tablo, sağda olay olay kartlar; bir satıra tıklayınca okuması açılır. Hangi burçta oldukları herkes için aynıdır; senin haritanda hangi eve düştükleri <a href="#aykisisel">Ay döngün</a> sekmesinde.</p></div>
     <div id="gay-root"></div>
   </section>
 
@@ -2128,17 +2133,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=121"></script>
-<script defer src="engine.js?v=121"></script>
-<script defer src="yorum.js?v=121"></script>
-<script defer src="sabian.js?v=121"></script>
-<script defer src="rapor.js?v=121"></script>
-<script defer src="lab.js?v=121"></script>
-<script defer src="cities.js?v=121"></script>
-<script defer src="satranc.js?v=121"></script>
-<script defer src="veri-metin.js?v=121"></script>
-<script defer src="harita-veri.js?v=121"></script>
-<script defer src="app.js?v=121"></script>
-<script defer src="ux.js?v=121"></script>
+<script defer src="lib/astronomy.browser.min.js?v=122"></script>
+<script defer src="engine.js?v=122"></script>
+<script defer src="yorum.js?v=122"></script>
+<script defer src="sabian.js?v=122"></script>
+<script defer src="rapor.js?v=122"></script>
+<script defer src="lab.js?v=122"></script>
+<script defer src="cities.js?v=122"></script>
+<script defer src="satranc.js?v=122"></script>
+<script defer src="veri-metin.js?v=122"></script>
+<script defer src="harita-veri.js?v=122"></script>
+<script defer src="app.js?v=122"></script>
+<script defer src="ux.js?v=122"></script>
 </body>
 </html>
