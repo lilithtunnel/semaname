@@ -725,6 +725,16 @@
     Pluto: 'Doğumda geri harekette: dönüşüm ve güç temaları dışarıdan çok içeride yaşanıyor olabilir.',
     Chiron: 'Doğumda geri harekette: yaranın izi dışarıda çok görünmeden içeride işleniyor olabilir.'
   };
+  // Bugün dünya: gezegen günü ve saati (Kaldi sırası); gelenekteki uygunluk, eğilim kipiyle
+  const HOUR_TXT = {
+    Sun: 'görünür olmak, karar vermek ve yönetici konumundakilerle konuşmak',
+    Moon: 'gündelik işler, aile ve halkla temas',
+    Mars: 'cesaret ve hız isteyen işler, spor ve çekişmeli konular',
+    Mercury: 'yazışma, görüşme, ticaret ve öğrenme',
+    Jupiter: 'hukuk, eğitim, planlama ve iyimser girişimler',
+    Venus: 'uzlaşma, sanat, buluşma ve alışveriş',
+    Saturn: 'disiplin, sınır koymak ve sabır isteyen uzun vadeli işler'
+  };
   // Bugün dünya: şu an geri hareketteki gezegenin konusu için okur cümlesi (eğilim kipi; hüküm yok)
   const RETRO_NOW = {
     Mercury: 'Yazışma, plan ve anlaşma konuları yavaşlayabilir; yeni bir şeye başlamaktan çok yarım kalanı gözden geçirmek ve netleştirmek daha verimli olabilir.',
@@ -3029,7 +3039,7 @@
   }
 
   return {
-    RETRO_NOW, NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
+    HOUR_TXT, RETRO_NOW, NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, ELEMENT_PAIR, MODALITY_PAIR, ASPECT_DYN, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,

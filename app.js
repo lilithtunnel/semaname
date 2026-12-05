@@ -1737,6 +1737,29 @@
       par.sort((x, y) => x.o - y.o);
       $('#dw-par').innerHTML = par.length ? `<b>Deklinasyon açıları</b> (orb 1° altı): ${par.map(x => `${G(x.a)}${SH(x.a)} ${x.t} ${G(x.b)}${SH(x.b)} (${n1(x.o)}°)`).join(' · ')}` : '<span class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</span>';
     }
+    // Gezegen günü ve saati: gün doğumundan gün batımına 12 eşit saat, batımdan ertesi doğuma 12 eşit saat; ilk saat günün gezegeninindir, sonra Kaldi sırası
+    { const box = $('#dw-gs'); let html = '';
+      try {
+        const A_ = C.A, obs = new A_.Observer(city[1], city[2], 0), nT = A_.MakeTime(nowD), D = 86400000;
+        let r = A_.SearchRiseSet('Sun', obs, +1, new Date(nowD.getTime() - 30 * 3600e3), 2), nr = null;
+        while (r) { const n2 = A_.SearchRiseSet('Sun', obs, +1, new Date(r.date.getTime() + 60e3), 2); if (n2 && n2.date <= nowD) r = n2; else { nr = n2; break; } }
+        const st = r && A_.SearchRiseSet('Sun', obs, -1, new Date(r.date.getTime() + 60e3), 2);
+        if (r && st && nr) {
+          const CH = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'], WD = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+          const wd = new Date(r.date.getTime() + city[2] / 15 * 3600e3).getUTCDay(), dayP = WD[wd], base = CH.indexOf(dayP);
+          const isDay = nowD < st.date, t0 = r.date.getTime(), t1 = st.date.getTime(), t2 = nr.date.getTime();
+          const hrs = []; for (let i = 0; i < 24; i++) { const a = i < 12 ? t0 + (t1 - t0) / 12 * i : t1 + (t2 - t1) / 12 * (i - 12), b = i < 12 ? t0 + (t1 - t0) / 12 * (i + 1) : t1 + (t2 - t1) / 12 * (i - 11); hrs.push({ p: CH[(base + i) % 7], a, b }); }
+          const cur = hrs.findIndex(h => nowD.getTime() >= h.a && nowD.getTime() < h.b), ch = hrs[cur];
+          const wdN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][wd];
+          const chip = h => `<span class="gs-h${hrs[cur] === h ? ' now' : ''}" title="${NM(h.p)} saati · ${hm(new Date(h.a))}–${hm(new Date(h.b))}"><span class="gl">${C.GLYPH[h.p]}</span>${hm(new Date(h.a))}</span>`;
+          html = `<span class="kicker">Gezegen günü ve saati</span><h3>${NM(dayP)} günü${ch ? ` · ${NM(ch.p)} saati` : ''}</h3>`
+            + `<p>${wdN} gününü ${NM(dayP)} yönetir; gün, gün doğumuyla başlar. ${ch ? `Şu an ${NM(ch.p)} saati (${hm(new Date(ch.a))}–${hm(new Date(ch.b))}): gelenekte ${Y.HOUR_TXT[ch.p]} için uygun sayılır.` : ''}</p>`
+            + `<span class="gs-lab">Gündüz · gün doğumundan batımına</span><div class="gs-row">${hrs.slice(0, 12).map(chip).join('')}</div>`
+            + `<span class="gs-lab">Gece · batımdan ertesi doğuma</span><div class="gs-row">${hrs.slice(12).map(chip).join('')}</div>`
+            + `<span class="gs-sun">Gün doğumu ${hm(r.date)} · gün batımı ${hm(st.date)} · ${city[0]} için; saatler her gün ve şehirde farklıdır.</span>`;
+        }
+      } catch (e) { html = ''; }
+      box.innerHTML = html; box.hidden = !html; }
     // Geri hareket bilgi tabanı: şu an geri olan gezegenler, başlangıç ve bitiş tarihleri
     { const RK = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], cur = RK.filter(k => M.pts[k] && M.pts[k].retro);
       const MON = ['Ocak’ta', 'Şubat’ta', 'Mart’ta', 'Nisan’da', 'Mayıs’ta', 'Haziran’da', 'Temmuz’da', 'Ağustos’ta', 'Eylül’de', 'Ekim’de', 'Kasım’da', 'Aralık’ta'], MN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], YS = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
