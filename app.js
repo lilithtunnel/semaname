@@ -452,10 +452,6 @@
     const up = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
     $('#bg-title').textContent = pick ? up(pick.h || pick.t) : `Ay ${C.SIGNS[c.ms]} burcunda, ${c.pn.toLocaleLowerCase('tr-TR')}`;
     $('#bg-spot').textContent = pick ? (pick === trTop ? '' : hmU(pick.ut) + ' · ') + up(pick.t) + '.' : `Ay natal ${c.mh}. evde (${Y.HOUSE[c.mh].short}).`;
-    const parts = [...(TODAY_TR ? [`<span><b>Şimdi</b>${esc(TODAY_TR.h)}</span>`] : []), ...TODAY_ITEMS.map(x => `<span><b>${hmU(x.ut)}</b>${esc(x.h || x.t)}</span>`), ...nx.slice(0, 4).map(x => `<span><b>${F.dm.format(D(x.ut))}</b>${esc(x.h || x.t)}</span>`)];
-    const tk = $('#ticker'); if (!parts.length) { tk.hidden = true; return; }
-    const html = parts.join('');
-    $('#ticker-in').innerHTML = html + html; $('#ticker-in').style.setProperty('--tick', Math.max(30, parts.length * 9) + 's'); tk.hidden = false;
   }
 
   // ------------------------------------------------------------ genel bakış
@@ -1612,6 +1608,25 @@
     out.push(ascCard);
     return out;
   }
+  // Bugün dünya · Okuma: yalnız gezegenler arası açılar (orb ≤ 4°), en sıkıdan gevşeğe; her kart açının iki ucunu, hız farkını, evlerini ve belirginliğini anlatır
+  function dwAspectList(M) {
+    return (M.aspects || []).filter(a => PLW[a.a] && PLW[a.b] && a.a !== 'NorthNode' && a.b !== 'NorthNode' && C.ASP[a.asp].kind !== 'minor' && a.dev <= 4).sort((x, y) => x.dev - y.dev);
+  }
+  function dwAspectCards(M) {
+    const P = M.pts;
+    return dwAspectList(M).map(a => {
+      const A_ = C.ASP[a.asp], kind = A_.kind, nm = A_.name.toLocaleLowerCase('tr-TR');
+      const fast = SPEED_ORD.indexOf(a.a) < SPEED_ORD.indexOf(a.b) ? a.a : a.b, slow = fast === a.a ? a.b : a.a;
+      const why = kind === 'conj' ? `${PLW[a.a]} ile ${PLW[a.b]} aynı gündemde birleşir.` : kind === 'hard' ? `${PLW[a.a]} ile ${PLW[a.b]} arasında sürtünme var; bu konular baskıyla, tartışmayla gündeme gelir.` : `${PLW[a.a]} ile ${PLW[a.b]} birbirini destekler; işler bu yoldan kolaylaşır.`;
+      const pace = fast === 'Moon' ? `Ay hızlı gittiği için bu etki gün içinde gelip geçer; konunun asıl yükünü ${NM(slow)} taşır.` : `${NM(fast)} daha hızlı ilerlediği için konuyu gündeme taşır; ${NM(slow)} yavaş olduğu için etkiyi uzatır ve kalıcı kılar.`;
+      const ha = P[a.a].house, hb = P[a.b].house;
+      const where = ha === hb ? `İkisi de ${ha}. evde (${HM[ha]}): konu tek bir alanda yoğunlaşır.` : `${NM(a.a)} ${ha}. evde (${HM[ha]}), ${NM(a.b)} ${hb}. evde (${HM[hb]}): açı bu iki alanı birbirine bağlar.`;
+      const strength = a.dev < 1 ? 'Orb 1°’nin altında olduğundan bu açı bugünün en belirgin etkilerinden biridir.' : a.dev < 2.5 ? 'Orb dar olduğu için etkisi gün boyu hissedilebilir.' : 'Orb geniş; etki arka planda kalır, yine de bir haber ya da olayla öne çıkabilir.';
+      const trend = a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.';
+      const watch = kind === 'conj' ? `Gözlem: ${lcF(PLW[a.a])} ile ${lcF(PLW[a.b])} aynı haberde ya da aynı olayda buluşuyorsa açının izini görüyorsun.` : kind === 'hard' ? `Gözlem: ${lcF(PLW[fast])} konusunda bir gecikme ya da gerilim, ${lcF(PLW[slow])} tarafından zorlanıyorsa açının izini görüyorsun.` : `Gözlem: ${lcF(PLW[fast])} konusunda beklenenden kolay ilerleyen bir iş, ${lcF(PLW[slow])} tarafından destekleniyorsa açının izini görüyorsun.`;
+      return `<p><span class="sc red">${NM(a.a)} ${kind === 'conj' ? 'ile' : '–'} ${NM(a.b)} ${nm} (${n1(a.dev)}°).</span> ${capT(why)} ${pace} ${where} ${strength}${trend} ${watch}</p>`;
+    });
+  }
   // Günün manşeti: günün en önemli üç göstergesinin sentezi. Adaylar puanlanır (Ay döngüsü, istasyon, burç geçişi,
   // sıkı açı, Ay'ın burcu ve boşluğu, Merkür geri), en yüksek üçü seçilir ve konuşma diliyle tek cümlede birleşir.
   // Teknik göstergeler altındaki küçük satırda kalır.
@@ -1669,16 +1684,28 @@
   function renderDunya() {
     if (!$('#dw-read')) return;
     const sel = $('#dw-city');
-    if (!sel.options.length) {
-      sel.innerHTML = `<optgroup label="Türkiye">${CITIES.filter(c => c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup><optgroup label="Dünya">${CITIES.filter(c => !c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup>`;
-      sel.addEventListener('change', () => { try { localStorage.setItem('semaname.dunya-yer', sel.value); } catch (e) {} renderDunya(); });
+    if (!sel.dataset.ready) {
+      sel.dataset.ready = '1';
+      $('#dw-cities').innerHTML = CITIES.map(c => `<option value="${esc(c[0])}"></option>`).join('');
+      const lc = s => s.toLocaleLowerCase('tr-TR').trim();
+      const pick = () => {
+        const v = lc(sel.value); if (!v) return false;
+        const c = CITIES.find(x => lc(x[0]) === v) || (() => { const m = CITIES.filter(x => lc(x[0]).startsWith(v)); return m.length === 1 ? m[0] : null; })();
+        if (!c) return false;
+        try { localStorage.setItem('semaname.dunya-yer', c[0]); } catch (e) {}
+        renderDunya(); return true;
+      };
+      sel.addEventListener('focus', () => { sel.value = ''; });
+      sel.addEventListener('change', () => { if (!pick()) sel.value = dwCity()[0]; });
+      sel.addEventListener('blur', () => { if (!sel.value || !CITIES.some(c => c[0] === sel.value)) sel.value = dwCity()[0]; });
+      sel.addEventListener('keydown', e => { if (e.key === 'Enter' && pick()) sel.blur(); });
     }
-    const city = dwCity(); sel.value = city[0];
+    const city = dwCity(); if (document.activeElement !== sel) sel.value = city[0];
     const nowD = new Date(), now = C.utFromDate(nowD);
     const M = C.chart({ ut: now, lat: city[1], lon: city[2], hsys: S.hsys });
     $('#dw-title').textContent = 'Bugün dünya · ' + F.long.format(nowD);
     $('#dw-deck').textContent = `${city[0]} için saat ${hm(nowD)} itibarıyla kurulan haritanın okuması. Yükselen ve evler şehre göre değişir; gezegenlerin burçları herkes için aynıdır.`;
-    $('#dw-read').innerHTML = mundaneParas(M).join('');
+    $('#dw-read').innerHTML = dwAspectCards(M).join('');
     $('#dw-wheel').innerHTML = wheel(M, null, 'Anın haritası');
     $('#dw-cap').textContent = `Anın haritası, ${city[0]}, ${hm(nowD)}. Yükselen ${C.SIGNS[M.pts.ASC.sign]}, harita yöneticisi ${NM(M.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
     const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), cur = C.moonVOC(now);
@@ -1703,7 +1730,7 @@
     const DEC = {}; for (const k of ord) DEC[k] = decOf(k);
     const decT = d => { const a = Math.abs(d), g = Math.floor(a), m = Math.floor((a - g) * 60); return `${d < 0 ? '−' : '+'}${g}°${String(m).padStart(2, '0')}′`; };
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th><th class="r">Deklinasyon</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => { const d = DEC[k]; return `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td><td class="r">${d == null ? '<span class="muted">–</span>' : decT(d) + (Math.abs(d) > EPS ? '<span class="dec-oob">sınır dışı</span>' : '')}</td></tr>`; }).join('')}</tbody></table>`;
-    { const ak = (M.aspects || []).filter(a => C.ASP[a.asp] && C.ASP[a.asp].kind !== 'minor');
+    { const ak = dwAspectList(M);
       $('#dw-asp').innerHTML = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map(a => `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
       const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => DEC[k] != null), par = [];
       for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
@@ -1712,12 +1739,13 @@
     }
     // Geri hareket bilgi tabanı: şu an geri olan gezegenler, başlangıç ve bitiş tarihleri
     { const RK = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], cur = RK.filter(k => M.pts[k] && M.pts[k].retro);
-      const fmt = ut => { const d = C.dateFromUt(ut), y = d.getFullYear() !== nowD.getFullYear(); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}) }); };
+      const MON = ['Ocak’ta', 'Şubat’ta', 'Mart’ta', 'Nisan’da', 'Mayıs’ta', 'Haziran’da', 'Temmuz’da', 'Ağustos’ta', 'Eylül’de', 'Ekim’de', 'Kasım’da', 'Aralık’ta'], MN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], YS = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+      const fmt = ut => { const d = C.dateFromUt(ut), m = d.getMonth(), y = d.getFullYear(); return y === nowD.getFullYear() ? `${d.getDate()} ${MON[m]}` : `${d.getDate()} ${MN[m]} ${y}’${YS[y % 10]}`; };
       const station = (k, dir) => { // en yakın dönüş: dir=-1 geriye (başlangıç), +1 ileriye (bitiş)
         const step = k === 'Mercury' ? 1 : 3, lim = k === 'Mercury' || k === 'Venus' || k === 'Mars' ? 400 : 700; let prev = C.bodySpeed(k, now);
         for (let i = 1; i * step <= lim; i++) { const u = now + dir * i * step, sp = C.bodySpeed(k, u); if ((sp < 0) !== (prev < 0)) { const a = dir < 0 ? u : u - step, b = dir < 0 ? u + step : u; return C.bisect(x => C.bodySpeed(k, x), a, b, C.bodySpeed(k, a)); } prev = sp; }
         return null; };
-      const rows = cur.map(k => { const s0 = station(k, -1), s1 = station(k, 1); return `<div class="rt-row"><b>${G(k)}${NM(k)} · ${C.SIGNS[M.pts[k].sign]} ${M.pts[k].deg != null ? Math.floor(M.pts[k].deg) + '°' : ''}</b><span class="rt-d">${s0 ? fmt(s0) + ' tarihinde geri harekete geçti' : 'geri hareket sürüyor'}${s1 ? ' · ' + fmt(s1) + ' tarihinde doğrudan harekete geçer' : ''}</span><p>${esc(Y.RETRO_NOW[k] || '')}</p></div>`; }).join('');
+      const rows = cur.map(k => { const s0 = station(k, -1), s1 = station(k, 1); return `<div class="rt-row"><b>${G(k)}${NM(k)} · ${C.SIGNS[M.pts[k].sign]} ${M.pts[k].deg != null ? Math.floor(M.pts[k].deg) + '°' : ''}</b><span class="rt-d">${s0 ? fmt(s0) + ' geri harekete geçti' : 'geri hareket sürüyor'}${s1 ? ' · ' + fmt(s1) + ' doğrudan harekete geçer' : ''}</span><p>${esc(Y.RETRO_NOW[k] || '')}</p></div>`; }).join('');
       const rest = RK.filter(k => !cur.includes(k)).map(k => NM(k));
       $('#dw-retro').innerHTML = `<p class="rt-intro">Geri hareket, bir gezegenin Dünya’dan bakınca gökyüzünde geriye gidiyormuş gibi görünmesidir; gerçekte geri gitmez, iki yörüngenin hız farkından doğan bir görünümdür. Gelenekte bu dönem, o gezegenin konularının yavaşladığı ve yeniden ele alındığı zaman olarak okunur.</p>` + (rows || '<p class="rt-none">Şu an geri hareketli gezegen yok.</p>') + (rest.length && cur.length ? `<p class="rt-none">İleri hareketli: ${rest.join(', ')}.</p>` : '');
     }
