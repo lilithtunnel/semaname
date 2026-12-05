@@ -54,7 +54,7 @@ Bu belge `YORUM-BIBLE.md`'nin (ve Project'teki `claude/yorum-bible.md`'nin) 2.7,
 
 ## 6. Kademe 1 · İç cephen (5 Aralık 2026)
 
-- Yeni sekme: Kişisel > İç cephen. `kademe.js` (seçim ve metin kurma), `kademe-banka.js` (Ortak Anlam Bankası verisi, üretilmiştir), kaynak `tools/kaynak/anlam-bankasi.md`; yeniden üretmek için `node tools/banka-uret.js`.
+- DURUM: siteden kaldırıldı (5 Aralık 2026), şimdilik defter olarak duruyor; sayfaya bağlı değil. Yeniden açmak için a22e7b5 commit'indeki index.html, app.js ve sw.js bağlantıları geri alınır. Dosyalar: `kademe.js` (seçim ve metin kurma), `kademe-banka.js` (Ortak Anlam Bankası verisi, üretilmiştir), kaynak `tools/kaynak/anlam-bankasi.md`; yeniden üretmek için `node tools/banka-uret.js`.
 - Dokuz persona haritası dokuz iç yan; her yanda üç rol: kendisi (persona gezegeni), dışarı çıkışı (persona Yükselen'i), iç zemini (persona Ay'ı; Ay yanında atlanır). Her rolde doğum haritasındaki 12 noktayla 3° içindeki en sıkı kavuşum, kare ya da karşıt seçilir; aynı çift ve aynı başlık açılışı bir haritada bir kez kullanılır.
 - Kart: başlık (bankadan), cümle 1 (yan + temas türü + bankadaki ilişki), cümle 2 (sahne), cümle 3 (persona noktasının doğum evi → alan, burcu → üslup; tekrarlarda kısa bağ), soru; gerekçe katmanında adlar, orb, konum ve öteki temaslar.
 - Saat bilinmiyorsa Yükselen rolü, MC hedefi ve alan cümlesi üretilmez.
