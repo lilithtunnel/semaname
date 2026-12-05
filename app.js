@@ -1903,6 +1903,7 @@
     paras.push(`<p><span class="sc red">Koç girişi · ${fdl(aiu)}.</span> Güneş’in Koç burcuna girdiği an, gelenekte dünya yılının haritası sayılır. ${city[0]} için Yükselen ${C.SIGNS[ar]}: yılın havası ${Y.SIGN[ar].light}. Haritanın yöneticisi ${NM(acr)} ${A.pts[acr].house}. evde; yılın ağırlığı ${HM[A.pts[acr].house]} üzerinde. Güneş ${A.pts.Sun.house}. evde: yönetimin gündemi ${HM[A.pts.Sun.house]}.</p>`);
     $('#dy-read').innerHTML = paras.join('');
     $('#dy-wheel').innerHTML = wheel(A, null, 'Koç girişi haritası');
+    { const lp = $('#dy-lp'); if (lp) { const yr = D(aiu).getUTCFullYear(), yd = String(yr).split('').join(' + '); lp.innerHTML = lpHtml(false, { n: lpRed(yr), lonOf: k => C.bodyLon(k, aiu), keys: ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], kicker: 'Yaşam yolu · ' + yr + ' yılı', title: yr + ' yılının yaşam yolu sayısı', lead: 'Koç girişi haritasında', none: 'Koç girişi haritasında yavaş gezegenler bu açıyı yapmıyor; yılın sayısı gökyüzünde sessiz kalıyor, teması takvimden gelir.', how: `<p class="meta">Hesap: yılın rakamları toplanır (${yd} = ${String(yr).split('').reduce((a, b) => a + +b, 0)}) ve tek basamağa (ya da 11, 22, 33 usta sayılarına) indirilir. Yavaş gezegenler arasındaki aynı açı, yılın sayısına ek anlam katar.</p>` }); } }
     { const sq = $('#dy-seq'); if (sq) sq.innerHTML = dekSeq(k => C.bodyLon(k, aiu), false, { keys: ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], kicker: 'Koç girişi · ' + fdl(aiu), title: 'Yılın gezegen sıralaması', lead: 'Yıl boyunca' }); }
     $('#dy-cap').textContent = `Koç girişi haritası, ${fdl(aiu)} ${hmU(aiu)}, ${city[0]}. Yükselen ${C.SIGNS[ar]}, harita yöneticisi ${NM(acr)}.`;
     const L = []; DY_T.clear();
@@ -3477,14 +3478,15 @@
     const a = arr[0].k, z = arr[arr.length - 1].k;
     return `<div class="block"><span class="kicker">${o.kicker || (nat ? 'Doğum anın' : 'Şimdi') + ' · sıra'}</span><h3>${o.title || (nat ? 'Gezegen sıralaması' : 'Bugünün gezegen sıralaması')}</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p class="dek-sum">${o.lead || (nat ? 'Haritanda' : 'Şu an gökyüzünde')} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
-  function lpHtml(nat) {
+  function lpHtml(nat, o) {
+    o = o || {};
     const refRows = Object.keys(MT.YASAM).map(n => { const v = MT.YASAM[n]; return [`<b>${n}</b>`, v[0], v[1].map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ') + (v[2] ? ` (± ${n1(v[2], 2)}°)` : ''), v[3]]; });
-    const how = '<p class="meta">Hesap: doğum tarihindeki gün, ay ve yılı ayrı ayrı tek basamağa (ya da 11, 22, 33 usta sayılarına) indirirsin, sonra üçünü toplayıp yine indirirsin. Gezegenler, Yükselen, MC ve Kiron arasındaki aynı açı, yaşam yoluna ek anlam katar.</p>';
+    const how = o.how || '<p class="meta">Hesap: doğum tarihindeki gün, ay ve yılı ayrı ayrı tek basamağa (ya da 11, 22, 33 usta sayılarına) indirirsin, sonra üçünü toplayıp yine indirirsin. Gezegenler, Yükselen, MC ve Kiron arasındaki aynı açı, yaşam yoluna ek anlam katar.</p>';
     const td = new Date(), todayS = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
-    const ds = nat ? S.date : todayS, lonOf = k => nat ? N.pts[k].lon : C.bodyLon(k, NOW);
-    const n = lifePath(ds), v = MT.YASAM[n], base = v[1], ex = v[2];
+    const ds = o.ds || (nat ? S.date : todayS), lonOf = o.lonOf || (k => nat ? N.pts[k].lon : C.bodyLon(k, NOW));
+    const n = o.n || lifePath(ds), v = MT.YASAM[n], base = v[1], ex = v[2];
     const targets = []; for (const a of base) { targets.push({ a, o: 3, t: 'ana' }); if (ex) { targets.push({ a: a + ex, o: 1.3, t: 'ek' }); targets.push({ a: a - ex, o: 1.3, t: 'ek' }); } }
-    const keys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'].concat(nat && !noTime() ? ['ASC', 'MC'] : []).filter(k => nat ? N.pts[k] : k !== 'Chiron' || C.bodyLon);
+    const keys = o.keys || ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'].concat(nat && !noTime() ? ['ASC', 'MC'] : []).filter(k => nat ? N.pts[k] : k !== 'Chiron' || C.bodyLon);
     const hits = [];
     for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
       const A = lonOf(keys[i]), B = lonOf(keys[j]), d = Math.abs(C.sdiff(A, B));
@@ -3495,7 +3497,7 @@
     const nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
     const list = hits.slice(0, 10).map(h => `<li>${G(h.a)}<b>${nm(h.a)}</b> – ${G(h.b)}<b>${nm(h.b)}</b> · ${n1(h.d)}°<br><span class="muted">(${n1(h.ang, h.ang % 1 ? 2 : 0)}° açıdan ${n1(h.dev)}° sapma${h.t === 'ek' ? ', ek açı' : ''})</span></li>`).join('');
     const dts = ds.split('-').reverse().join('.');
-    return `<div class="block"><span class="kicker">${nat ? 'Yaşam yolu · doğum tarihin ' + dts : 'Yaşam yolu · bugünün tarihi ' + dts}</span><h3>${nat ? 'Yaşam yolu sayın' : 'Bugünün yaşam yolu sayısı'} ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}${nat ? `<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details>` : ''}</div>`;
+    return `<div class="block"><span class="kicker">${o.kicker || (nat ? 'Yaşam yolu · doğum tarihin ' + dts : 'Yaşam yolu · bugünün tarihi ' + dts)}</span><h3>${o.title || (nat ? 'Yaşam yolu sayın' : 'Bugünün yaşam yolu sayısı')} ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>${o.lead || (nat ? 'Haritanda' : 'Şu an gökyüzünde')} bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : (o.none ? `<p>${o.none}</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>')}${nat ? `<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details>` : ''}</div>`;
   }
   /* Genel: gökyüzündeki yedi gezegenin yüzü, yukarıdan aşağı (Güneş, Ay, Merkür, Venüs, Mars, Jüpiter, Satürn); yalnız şimdiyi gösterir. */
   function dekSeven(L, nat, mcLon) {
