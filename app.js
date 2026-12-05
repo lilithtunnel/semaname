@@ -1604,7 +1604,7 @@
     for (const a of asp) {
       const kind = C.ASP[a.asp].kind, nm = C.ASP[a.asp].name.toLocaleLowerCase('tr-TR');
       const why = kind === 'conj' ? `${PLW[a.a]} ile ${PLW[a.b]} aynı gündemde birleşir.` : kind === 'hard' ? `${PLW[a.a]} ile ${PLW[a.b]} arasında sürtünme var; bu konular baskıyla, tartışmayla gündeme gelir.` : `${PLW[a.a]} ile ${PLW[a.b]} birbirini destekler; işler bu yoldan kolaylaşır.`;
-      out.push(`<p><span class="sc red">${NM(a.a)} ${kind === 'conj' ? 'ile' : '–'} ${NM(a.b)} ${nm} (${n1(a.dev)}°).</span> ${capT(why)}${a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.'}</p>`);
+      out.push(`<p><span class="sc red">${NM(a.a)} ${kind === 'conj' ? 'ile' : '–'} ${NM(a.b)} ${nm} (${n1(a.dev)}°).</span> ${capT(why)}${a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı uzaklaşıyor, etkisi azalıyor.'}</p>`);
     }
     out.push(ascCard);
     return out;
@@ -1623,7 +1623,7 @@
       const ha = P[a.a].house, hb = P[a.b].house;
       const where = ha === hb ? `İkisi de ${ha}. evde (${HM[ha]}): konu tek bir alanda yoğunlaşır.` : `${NM(a.a)} ${ha}. evde (${HM[ha]}), ${NM(a.b)} ${hb}. evde (${HM[hb]}): açı bu iki alanı birbirine bağlar.`;
       const strength = a.dev < 1 ? 'Orb 1°’nin altında olduğundan bu açı bugünün en belirgin etkilerinden biridir.' : a.dev < 2.5 ? 'Orb dar olduğu için etkisi gün boyu hissedilebilir.' : 'Orb geniş; etki arka planda kalır, yine de bir haber ya da olayla öne çıkabilir.';
-      const trend = a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.';
+      const trend = a.applying == null ? '' : a.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı uzaklaşıyor, etkisi azalıyor.';
       const watch = kind === 'conj' ? `Gözlem: ${lcF(PLW[a.a])} ile ${lcF(PLW[a.b])} aynı haberde ya da aynı olayda buluşuyorsa açının izini görüyorsun.` : kind === 'hard' ? `Gözlem: ${lcF(PLW[fast])} konusunda bir gecikme ya da gerilim, ${lcF(PLW[slow])} tarafından zorlanıyorsa açının izini görüyorsun.` : `Gözlem: ${lcF(PLW[fast])} konusunda beklenenden kolay ilerleyen bir iş, ${lcF(PLW[slow])} tarafından destekleniyorsa açının izini görüyorsun.`;
       return `<p><span class="sc red">${NM(a.a)} ${kind === 'conj' ? 'ile' : '–'} ${NM(a.b)} ${nm} (${n1(a.dev)}°).</span> ${capT(why)} ${pace} ${where} ${strength}${trend} ${watch}</p>`;
     });
@@ -1746,7 +1746,7 @@
     const decT = d => { const a = Math.abs(d), g = Math.floor(a), m = Math.floor((a - g) * 60); return `${d < 0 ? '−' : '+'}${g}°${String(m).padStart(2, '0')}′`; };
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th><th class="r">Deklinasyon</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => { const d = DEC[k]; return `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td><td class="r">${d == null ? '<span class="muted">–</span>' : decT(d) + (Math.abs(d) > EPS ? '<span class="dec-oob">sınır dışı</span>' : '')}</td></tr>`; }).join('')}</tbody></table>`;
     { const ak = dwAspectList(M);
-      $('#dw-asp').innerHTML = `<table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Boylam</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map((a, n) => `<tr class="asp-go" data-i="${n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
+      $('#dw-asp').innerHTML = `<table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Boylam</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map((a, n) => `<tr class="asp-go" data-i="${n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}</td></tr>`).join('')}</tbody></table>`;
       const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => DEC[k] != null), par = [];
       for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
       { const t2 = A_.MakeTime(C.dateFromUt(now + 0.02)), rot2 = A_.Rotation_EQJ_EQD(t2), dec2 = k => { try { const v = k === 'Moon' ? A_.GeoMoon(t2) : A_.GeoVector(k, t2, true); return A_.EquatorFromVector(A_.RotateVector(rot2, v)).dec; } catch (e) { return null; } };
@@ -1760,12 +1760,12 @@
         const ha = M.pts[x.a].house, hb = M.pts[x.b].house;
         const where = !ha || !hb ? '' : ha === hb ? `İkisi de ${ha}. evde (${HM[ha]}): konu tek bir alanda yoğunlaşır.` : `${NM(x.a)} ${ha}. evde (${HM[ha]}), ${NM(x.b)} ${hb}. evde (${HM[hb]}): açı bu iki alanı birbirine bağlar.`;
         const strength = x.o < .3 ? 'Orb çok dar olduğundan bu açı, burç açılarında görünmeyen bir bağı öne çıkarır.' : 'Orb dar; etkisi gün boyu arka planda hissedilebilir.';
-        const trend = x.applying == null ? '' : x.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.';
+        const trend = x.applying == null ? '' : x.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı uzaklaşıyor, etkisi azalıyor.';
         const watch = para ? `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} aynı haberde ya da aynı olayda buluşuyorsa açının izini görüyorsun.` : `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} birbirine ters yönde çekiyorsa açının izini görüyorsun.`;
         return `<p><span class="sc red">${NM(x.a)} ${para ? 'ile' : '–'} ${NM(x.b)} ${x.t} deklinasyon (${n1(x.o)}°).</span> ${capT(why)} ${pace} ${where} ${strength}${trend} ${watch}</p>`;
       };
       $('#dw-read').innerHTML = dwAspectCards(M).join('') + par.map(parCard).join('');
-      $('#dw-par').innerHTML = `` + (par.length ? `<div class="tbl-wrap"><table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Enlem</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${par.map((x, n) => `<tr class="asp-go" data-i="${ak.length + n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} ${x.t === 'paralel' ? '∥' : '⇅'} ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td class="muted">${x.applying == null ? '' : x.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
+      $('#dw-par').innerHTML = `` + (par.length ? `<div class="tbl-wrap"><table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Enlem</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${par.map((x, n) => `<tr class="asp-go" data-i="${ak.length + n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} ${x.t === 'paralel' ? '∥' : '⇅'} ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td class="muted">${x.applying == null ? '' : x.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
     }
     // Gezegen günü ve saati: gün doğumundan gün batımına 12 eşit saat, batımdan ertesi doğuma 12 eşit saat; ilk saat günün gezegeninindir, sonra Kaldi sırası
     { const box = $('#dw-gs'); let html = '';
@@ -3068,7 +3068,7 @@
       const aName = `${NM(r1)} ile ${NM(r2)} arasında ${nameOf(hit.asp)} açısı var (orb ${n1(hit.dev)}°)`;
       if (ap === true && (kind === 'soft' || kind === 'conj')) out.push(`${aName} ve açı yaklaşıyor. Bu, istenen şeyin gerçekleşmeye doğru gittiğini düşündüren, geleneksel olarak en olumlu işaretlerden biridir.`);
       else if (ap === true) out.push(`${aName} ve açı yaklaşıyor, ama zorlayıcı bir açı. Sonuç gerçekleşebilir; ancak itiraz, gecikme ya da sürtünmeyle gelme eğilimindedir.`);
-      else if (ap === false) out.push(`${aName}, ama açı ayrılıyor. Fırsatın bir kısmı geçmiş olabilir; konu daha önce gündeme gelmiş, şimdi gevşiyor olabilir.`);
+      else if (ap === false) out.push(`${aName}, ama açı uzaklaşıyor. Fırsatın bir kısmı geçmiş olabilir; konu daha önce gündeme gelmiş, şimdi gevşiyor olabilir.`);
       else out.push(`${aName}. İki gezegen arasında bir bağ var; yaklaşıp ayrıldığına bu hesapla karar veremiyoruz.`);
     } else out.push(`${NM(r1)} ile ${NM(r2)} arasında doğrudan bir açı yok. Gelenekte bu, konunun kendiliğinden ilerlemeyebileceğine ve bir aracıya ihtiyaç duyabileceğine işaret eder.`);
     if (voc && voc.next) out.push(`Ay’a bakınca: Ay, ${NM(voc.next.body)} ile ${nameOf(voc.next.asp)} yapacak (${fdt(voc.next.ut)}). Ay’ın sıradaki açısı, olayın bir sonraki adımını gösteren gösterge olarak okunur${voc.next.body === r1 || voc.next.body === r2 ? '; üstelik bu gezegen soran ya da sorulanın kendisi, bu da bağı güçlendirir' : ''}.`);
