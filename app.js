@@ -1690,7 +1690,37 @@
     { const sq = $('#dw-seq'); if (sq) sq.innerHTML = dekSeq(k => C.bodyLon(k, NOW), false); const lp = $('#dw-lp'); if (lp) lp.innerHTML = lpHtml(false); }
     $('#dw-flow').innerHTML = items.length ? `<div class="today-list">${items.map(x => `<div class="t"${x.ut < now ? ' style="opacity:.55"' : ''}><time>${hmU(x.ut)}</time><span>${esc(x.t)}</span></div>`).join('')}</div>` : '<p class="muted">Bugün Ay’ın kesinleşen bir açısı yok.</p>';
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC'];
-    $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
+    // Deklinasyon: gezegenler için ekliptik enlemi de hesaba katan gerçek değer (tarihin ekvatoru); Kuzey Düğüm enlemsiz; Kiron ve açılar yok
+    const EPS = M.houses.eps, A_ = C.A, tA = A_.MakeTime(C.dateFromUt(now)), rot = A_.Rotation_EQJ_EQD(tA);
+    const decOf = k => {
+      try {
+        if (k === 'NorthNode') return Math.asin(Math.sin(EPS * Math.PI / 180) * Math.sin(M.pts[k].lon * Math.PI / 180)) * 180 / Math.PI;
+        if (!['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].includes(k)) return null;
+        const v = k === 'Moon' ? A_.GeoMoon(tA) : A_.GeoVector(k === 'Sun' ? 'Sun' : k, tA, true);
+        return A_.EquatorFromVector(A_.RotateVector(rot, v)).dec;
+      } catch (e) { return null; }
+    };
+    const DEC = {}; for (const k of ord) DEC[k] = decOf(k);
+    const decT = d => { const a = Math.abs(d), g = Math.floor(a), m = Math.floor((a - g) * 60); return `${d < 0 ? '−' : '+'}${g}°${String(m).padStart(2, '0')}′`; };
+    $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th><th class="r">Deklinasyon</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => { const d = DEC[k]; return `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td><td class="r">${d == null ? '<span class="muted">–</span>' : decT(d) + (Math.abs(d) > EPS ? '<span class="dec-oob">sınır dışı</span>' : '')}</td></tr>`; }).join('')}</tbody></table>`;
+    { const ak = (M.aspects || []).filter(a => C.ASP[a.asp] && C.ASP[a.asp].kind !== 'minor');
+      $('#dw-asp').innerHTML = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map(a => `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
+      const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => DEC[k] != null), par = [];
+      for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
+      par.sort((x, y) => x.o - y.o);
+      $('#dw-par').innerHTML = par.length ? `<b>Deklinasyon açıları</b> (orb 1° altı): ${par.map(x => `${G(x.a)}${SH(x.a)} ${x.t} ${G(x.b)}${SH(x.b)} (${n1(x.o)}°)`).join(' · ')}` : '<span class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</span>';
+    }
+    // Geri hareket bilgi tabanı: şu an geri olan gezegenler, başlangıç ve bitiş tarihleri
+    { const RK = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], cur = RK.filter(k => M.pts[k] && M.pts[k].retro);
+      const fmt = ut => { const d = C.dateFromUt(ut), y = d.getFullYear() !== nowD.getFullYear(); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}) }); };
+      const station = (k, dir) => { // en yakın dönüş: dir=-1 geriye (başlangıç), +1 ileriye (bitiş)
+        const step = k === 'Mercury' ? 1 : 3, lim = k === 'Mercury' || k === 'Venus' || k === 'Mars' ? 400 : 700; let prev = C.bodySpeed(k, now);
+        for (let i = 1; i * step <= lim; i++) { const u = now + dir * i * step, sp = C.bodySpeed(k, u); if ((sp < 0) !== (prev < 0)) { const a = dir < 0 ? u : u - step, b = dir < 0 ? u + step : u; return C.bisect(x => C.bodySpeed(k, x), a, b, C.bodySpeed(k, a)); } prev = sp; }
+        return null; };
+      const rows = cur.map(k => { const s0 = station(k, -1), s1 = station(k, 1); return `<div class="rt-row"><b>${G(k)}${NM(k)} · ${C.SIGNS[M.pts[k].sign]} ${M.pts[k].deg != null ? Math.floor(M.pts[k].deg) + '°' : ''}</b><span class="rt-d">${s0 ? fmt(s0) + ' tarihinde geri harekete geçti' : 'geri hareket sürüyor'}${s1 ? ' · ' + fmt(s1) + ' tarihinde doğrudan harekete geçer' : ''}</span><p>${esc(Y.RETRO_NOW[k] || '')}</p></div>`; }).join('');
+      const rest = RK.filter(k => !cur.includes(k)).map(k => NM(k));
+      $('#dw-retro').innerHTML = `<p class="rt-intro">Geri hareket, bir gezegenin Dünya’dan bakınca gökyüzünde geriye gidiyormuş gibi görünmesidir; gerçekte geri gitmez, iki yörüngenin hız farkından doğan bir görünümdür. Gelenekte bu dönem, o gezegenin konularının yavaşladığı ve yeniden ele alındığı zaman olarak okunur.</p>` + (rows || '<p class="rt-none">Şu an geri hareketli gezegen yok.</p>') + (rest.length && cur.length ? `<p class="rt-none">İleri hareketli: ${rest.join(', ')}.</p>` : '');
+    }
     $('#dw-cta').innerHTML = HAS ? `<div class="gate mini"><span class="kicker">Kişisel</span><p>Bu gökyüzünün sana nasıl dokunduğu <a href="#bugun">Bugün sen</a> sekmesinde.</p></div>`
       : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><button class="btn" type="button" data-random>Rastgele</button></div></div>`;
   }

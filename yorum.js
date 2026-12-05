@@ -725,6 +725,18 @@
     Pluto: 'Doğumda geri harekette: dönüşüm ve güç temaları dışarıdan çok içeride yaşanıyor olabilir.',
     Chiron: 'Doğumda geri harekette: yaranın izi dışarıda çok görünmeden içeride işleniyor olabilir.'
   };
+  // Bugün dünya: şu an geri hareketteki gezegenin konusu için okur cümlesi (eğilim kipi; hüküm yok)
+  const RETRO_NOW = {
+    Mercury: 'Yazışma, plan ve anlaşma konuları yavaşlayabilir; yeni bir şeye başlamaktan çok yarım kalanı gözden geçirmek ve netleştirmek daha verimli olabilir.',
+    Venus: 'Sevgi, para ve değer konularında yeni karardan çok eski ilişkilere ve harcamalara yeniden bakmak öne çıkabilir.',
+    Mars: 'İstek ve çaba dışarıya akmaktan çok içeride tartılabilir; girişimler gecikebilir, ertelenen işler yeniden gündeme gelebilir.',
+    Jupiter: 'Büyüme ve fırsat konuları dışarıdan gelenden çok iç sorgulamayla şekillenebilir; inanç ve hedeflere yeniden bakmak için uygun bir dönem olabilir.',
+    Saturn: 'Sorumluluk, sınır ve düzen konuları yeniden değerlendirilebilir; kurulan yapının nerede sağlam, nerede zayıf olduğu görünür hâle gelebilir.',
+    Uranus: 'Değişim isteği dışa vurulmadan önce içte olgunlaşabilir; ani kopuşlar yerine neyin gerçekten değişmesi gerektiği sorulabilir.',
+    Neptune: 'Hayal ve sezgi konuları belirsizleşebilir; gördüğün ile görmek istediğin arasındaki farkı yoklamak için uygun bir dönem olabilir.',
+    Pluto: 'Dönüşüm temaları görünür olaylardan çok içeride işlenebilir; bırakılması gereken eski kalıplar yavaş yavaş belirginleşebilir.',
+    Chiron: 'Eski yaraların ve yardım ihtiyacının izi içeride yeniden işlenebilir; konu dışarıda çok görünmeden iyileşme yönünde ilerleyebilir.'
+  };
   // Gezegenin doğduğu evde kendini en çok nerede gösterdiğini söyleyen okur cümlesi; {t} = evin konu alanı
   const FOCUS = {
     Sun: 'Kendini en çok {t} alanında sahneye koyuyor ve sınıyor olabilirsin.',
@@ -3017,7 +3029,7 @@
   }
 
   return {
-    NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
+    RETRO_NOW, NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, ELEMENT_PAIR, MODALITY_PAIR, ASPECT_DYN, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
     srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
