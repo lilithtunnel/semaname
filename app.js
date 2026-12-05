@@ -3439,7 +3439,7 @@
   const lifePath = ds => { const [y, m, d] = ds.split('-').map(Number); return lpRed(lpRed(d) + lpRed(m) + lpRed(y)); };
   function dekSeq(L, nat) {
     const arr = Object.keys(MT.SIRA).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
-    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? ' · <b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? ' · <b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
+    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
     return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>Gezegen sıralaması</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün (ilerletim, yönlendirme, geçiş) en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
