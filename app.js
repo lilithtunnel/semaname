@@ -1751,7 +1751,18 @@
       for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
       par.sort((x, y) => x.o - y.o);
       const parTxt = x => x.t === 'paralel' ? `${capT(PLW[x.a])} ile ${PLW[x.b]} aynı gündemde birleşir; kavuşum gibi çalışır.` : `${capT(PLW[x.a])} ile ${PLW[x.b]} karşı kutuplarda durur; karşıt açı gibi çalışır.`;
-      $('#dw-par').innerHTML = `<span class="kicker">Deklinasyon açıları</span><p class="meta">Deklinasyon, bir gezegenin gök ekvatorunun ne kadar kuzeyinde ya da güneyinde durduğudur. İki gezegenin değeri aynıysa (paralel) ya da tam zıtsa (kontra-paralel) ve orb 1°’nin altındaysa, açı gibi okunur.</p>` + (par.length ? `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Yorum</th></tr></thead><tbody>${par.map(x => `<tr><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} <span class="muted">${x.t}</span> ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td>${esc(parTxt(x))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
+      const parCard = x => {
+        const para = x.t === 'paralel', fast = SPEED_ORD.indexOf(x.a) < SPEED_ORD.indexOf(x.b) ? x.a : x.b, slow = fast === x.a ? x.b : x.a;
+        const why = para ? `${PLW[x.a]} ile ${PLW[x.b]} gök ekvatorunun aynı yanında, aynı yükseklikte durur; iki konu aynı gündemde birleşir ve kavuşum gibi çalışır.` : `${PLW[x.a]} ile ${PLW[x.b]} gök ekvatorunun karşı yanlarında, aynı uzaklıkta durur; iki konu birbirine karşı çekilir ve karşıt açı gibi çalışır.`;
+        const pace = fast === 'Moon' ? `Ay hızlı gittiği için bu etki gün içinde gelip geçer; konunun asıl yükünü ${NM(slow)} taşır.` : `${NM(fast)} daha hızlı ilerlediği için konuyu gündeme taşır; ${NM(slow)} yavaş olduğu için etkiyi uzatır ve kalıcı kılar.`;
+        const ha = M.pts[x.a].house, hb = M.pts[x.b].house;
+        const where = !ha || !hb ? '' : ha === hb ? `İkisi de ${ha}. evde (${HM[ha]}): konu tek bir alanda yoğunlaşır.` : `${NM(x.a)} ${ha}. evde (${HM[ha]}), ${NM(x.b)} ${hb}. evde (${HM[hb]}): açı bu iki alanı birbirine bağlar.`;
+        const strength = x.o < .3 ? 'Orb çok dar olduğundan bu açı, burç açılarında görünmeyen bir bağı öne çıkarır.' : 'Orb dar; etkisi gün boyu arka planda hissedilebilir.';
+        const watch = para ? `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} aynı haberde ya da aynı olayda buluşuyorsa açının izini görüyorsun.` : `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} birbirine ters yönde çekiyorsa açının izini görüyorsun.`;
+        return `<p><span class="sc red">${NM(x.a)} ${para ? 'ile' : '–'} ${NM(x.b)} ${x.t} deklinasyon (${n1(x.o)}°).</span> ${capT(why)} ${pace} ${where} ${strength} ${watch}</p>`;
+      };
+      $('#dw-read').innerHTML = dwAspectCards(M).join('') + par.map(parCard).join('');
+      $('#dw-par').innerHTML = `<span class="kicker">Deklinasyon açıları</span><p class="meta">Deklinasyon, bir gezegenin gök ekvatorunun ne kadar kuzeyinde ya da güneyinde durduğudur. İki gezegenin değeri aynıysa (paralel) ya da tam zıtsa (kontra-paralel) ve orb 1°’nin altındaysa, açı gibi okunur.</p>` + (par.length ? `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Yorum</th></tr></thead><tbody>${par.map((x, n) => `<tr class="asp-go" data-i="${ak.length + n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} <span class="muted">${x.t}</span> ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td>${esc(parTxt(x))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
     }
     // Gezegen günü ve saati: gün doğumundan gün batımına 12 eşit saat, batımdan ertesi doğuma 12 eşit saat; ilk saat günün gezegeninindir, sonra Kaldi sırası
     { const box = $('#dw-gs'); let html = '';
@@ -1785,7 +1796,7 @@
         box.addEventListener('click', e => { const h = at(e); if (h) info(h); });
         box.addEventListener('mouseleave', () => info(null));
         box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) info(null); }); } }
-    { const al = $('#dw-asp'); if (al && !al.dataset.ready) { al.dataset.ready = '1';
+    for (const al of [$('#dw-asp'), $('#dw-par')]) { if (al && !al.dataset.ready) { al.dataset.ready = '1';
       const go = tr => { if (tr && window.SemDeckGo) window.SemDeckGo($('#dw-read'), +tr.dataset.i); };
       al.addEventListener('click', e => go(e.target.closest('tr.asp-go')));
       al.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(tr); } } }); } }
