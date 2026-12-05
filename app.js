@@ -764,6 +764,7 @@
   function tdSync(hostSel, tblSel, heads, rowFn) {
     const host = $(hostSel), t = $(tblSel); if (!host || !t) return;
     const us = [...host.children].filter(c => c.classList.contains('entry') || c.classList.contains('pl-card'));
+    host._tbl = t;
     if (!us.length) { t.innerHTML = ''; return; }
     const tx = (u, s) => { const el = u.querySelector(s); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
     t.innerHTML = `<table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${esc(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${rowFn(u, s => tx(u, s)).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -1487,7 +1488,47 @@
         d.next.setAttribute('aria-label', fu >= 0 ? 'Okunmamış karta git' : 'Başa dön');
       }
       s.hidden = !s.textContent;
-      fitSoon(d);
+      fitSoon(d); tdMark(d);
+    }
+    // Her desteye soldan tıklanabilir tablo: kartlar tablo satırı olur, satır tıklanınca deste o karta gider
+    const TD_SKIP = '.lun-split, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
+    function tdMark(d) { const t = d.side || d.host._tbl; if (t) t.querySelectorAll('tr.asp-go').forEach((r, i) => r.classList.toggle('cur', i === d.cur)); }
+    function tdBuild(d) {
+      if (!d.side) return;
+      const us = d.units.map(u => u[0]); if (!us.length) { d.side.innerHTML = ''; return; }
+      const q = (u, s) => { const el = u.querySelector(s); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      const kind = us[0].classList.contains('entry') ? 'e' : us[0].querySelector(':scope > h3') ? 'c' : 'p';
+      const noTech = kind === 'e' && !us.some(u => q(u, '.entry-tech'));
+      const heads = kind === 'e' ? [us.some(u => u.querySelector('time[datetime]')) ? 'Tarih' : 'Orb', 'Olay'].concat(noTech ? [] : ['Teknik']) : kind === 'c' ? ['Başlık', 'Ayrıntı'] : ['No', 'Konu'];
+      const row = (u, i) => kind === 'e' ? [q(u, 'time'), q(u, '.entry-t')].concat(noTech ? [] : [q(u, '.entry-tech')]) : kind === 'c' ? [q(u, 'h3'), q(u, '.meta')] : [String(i + 1), titleOf([u])];
+      d.side.innerHTML = `<div class="tbl-wrap"><table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${escT(x)}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${escT(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${row(u, i).map(c => `<td>${escT(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      tdMark(d);
+    }
+    function autoTd(d) {
+      const host = d.host;
+      if (d.side || d.n < MIN || host.closest(TD_SKIP)) return;
+      let blk = host.parentNode; if (!blk) return;
+      if (!blk.classList.contains('block')) {
+        if (blk.classList.contains('col') || blk.classList.contains('spread') || blk.closest('.col')) return;
+        const w = mk('div', 'block'); blk.insertBefore(w, d.bar); w.append(d.bar, host, d.nav); blk = w;
+      }
+      const sp = blk.closest('.spread');
+      if (sp) { if (!host.id) return; const at = sp._tdLast || sp; at.after(blk); sp._tdLast = blk; }
+      else if (blk.closest('.col')) return;
+      blk.classList.add('td-blk');
+      const side = mk('div', 'td-side'); d.side = side; blk.insertBefore(side, d.bar);
+      const kids = [...blk.children], bi = kids.indexOf(d.bar), ni = kids.indexOf(d.nav); let r = 1;
+      kids.forEach((k, i) => {
+        if (k === side) return;
+        if (i < bi) { k.style.gridColumn = '1 / -1'; k.style.gridRow = String(r++); }
+      });
+      side.style.gridColumn = '1 / 4'; side.style.gridRow = `${r} / span 3`;
+      d.bar.style.gridColumn = host.style.gridColumn = d.nav.style.gridColumn = '4 / 7';
+      d.bar.style.gridRow = String(r); host.style.gridRow = String(r + 1); d.nav.style.gridRow = String(r + 2); r += 3;
+      kids.forEach((k, i) => { if (i > ni) { k.style.gridColumn = '1 / -1'; k.style.gridRow = String(r++); } });
+      side.addEventListener('click', e => { const tr = e.target.closest('tr.asp-go'); if (tr) go(d, +tr.dataset.i); });
+      side.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(d, +tr.dataset.i); } } });
+      tdBuild(d);
     }
     function go(d, i) {
       const n = d.units.length; i = Math.max(0, Math.min(n - 1, i)); if (i === d.cur) return;
@@ -1523,7 +1564,7 @@
         const p = prOf(u); if (p) b.style.setProperty('--h', [0, 5, 9, 14][p] + 'px');
         b.addEventListener('click', () => go(d, i)); d.segs.appendChild(b);
       });
-      render(d); watch(d);
+      render(d); watch(d); tdBuild(d);
     }
     function attach(host) {
       const d = { host, units: [], keys: [], cur: 0, n: 0, first: null };
@@ -1548,7 +1589,7 @@
         const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
         if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 800) go(d, d.cur + (dx < 0 ? 1 : -1));
       }, { passive: true });
-      decks.set(host, d); build(d); if (fitRO) fitRO.observe(host);
+      decks.set(host, d); build(d); autoTd(d); if (fitRO) fitRO.observe(host);
     }
     function scan() {
       for (const [host, d] of decks) if (!host.isConnected) { d.bar.remove(); d.nav.remove(); decks.delete(host); if (fitRO) fitRO.unobserve(host); }
@@ -1559,7 +1600,7 @@
         host.classList.add('dk-host');
         if (!d) { attach(host); continue; }
         const u = unitsOf(host);
-        if (u.length !== d.n || (u[0] ? u[0][0] : null) !== d.first) build(d);
+        if (u.length !== d.n || (u[0] ? u[0][0] : null) !== d.first) { build(d); autoTd(d); }
       }
     }
     let q = false;

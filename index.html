@@ -1245,6 +1245,13 @@ body { zoom: var(--zoom, 1); }
 .lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
 .lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; } .cv-t td:nth-child(4) .muted { display: inline; }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
+/* Her deste: solda tıklanabilir tablo | sağda deste */
+.td-blk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin: 18px 0 8px; }
+.td-blk > .td-side { padding-right: 26px; max-height: 720px; overflow: auto; }
+.td-blk > .dk-bar, .td-blk > .dk-host, .td-blk > .dk-nav { padding-left: 26px; border-left: 1px solid var(--hair); box-sizing: border-box; }
+.td-t tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.td-t tr.cur td { font-weight: 600; }
+@media (max-width: 960px) { .td-blk { grid-template-columns: minmax(0, 1fr); } .td-blk > * { grid-column: 1 !important; grid-row: auto !important; padding-left: 0 !important; padding-right: 0 !important; border: 0 !important; } .td-blk > .td-side { max-height: 340px; margin-bottom: 18px; } }
 /* Kişisel sekmeler: tam genişlikte tablo | deste */
 .td-wide { margin: 18px 0 8px; }
 .td-t td:nth-child(2) { white-space: normal; }
@@ -2138,17 +2145,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=126"></script>
-<script defer src="engine.js?v=126"></script>
-<script defer src="yorum.js?v=126"></script>
-<script defer src="sabian.js?v=126"></script>
-<script defer src="rapor.js?v=126"></script>
-<script defer src="lab.js?v=126"></script>
-<script defer src="cities.js?v=126"></script>
-<script defer src="satranc.js?v=126"></script>
-<script defer src="veri-metin.js?v=126"></script>
-<script defer src="harita-veri.js?v=126"></script>
-<script defer src="app.js?v=126"></script>
-<script defer src="ux.js?v=126"></script>
+<script defer src="lib/astronomy.browser.min.js?v=127"></script>
+<script defer src="engine.js?v=127"></script>
+<script defer src="yorum.js?v=127"></script>
+<script defer src="sabian.js?v=127"></script>
+<script defer src="rapor.js?v=127"></script>
+<script defer src="lab.js?v=127"></script>
+<script defer src="cities.js?v=127"></script>
+<script defer src="satranc.js?v=127"></script>
+<script defer src="veri-metin.js?v=127"></script>
+<script defer src="harita-veri.js?v=127"></script>
+<script defer src="app.js?v=127"></script>
+<script defer src="ux.js?v=127"></script>
 </body>
 </html>
