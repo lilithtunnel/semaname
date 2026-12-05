@@ -1243,7 +1243,7 @@ body { zoom: var(--zoom, 1); }
 /* Ay döngüsü: solda tıklanabilir tablo, sağda deste (altılı ızgara 3-3) */
 .lun-split { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin-top: 8px; }
 .lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
-.lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; }
+.lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; } .cv-t td:nth-child(4) .muted { display: inline; }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
 /* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
 @media (min-width: 761px) {
@@ -1517,7 +1517,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 
   <section class="panel" id="tab-cevrim" role="tabpanel" aria-labelledby="t-cevrim" hidden>
-    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Çevrimler</h2><p class="deck">İki gezegen her buluştuğunda yeni bir çevrim başlar; aralarındaki açı büyüdükçe çevrim sekiz faza bölünür. Her çevrim için bugünkü faz ve sıradaki değişim kart kart okunur; altta beş dış gezegenin toplu uzaklığını gösteren Barbault eğrisi var.</p></div>
+    <div><span class="kicker">Genel · herkes için</span><h2 class="sec-h">Çevrimler</h2><p class="deck">İki gezegen her buluştuğunda yeni bir çevrim başlar; aralarındaki açı büyüdükçe çevrim sekiz faza bölünür. Solda her çevrimin bugünkü fazı ve sıradaki geçişi, sağda kart kart okuması; bir satıra tıklayınca kartı açılır; altta beş dış gezegenin toplu uzaklığını gösteren Barbault eğrisi var.</p></div>
     <div id="cv-genel" class="col"></div>
   </section>
   <section class="panel" id="tab-cevrimkisisel" role="tabpanel" aria-labelledby="t-cevrimkisisel" hidden>
@@ -2133,17 +2133,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=122"></script>
-<script defer src="engine.js?v=122"></script>
-<script defer src="yorum.js?v=122"></script>
-<script defer src="sabian.js?v=122"></script>
-<script defer src="rapor.js?v=122"></script>
-<script defer src="lab.js?v=122"></script>
-<script defer src="cities.js?v=122"></script>
-<script defer src="satranc.js?v=122"></script>
-<script defer src="veri-metin.js?v=122"></script>
-<script defer src="harita-veri.js?v=122"></script>
-<script defer src="app.js?v=122"></script>
-<script defer src="ux.js?v=122"></script>
+<script defer src="lib/astronomy.browser.min.js?v=123"></script>
+<script defer src="engine.js?v=123"></script>
+<script defer src="yorum.js?v=123"></script>
+<script defer src="sabian.js?v=123"></script>
+<script defer src="rapor.js?v=123"></script>
+<script defer src="lab.js?v=123"></script>
+<script defer src="cities.js?v=123"></script>
+<script defer src="satranc.js?v=123"></script>
+<script defer src="veri-metin.js?v=123"></script>
+<script defer src="harita-veri.js?v=123"></script>
+<script defer src="app.js?v=123"></script>
+<script defer src="ux.js?v=123"></script>
 </body>
 </html>
