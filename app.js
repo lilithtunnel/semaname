@@ -1584,7 +1584,7 @@
   const PLW_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
   const capT = t => t ? t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1) : t;
   const sdf = (a, b) => { let d = ((a - b) % 360 + 540) % 360 - 180; return d; };
-  function dwCity() { let i = 0; try { const v = localStorage.getItem('semaname.dunya-yer'); const k = CITIES.findIndex(c => c[0] === v); if (k >= 0) i = k; } catch (e) {} return CITIES[i]; }
+  function dwCity() { try { const j = JSON.parse(localStorage.getItem('semaname.dunya-yer2') || 'null'); if (j && j.n && Number.isFinite(j.lat) && Number.isFinite(j.lon)) return [j.n, j.lat, j.lon, j.tr ? 'tr' : '']; } catch (e) {} let i = 0; try { const v = localStorage.getItem('semaname.dunya-yer'); const k = CITIES.findIndex(c => c[0] === v); if (k >= 0) i = k; } catch (e) {} return CITIES[i]; }
   // Bir anın haritasını dünya için okuyan paragraflar (her biri bir kart olur)
   function mundaneParas(M, short) {
     const out = [], P = M.pts, asc = P.ASC.sign, cr = M.chartRuler, crh = P[cr].house;
@@ -1684,28 +1684,35 @@
   function renderDunya() {
     if (!$('#dw-read')) return;
     const sel = $('#dw-city');
-    if (!sel.dataset.ready) {
+    if (!sel.dataset.ready && window.SemPlaces) {
+      // Doğum yeri alanıyla aynı yer veritabanı, aynı liste ve aynı davranış (SemPlaces)
       sel.dataset.ready = '1';
-      const lc = s => s.toLocaleLowerCase('tr-TR').trim().replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c'), ul = $('#dw-sug');
-      let act = -1, list = [];
-      const close = () => { ul.hidden = true; sel.setAttribute('aria-expanded', 'false'); act = -1; };
-      const pickCity = c => { try { localStorage.setItem('semaname.dunya-yer', c[0]); } catch (e) {} close(); sel.value = c[0]; renderDunya(); sel.blur(); };
-      const show = () => {
-        const v = lc(sel.value);
-        list = (v ? [...CITIES.filter(x => lc(x[0]).startsWith(v)), ...CITIES.filter(x => !lc(x[0]).startsWith(v) && lc(x[0]).includes(v))] : CITIES).slice(0, 8);
-        if (!list.length) { close(); return; }
-        ul.innerHTML = list.map((c, k) => `<li role="option" data-k="${k}"${k === act ? ' class="on"' : ''}>${esc(c[0])}</li>`).join('');
-        ul.hidden = false; sel.setAttribute('aria-expanded', 'true');
+      const PL = window.SemPlaces, ul = $('#sug-dw');
+      let cur = [], act = -1;
+      const hide = () => { ul.hidden = true; sel.setAttribute('aria-expanded', 'false'); act = -1; };
+      const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === act))); if (act >= 0) ul.children[act].scrollIntoView({ block: 'nearest' }); };
+      const apply = c => {
+        try { localStorage.setItem('semaname.dunya-yer2', JSON.stringify({ n: c.name, lat: c.lat, lon: c.lon, tr: !!c.tr })); } catch (e) {}
+        sel.value = c.name; hide(); renderDunya();
       };
-      ul.addEventListener('mousedown', e => { e.preventDefault(); const li = e.target.closest('li'); if (li) pickCity(list[+li.dataset.k]); });
-      sel.addEventListener('focus', () => { sel.value = ''; act = -1; show(); });
-      sel.addEventListener('input', () => { act = -1; show(); });
-      sel.addEventListener('blur', () => { close(); if (!sel.value || !CITIES.some(c => c[0] === sel.value)) sel.value = dwCity()[0]; });
-      sel.addEventListener('keydown', e => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) show(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length; [...ul.children].forEach((li, k) => li.classList.toggle('on', k === act)); }
-        else if (e.key === 'Enter') { e.preventDefault(); const c = act >= 0 ? list[act] : list[0]; if (c) pickCity(c); else sel.blur(); }
-        else if (e.key === 'Escape') { close(); sel.blur(); }
+      const show = () => {
+        cur = PL.suggest(sel.value, 8);
+        if (!cur.length) { hide(); return; }
+        ul.innerHTML = cur.map((c, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="false">${esc(c.name)}<small>${c.tr ? 'Türkiye' : ''}</small></li>`).join('');
+        ul.hidden = false; sel.setAttribute('aria-expanded', 'true'); act = -1;
+      };
+      sel.addEventListener('input', show);
+      sel.addEventListener('focus', () => { sel.select(); });
+      sel.addEventListener('keydown', ev => {
+        if (ul.hidden && ev.key === 'ArrowDown') { show(); ev.preventDefault(); return; }
+        if (ul.hidden) return;
+        if (ev.key === 'ArrowDown') { act = (act + 1) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'ArrowUp') { act = (act - 1 + cur.length) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'Enter') { apply(cur[act >= 0 ? act : 0]); ev.preventDefault(); }
+        else if (ev.key === 'Escape') hide();
       });
+      ul.addEventListener('pointerdown', ev => { const li = ev.target.closest('li'); if (!li) return; ev.preventDefault(); apply(cur[+li.dataset.i]); });
+      sel.addEventListener('blur', () => { setTimeout(hide, 120); const t = sel.value.trim(), c = t && PL.find(t); if (c && c.name !== dwCity()[0]) apply(c); else sel.value = dwCity()[0]; });
     }
     const city = dwCity(); if (document.activeElement !== sel) sel.value = city[0];
     const nowD = new Date(), now = C.utFromDate(nowD);
