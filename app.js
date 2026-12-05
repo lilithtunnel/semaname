@@ -1749,6 +1749,8 @@
       $('#dw-asp').innerHTML = `<table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Boylam</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map((a, n) => `<tr class="asp-go" data-i="${n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
       const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => DEC[k] != null), par = [];
       for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
+      { const t2 = A_.MakeTime(C.dateFromUt(now + 0.02)), rot2 = A_.Rotation_EQJ_EQD(t2), dec2 = k => { try { const v = k === 'Moon' ? A_.GeoMoon(t2) : A_.GeoVector(k, t2, true); return A_.EquatorFromVector(A_.RotateVector(rot2, v)).dec; } catch (e) { return null; } };
+        for (const x of par) { const e1 = dec2(x.a), e2 = dec2(x.b); if (e1 == null || e2 == null) continue; const o2 = x.t === 'paralel' ? Math.abs(e1 - e2) : Math.abs(e1 + e2); x.applying = o2 < x.o; } }
       par.sort((x, y) => x.o - y.o);
       const parTxt = x => x.t === 'paralel' ? `${capT(PLW[x.a])} ile ${PLW[x.b]} aynı gündemde birleşir; kavuşum gibi çalışır.` : `${capT(PLW[x.a])} ile ${PLW[x.b]} karşı kutuplarda durur; karşıt açı gibi çalışır.`;
       const parCard = x => {
@@ -1758,11 +1760,12 @@
         const ha = M.pts[x.a].house, hb = M.pts[x.b].house;
         const where = !ha || !hb ? '' : ha === hb ? `İkisi de ${ha}. evde (${HM[ha]}): konu tek bir alanda yoğunlaşır.` : `${NM(x.a)} ${ha}. evde (${HM[ha]}), ${NM(x.b)} ${hb}. evde (${HM[hb]}): açı bu iki alanı birbirine bağlar.`;
         const strength = x.o < .3 ? 'Orb çok dar olduğundan bu açı, burç açılarında görünmeyen bir bağı öne çıkarır.' : 'Orb dar; etkisi gün boyu arka planda hissedilebilir.';
+        const trend = x.applying == null ? '' : x.applying ? ' Açı yaklaşıyor, etkisi artıyor.' : ' Açı ayrılıyor, etkisi azalıyor.';
         const watch = para ? `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} aynı haberde ya da aynı olayda buluşuyorsa açının izini görüyorsun.` : `Gözlem: ${lcF(PLW[x.a])} ile ${lcF(PLW[x.b])} birbirine ters yönde çekiyorsa açının izini görüyorsun.`;
-        return `<p><span class="sc red">${NM(x.a)} ${para ? 'ile' : '–'} ${NM(x.b)} ${x.t} deklinasyon (${n1(x.o)}°).</span> ${capT(why)} ${pace} ${where} ${strength} ${watch}</p>`;
+        return `<p><span class="sc red">${NM(x.a)} ${para ? 'ile' : '–'} ${NM(x.b)} ${x.t} deklinasyon (${n1(x.o)}°).</span> ${capT(why)} ${pace} ${where} ${strength}${trend} ${watch}</p>`;
       };
       $('#dw-read').innerHTML = dwAspectCards(M).join('') + par.map(parCard).join('');
-      $('#dw-par').innerHTML = `` + (par.length ? `<div class="tbl-wrap"><table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Enlem</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${par.map((x, n) => `<tr class="asp-go" data-i="${ak.length + n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} ${x.t === 'paralel' ? '∥' : '⇅'} ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td class="muted">${x.t}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
+      $('#dw-par').innerHTML = `` + (par.length ? `<div class="tbl-wrap"><table class="asp-list"><colgroup><col><col class="c-o"><col class="c-d"></colgroup><thead><tr><th>Enlem</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${par.map((x, n) => `<tr class="asp-go" data-i="${ak.length + n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} ${x.t === 'paralel' ? '∥' : '⇅'} ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td class="muted">${x.applying == null ? '' : x.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
     }
     // Gezegen günü ve saati: gün doğumundan gün batımına 12 eşit saat, batımdan ertesi doğuma 12 eşit saat; ilk saat günün gezegeninindir, sonra Kaldi sırası
     { const box = $('#dw-gs'); let html = '';
