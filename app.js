@@ -3938,7 +3938,7 @@
   function wire() {
     for (const b of $$('[role=tab]')) b.addEventListener('click', () => { if (location.hash.slice(1) !== b.dataset.tab) location.hash = b.dataset.tab; else showTab(b.dataset.tab); });
     for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
-    for (const h of $$('.home-link, .mini-brand')) h.addEventListener('click', ev => { ev.preventDefault(); if (location.hash.slice(1) !== 'bugun') location.hash = 'bugun'; else showTab('bugun'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    for (const h of $$('.home-link, .mini-brand')) h.addEventListener('click', ev => { if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); if (location.hash.slice(1) !== 'bugun') location.hash = 'bugun'; else showTab('bugun'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#tab-select').addEventListener('change', ev => { location.hash = ev.target.value; });
     document.addEventListener('click', ev => { const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
     $('#expert-btn').addEventListener('click', () => { EXPERT = !EXPERT; store.set('semaname-uzman', EXPERT); showTab(location.hash.slice(1)); });
