@@ -1196,8 +1196,12 @@ body { zoom: var(--zoom, 1); }
 .dw-gs { border-top: 1px solid var(--hair); padding-top: 16px; display: grid; gap: 8px; }
 .dw-gs h3 { font: 500 22px/1.2 var(--font-serif); } .dw-gs p { margin: 0; font-size: 15px; color: var(--ink-2); } .dw-gs .gs-sun { font-size: 13px; color: var(--muted); }
 .gs-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; } .gs-lab { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); margin-top: 4px; }
-.gs-h { display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 4px 0 3px; border: 1px solid var(--hair); font-size: 9.5px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
+.gs-h { font-family: inherit; background: none; cursor: pointer; display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 4px 0 3px; border: 1px solid var(--hair); font-size: 9.5px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
 .gs-h .gl { font-size: 14px; color: var(--ink); } @media (max-width: 360px) { .gs-h { font-size: 8px; letter-spacing: -.04em; } .gs-h .gl { font-size: 12px; } }
+.gs-info { min-height: 4.8em; border-left: 3px solid var(--rubric); padding-left: 10px; color: var(--ink) !important; }
+.gs-h:hover, .gs-h:focus-visible { border-color: var(--ink); outline: none; }
+.asp-go { cursor: pointer; } .asp-go:hover td, .asp-go:focus td { background: #F0F1EE; } .asp-go:focus { outline: none; }
+#dw-par { margin-top: 22px; display: grid; gap: 8px; } #dw-par .meta { margin: 0; } #dw-par td { white-space: normal; font-size: 14px; } #dw-par .muted { font-size: 12px; }
 .gs-h.now { border-color: var(--rubric); background: #fff; color: var(--rubric); font-weight: 600; }
 .dw-place input { font: 15px var(--font-body); min-height: 40px; width: 100%; padding: 7px 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--paper); color: var(--ink); }
 .dw-place input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
@@ -2109,17 +2113,17 @@ body { zoom: var(--zoom, 1); }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=103"></script>
-<script defer src="engine.js?v=103"></script>
-<script defer src="yorum.js?v=103"></script>
-<script defer src="sabian.js?v=103"></script>
-<script defer src="rapor.js?v=103"></script>
-<script defer src="lab.js?v=103"></script>
-<script defer src="cities.js?v=103"></script>
-<script defer src="satranc.js?v=103"></script>
-<script defer src="veri-metin.js?v=103"></script>
-<script defer src="harita-veri.js?v=103"></script>
-<script defer src="app.js?v=103"></script>
-<script defer src="ux.js?v=103"></script>
+<script defer src="lib/astronomy.browser.min.js?v=104"></script>
+<script defer src="engine.js?v=104"></script>
+<script defer src="yorum.js?v=104"></script>
+<script defer src="sabian.js?v=104"></script>
+<script defer src="rapor.js?v=104"></script>
+<script defer src="lab.js?v=104"></script>
+<script defer src="cities.js?v=104"></script>
+<script defer src="satranc.js?v=104"></script>
+<script defer src="veri-metin.js?v=104"></script>
+<script defer src="harita-veri.js?v=104"></script>
+<script defer src="app.js?v=104"></script>
+<script defer src="ux.js?v=104"></script>
 </body>
 </html>

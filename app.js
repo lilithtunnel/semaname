@@ -1470,6 +1470,7 @@
       const r = d.bar.getBoundingClientRect(), o = off() + 8;
       if (r.top < o || r.top > window.innerHeight * 0.6) window.scrollTo({ top: r.top + window.pageYOffset - o, behavior: reduce ? 'auto' : 'smooth' });
     }
+    window.SemDeckGo = (host, i) => { const d = decks.get(host); if (d) go(d, i); };
     // Ekranda 1,2 sn duran kart okunmuş sayılır
     const timers = new Map();
     const io = new IntersectionObserver(ents => {
@@ -1745,11 +1746,12 @@
     const decT = d => { const a = Math.abs(d), g = Math.floor(a), m = Math.floor((a - g) * 60); return `${d < 0 ? '−' : '+'}${g}°${String(m).padStart(2, '0')}′`; };
     $('#dw-pos').innerHTML = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th><th class="r">Deklinasyon</th></tr></thead><tbody>${ord.filter(k => M.pts[k]).map(k => { const d = DEC[k]; return `<tr><td>${G(k)}${NM(k)}${M.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(M.pts[k].lon)}</td><td class="r">${M.pts[k].house || ''}</td><td class="r">${d == null ? '<span class="muted">–</span>' : decT(d) + (Math.abs(d) > EPS ? '<span class="dec-oob">sınır dışı</span>' : '')}</td></tr>`; }).join('')}</tbody></table>`;
     { const ak = dwAspectList(M);
-      $('#dw-asp').innerHTML = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map(a => `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
+      $('#dw-asp').innerHTML = `<table class="asp-list"><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th></tr></thead><tbody>${ak.map((a, n) => `<tr class="asp-go" data-i="${n}" tabindex="0" role="button" title="Karta git"><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşıyor' : 'ayrılıyor'}</td></tr>`).join('')}</tbody></table>`;
       const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => DEC[k] != null), par = [];
       for (let i = 0; i < dk.length; i++) for (let j = i + 1; j < dk.length; j++) { const d1 = DEC[dk[i]], d2 = DEC[dk[j]], p = Math.abs(d1 - d2), q = Math.abs(d1 + d2); if (p < 1) par.push({ a: dk[i], b: dk[j], t: 'paralel', o: p }); else if (q < 1) par.push({ a: dk[i], b: dk[j], t: 'kontra-paralel', o: q }); }
       par.sort((x, y) => x.o - y.o);
-      $('#dw-par').innerHTML = par.length ? `<b>Deklinasyon açıları</b> (orb 1° altı): ${par.map(x => `${G(x.a)}${SH(x.a)} ${x.t} ${G(x.b)}${SH(x.b)} (${n1(x.o)}°)`).join(' · ')}` : '<span class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</span>';
+      const parTxt = x => x.t === 'paralel' ? `${capT(PLW[x.a])} ile ${PLW[x.b]} aynı gündemde birleşir; kavuşum gibi çalışır.` : `${capT(PLW[x.a])} ile ${PLW[x.b]} karşı kutuplarda durur; karşıt açı gibi çalışır.`;
+      $('#dw-par').innerHTML = `<span class="kicker">Deklinasyon açıları</span><p class="meta">Deklinasyon, bir gezegenin gök ekvatorunun ne kadar kuzeyinde ya da güneyinde durduğudur. İki gezegenin değeri aynıysa (paralel) ya da tam zıtsa (kontra-paralel) ve orb 1°’nin altındaysa, açı gibi okunur.</p>` + (par.length ? `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Yorum</th></tr></thead><tbody>${par.map(x => `<tr><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} <span class="muted">${x.t}</span> ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.o)}°</td><td>${esc(parTxt(x))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Bugün 1° orbun altında paralel ya da kontra-paralel yok.</p>');
     }
     // Gezegen günü ve saati: gün doğumundan gün batımına 12 eşit saat, batımdan ertesi doğuma 12 eşit saat; ilk saat günün gezegeninindir, sonra Kaldi sırası
     { const box = $('#dw-gs'); let html = '';
@@ -1765,15 +1767,30 @@
           const hrs = []; for (let i = 0; i < 24; i++) { const a = i < 12 ? t0 + (t1 - t0) / 12 * i : t1 + (t2 - t1) / 12 * (i - 12), b = i < 12 ? t0 + (t1 - t0) / 12 * (i + 1) : t1 + (t2 - t1) / 12 * (i - 11); hrs.push({ p: CH[(base + i) % 7], a, b }); }
           const cur = hrs.findIndex(h => nowD.getTime() >= h.a && nowD.getTime() < h.b), ch = hrs[cur];
           const wdN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][wd];
-          const chip = h => `<span class="gs-h${hrs[cur] === h ? ' now' : ''}" title="${NM(h.p)} saati · ${hm(new Date(h.a))}–${hm(new Date(h.b))}"><span class="gl">${C.GLYPH[h.p]}</span>${hm(new Date(h.a))}</span>`;
+          const hTxt = (h, pre) => `${pre || ''}${NM(h.p)} saati · ${hm(new Date(h.a))}–${hm(new Date(h.b))}: gelenekte ${Y.HOUR_TXT[h.p]} için uygun sayılır.`;
+          box._hrs = hrs; box._now = ch ? hTxt(ch, 'Şu an · ') : ''; box._txt = hTxt;
+          const chip = h => `<button type="button" class="gs-h${hrs[cur] === h ? ' now' : ''}" data-i="${hrs.indexOf(h)}" aria-label="${esc(hTxt(h))}"><span class="gl">${C.GLYPH[h.p]}</span>${hm(new Date(h.a))}</button>`;
           html = `<span class="kicker">Gezegen günü ve saati</span><h3>${NM(dayP)} günü${ch ? ` · ${NM(ch.p)} saati` : ''}</h3>`
-            + `<p>${wdN} gününü ${NM(dayP)} yönetir; gün, gün doğumuyla başlar. ${ch ? `Şu an ${NM(ch.p)} saati (${hm(new Date(ch.a))}–${hm(new Date(ch.b))}): gelenekte ${Y.HOUR_TXT[ch.p]} için uygun sayılır.` : ''}</p>`
+            + `<p>${wdN} gününü ${NM(dayP)} yönetir; gün, gün doğumuyla başlar. Bir saatin üzerine gelince ya da dokununca o saatin ne için uygun sayıldığını görürsün.</p>`
             + `<span class="gs-lab">Gündüz · gün doğumundan batımına</span><div class="gs-row">${hrs.slice(0, 12).map(chip).join('')}</div>`
             + `<span class="gs-lab">Gece · batımdan ertesi doğuma</span><div class="gs-row">${hrs.slice(12).map(chip).join('')}</div>`
+            + `<p class="gs-info" id="gs-info" aria-live="polite">${esc(box._now)}</p>`
             + `<span class="gs-sun">Gün doğumu ${hm(r.date)} · gün batımı ${hm(st.date)} · ${city[0]} için; saatler her gün ve şehirde farklıdır.</span>`;
         }
       } catch (e) { html = ''; }
-      box.innerHTML = html; box.hidden = !html; }
+      box.innerHTML = html; box.hidden = !html;
+      if (!box.dataset.ready) { box.dataset.ready = '1';
+        const info = h => { const el = $('#gs-info'); if (el && box._hrs) el.textContent = h ? box._txt(h) : box._now; };
+        const at = e => { const b = e.target.closest('.gs-h'); return b ? box._hrs[+b.dataset.i] : null; };
+        box.addEventListener('mouseover', e => { const h = at(e); if (h) info(h); });
+        box.addEventListener('focusin', e => { const h = at(e); if (h) info(h); });
+        box.addEventListener('click', e => { const h = at(e); if (h) info(h); });
+        box.addEventListener('mouseleave', () => info(null));
+        box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) info(null); }); } }
+    { const al = $('#dw-asp'); if (al && !al.dataset.ready) { al.dataset.ready = '1';
+      const go = tr => { if (tr && window.SemDeckGo) window.SemDeckGo($('#dw-read'), +tr.dataset.i); };
+      al.addEventListener('click', e => go(e.target.closest('tr.asp-go')));
+      al.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(tr); } } }); } }
     // Geri hareket bilgi tabanı: şu an geri olan gezegenler, başlangıç ve bitiş tarihleri
     { const RK = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], cur = RK.filter(k => M.pts[k] && M.pts[k].retro);
       const MON = ['Ocak’ta', 'Şubat’ta', 'Mart’ta', 'Nisan’da', 'Mayıs’ta', 'Haziran’da', 'Temmuz’da', 'Ağustos’ta', 'Eylül’de', 'Ekim’de', 'Kasım’da', 'Aralık’ta'], MN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], YS = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
@@ -3441,7 +3458,7 @@
     const arr = Object.keys(MT.SIRA).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
     const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
-    return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>Gezegen sıralaması</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün (ilerletim, yönlendirme, geçiş) en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
+    return `<div class="block"><span class="kicker">${nat ? 'Doğum anın' : 'Şimdi'} · sıra</span><h3>Gezegen sıralaması</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
   function lpHtml(nat) {
     const refRows = Object.keys(MT.YASAM).map(n => { const v = MT.YASAM[n]; return [`<b>${n}</b>`, v[0], v[1].map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ') + (v[2] ? ` (± ${n1(v[2], 2)}°)` : ''), v[3]]; });
@@ -3459,7 +3476,7 @@
     }
     hits.sort((x, y) => x.dev - y.dev);
     const nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k);
-    const list = hits.slice(0, 10).map(h => `<li>${G(h.a)}<b>${nm(h.a)}</b> – ${G(h.b)}<b>${nm(h.b)}</b> · ${n1(h.d)}° <span class="muted">(${n1(h.ang, h.ang % 1 ? 2 : 0)}° açıdan ${n1(h.dev)}° sapma${h.t === 'ek' ? ', ek açı' : ''})</span></li>`).join('');
+    const list = hits.slice(0, 10).map(h => `<li>${G(h.a)}<b>${nm(h.a)}</b> – ${G(h.b)}<b>${nm(h.b)}</b> · ${n1(h.d)}°<br><span class="muted">(${n1(h.ang, h.ang % 1 ? 2 : 0)}° açıdan ${n1(h.dev)}° sapma${h.t === 'ek' ? ', ek açı' : ''})</span></li>`).join('');
     const dts = ds.split('-').reverse().join('.');
     return `<div class="block"><span class="kicker">${nat ? 'Yaşam yolu · doğum tarihin ' + dts : 'Yaşam yolu · bugünün tarihi ' + dts}</span><h3>${nat ? 'Yaşam yolu sayın' : 'Bugünün yaşam yolu sayısı'} ${n}</h3><p class="cv-head">${v[0]} · ${base.map(a => n1(a, a % 1 ? 2 : 0) + '°').join(' / ')}${ex ? ` (± ${n1(ex, 2)}° ek açı)` : ''}</p><p class="meta">Anahtar: ${v[3]}.</p>${how}${list ? `<p>${nat ? 'Haritanda' : 'Şu an gökyüzünde'} bu açıyı yapan çiftler, en yakından başlayarak:</p><ul class="cv-myth">${list}</ul><p class="meta">En dar açı yaşam yolunu en çok renklendirir; bir yaşam yolu açısının gezegen çifti, o konunun hayat boyu işleyeceği alanı gösterir.</p>` : '<p>Orb içinde bu açıyı yapan çift yok; yaşam yolu sayının açısı haritada sessiz kalıyor. Bu da bir bilgidir: sayının teması haritadan değil seçimlerden gelir.</p>'}${nat ? `<details class="mit-all"><summary>Tüm sayılar</summary>${mitTbl(['Sayı', 'Karşılık gelen açı', 'Derece', 'Anahtar'], refRows, Object.keys(MT.YASAM).indexOf(String(n)))}</details>` : ''}</div>`;
   }
