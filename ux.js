@@ -13,7 +13,7 @@
   function applyTheme() {
     const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     if (dark) ROOT.dataset.theme = 'dark'; else delete ROOT.dataset.theme;
-    const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#151613' : '#F6F7F5';
+    const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#151613' : '#FBFBF9';
   }
   function applyZoom() { ROOT.style.setProperty('--zoom', ZOOMS[zi]); }
   applyTheme(); applyZoom();
@@ -160,7 +160,7 @@
     const c = textOfCard(host); if (!c) return;
     const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     const F = "'Outfit','Inter',system-ui,-apple-system,'Segoe UI',sans-serif";
-    x.fillStyle = '#F6F7F5'; x.fillRect(0, 0, W, H); x.strokeStyle = '#151515'; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
+    x.fillStyle = '#FBFBF9'; x.fillRect(0, 0, W, H); x.strokeStyle = '#151515'; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
     x.fillStyle = '#A8241A'; x.font = `600 28px ${F}`; x.fillText('SEMANAME · GÖKYÜZÜNDE GÖRÜNEN ANLAM', 90, 120);
     x.fillStyle = '#72726C'; x.font = `400 28px ${F}`; x.fillText(new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long' }).format(new Date()), 90, 165);
     x.fillStyle = '#151515'; x.font = `600 62px ${F}`; let y = 270;
