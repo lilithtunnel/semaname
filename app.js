@@ -535,7 +535,7 @@
     $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
     const keys = Y.rankSignals(n).order;
     $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
-    tdSync('#nat-planets', '#np-tbl', ['Gezegen', 'Burç ve derece', 'Ev', 'Not'], (u, q) => { const m = q('.meta').split(' · '); return [q('h3'), m[0] || '', m[1] || '', m.slice(2).join(' · ').replace('burç gücü ', 'güç ')]; });
+    tdSync('#nat-planets', '#np-tbl', ['Gezegen', 'Burç ve derece', 'Ev'], (u, q) => { const m = q('.meta').split(' · '); return [q('h3'), m[0] || '', m[1] || '']; });
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
@@ -766,14 +766,14 @@
     const us = [...host.children].filter(c => c.classList.contains('entry') || c.classList.contains('pl-card'));
     if (!us.length) { t.innerHTML = ''; return; }
     const tx = (u, s) => { const el = u.querySelector(s); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
-    t.innerHTML = `<table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${rowFn(u, s => tx(u, s)).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    t.innerHTML = `<table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${esc(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${rowFn(u, s => tx(u, s)).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     if (t._w) return; t._w = 1;
     const go = tr => { if (tr && window.SemDeckGo) window.SemDeckGo($(hostSel), +tr.dataset.i); };
     t.addEventListener('click', e => go(e.target.closest('tr.asp-go')));
     t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(tr); } } });
   }
-  const tdEntry = (u, q) => [q('time'), q('.entry-t'), q('.entry-tech') || '', u.dataset.tone || ''];
-  const tdHeadsD = ['Tarih', 'Olay', 'Teknik', 'Ton'], tdHeadsO = ['Orb ve durum', 'Açı', 'Teknik', 'Ton'];
+  const tdEntry = (u, q) => [q('time'), q('.entry-t'), q('.entry-tech') || ''];
+  const tdHeadsD = ['Tarih', 'Olay', 'Teknik'], tdHeadsO = ['Orb ve durum', 'Açı', 'Teknik'];
   function lunWire(host) {
     if (!host) return;
     const go = tr => { const dk = host.querySelector('.zq-deck, #cv-deck-g, #cv-deck-k'); if (tr && dk && window.SemDeckGo) window.SemDeckGo(dk, +tr.dataset.i); };
