@@ -1245,6 +1245,12 @@ body { zoom: var(--zoom, 1); }
 .lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
 .lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; } .cv-t td:nth-child(4) .muted { display: inline; }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
+/* Kişisel sekmeler: tam genişlikte tablo | deste */
+.td-wide { margin: 18px 0 8px; }
+.td-t td:nth-child(2) { white-space: normal; }
+.td-t tr.past td { opacity: .55; }
+#np-tbl td:nth-child(3) { white-space: nowrap; }
+.td-wide .lun-r .entries, .td-wide .lun-r .col { margin: 0; }
 /* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
 @media (min-width: 761px) {
   :root { --mg: 22px; }
@@ -1392,13 +1398,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Ayın anlatısı</span><h3>Bu ayın çerçevesi</h3><div class="prose" id="ba-read" data-nofold></div></div>
-        <div class="block"><span class="kicker">Bu ay</span><h3>Sana değen anlar</h3><div class="entries" id="ba-list"></div></div>
       </div>
       <div class="col">
         <div class="block"><span class="kicker">Ay döngüsü</span><h3>Yeni Ay ve Dolunay</h3><div id="ba-lun"></div></div>
         <div class="block"><span class="kicker">Gelecek ay</span><h3 id="ba-next-h">Sırada</h3><div id="ba-next"></div></div>
       </div>
     </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bu ay</span><h3>Sana değen anlar</h3><div class="tbl-wrap" id="ba-tbl"></div></div><div class="lun-r"><div class="entries" id="ba-list"></div></div></div>
   </section>
   <section class="panel" id="tab-genel" role="tabpanel" aria-labelledby="t-genel" hidden>
     <div class="spread">
@@ -1413,18 +1419,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
           <div class="month-tools"><button class="btn solid synth-btn" type="button" data-synth="year" hidden>Yılı Claude ile yorumla</button></div>
           <div class="synth" id="synth-year" hidden></div>
         </div>
-        <div class="block">
-          <span class="kicker">Tarih sırasıyla</span>
-          <h3>Yaklaşan güçlü tetikleyiciler</h3>
-          <div class="entries" id="ov-up"></div>
-          <p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p>
-        </div>
       </div>
       <div class="col">
         <figure class="plate"><div id="ov-wheel"></div><figcaption id="ov-cap"></figcaption></figure>
-        <div class="block"><span class="kicker">Bugün orb içinde</span><h3>Etkin temaslar</h3><div class="entries" id="ov-active"></div></div>
       </div>
     </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Tarih sırasıyla</span><h3>Yaklaşan güçlü tetikleyiciler</h3><div class="tbl-wrap" id="ov-tbl"></div><p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p></div><div class="lun-r"><div class="entries" id="ov-up"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bugün orb içinde</span><h3>Etkin temaslar</h3><div class="tbl-wrap" id="oa-tbl"></div></div><div class="lun-r"><div class="entries" id="ov-active"></div></div></div>
   </section>
 
   <!-- NATAL -->
@@ -1434,13 +1435,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
         <div><span class="kicker">Sen</span><h2 class="sec-h">Haritanın özü</h2></div>
         <div class="sen-strip" id="sen-strip"></div>
         <div class="prose" id="nat-sum"></div>
-        <div id="nat-planets" class="col"></div>
       </div>
       <div class="col">
         <figure class="plate"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption></figure>
         <div class="block"><span class="kicker">Cetvel</span><h3>Ev başlangıçları</h3><div class="tbl-wrap" id="nat-houses"></div></div>
       </div>
     </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Haritanın öne çıkanlarından başlayarak</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
     <section id="nat-rulers" class="block">  <div id="nat-lp"></div>
   </section>
     <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Burç gücü puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, gezgin (peregrin) −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
@@ -1556,9 +1557,9 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <h2 class="news-h" id="bg-title">Bugün</h2>
       <p class="news-spot" id="bg-spot"></p>
     </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Transit</span><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bg-tbl"></div></div><div class="lun-r"><div class="entries" id="bg-slow"></div></div></div>
     <div class="spread">
       <div class="col">
-        <div class="block"><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak.</p><div class="entries" id="bg-slow"></div></div>
         <div class="block"><h3>Gün akışı</h3><div id="bg-today"></div></div>
         <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
         
@@ -2133,17 +2134,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=124"></script>
-<script defer src="engine.js?v=124"></script>
-<script defer src="yorum.js?v=124"></script>
-<script defer src="sabian.js?v=124"></script>
-<script defer src="rapor.js?v=124"></script>
-<script defer src="lab.js?v=124"></script>
-<script defer src="cities.js?v=124"></script>
-<script defer src="satranc.js?v=124"></script>
-<script defer src="veri-metin.js?v=124"></script>
-<script defer src="harita-veri.js?v=124"></script>
-<script defer src="app.js?v=124"></script>
-<script defer src="ux.js?v=124"></script>
+<script defer src="lib/astronomy.browser.min.js?v=125"></script>
+<script defer src="engine.js?v=125"></script>
+<script defer src="yorum.js?v=125"></script>
+<script defer src="sabian.js?v=125"></script>
+<script defer src="rapor.js?v=125"></script>
+<script defer src="lab.js?v=125"></script>
+<script defer src="cities.js?v=125"></script>
+<script defer src="satranc.js?v=125"></script>
+<script defer src="veri-metin.js?v=125"></script>
+<script defer src="harita-veri.js?v=125"></script>
+<script defer src="app.js?v=125"></script>
+<script defer src="ux.js?v=125"></script>
 </body>
 </html>
