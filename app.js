@@ -1868,7 +1868,9 @@
   const STN = { Mercury: ['Merkür geri hareketi başlıyor: haberleşme, yolculuk ve sözleşmelerde gözden geçirme dönemi.', 'Merkür ileri dönüyor: ertelenen yazışmalar ve kararlar yeniden akar.'],
     Venus: ['Venüs geri hareketi başlıyor: ilişkilerde, zevklerde ve para konularında yeniden değerlendirme.', 'Venüs ileri dönüyor: ilişki ve değer meseleleri netleşir.'],
     Mars: ['Mars geri hareketi başlıyor: çaba içe döner, çatışmalar yeniden açılabilir, acele işler takılır.', 'Mars ileri dönüyor: duraklayan girişimler hız kazanır.'] };
-  function dyEntry(t, ut, p, tag) { return `<article class="entry${ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${F.dml.format(D(ut))}</time></header>${p ? `<p class="entry-p">${p}</p>` : ''}<p class="entry-n"><span class="sc">${tag}</span></p></article>`; }
+  const DY_T = new Map();
+  function dyEntry(t, ut, p, tag) { const html = dyEntryH(t, ut, p, tag); DY_T.set(html, t); return html; }
+  function dyEntryH(t, ut, p, tag) { return `<article class="entry${ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${F.dml.format(D(ut))}</time></header>${p ? `<p class="entry-p">${p}</p>` : ''}<p class="entry-n"><span class="sc">${tag}</span></p></article>`; }
   function renderDunyaYil() {
     if (!$('#dy-read')) return;
     const u0 = NOW, u1 = NOW + 366, city = dwCity();
@@ -1902,7 +1904,7 @@
     $('#dy-read').innerHTML = paras.join('');
     $('#dy-wheel').innerHTML = wheel(A, null, 'Koç girişi haritası');
     $('#dy-cap').textContent = `Koç girişi haritası, ${fdl(aiu)} ${hmU(aiu)}, ${city[0]}. Yükselen ${C.SIGNS[ar]}, harita yöneticisi ${NM(acr)}.`;
-    const L = [];
+    const L = []; DY_T.clear();
     for (const e of ev) {
       if (e.kind === 'ingress') L.push({ ut: e.ut, h: dyEntry(`${NM(e.body)} ${C.SIGNS[e.sign]} burcuna ${e.retro ? 'geri döner' : 'geçer'}`, e.ut, e.body === 'Mars' ? `Gerilim ve hız ${Y.SIGN[e.sign].light} bir yöne akar.` : `${capT(PLW[e.body])} ${Y.SIGN[e.sign].light} bir tona bürünür.`, 'Burç geçişi') });
       else if (e.kind === 'station') L.push({ ut: e.ut, h: dyEntry(`${NM(e.body)} ${e.dir === 'R' ? 'geri harekete başlar' : 'ileri döner'} · ${C.SIGNS[C.signOf(e.lon)]}`, e.ut, STN[e.body] ? STN[e.body][e.dir === 'R' ? 0 : 1] : (e.dir === 'R' ? `${capT(PLW[e.body])} içe döner, gözden geçirilir.` : `${capT(PLW[e.body])} yeniden ilerler.`), 'İstasyon') });
@@ -1912,6 +1914,7 @@
     L.push({ ut: aiu, h: dyEntry('Koç girişi: astrolojik yeni yıl', aiu, `Güneş Koç burcuna girer; ${city[0]} için Yükselen ${C.SIGNS[ar]}.`, 'Dünya yılı') });
     L.sort((a, b) => a.ut - b.ut);
     $('#dy-list').innerHTML = L.map(x => x.h).join('');
+    { const nx = L.filter(x => x.ut >= NOW - 1).slice(0, 7); $('#dy-next').innerHTML = nx.length ? `<div class="today-list">${nx.map(x => `<div class="t"><time>${F.dml.format(D(x.ut))}</time><span>${esc(DY_T.get(x.h) || '')}</span></div>`).join('')}</div>` : '<p class="muted">Önümüzdeki on iki ayda kayıtlı tarih yok.</p>'; }
     $('#dy-slow').innerHTML = `<table><thead><tr><th>Gezegen</th><th>Yıl başında</th><th>Değişimler</th></tr></thead><tbody>${['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'].map(k => { const ins = ev.filter(e => e.kind === 'ingress' && e.body === k); return `<tr><td>${G(k)}${NM(k)}</td><td>${SG(C.signOf(C.bodyLon(k, u0)))} ${C.SIGNS[C.signOf(C.bodyLon(k, u0))]}</td><td>${ins.length ? ins.map(e => `${fdx(e.ut)} → ${C.SIGNS[e.sign]}${e.retro ? ' (geri)' : ''}`).join('<br>') : '<span class="muted">aynı burçta</span>'}</td></tr>`; }).join('')}</tbody></table>`;
   }
   // ------------------------------------------------------------ kişisel: bu ay sen
