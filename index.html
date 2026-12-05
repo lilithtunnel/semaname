@@ -1231,6 +1231,15 @@ body { zoom: var(--zoom, 1); }
   .dw-yil .dw-c2 .plate { order: 1; } .dw-yil .dy-slow { order: 2; } .dw-yil .dy-next { order: 3; } .dw-yil .dy-an { order: 4; } .dw-yil .dy-tk { order: 5; }
   .panel .sec-h { font-size: 30px; }
 }
+/* Kişisel sekmeler: Bugün dünya ile aynı altılı ızgara (3-3 ya da 4-2), aynı dikey çizgi */
+@media (min-width: 961px) {
+  #tab-natal .spread, #tab-genel .spread, #tab-buay .spread, #tab-bugun .spread, #tab-donemler .spread { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  #tab-natal .spread > .col:first-child, #tab-donemler .spread > .col:first-child { grid-column: 1 / 4; padding-right: 26px; }
+  #tab-natal .spread > .col:last-child, #tab-donemler .spread > .col:last-child { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
+  #tab-genel .spread > .col:first-child, #tab-buay .spread > .col:first-child, #tab-bugun .spread > .col:first-child { grid-column: 1 / 5; padding-right: 26px; }
+  #tab-genel .spread > .col:last-child, #tab-buay .spread > .col:last-child, #tab-bugun .spread > .col:last-child { grid-column: 5 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
+  #tab-buay .spread, #tab-bugun .spread, #tab-donemler .spread { border-top: 2px solid var(--ink); padding-top: 20px; }
+}
 /* Başlık altı ritmi: slogan, ortalanmış ince çizgi (slogan genişliğinde), açıklama satırı ve sekmeler arasında eşit boşluk */
 @media (min-width: 761px) {
   :root { --mg: 22px; }
@@ -2119,17 +2128,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=119"></script>
-<script defer src="engine.js?v=119"></script>
-<script defer src="yorum.js?v=119"></script>
-<script defer src="sabian.js?v=119"></script>
-<script defer src="rapor.js?v=119"></script>
-<script defer src="lab.js?v=119"></script>
-<script defer src="cities.js?v=119"></script>
-<script defer src="satranc.js?v=119"></script>
-<script defer src="veri-metin.js?v=119"></script>
-<script defer src="harita-veri.js?v=119"></script>
-<script defer src="app.js?v=119"></script>
-<script defer src="ux.js?v=119"></script>
+<script defer src="lib/astronomy.browser.min.js?v=120"></script>
+<script defer src="engine.js?v=120"></script>
+<script defer src="yorum.js?v=120"></script>
+<script defer src="sabian.js?v=120"></script>
+<script defer src="rapor.js?v=120"></script>
+<script defer src="lab.js?v=120"></script>
+<script defer src="cities.js?v=120"></script>
+<script defer src="satranc.js?v=120"></script>
+<script defer src="veri-metin.js?v=120"></script>
+<script defer src="harita-veri.js?v=120"></script>
+<script defer src="app.js?v=120"></script>
+<script defer src="ux.js?v=120"></script>
 </body>
 </html>
