@@ -51,3 +51,12 @@ Bu belge `YORUM-BIBLE.md`'nin (ve Project'teki `claude/yorum-bible.md`'nin) 2.7,
 - Metinler özgündür; Jones ya da Rudhyar'ın yayımlı metinleri kopyalanmaz ya da yakın çevrilmez. Telif durumu incelenmedi, hukuki görüş değildir.
 - Ton: "gözlem hipotezi", olasılık kipi, geçmiş yaşam ve kader dili yok.
 - Beşli diziler hâlinde, commit başına en fazla ~30 metin.
+
+## 6. Kademe 1 · İç cephen (5 Aralık 2026)
+
+- Yeni sekme: Kişisel > İç cephen. `kademe.js` (seçim ve metin kurma), `kademe-banka.js` (Ortak Anlam Bankası verisi, üretilmiştir), kaynak `tools/kaynak/anlam-bankasi.md`; yeniden üretmek için `node tools/banka-uret.js`.
+- Dokuz persona haritası dokuz iç yan; her yanda üç rol: kendisi (persona gezegeni), dışarı çıkışı (persona Yükselen'i), iç zemini (persona Ay'ı; Ay yanında atlanır). Her rolde doğum haritasındaki 12 noktayla 3° içindeki en sıkı kavuşum, kare ya da karşıt seçilir; aynı çift ve aynı başlık açılışı bir haritada bir kez kullanılır.
+- Kart: başlık (bankadan), cümle 1 (yan + temas türü + bankadaki ilişki), cümle 2 (sahne), cümle 3 (persona noktasının doğum evi → alan, burcu → üslup; tekrarlarda kısa bağ), soru; gerekçe katmanında adlar, orb, konum ve öteki temaslar.
+- Saat bilinmiyorsa Yükselen rolü, MC hedefi ve alan cümlesi üretilmez.
+- Ölçüm: `node tools/kademe-denetim.js 60` (yasak sözcük 0, okur katmanında teknik terim 0, soru tam 1, tekrar eden cümle 1/677). Bankadan gelen: 3 başlık 3 kelime, bazı başlıklar aynı iki sözcükle açılıyor ("İşinde …", "İnsanlar seni …").
+- Açık: alanın hangi noktadan geleceği (şimdi persona noktasının doğum evi), kare ve karşıtta bankadaki ilişki cümlesinin yönü, haritada ortalama 13 rolün boş kalması.
