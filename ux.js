@@ -203,8 +203,23 @@
     ov = document.createElement('div'); ov.className = 'zoom-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Tam ekran görünüm');
     const c = svg.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); c.removeAttribute('tabindex'); c.classList.add('zoom-svg');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-x'; b.setAttribute('aria-label', 'Kapat'); b.textContent = '×';
-    ov.appendChild(c); ov.appendChild(b);
-    ov.addEventListener('click', close);
+    const today = !!svg.closest('#dw-wheel'), q = id => { const e = document.getElementById(id); return e ? e.innerHTML : ''; };
+    if (today) {
+      ov.classList.add('zoom-3');
+      const g = document.createElement('div'); g.className = 'zoom-g';
+      const l = document.createElement('div'); l.className = 'zoom-l'; l.innerHTML = '<span class="kicker">Liste</span><h3>Açılar</h3>' + q('dw-asp') + '<div class="zoom-par">' + q('dw-par') + '</div>';
+      const r = document.createElement('div'); r.className = 'zoom-r'; r.innerHTML = '<span class="kicker">Cetvel</span><h3>Konumlar</h3>' + q('dw-pos');
+      g.appendChild(l); g.appendChild(c); g.appendChild(r); ov.appendChild(g);
+    } else ov.appendChild(c);
+    ov.appendChild(b);
+    ov.addEventListener('click', e => {
+      if (e.target.closest('.zoom-l, .zoom-r')) {
+        const tr = e.target.closest('tr.asp-go');
+        if (tr && window.SemDeckGo && document.getElementById('dw-read')) { const i = +tr.dataset.i; close(); window.SemDeckGo(document.getElementById('dw-read'), i); }
+        return;
+      }
+      close();
+    });
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   }
   document.addEventListener('click', e => {
@@ -221,6 +236,12 @@
   st.textContent = 'svg.wheel-svg,svg.dial-svg{cursor:zoom-in}' +
     '.zoom-ov{position:fixed;inset:0;z-index:9999;background:var(--paper,#fafaf8);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}' +
     '.zoom-svg{width:min(96vw,96vh)!important;height:min(96vw,96vh)!important;max-width:none!important;max-height:none!important;margin:0!important}' +
+    '.zoom-3{overflow:auto;align-items:flex-start;cursor:default;padding:56px 32px 32px}' +
+    '.zoom-g{display:grid;grid-template-columns:minmax(0,1fr) min(64vh,600px) minmax(0,1fr);align-items:start;width:100%;max-width:1700px;margin:0 auto}' +
+    '.zoom-3 .zoom-svg{width:100%!important;height:auto!important;padding:0 26px;box-sizing:border-box;cursor:zoom-out}' +
+    '.zoom-l,.zoom-r{font-size:14px;color:var(--ink,#111)}.zoom-l{padding-right:26px;border-right:1px solid var(--hair,#ddd)}.zoom-r{padding-left:26px;border-left:1px solid var(--hair,#ddd)}' +
+    '.zoom-g td,.zoom-g th{white-space:nowrap}.zoom-g .asp-list{table-layout:fixed}.zoom-r td,.zoom-r th{white-space:normal}.zoom-r table{width:100%}.zoom-g h3{font:500 24px/1.18 var(--font-serif,serif);margin:4px 0 12px}.zoom-par{margin-top:18px}' +
+    '@media(max-width:1100px){.zoom-g{grid-template-columns:minmax(0,1fr)}.zoom-3 .zoom-svg{order:-1;padding:0;margin-bottom:22px!important}.zoom-l,.zoom-r{padding:0;border:0;margin-bottom:22px}.zoom-3{padding:52px 16px 24px}}' +
     '.zoom-x{position:absolute;top:10px;right:14px;font-size:30px;line-height:1;background:none;border:0;color:var(--ink,#111);cursor:pointer;padding:6px 10px}';
   document.head.appendChild(st);
 })();
