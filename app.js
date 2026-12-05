@@ -1682,8 +1682,6 @@
     $('#dw-wheel').innerHTML = wheel(M, null, 'Anın haritası');
     $('#dw-cap').textContent = `Anın haritası, ${city[0]}, ${hm(nowD)}. Yükselen ${C.SIGNS[M.pts.ASC.sign]}, harita yöneticisi ${NM(M.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
     const ml = C.bodyLon('Moon', now), ms = C.signOf(ml), ph = C.moonPhaseAt(now), pn = Y.phaseName(ph.elong), cur = C.moonVOC(now);
-    $('#dw-moon-h').innerHTML = `${SG(ms)} ${C.SIGNS[ms]} · ${pn}`;
-    $('#dw-moon').innerHTML = `<div class="prose"><p>Ay ${C.SIGNS[ms]} burcunda, ${pn.toLocaleLowerCase('tr-TR')} (aydınlık ${pct(ph.illum)}). Ortak ruh hâli ${Y.SIGN[ms].light}; ${M.pts.Moon.house}. evde olduğu için ${HM[M.pts.Moon.house]} konuları duygusal olarak öne çıkar.</p><p>${cur.voc ? `Ay şu an boşlukta; ${hmSuf(cur.end, 'loc')} ${C.SIGNS[(cur.sign + 1) % 12]} burcuna geçince boşluk biter. Gelenekte bu saatlerde yeni işe başlanmaz.` : `Ay açı yapıyor; boşluğa ${hmSuf(cur.start, 'loc')} giriyor.`}</p></div>`;
     const d0 = new Date(nowD); d0.setHours(0, 0, 0, 0); const u0 = C.utFromDate(d0), u1 = u0 + 1, items = [];
     for (const v of C.vocPeriods(u0 - 3, u1)) { for (const a of v.aspects) if (a.ut >= u0 && a.ut < u1 && !items.some(x => Math.abs(x.ut - a.ut) < 1e-4)) items.push({ ut: a.ut, t: `Ay ile ${Y.NAME[a.body]} ${Y.AP_ASP_NAME[a.asp]}` }); if (v.end >= u0 && v.end < u1) items.push({ ut: v.end, t: `Ay ${C.SIGNS[v.nextSign]} burcuna geçer` }); if (v.start >= u0 && v.start < u1) items.push({ ut: v.start, t: 'Ay boşluğa girer' }); }
     for (const l of C.lunations(M, u0, u1)) items.push({ ut: l.ut, t: l.type === 'new' ? 'Yeni Ay' : 'Dolunay' });
