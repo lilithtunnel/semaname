@@ -1485,6 +1485,20 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .lun-pg { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .lun-pg button { border: 1px solid var(--hair); background: none; padding: 5px 10px; cursor: pointer; font: inherit; color: var(--ink); }
 .lun-pg button:disabled { opacity: .35; cursor: default; }
+/* Görünüm paneli: sade (çerçevesiz düğmeler, ince ayraçlar) */
+.vsheet-in { gap: 0; padding: 16px 20px calc(18px + env(safe-area-inset-bottom)); max-width: 460px; }
+.vsheet h2 { font: 500 20px var(--font-display); margin-bottom: 6px; }
+.vsheet .vrow { padding: 11px 0; border-top: 1px solid var(--hair); gap: 4px 18px; }
+.vsheet .vrow > span { min-width: 104px; font-size: 12px; }
+.vsheet .btn { border: 0; border-radius: 0; background: none; padding: 2px 0; min-height: 0; font-size: 16px; color: var(--muted); box-shadow: none; }
+.vsheet .btn:hover { color: var(--ink); }
+.vsheet .btn[data-t]::before, .vsheet .btn[data-x]::before { content: '□ '; font-family: var(--font-glyph); font-size: 12px; }
+.vsheet .btn[aria-pressed=true] { background: none; color: var(--ink); }
+.vsheet .btn[aria-pressed=true]::before { content: '■ '; color: var(--rubric); }
+.vsheet a.btn { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 3px; }
+.vsheet a.btn:hover { text-decoration-color: var(--rubric); }
+.vsheet #v-zpct { font-weight: 400; color: var(--muted); font-size: 15px; }
+.vsheet .btn.solid { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -2333,19 +2347,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=208"></script>
-<script defer src="engine.js?v=208"></script>
-<script defer src="yorum.js?v=208"></script>
-<script defer src="sabian.js?v=208"></script>
-<script defer src="rapor.js?v=208"></script>
-<script defer src="lab.js?v=208"></script>
-<script defer src="cities.js?v=208"></script>
-<script defer src="satranc.js?v=208"></script>
-<script defer src="satranc-motor.js?v=208"></script>
-<script defer src="satranc-oyun.js?v=208"></script>
-<script defer src="veri-metin.js?v=208"></script>
-<script defer src="harita-veri.js?v=208"></script>
-<script defer src="app.js?v=208"></script>
-<script defer src="ux.js?v=208"></script>
+<script defer src="lib/astronomy.browser.min.js?v=209"></script>
+<script defer src="engine.js?v=209"></script>
+<script defer src="yorum.js?v=209"></script>
+<script defer src="sabian.js?v=209"></script>
+<script defer src="rapor.js?v=209"></script>
+<script defer src="lab.js?v=209"></script>
+<script defer src="cities.js?v=209"></script>
+<script defer src="satranc.js?v=209"></script>
+<script defer src="satranc-motor.js?v=209"></script>
+<script defer src="satranc-oyun.js?v=209"></script>
+<script defer src="veri-metin.js?v=209"></script>
+<script defer src="harita-veri.js?v=209"></script>
+<script defer src="app.js?v=209"></script>
+<script defer src="ux.js?v=209"></script>
 </body>
 </html>
