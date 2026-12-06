@@ -1245,6 +1245,14 @@ body { zoom: var(--zoom, 1); }
 .lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
 .lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; } .cv-t td:nth-child(4) .muted { display: inline; }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
+/* Bugün sen: altı blok, 3-3 yan yana */
+@media (min-width: 961px) {
+  #tab-bugun .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  #tab-bugun .bg-grid > .block { grid-column: span 3; margin-bottom: 26px; }
+  #tab-bugun .bg-grid > .block:nth-child(odd) { padding-right: 26px; }
+  #tab-bugun .bg-grid > .block:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--hair); }
+}
+@media (max-width: 960px) { #tab-bugun .bg-grid { gap: 26px; } }
 /* Her deste: solda tıklanabilir tablo | sağda deste */
 .td-blk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin: 18px 0 8px; }
 .td-blk > .td-side { padding-right: 26px; max-height: 720px; overflow: auto; }
@@ -1569,20 +1577,15 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <p class="news-spot" id="bg-spot"></p>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Transit</span><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bg-tbl"></div></div><div class="lun-r"><div class="entries" id="bg-slow"></div></div></div>
-    <div class="spread">
-      <div class="col">
+    <div class="spread bg-grid">
         <div class="block"><h3>Gün akışı</h3><div id="bg-today"></div></div>
-        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
-        
-      </div>
-      <div class="col">
-        <div class="block"><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
         <div class="block"><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
+        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
+        <div class="block"><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
         <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
         <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>
           <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
           <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
-      </div>
     </div>
   </section>
 
@@ -2145,17 +2148,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=127"></script>
-<script defer src="engine.js?v=127"></script>
-<script defer src="yorum.js?v=127"></script>
-<script defer src="sabian.js?v=127"></script>
-<script defer src="rapor.js?v=127"></script>
-<script defer src="lab.js?v=127"></script>
-<script defer src="cities.js?v=127"></script>
-<script defer src="satranc.js?v=127"></script>
-<script defer src="veri-metin.js?v=127"></script>
-<script defer src="harita-veri.js?v=127"></script>
-<script defer src="app.js?v=127"></script>
-<script defer src="ux.js?v=127"></script>
+<script defer src="lib/astronomy.browser.min.js?v=128"></script>
+<script defer src="engine.js?v=128"></script>
+<script defer src="yorum.js?v=128"></script>
+<script defer src="sabian.js?v=128"></script>
+<script defer src="rapor.js?v=128"></script>
+<script defer src="lab.js?v=128"></script>
+<script defer src="cities.js?v=128"></script>
+<script defer src="satranc.js?v=128"></script>
+<script defer src="veri-metin.js?v=128"></script>
+<script defer src="harita-veri.js?v=128"></script>
+<script defer src="app.js?v=128"></script>
+<script defer src="ux.js?v=128"></script>
 </body>
 </html>
