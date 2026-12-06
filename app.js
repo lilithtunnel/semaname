@@ -1001,7 +1001,7 @@
   function geoSelect(lat, lon, name) {
     if (!name) { let best = null, bd = 99; for (const c of CITIES) { const d = Math.hypot((c[1] - lat), (c[2] - lon) * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = c; } } if (best && bd < Math.max(0.6, GEO.w / 90)) { lat = best[1]; lon = best[2]; name = best[0]; } }
     GEO.sel = { name: name || `${n1(lat, 1)}°, ${n1(lon, 1)}°`, lat, lon };
-    const sel = $('#geo-city'); if (sel) sel.value = name && cityOf(name) ? name : '__pt';
+    const sel = $('#geo-city'); if (sel) sel.value = name || 'Haritada seçilen nokta';
     geoDraw(); geoInfo();
   }
   function geoInfo() {
@@ -1082,7 +1082,23 @@
     $('#geo-out').addEventListener('click', () => geoZoom(1 / 1.6, GEO.cx, GEO.cy));
     $('#geo-reset').addEventListener('click', () => { GEO.w = 360; GEO.cx = 0; GEO.cy = -8; geoDraw(); });
     window.addEventListener('resize', () => { if (!$('#tab-cografya').hidden) geoDraw(); });
-    $('#geo-city').addEventListener('change', ev => { const v = ev.target.value; if (v === '__birth') { GEO.sel = null; geoDraw(); geoInfo(); return; } if (v === '__pt') return; const c = cityOf(v); if (c) { GEO.cx = c[2]; GEO.cy = -c[1]; if (GEO.w > 120) GEO.w = 120; geoSelect(c[1], c[2], c[0]); } });
+    { const el = $('#geo-city'), ul = $('#sug-geo'), PL = window.SemPlaces; let cur = [], act = -1;
+      const hide = () => { ul.hidden = true; el.setAttribute('aria-expanded', 'false'); act = -1; };
+      const pick = c => { el.value = c.name; hide(); GEO.cx = c.lon; GEO.cy = -c.lat; if (GEO.w > 120) GEO.w = 120; geoSelect(c.lat, c.lon, c.name); };
+      const show = () => { cur = PL ? PL.suggest(el.value, 8) : []; if (!cur.length) { hide(); return; } ul.innerHTML = cur.map((c, i) => `<li role="option" id="sug-geo-${i}" data-i="${i}" aria-selected="false">${esc(c.name)}<small>${c.tr ? 'Türkiye' : ''}</small></li>`).join(''); ul.hidden = false; el.setAttribute('aria-expanded', 'true'); act = -1; };
+      const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === act))); if (act >= 0) ul.children[act].scrollIntoView({ block: 'nearest' }); };
+      el.addEventListener('input', show); el.addEventListener('focus', () => { if (el.value) { el.select(); show(); } });
+      el.addEventListener('keydown', ev => {
+        if (ul.hidden && ev.key === 'ArrowDown') { show(); ev.preventDefault(); return; }
+        if (ul.hidden) return;
+        if (ev.key === 'ArrowDown') { act = (act + 1) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'ArrowUp') { act = (act - 1 + cur.length) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'Enter') { if (act >= 0) pick(cur[act]); else if (cur.length) pick(cur[0]); ev.preventDefault(); }
+        else if (ev.key === 'Escape') hide();
+      });
+      ul.addEventListener('pointerdown', ev => { const li = ev.target.closest('li'); if (!li) return; ev.preventDefault(); pick(cur[+li.dataset.i]); });
+      el.addEventListener('blur', () => { setTimeout(hide, 120); const t = el.value.trim(); if (!t || !PL) return; const c = PL.find(t); if (c && (!GEO.sel || GEO.sel.name !== c.name)) pick(c); });
+      $('#geo-birth').addEventListener('click', () => { GEO.sel = null; el.value = ''; geoDraw(); geoInfo(); }); }
     $('#geo-chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (GEO.off.has(k)) GEO.off.delete(k); else GEO.off.add(k); b.setAttribute('aria-pressed', String(!GEO.off.has(k))); geoDraw(); geoInfo(); });
     $('#geo-layers').addEventListener('click', ev => { const b = ev.target.closest('button[data-l]'); if (!b) return; const l = b.dataset.l; if (GEO.on.has(l)) GEO.on.delete(l); else GEO.on.add(l); b.setAttribute('aria-pressed', String(GEO.on.has(l))); geoDraw(); });
   }
@@ -1092,10 +1108,9 @@
     geoWire();
     if (GEO.sig !== sig) {
       GEO.sig = sig; GEO.sel = null; GEO.lines = geoLines(); GEO.cross = geoCross(GEO.lines.main);
-      $('#geo-city').innerHTML = `<option value="__birth">Doğum yerin</option><option value="__pt" hidden>Haritada seçilen nokta</option><optgroup label="Türkiye">${CITIES.filter(c => c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup><optgroup label="Dünya">${CITIES.filter(c => !c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup>`;
       $('#geo-chips').innerHTML = GEO_PL.map(k => `<button type="button" class="geo-chip" data-k="${k}" aria-pressed="${!GEO.off.has(k)}"><span class="geo-sw" style="background:${GEO_COL[k]}"></span>${NM(k)}</button>`).join('');
       $('#geo-layers').innerHTML = [['main', 'Ana hatlar'], ['asp', 'Açı hatları'], ['cross', 'Kesişimler'], ['parans', 'Parans enlemleri']].map(([l, t]) => `<button type="button" class="geo-chip lay" data-l="${l}" aria-pressed="${GEO.on.has(l)}">${t}</button>`).join('');
-      $('#geo-city').value = '__birth';
+      $('#geo-city').value = '';
     }
     geoDraw(); geoInfo();
   }
@@ -1452,7 +1467,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -2998,11 +3013,16 @@
     const el = $('#stz-plain'); if (!el || !HAS) return;
     const noT = S.noTime === '1';
     const res = C.crossSynthesis(N, N.lat, N.lon, N.houses.hsys, noT, SNAP.profection ? { lord: SNAP.profection.lord, house: SNAP.profection.house, hits: SNAP.transitAspects || [] } : null);
-    el.innerHTML = Y.synthesisDeck(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
-    if (!el.dataset.why) { el.dataset.why = 1; el.addEventListener('click', e => { const b = e.target.closest('.stz-btn'); if (!b) return; const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster'; }); }
-    let h = `<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
-    for (const r of res) h += `<tr><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`;
+    const deck = Y.synthesisDeck(res), top = res.filter(r => r.layers >= 2).slice(0, 5);
+    el.innerHTML = deck.map((t, i) => {
+      const m = t.match(/^<b>(.*?)<\/b>\s*([\s\S]*)$/), ti = m ? m[1].replace(/\.$/, '') : 'Sentez', rest = m ? m[2] : t;
+      return `<div class="block pl-card" data-dk="stz|${i}"><h3>${ti}</h3><div class="prose"><p>${rest}</p></div></div>`;
+    }).join('') + (noT ? '<div class="block pl-card" data-dk="stz|not"><h3>Doğum saati</h3><div class="prose"><p>Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p></div></div>' : '');
+    const cardOf = new Map(top.map((r, i) => [r.key, i + 1])), hasTop = !!top.length;
+    let h = `<table class="asp-list lun-t"><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
+    for (const r of res) { const ci = hasTop ? cardOf.get(r.key) : null; h += `<tr${ci != null ? ` class="asp-go" data-i="${ci}" tabindex="0" role="button" title="Okumaya git"` : ''}><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`; }
     $('#stz-tbl').innerHTML = h + '</tbody></table>';
+    lunWire($('#stz-split'));
     renderSabian();
   }
   // Ayrım derecesi sembolleri (bible 2.9b): yalnız orb < 1° açılar
@@ -3118,9 +3138,11 @@
       };
       go();
     }
-    pager($('#ura-all'), others, 10, sl => `<table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${sl.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table>`, 'oth');
+    { const ao = $('#ura-all'); ao.classList.add('entries'); ao.innerHTML = others.length ? others.slice().sort((x, y) => Math.abs(x.dev) - Math.abs(y.dev)).slice(0, 60).map(pic).join('') : '<p class="muted">Orb içinde başka resim yok.</p>'; }
     // etkenler
-    $('#ura-fac').innerHTML = `<table><thead><tr><th>Nokta</th><th>Zodyak</th><th>Kadran</th></tr></thead><tbody>${F.map(x => `<tr><td>${uG(x.key)}${uN(x.key)}</td><td>${posL(x.lon)}</td><td>${dialPos(x.lon)} <span class="muted">${modName(x.lon)}</span></td></tr>`).join('')}</tbody></table>`;
+    { const seq = F.map(x => ({ x, d: C.norm(x.lon) % URA_ST.dial })).sort((p, q) => p.d - q.d);
+      $('#ura-fac').innerHTML = `<ol class="dek-seq">${seq.map((o, i) => `<li data-k="${o.x.key}" tabindex="0" role="button" class="${URA_ST.key === o.x.key ? 'on' : ''}"><div>${uG(o.x.key)}<b>${uN(o.x.key)}</b> ${dialPos(o.x.lon)} <span class="muted">${modName(o.x.lon)}</span><br><span class="muted">${posL(o.x.lon)}</span>${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === seq.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}</div></li>`).join('')}</ol>`; }
+    { const fe = $('#ura-fac'); if (!fe._w) { fe._w = 1; const go = ev => { const li = ev.target.closest('li[data-k]'); if (li) uraPick(li.dataset.k); }; fe.addEventListener('click', go); fe.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } }); } }
     // güneş arkı
     const sa = C.uranianArcEvents(N, F, NOW - 90, NOW + 365, M);
     $('#ura-sa').innerHTML = sa.length ? sa.map(e => {
@@ -3643,7 +3665,7 @@
   function dekSeq(L, nat, o) {
     o = o || {};
     const arr = (o.keys || Object.keys(MT.SIRA)).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
-    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
+    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
     return `<div class="block"><span class="kicker">${o.kicker || (nat ? 'Doğum anın' : 'Şimdi') + ' · sıra'}</span><h3>${o.title || (nat ? 'Gezegen sıralaması' : 'Bugünün gezegen sıralaması')}</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p class="dek-sum">${o.lead || (nat ? 'Haritanda' : 'Şu an gökyüzünde')} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }

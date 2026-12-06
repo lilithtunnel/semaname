@@ -1271,6 +1271,15 @@ body { zoom: var(--zoom, 1); }
   #tab-donemler .spread > .col:nth-child(odd) { padding-right: 26px; }
   #tab-donemler .spread > .col:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--hair); }
 }
+/* Uranyen kadran: 2-2-2, solda döngüsel nokta sırası, ortada kadran, sağda işaretçi */
+.ura-l .dek-seq { margin-top: 10px; } .ura-l .dek-seq li { cursor: pointer; } .ura-l .dek-seq li:hover b { color: var(--rubric); } .ura-l .dek-seq li.on b { color: var(--rubric); }
+@media (min-width: 961px) {
+  .ura-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: start; margin-bottom: 26px; }
+  .ura-trio > .ura-l { padding-right: 26px; border-right: 1px solid var(--hair); margin: 0; }
+  .ura-trio > .ura-c { padding: 0 26px; min-width: 0; }
+  .ura-trio > .ura-r { padding-left: 26px; border-left: 1px solid var(--hair); margin: 0; }
+}
+@media (max-width: 960px) { .ura-trio > .ura-c { order: -1; } .ura-trio > .block { margin-bottom: 22px; } }
 /* Satranç oyunu: iki tahta */
 .sq-game { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 18px; }
 .sg-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 8px 0 10px; }
@@ -1604,7 +1613,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
     <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Üstteki katmanlarla ana hatların yanında açı hatlarını (gezegenin MC ve Yükselen’e 60°, 90°, 120° yaptığı yerler), iki çizginin kesiştiği noktaları ve parans enlemlerini de açabilirsin. Yorumlar gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
     <div class="qbar" id="geo-bar">
-      <label for="geo-city">Yer<select id="geo-city"></select></label>
+      <label for="geo-city" class="sugwrap">Yer<input type="text" id="geo-city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-geo" aria-autocomplete="list" placeholder="Şehir ya da ilçe yazmaya başla"><ul class="sug" id="sug-geo" role="listbox" hidden></ul></label>
+      <button class="btn" type="button" id="geo-birth">Doğum yerim</button>
       <div class="geo-zoom" role="group" aria-label="Yakınlaştırma"><button class="btn" type="button" id="geo-in" aria-label="Yakınlaştır">+</button><button class="btn" type="button" id="geo-out" aria-label="Uzaklaştır">−</button><button class="btn" type="button" id="geo-reset">Dünya</button></div>
     </div>
     <div id="geo-layers" class="geo-chips" role="group" aria-label="Katmanlar"></div>
@@ -1725,20 +1735,18 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <label for="ura-orb">Orb<select id="ura-orb"><option value="0.5">0,5°</option><option value="1" selected>1°</option><option value="1.5">1,5°</option></select></label>
       <label for="ura-dsel">Kadran<select id="ura-dsel"><option value="360">360°</option><option value="90" selected>90°</option><option value="45">45°</option></select></label>
     </div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Kişisel noktalar</span><h3>Gezegen resimleri ve yorumları</h3><p class="meta">Koç noktası, MC, Yükselen, Güneş, Ay ve Ay düğümü Hamburg Okulu’nun altı kişisel noktasıdır. Bunlara değen resimler karakterin kalıcı parçası sayılır; bu noktalara gelen her transit ya da güneş arkı aynı resmi yeniden canlandırır.</p><div class="entries" id="ura-pers"></div></div>
-        <div class="block"><span class="kicker">Güneş arkı</span><h3>Önümüzdeki on iki ay</h3><p class="meta">Uranyen okulun ana zamanlama tekniği. Güneş arkıyla ilerleyen noktaların kişisel noktalara, MC ile Güneş’in de orta noktalara 45° modülde tam temasları. Bir derece yaklaşık bir yıldır; etki tam tarihten birkaç ay önce başlar.</p><div class="entries" id="ura-sa"></div></div>
-        <div class="block"><span class="kicker">Transit</span><h3>Şu an kadranda</h3><p class="meta">Jüpiter’den Plüton’a transitlerin kişisel noktalara ve kişisel noktalı orta noktalara orb içindeki temasları.</p><div class="entries" id="ura-tr"></div></div>
-      </div>
-      <div class="col">
+    <div class="ura-trio">
+      <div class="block ura-l"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><p class="meta">Kadran derecesine göre döngüsel sıra. Bir noktaya dokununca işaretçi oraya gelir.</p><div id="ura-fac"></div></div>
+      <div class="ura-c">
         <figure class="plate"><div id="ura-dial"></div><figcaption id="ura-dcap">90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
         <div class="qbar" id="ura-ptbar"><label for="ura-pt" class="wide-range">İşaretçi<input type="range" id="ura-pt" min="0" max="89.75" step="0.25" value="0"></label><span id="ura-ptv" class="muted"></span></div>
-        <div class="block"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Diğer resimler</h3><div class="tbl-wrap" id="ura-all"></div></div>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><div class="tbl-wrap" id="ura-fac"></div></div>
       </div>
+      <div class="block ura-r"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
     </div>
+    <div class="block"><span class="kicker">Kişisel noktalar</span><h3>Gezegen resimleri ve yorumları</h3><p class="meta">Koç noktası, MC, Yükselen, Güneş, Ay ve Ay düğümü Hamburg Okulu’nun altı kişisel noktasıdır. Bunlara değen resimler karakterin kalıcı parçası sayılır; bu noktalara gelen her transit ya da güneş arkı aynı resmi yeniden canlandırır.</p><div class="entries" id="ura-pers"></div></div>
+    <div class="block"><span class="kicker">Güneş arkı</span><h3>Önümüzdeki on iki ay</h3><p class="meta">Uranyen okulun ana zamanlama tekniği. Güneş arkıyla ilerleyen noktaların kişisel noktalara, MC ile Güneş’in de orta noktalara 45° modülde tam temasları. Bir derece yaklaşık bir yıldır; etki tam tarihten birkaç ay önce başlar.</p><div class="entries" id="ura-sa"></div></div>
+    <div class="block"><span class="kicker">Transit</span><h3>Şu an kadranda</h3><p class="meta">Jüpiter’den Plüton’a transitlerin kişisel noktalara ve kişisel noktalı orta noktalara orb içindeki temasları.</p><div class="entries" id="ura-tr"></div></div>
+    <div class="block"><span class="kicker">Diğer resimler</span><h3>Kişisel olmayan gezegen resimleri</h3><p class="meta">Kişisel noktalara değmeyen, ama orb içinde kalan gezegen resimleri; orba göre sıralı. Solda liste, sağda yorumu.</p><div class="entries" id="ura-all"></div></div>
     <div class="block"><span class="kicker">Rehber</span><h3>Hangi kadran ne için?</h3><p class="meta">Kadran, zodyağı üst üste katlayarak benzer ilişkileri aynı yere toplayan bir okuma aracıdır. Üç kadran aynı haritaya farklı ölçekte bakar; üstteki Kadran seçiminden değiştirebilirsin.</p><div class="entries" id="ura-dials">
 <article class="entry pr-3"><header class="entry-h"><span class="entry-t">90° kadran · ana kadran</span><span class="leader" aria-hidden="true"></span><time>başlangıç noktası</time></header><p class="entry-p">Witte ve Hamburg Okulu’nun asıl çalışma kadranıdır. Zodyak dörde katlanır; böylece kavuşum, yarım kare, kare, bir buçuk kare ve karşıt gibi gerilimli açıların hepsi aynı çizgiye düşer ve tek bakışta görünür. Orta nokta resimleri, güneş arkı ve transitlerin zamanlaması bu kadranda okunur. Ne aradığından emin değilsen buradan başla. Orb olarak 0,5° ile 1,5° arası kullanılır; çoğu zaman 1° yeter.</p></article>
 <article class="entry pr-2"><header class="entry-h"><span class="entry-t">360° kadran · zodyağın kendisi</span><span class="leader" aria-hidden="true"></span><time>sade ve seçici</time></header><p class="entry-p">Burada katlama yoktur; harita gerçek burç konumlarıyla görünür ve yalnızca kavuşum ile karşıt sayılır. Bu yüzden çok az resim çıkar, çıkanlar da ağırlıklıdır. 90° kadranda kaybolan simetrileri görmek, bir yerleşimin hangi burçta ve derecede durduğuna bakmak için uygundur. Bazı kaynaklar bu kadranda orbü beş dereceye kadar çıkarır; uygulamada genellikle 1° ile 2° arası yeterli kabul edilir.</p></article>
@@ -1914,13 +1922,9 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- SENTEZ -->
   <section class="panel" id="tab-sentez" role="tabpanel" aria-labelledby="t-sentez" hidden>
     <div><span class="kicker">Katmanlar birlikte</span><h2 class="sec-h">Sentez</h2><p class="deck">Doğum haritası, harmonikler ve persona haritaları tek tek çok şey söyler. Burada hepsi aynı anda taranır ve aynı noktayı birden fazla katmanda gösteren temalar öne alınır. Sıralama bir hüküm değil, nereye daha çok bakacağını gösteren bir ipucudur.</p></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Sana en çok tekrar eden temalar</span><h3>Gündelik dille</h3><div class="prose" id="stz-plain"></div></div>
-      </div>
-      <div class="col">
-        <div class="block"><span class="kicker">Cetvel</span><h3>Katman katman puanlar</h3><p class="meta">Doğum: sıkı açılar, açı evi, harita yöneticisi, burç gücü. Harmonik: 2–12. harmoniklerde 1° içindeki temas sayısı. Persona: dokuz persona haritasında 2° içindeki temas sayısı. Harmonik ve persona katkısı sınırlıdır, çünkü rastlantıyla da çıkar.</p><div class="tbl-wrap" id="stz-tbl"></div></div>
-      </div>
+    <div class="lun-split" id="stz-split">
+      <div class="block lun-l"><span class="kicker">Cetvel</span><h3>Katman katman puanlar</h3><p class="meta">Doğum: sıkı açılar, açı evi, harita yöneticisi, burç gücü. Harmonik: 2–12. harmoniklerde 1° içindeki temas sayısı. Persona: dokuz persona haritasında 2° içindeki temas sayısı. Harmonik ve persona katkısı sınırlıdır, çünkü rastlantıyla da çıkar. Birden fazla katmanda öne çıkan noktaların satırına tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="stz-tbl"></div></div>
+      <div class="block lun-r"><span class="kicker">Sana en çok tekrar eden temalar</span><h3>Gündelik dille</h3><div class="zq-deck" id="stz-plain"></div></div>
     </div>
   </section>
 
@@ -2210,19 +2214,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=148"></script>
-<script defer src="engine.js?v=148"></script>
-<script defer src="yorum.js?v=148"></script>
-<script defer src="sabian.js?v=148"></script>
-<script defer src="rapor.js?v=148"></script>
-<script defer src="lab.js?v=148"></script>
-<script defer src="cities.js?v=148"></script>
-<script defer src="satranc.js?v=148"></script>
-<script defer src="satranc-motor.js?v=148"></script>
-<script defer src="satranc-oyun.js?v=148"></script>
-<script defer src="veri-metin.js?v=148"></script>
-<script defer src="harita-veri.js?v=148"></script>
-<script defer src="app.js?v=148"></script>
-<script defer src="ux.js?v=148"></script>
+<script defer src="lib/astronomy.browser.min.js?v=149"></script>
+<script defer src="engine.js?v=149"></script>
+<script defer src="yorum.js?v=149"></script>
+<script defer src="sabian.js?v=149"></script>
+<script defer src="rapor.js?v=149"></script>
+<script defer src="lab.js?v=149"></script>
+<script defer src="cities.js?v=149"></script>
+<script defer src="satranc.js?v=149"></script>
+<script defer src="satranc-motor.js?v=149"></script>
+<script defer src="satranc-oyun.js?v=149"></script>
+<script defer src="veri-metin.js?v=149"></script>
+<script defer src="harita-veri.js?v=149"></script>
+<script defer src="app.js?v=149"></script>
+<script defer src="ux.js?v=149"></script>
 </body>
 </html>
