@@ -532,7 +532,7 @@
     const n = N;
     { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); const sq = $('#nat-seq'); if (sq) sq.innerHTML = dekSeq(k => n.pts[k].lon, true); }
     const sum = Y.natalSummary(n);
-    $('#nat-sum').innerHTML = `<p class="dropcap">${sum[0]}</p><p class="nat-links">Aşağıda sırayla <a href="#nat-gez">gezegenlerin</a>, <a href="#nat-ev">evlerin</a>, <a href="#nat-rulers">ev yöneticilerinin</a>, <a href="#nat-acilar">açıların</a>, <a href="#nat-dekan">dekanların</a> ve <a href="#nat-sinir">sınırların</a> listeleri var; satıra tıklayınca okuması yanında açılır. Konumların ve burç gücü puanlarının tam cetveli <a href="#nat-pts">en altta</a>.</p>`;
+    $('#nat-sum').innerHTML = `<p class="dropcap">${sum[0]}</p><p class="nat-links">Aşağıda sırayla <a href="#nat-gez">gezegenlerin</a>, <a href="#nat-ev">evlerin</a>, <a href="#nat-rulers">ev yöneticilerinin</a>, <a href="#nat-acilar">açıların</a>, <a href="#nat-dekan">dekanların</a>, <a href="#nat-sinir">sınırların</a> ve <a href="#nat-lotsec">Arap noktalarının</a> listeleri var; satıra tıklayınca okuması yanında açılır. Konumların ve burç gücü puanlarının tam cetveli <a href="#nat-pts">en altta</a>.</p>`;
     const ord = Y.rankSignals(n).order, STD = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'];
     const keys = STD.filter(k => ord.includes(k)).concat(ord.filter(k => !STD.includes(k)));
     $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
@@ -562,6 +562,43 @@
         }
       } catch (err) { html = ''; }
       if (box) { box.innerHTML = html; box.hidden = !html; } }
+    {
+      // Arap noktaları (yalnızca 7 Hermetik nokta): gündüz/gece formülleri; Talih ve Ruh motordan, kalanı burada türetilir.
+      const box = $('#nat-lots');
+      if (box) try {
+        const asc = n.pts.ASC && n.pts.ASC.lon, day = n.isDay !== false, P = k => n.pts[k] && n.pts[k].lon;
+        const mk = (a, b) => asc == null || a == null || b == null ? null : C.norm(day ? asc + a - b : asc + b - a);
+        const L = {};
+        L.Fortune = P('Fortune'); L.Spirit = P('Spirit');
+        if (L.Fortune == null) L.Fortune = mk(P('Moon'), P('Sun'));
+        if (L.Spirit == null) L.Spirit = mk(P('Sun'), P('Moon'));
+        const fo = L.Fortune, sp = L.Spirit, ven = P('Venus'), jup = P('Jupiter'), mer = P('Mercury'), mar = P('Mars'), sat = P('Saturn');
+        const mk2 = (x, y) => asc == null || x == null || y == null ? null : C.norm(day ? asc + x - y : asc + y - x);
+        L.Eros = mk2(ven, sp); L.Victory = mk2(jup, sp); L.Necessity = mk2(fo, mer); L.Courage = mk2(fo, mar); L.Nemesis = mk2(fo, sat);
+        const DEF = [
+          ['Fortune', 'Talih', 'beden, maddi koşullar ve hayatın genel akışı'],
+          ['Spirit', 'Ruh', 'bilinç, niyet ve yön duygusu'],
+          ['Eros', 'Arzu', 'arzu, çekim ve istenen şeye uzanma biçimi'],
+          ['Necessity', 'Zorunluluk', 'mecburiyetler ve kaçınılması zor olan konular'],
+          ['Courage', 'Cesaret', 'atılganlık, risk alma ve harekete geçme biçimi'],
+          ['Victory', 'Zafer', 'başarı, kazanım ve elde edilen destek'],
+          ['Nemesis', 'Yemin', 'hesaplaşma, gizli kalan ya da bastırılan konular']
+        ];
+        const planets = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => n.pts[k]);
+        const AS = C.ASPECTS.filter(a => ['conj', 'sext', 'sq', 'tri', 'opp'].includes(a.key)), ORB = 3;
+        const cards = DEF.filter(d => L[d[0]] != null).map(([k, tr, mean]) => {
+          const lon = L[k], sg = C.signOf(lon), hs = C.houseOf(lon, n.houses.cusps), sgN = C.SIGNS[sg];
+          const found = [];
+          for (const pk of planets) { const df = C.sdiff(lon, n.pts[pk].lon); for (const a of AS) { const dv = Math.abs(df - a.angle); if (dv <= ORB) found.push({ pk, a, dv }); } }
+          found.sort((x, y) => x.dv - y.dv);
+          const lines = found.map(f => `<p><b>${NM(f.pk)} ${esc(f.a.name.toLowerCase())}</b> (orb ${n1(f.dv)}°): ${Y.ASPECT[f.a.key].rel}; ${Y.KEY[f.pk]} konusu bu noktanın temasına karışabilir.</p>`);
+          return `<div class="block pl-card" data-a="${esc(sgN + ' ' + dms(lon).t)}" data-b="${found.length ? found.length + ' açı' : 'açı yok'}"><h3>${tr}</h3><p class="meta">${sgN} ${dms(lon).t} · ${hs}. ev · ${found.length ? found.length + ' açı' : 'sıkı açı yok'}</p><div class="prose"><p>${tr} noktası ${mean} ile ilgilidir. Senin haritanda ${sgN} burcunda, ${hs}. evde (${Y.HOUSE[hs].short}); bu konu o alanın diliyle çalışabilir.</p>${lines.length ? lines.join('') : `<p>${orbTxt(ORB)} içinde gezegenlerle sıkı bir açısı yok; bu nokta daha çok bulunduğu burç ve ev üzerinden okunur.</p>`}</div></div>`;
+        });
+        function orbTxt(o) { return o + '° orb'; }
+        box.innerHTML = cards.join('');
+        tdSync('#nat-lots', '#nl-tbl', ['Nokta', 'Konum', 'Açı'], (u, q) => [q('h3'), u.dataset.a, u.dataset.b]);
+      } catch (err) { console.error(err); }
+    }
     const dgChips = d => {
       const c = [];
       if (d.domicile) c.push(['plus', 'ev sahibi']); if (d.exalt) c.push(['plus', 'yücelim']); if (d.trip) c.push(['plus', 'üçlük']);
@@ -570,7 +607,7 @@
       return c.map(([k, t]) => `<span class="dg ${k}">${t}</span>`).join('');
     };
     const hsName = { P: 'Placidus', K: 'Koch', W: 'Burç evi', O: 'Porphyry', E: 'Eşit ev', R: 'Regiomontanus' }[n.houses.hsys];
-    const all = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'].filter(k => n.pts[k]);
+    const all = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron'].filter(k => n.pts[k]);
     let h = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">${hsName}</th><th class="r">Burç evi</th><th class="r">Hız °/gün</th><th>Burç gücü</th><th class="r">Puan</th><th>Sınır · dekan</th></tr></thead><tbody>`;
     for (const k of all) {
       const p = n.pts[k], d = n.dig[k];
@@ -1397,7 +1434,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1415,7 +1452,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
