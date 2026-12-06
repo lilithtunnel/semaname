@@ -1263,6 +1263,10 @@ body { zoom: var(--zoom, 1); }
   #tab-natal .nat-d { padding: 22px 22px 0; border-left: 1px solid var(--hair); }
   #tab-natal .nat-e { padding-left: 22px; border-left: 1px solid var(--hair); }
   #tab-natal .nat-b .sen-strip { grid-template-columns: 1fr 1fr; }
+  #tab-natal .nat-grid { align-items: stretch; }
+  #tab-natal .nat-b { display: flex; flex-direction: column; }
+  #tab-natal .nat-b .sen-strip { flex: 1; grid-auto-rows: 1fr; margin-bottom: 0; }
+  #tab-natal .nat-a .prose { margin-top: 10px; }
   #tab-natal .nat-b .sen-strip > div:nth-child(odd) { border-left: 0; padding-left: 0; }
 }
 /* Her deste: solda tıklanabilir tablo | sağda deste */
@@ -1468,12 +1472,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <figure class="plate nat-d"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption></figure>
       <div class="nat-e" id="nat-lp"></div>
     </div>
-    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Haritanın öne çıkanlarından başlayarak</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
-    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Evler</span><h3>On iki ev, başlangıç ve yöneticileriyle</h3><p class="meta">Satıra tıkla, o evin okuması sağda açılsın.</p><div class="tbl-wrap" id="nh-tbl"></div></div><div class="lun-r"><div id="nat-hdeck" class="col"></div></div></div>
+    <div class="lun-split td-wide" id="nat-gez"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Haritanın öne çıkanlarından başlayarak</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
+    <div class="lun-split td-wide" id="nat-ev"><div class="block lun-l"><span class="kicker">Evler</span><h3>On iki ev, başlangıç ve yöneticileriyle</h3><p class="meta">Satıra tıkla, o evin okuması sağda açılsın.</p><div class="tbl-wrap" id="nh-tbl"></div></div><div class="lun-r"><div id="nat-hdeck" class="col"></div></div></div>
     <div class="lun-split td-wide" id="nat-rulers"><div class="block lun-l"><span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Satıra tıkla, yöneticinin açıları sağda açılsın.</p><div class="tbl-wrap" id="nr-tbl"></div></div><div class="lun-r" id="nat-rulers-d"></div></div>
+    <div class="lun-split td-wide" id="nat-acilar"><div class="block lun-l"><span class="kicker">Açılar</span><h3>Doğum haritandaki açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5). Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="na-tbl"></div></div><div class="lun-r"><div class="col" id="nat-adeck"></div></div></div>
+    <div class="lun-split td-wide" id="nat-dekan"><div class="block lun-l"><span class="kicker">Dekan</span><h3>Gezegenlerin dekanı ve dekan yöneticisi</h3><p class="meta">Her burç 10°’lik üç dekana bölünür; dekan yöneticisi Keldani sırasıyla belirlenir. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="nd-tbl"></div></div><div class="lun-r"><div class="col" id="nat-ddeck"></div></div></div>
+    <div class="lun-split td-wide" id="nat-sinir"><div class="block lun-l"><span class="kicker">Sınır</span><h3>Gezegenlerin sınırı ve sınır yöneticisi</h3><p class="meta">Mısır sınırları: her burç beş eşitsiz dilime bölünür, her dilimi bir gezegen yönetir. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="nt-tbl"></div></div><div class="lun-r"><div class="col" id="nat-tdeck"></div></div></div>
     <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Burç gücü puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, gezgin (peregrin) −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
-    <div class="block" id="nat-pn-blk"><span class="kicker">Önceki ve sonraki</span><h3>Doğum haritana gelen son ve yaklaşan açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar. Solda geçenler, sağda gelecekler; en yakın tarih en üstte.</p><div class="pn-cols" id="nat-pn"></div></div>
-    <div class="block"><span class="kicker">Cetvel</span><h3>Açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5).</p><div class="tbl-wrap" id="nat-asp"></div></div>
   </section>
 
   <!-- TAKVİM -->
@@ -1595,6 +1600,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
           <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
           <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
     </div>
+      <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Doğum haritana gelen son açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar; en yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgp-tbl"></div></div><div class="lun-r"><div class="entries" id="bgp-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Doğum haritana yaklaşan açılar</h3><p class="meta">Aynı yavaş gezegenlerin önümüzdeki tam açıları; en yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgn-tbl"></div></div><div class="lun-r"><div class="entries" id="bgn-list"></div></div></div>
   </section>
 
   <!-- GÜN SEÇ -->
@@ -2156,17 +2163,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=129"></script>
-<script defer src="engine.js?v=129"></script>
-<script defer src="yorum.js?v=129"></script>
-<script defer src="sabian.js?v=129"></script>
-<script defer src="rapor.js?v=129"></script>
-<script defer src="lab.js?v=129"></script>
-<script defer src="cities.js?v=129"></script>
-<script defer src="satranc.js?v=129"></script>
-<script defer src="veri-metin.js?v=129"></script>
-<script defer src="harita-veri.js?v=129"></script>
-<script defer src="app.js?v=129"></script>
-<script defer src="ux.js?v=129"></script>
+<script defer src="lib/astronomy.browser.min.js?v=130"></script>
+<script defer src="engine.js?v=130"></script>
+<script defer src="yorum.js?v=130"></script>
+<script defer src="sabian.js?v=130"></script>
+<script defer src="rapor.js?v=130"></script>
+<script defer src="lab.js?v=130"></script>
+<script defer src="cities.js?v=130"></script>
+<script defer src="satranc.js?v=130"></script>
+<script defer src="veri-metin.js?v=130"></script>
+<script defer src="harita-veri.js?v=130"></script>
+<script defer src="app.js?v=130"></script>
+<script defer src="ux.js?v=130"></script>
 </body>
 </html>

@@ -532,7 +532,7 @@
     const n = N;
     { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); const sq = $('#nat-seq'); if (sq) sq.innerHTML = dekSeq(k => n.pts[k].lon, true); }
     const sum = Y.natalSummary(n);
-    $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
+    $('#nat-sum').innerHTML = `<p class="dropcap">${sum[0]}</p><p class="nat-links">Aşağıda sırayla <a href="#nat-gez">gezegenlerin</a>, <a href="#nat-ev">evlerin</a>, <a href="#nat-rulers">ev yöneticilerinin</a>, <a href="#nat-acilar">açıların</a>, <a href="#nat-dekan">dekanların</a> ve <a href="#nat-sinir">sınırların</a> listeleri var; satıra tıklayınca okuması yanında açılır. Konumların ve burç gücü puanlarının tam cetveli <a href="#nat-pts">en altta</a>.</p>`;
     const keys = Y.rankSignals(n).order;
     $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
     tdSync('#nat-planets', '#np-tbl', ['Gezegen', 'Burç ve derece', 'Ev'], (u, q) => { const m = q('.meta').split(' · '); return [q('h3'), m[0] || '', m[1] || '']; });
@@ -541,7 +541,6 @@
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
       $('#nat-rulers-d').innerHTML = `<div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<details class="hr-item"><summary>${r.head}${ra && ra.aspects.length ? ` · ${ra.aspects.length} açı` : ''}</summary><p>${foldTxt(r.text)}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${foldTxt(x.text)}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</details>'; }).join('')}</div>`;
       tdSync('#nat-rulers-d .hr-grid', '#nr-tbl', ['Ev', 'Yönetici ve yeri', 'Açı'], (u, q) => { const s = q('summary').split(' · '); const m = (s[0] || '').match(/^(\d+\.\s*ev)(?:in)?\s*(?:yöneticisi)?\s*[:·-]?\s*(.*)$/); return [m ? m[1] : (s[0] || ''), m ? m[2] : '', s[1] || '']; });
-      const sumEl = $('#nat-sum'); if (sumEl) sumEl.insertAdjacentHTML('beforeend', '<p><a href="#nat-rulers">Ev yöneticileri ve onlara gelen açıların yorumları aşağıda, “Ev yöneticileri” bölümünde.</a></p>');
     }
     $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
     const dgChips = d => {
@@ -574,15 +573,15 @@
     }
     {
       // Ağır hesap (≈5 sn): ilk boyamayı bekletmesin diye açılıştan sonra boşta çalışır; veri değişirse eski iş iptal olur.
-      const el = $('#nat-pn'); const tok = (renderNatal._tok = (renderNatal._tok || 0) + 1);
+      const el = $('#bgp-list'), el2 = $('#bgn-list'); const tok = (renderNatal._tok = (renderNatal._tok || 0) + 1);
       if (el) {
-        el.innerHTML = '<p class="muted">Hesaplanıyor…</p>';
+        el.innerHTML = '<p class="muted">Hesaplanıyor…</p>'; if (el2) el2.innerHTML = '<p class="muted">Hesaplanıyor…</p>';
         const finish = evs0 => { if (tok !== renderNatal._tok) return;
         const evs = evs0.filter(e => !e.fast && e.pass > 0);
-        const rel = u => { const dd = Math.round(u - NOW); if (dd === 0) return 'bugün'; if (dd < 0) return -dd < 60 ? `${-dd} gün önce` : `${Math.round(-dd / 30)} ay önce`; return dd < 60 ? `${dd} gün sonra` : `${Math.round(dd / 30)} ay sonra`; };
-        const li = e => `<li><span class="d">${fd(e.ut)}</span><span>${G(e.body)}${NM(e.body)} ${aspG(e.asp)} ${G(e.target)}${NM(e.target)}${e.retro ? ' <span class="muted">geri</span>' : ''}</span><span class="r">${rel(e.ut)}</span></li>`;
-        const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 8), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 8);
-        el.innerHTML = `<div><h4>Önceki</h4><ul>${prev.map(li).join('') || '<li><span class="muted">Son iki yılda tam açı yok.</span></li>'}</ul></div><div><h4>Sonraki</h4><ul>${next.map(li).join('') || '<li><span class="muted">Önümüzdeki iki yılda tam açı yok.</span></li>'}</ul></div>`;
+        const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 10), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 10);
+        el.innerHTML = prev.map(e => entry(e, { year: true, nopri: true, nojadd: true, nopast: true })).join('') || '<p class="muted">Son iki yılda tam açı yok.</p>';
+        if (el2) el2.innerHTML = next.map(e => entry(e, { year: true, nopri: true, nojadd: true, nopast: true })).join('') || '<p class="muted">Önümüzdeki iki yılda tam açı yok.</p>';
+        tdSync('#bgp-list', '#bgp-tbl', tdHeadsD, tdEntry); tdSync('#bgn-list', '#bgn-tbl', tdHeadsD, tdEntry);
         };
         // Gezegen başına parça parça (her parça ≈0,5 sn) ve yükleme bittikten sonra: sayfa boyanıp etkileşime açık kalsın.
         const bodies = ['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'NorthNode']; let acc = [], bi = 0;
@@ -594,9 +593,23 @@
         if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px' }); io.observe(el); } else go();
       }
     }
-    let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
-    for (const a of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td><td class="muted">${a.applying == null ? '' : a.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${cap(Y.KEY[a.a])} ile ${Y.KEY[a.b]} arasında ${Y.ASPECT[a.asp].rel}</td></tr>`;
-    $('#nat-asp').innerHTML = ha + '</tbody></table>';
+    {
+      const cards = n.aspects.map(x => `<div class="block pl-card" data-a="${x.dev.toFixed(1).replace('.', ',')}°" data-b="${x.applying == null ? '' : x.applying ? 'yaklaşan' : 'ayrılan'}"><h3>${G(x.a)}${NM(x.a)} ${aspG(x.asp)} ${G(x.b)}${NM(x.b)}</h3><p class="meta">orb ${n1(x.dev)}°${x.applying == null ? '' : x.applying ? ' · yaklaşan' : ' · ayrılan'}</p><div class="prose"><p>${cap(Y.KEY[x.a])} ile ${Y.KEY[x.b]} arasında ${Y.ASPECT[x.asp].rel}.</p>${Y.dynamicLine ? `<p>${Y.dynamicLine(n, x)}</p>` : ''}</div></div>`);
+      $('#nat-adeck').innerHTML = cards.join('');
+      tdSync('#nat-adeck', '#na-tbl', ['Açı', 'Orb', 'Durum'], (u, q) => [q('h3'), u.dataset.a, u.dataset.b]);
+      const nmk = k => Y.NAME[k] || k, hs = k => `${C.SIGNS[n.pts[k].sign]} burcunda, ${n.pts[k].house}. evde (${Y.HOUSE[n.pts[k].house].short})`;
+      const dk = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => n.dig[k] && n.pts[k] && Y.KEY[k]);
+      const dc = [], tc = [];
+      for (const k of dk) {
+        const p = n.pts[k], d = n.dig[k], sg = C.SIGNS[p.sign], dn = Math.floor(p.deg / 10) + 1, fr = d.faceRuler, tr = d.termRuler;
+        if (fr && n.pts[fr]) dc.push(`<div class="block pl-card" data-a="${esc(sg + ' ' + dms(p.lon).t)}" data-b="${esc(nmk(fr))}"><h3>${G(k)}${NM(k)} · ${dn}. dekan</h3><p class="meta">${sg} ${dms(p.lon).t} · dekan yöneticisi ${esc(nmk(fr))}</p><div class="prose"><p>${nmk(k)} ${sg} burcunun ${dn}. dekanında (${(dn - 1) * 10}–${dn * 10}°).</p><p>${fr === k ? `${nmk(k)} kendi dekanında: konusu (${Y.KEY[k]}) burç içinde ek bir destek bulur.` : `Dekan yöneticisi ${nmk(fr)}: ${nmk(k)} gezegeninin konusuna (${Y.KEY[k]}) ${Y.KEY[fr]} tonu karışabilir.`}</p>${fr === k ? '' : `<p>${nmk(fr)} senin haritanda ${hs(fr)}; dekanın rengi bu yerden okunabilir.</p>`}</div></div>`);
+        const T = C.TERMS[p.sign]; let lo = 0, hi = 30; for (const t of T) { if (p.deg < t[1]) { hi = t[1]; break; } lo = t[1]; }
+        if (tr && n.pts[tr]) tc.push(`<div class="block pl-card" data-a="${esc(sg + ' ' + lo + '–' + hi + '°')}" data-b="${esc(nmk(tr))}"><h3>${G(k)}${NM(k)} · ${nmk(tr)} sınırı</h3><p class="meta">${sg} ${dms(p.lon).t} · sınır ${lo}–${hi}° · yönetici ${esc(nmk(tr))}</p><div class="prose"><p>${nmk(k)} ${sg} burcunda, ${lo}–${hi}° arasındaki sınırda; bu dilimin yöneticisi ${nmk(tr)}.</p><p>${tr === k ? `${nmk(k)} kendi sınırında: konusu (${Y.KEY[k]}) kısmi bir güç ve destek alır.` : `Sınır, burcun ince bir ayarıdır: ${nmk(k)} gezegeninin konusuna (${Y.KEY[k]}) ${nmk(tr)} gezegeninin konusu (${Y.KEY[tr]}) küçük bir pay olarak katılabilir.`}</p>${tr === k ? '' : `<p>${nmk(tr)} senin haritanda ${hs(tr)}; sınırın payı bu yerden okunabilir.</p>`}</div></div>`);
+      }
+      $('#nat-ddeck').innerHTML = dc.join(''); $('#nat-tdeck').innerHTML = tc.join('');
+      tdSync('#nat-ddeck', '#nd-tbl', ['Gezegen', 'Konum', 'Dekan yöneticisi'], (u, q) => [q('h3').split(' · ')[0], u.dataset.a, u.dataset.b]);
+      tdSync('#nat-tdeck', '#nt-tbl', ['Gezegen', 'Sınır', 'Sınır yöneticisi'], (u, q) => [q('h3').split(' · ')[0], u.dataset.a, u.dataset.b]);
+    }
   }
 
   // ------------------------------------------------------------ on iki ay
@@ -1365,7 +1378,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#nat-hdeck, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1383,7 +1396,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #nat-hdeck, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
