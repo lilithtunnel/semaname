@@ -1253,6 +1253,14 @@ body { zoom: var(--zoom, 1); }
 .zov-main { grid-column: 1 / 5; min-width: 0; padding-right: 26px; } .zov-side { grid-column: 5 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); }
 .zov-lay { padding: 0 0 12px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); } .zov-lay:last-child { border-bottom: 0; } .zov-lay p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
 @media (max-width: 960px) { .zov-grid { display: flex; flex-direction: column; } .zov-main, .zov-side { padding: 0; border: 0; } .zov-side { order: -1; margin-bottom: 18px; } }
+/* Düzen cilası: yeni iki/üç bölmeli sayfalar */
+.lun-t td.r, .lun-t th.r { text-align: right; white-space: nowrap; }
+#ura-oth .tbl-wrap, #stz-split .tbl-wrap { max-height: 72vh; overflow: auto; }
+.asp-go:focus-visible td { box-shadow: inset 0 -2px 0 var(--rubric); }
+.ura-trio .plate { margin: 0; } .ura-trio .qbar { margin: 10px 0 0; } .ura-l .dek-seq { max-height: 64vh; overflow: auto; padding-right: 6px; }
+.ura-r .tree .row { padding: 6px 0; border-bottom: 1px solid var(--hair); }
+@media (min-width: 961px) { .ura-c { position: sticky; top: 150px; } .zov-side { position: sticky; top: 150px; } }
+@media (max-width: 960px) { #ura-oth .tbl-wrap, #stz-split .tbl-wrap { max-height: 46vh; } .ura-l .dek-seq { max-height: none; } }
 /* Bugün sen: altı blok, 3-3 yan yana */
 @media (min-width: 961px) {
   #tab-bugun .spread.bg-grid, #tab-buay .spread.bg-grid, #tab-genel .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
