@@ -343,6 +343,14 @@ fieldset.techs legend { font-size: 12px; text-transform: uppercase; letter-spaci
 .mini { background: none; border: 0; padding: 0; color: var(--rubric); cursor: pointer; font-size: 13px; font-style: normal; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .mini:hover { color: var(--ink); }
 
+@media (min-width: 961px) {
+  .q-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: start; }
+  .q-trio > .q-l { padding-right: 26px; border-right: 1px solid var(--hair); min-width: 0; }
+  .q-trio > .q-c { padding: 0 26px; min-width: 0; }
+  .q-trio > .q-r { padding-left: 26px; border-left: 1px solid var(--hair); min-width: 0; }
+  .q-trio .block:first-child { margin-top: 0; }
+}
+@media (max-width: 960px) { .q-trio > .q-c { order: -1; } }
 /* öngörü günlüğü */
 @media (min-width: 961px) { #jform .form.one { grid-template-columns: repeat(2, minmax(0, 1fr)); } #jform .form.one > label:first-child, #jform .form.one > .check { grid-column: 1 / -1; } }
 .jcard { display: grid; gap: 6px; padding: 14px 0 16px; border-top: 1px solid var(--hair); }
@@ -1595,19 +1603,21 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button class="btn synth-btn" type="button" data-synth="date" hidden>Bu tarihi Claude ile yorumla</button>
     </form>
     <div class="synth" id="synth-date" hidden></div>
-    <div class="spread">
-      <div class="col">
+    <div class="q-trio">
+      <div class="q-l">
         <div class="block"><span class="kicker">Zaman lordları</span><h3>O anın çerçevesi</h3><div class="lord-rows" id="q-lords"></div></div>
-        <div class="block"><span class="kicker">Transit</span><h3>Orb içindeki temaslar</h3><div class="entries" id="q-tr"></div></div>
-        <div class="block"><span class="kicker">Progresyon ve güneş arkı</span><h3>Yavaş saatler</h3><div class="entries" id="q-prog"></div></div>
       </div>
-      <div class="col">
+      <div class="q-c">
         <figure class="plate"><div id="q-wheel"></div><figcaption>İç halka doğum haritası, dış halkada kırmızıyla seçilen tarihin transitleri.</figcaption></figure>
-        <div class="block"><span class="kicker">Güneş dönüşü</span><h3 id="q-sr-h">Geçerli dönüş haritası</h3><div id="q-sr"></div></div>
         <div class="block"><span class="kicker">İlerletilmiş güneş dönüşü</span><h3>Yılın saati</h3><p class="meta">Solar Fire yöntemi: dönüş haritası, dönüşten sonraki her yıl bir gün ilerletilir; açılar günde yaklaşık 1° döner. Konum dönüş yerine göredir.</p><div id="q-psr"></div></div>
+      </div>
+      <div class="q-r">
         <div class="block"><span class="kicker">Konumlar</span><h3>Transit ve ilerletilmiş</h3><div class="tbl-wrap" id="q-pos"></div></div>
       </div>
     </div>
+    <div class="block"><span class="kicker">Transit</span><h3>Orb içindeki temaslar</h3><div class="entries" id="q-tr"></div></div>
+    <div class="block"><span class="kicker">Progresyon ve güneş arkı</span><h3>Yavaş saatler</h3><div class="entries" id="q-prog"></div></div>
+    <div class="block"><span class="kicker">Güneş dönüşü</span><h3 id="q-sr-h">Geçerli dönüş haritası</h3><div id="q-sr"></div></div>
   </section>
 
   <!-- DÖNEMLER -->
@@ -1994,9 +2004,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- OLAYLAR -->
   <section class="panel" id="tab-test" role="tabpanel" aria-labelledby="t-test" hidden>
     <div><span class="kicker">Doğrulama</span><h2 class="sec-h">Olay defteri</h2><p class="deck">Hayatındaki dönüm noktalarını kaydet. Sayfa her tekniğin bu tarihlere rastgele tarihlerden daha yakın düşüp düşmediğini permütasyon testiyle ölçer; aynı olaylarla doğum saatini de sınar.</p></div>
-    <div class="spread">
-      <div class="col">
+    <div class="q-trio">
+      <div class="q-l">
         <div class="block"><span class="kicker">Arşiv</span><h3>Olay defteri</h3><div class="tbl-wrap" id="ev-list"></div></div>
+      </div>
+      <div class="q-c">
         <form class="block" id="evform">
           <span class="kicker">Yeni olay</span><h3>Olay ekle</h3>
           <div class="form">
@@ -2009,7 +2021,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
           <div class="form-actions"><button class="btn solid" type="submit">Ekle</button><span class="err-line" id="ev-err" role="alert"></span></div>
         </form>
       </div>
-      <div class="col">
+      <div class="q-r">
         <div class="block"><span class="kicker">Permütasyon testi</span><h3>Teknikler şanstan iyi mi?</h3>
           <p class="meta">Her teknik için olayların ortalama değeri, aynı kesinlikte rastgele seçilmiş 2000 tarih kümesiyle karşılaştırılır. Test sayısı kadar Bonferroni düzeltmesi uygulanır.</p>
           <div class="form-actions"><button class="btn solid" id="t-run" type="button">Testi çalıştır</button><span class="muted" id="t-msg" role="status"></span></div>
@@ -2244,19 +2256,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=162"></script>
-<script defer src="engine.js?v=162"></script>
-<script defer src="yorum.js?v=162"></script>
-<script defer src="sabian.js?v=162"></script>
-<script defer src="rapor.js?v=162"></script>
-<script defer src="lab.js?v=162"></script>
-<script defer src="cities.js?v=162"></script>
-<script defer src="satranc.js?v=162"></script>
-<script defer src="satranc-motor.js?v=162"></script>
-<script defer src="satranc-oyun.js?v=162"></script>
-<script defer src="veri-metin.js?v=162"></script>
-<script defer src="harita-veri.js?v=162"></script>
-<script defer src="app.js?v=162"></script>
-<script defer src="ux.js?v=162"></script>
+<script defer src="lib/astronomy.browser.min.js?v=163"></script>
+<script defer src="engine.js?v=163"></script>
+<script defer src="yorum.js?v=163"></script>
+<script defer src="sabian.js?v=163"></script>
+<script defer src="rapor.js?v=163"></script>
+<script defer src="lab.js?v=163"></script>
+<script defer src="cities.js?v=163"></script>
+<script defer src="satranc.js?v=163"></script>
+<script defer src="satranc-motor.js?v=163"></script>
+<script defer src="satranc-oyun.js?v=163"></script>
+<script defer src="veri-metin.js?v=163"></script>
+<script defer src="harita-veri.js?v=163"></script>
+<script defer src="app.js?v=163"></script>
+<script defer src="ux.js?v=163"></script>
 </body>
 </html>
