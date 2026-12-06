@@ -1438,6 +1438,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   .sq-hr { grid-column: 5 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); margin-top: 6px; }
 }
 @media (max-width: 960px) { .sq-hr { margin: 0 0 14px; } }
+/* Sinastri: kompozit ve davison yan yana (3-3), deste haritanın altında */
+.syn-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); padding-top: 20px; margin-top: 8px; }
+.syn-c { min-width: 0; }
+.syn-c:first-child { padding-right: 26px; }
+.syn-c:last-child { padding-left: 26px; border-left: 1px solid var(--hair); }
+@media (max-width: 960px) { .syn-two { grid-template-columns: minmax(0, 1fr); } .syn-c:first-child, .syn-c:last-child { padding: 0; border: 0; } .syn-c + .syn-c { margin-top: 26px; } }
 </style>
 </head>
 <body>
@@ -2294,19 +2300,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=189"></script>
-<script defer src="engine.js?v=189"></script>
-<script defer src="yorum.js?v=189"></script>
-<script defer src="sabian.js?v=189"></script>
-<script defer src="rapor.js?v=189"></script>
-<script defer src="lab.js?v=189"></script>
-<script defer src="cities.js?v=189"></script>
-<script defer src="satranc.js?v=189"></script>
-<script defer src="satranc-motor.js?v=189"></script>
-<script defer src="satranc-oyun.js?v=189"></script>
-<script defer src="veri-metin.js?v=189"></script>
-<script defer src="harita-veri.js?v=189"></script>
-<script defer src="app.js?v=189"></script>
-<script defer src="ux.js?v=189"></script>
+<script defer src="lib/astronomy.browser.min.js?v=190"></script>
+<script defer src="engine.js?v=190"></script>
+<script defer src="yorum.js?v=190"></script>
+<script defer src="sabian.js?v=190"></script>
+<script defer src="rapor.js?v=190"></script>
+<script defer src="lab.js?v=190"></script>
+<script defer src="cities.js?v=190"></script>
+<script defer src="satranc.js?v=190"></script>
+<script defer src="satranc-motor.js?v=190"></script>
+<script defer src="satranc-oyun.js?v=190"></script>
+<script defer src="veri-metin.js?v=190"></script>
+<script defer src="harita-veri.js?v=190"></script>
+<script defer src="app.js?v=190"></script>
+<script defer src="ux.js?v=190"></script>
 </body>
 </html>
