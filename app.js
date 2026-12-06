@@ -4151,6 +4151,34 @@
   const SQ_INTRO = `<p>Menzil, Ay’ın zodyak çevresindeki günlük konağıdır. Ay zodyağı yaklaşık 27,3 günde dolaşır; yol 28 eşit dilime bölününce her dilim bir menzil olur ve Ay hemen her gün bir sonrakine geçer. Her dilim yaklaşık 12°51′ genişliğindedir.</p>
 <p>Arap geleneğinde menziller takvim ve mevsim işaretiydi; Hint geleneğinde benzer bölüm 27 nakshatra olarak kullanılır. Menziller burç ve evin yerini almaz; Ay’ın o günkü ritmine eklenen ince bir ayrıntı gibi okunur.</p>
 <p class="muted">Bu sitede menziller tropik 0° Koç’tan sayılır ve her birine hafta günü sırasıyla bir yönetici gezegen atanır; klasik kaynaklarda başka atamalar da vardır. Aşağıdaki okuma bir gözlem önerisidir, kesin hüküm değildir.</p>`;
+  function sqMnGrid(w, cur, birth) {
+    const cell = m => { const ru = SQ.mansionRuler(m), on = m === cur, gh = birth && m === birth; return `<div class="${on ? 'on' : ''}${gh ? ' ghost' : ''}" tabindex="0" data-mn="${m}"><span class="p">${C.GLYPH[ru]}</span>${m}<br>${esc(SQ.MN[m - 1])}</div>`; };
+    return `<div class="sq-rank sq-mn28" id="sq${w}-mn-grid">${Array.from({ length: 28 }, (_, i) => cell(i + 1)).join('')}</div><p class="sq-key">Her sütun aynı yönetici gezegenindir; dolu çerçeve Ay’ın şimdiki menzili${birth ? ', kesikli çerçeve doğum menzilindir' : ''}. Üzerine gelince açıklaması açılır.</p>`;
+  }
+  let SQ_MN_WIRED = false;
+  function sqMnWire() {
+    if (SQ_MN_WIRED) return; SQ_MN_WIRED = true;
+    const show = (c, ev) => {
+      const m = +c.dataset.mn, p = sqPopEl(), ru = SQ.mansionRuler(m), t = SQ_RU[ru], a = SQ.mansionStart(m);
+      p.querySelector('h3').innerHTML = `${m}. menzil · ${esc(SQ.MN[m - 1])}`;
+      p.querySelector('.prose').innerHTML = `<p>Yönetici ${G(ru)}${NM(ru)}. Aralık ${pos(a)} – ${pos(a + SQ.MSPAN)}; Ay bu dilimde yaklaşık bir gün kalır.</p><p>${NM(ru)} yönetiminde ${t[0]}. Armağanı ${t[1]}; gölgesi ${t[2]} olabilir.</p>`;
+      p.classList.add('on'); SQ_SHOW = { w: 'mn', key: m };
+      const r = p.getBoundingClientRect(), bb = c.getBoundingClientRect(), pad = 14;
+      let x = bb.left, y = bb.bottom + 8;
+      if (x + r.width > window.innerWidth - pad) x = window.innerWidth - r.width - pad;
+      if (y + r.height > window.innerHeight - pad) y = Math.max(pad, bb.top - r.height - 8);
+      p.style.left = Math.max(pad, x) + 'px'; p.style.top = y + 'px';
+    };
+    for (const w of ['g', 'k']) {
+      const el = $('#sq' + w + '-mn-r'); if (!el) continue;
+      const pk = ev => ev.target.closest && ev.target.closest('[data-mn]');
+      el.addEventListener('mouseover', ev => { const c = pk(ev); if (c && !SQ_PIN) show(c, ev); });
+      el.addEventListener('mouseout', ev => { if (!SQ_PIN && pk(ev) && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('[data-mn]'))) sqPopHide(); });
+      el.addEventListener('focusin', ev => { const c = pk(ev); if (c) show(c, ev); });
+      el.addEventListener('focusout', () => sqPopHide());
+      el.addEventListener('click', ev => { const c = pk(ev); if (c) show(c, ev); });
+    }
+  }
   function renderSatranc(which, focusKey, focusBoard) {
     const g = which === 'g', P = '#sq' + which;
     if (!SQ || !$(P + '-board')) return;
@@ -4176,7 +4204,9 @@
     $(P + '-rank').innerHTML = sqRank(isDay, sets.map(s => ({ i: sqPhase(s.lons.Moon, s.lons.Sun), hol: !!s.hol })), city);
     const nowL = sqNowLons(ut), mm = SQ.mansionOf(nowL.Moon), nx = sqMoonNext(ut, SQ.mansionStart(mm % 28 + 1));
     $(P + '-mn-l').innerHTML = SQ_INTRO;
-    $(P + '-mn-r').innerHTML = g ? sqRuText(mm) : `<h4>Şimdi</h4>${sqRuText(mm)}<h4>Doğumda</h4>${sqRuText(SQ.mansionOf(N.pts.Moon.lon))}`;
+    const bm = g ? 0 : SQ.mansionOf(N.pts.Moon.lon);
+    $(P + '-mn-r').innerHTML = (g ? sqRuText(mm) : `<h4>Şimdi</h4>${sqRuText(mm)}<h4>Doğumda</h4>${sqRuText(bm)}`) + sqMnGrid(which, mm, bm);
+    sqMnWire();
     if (g) {
       $('#sqg-now').innerHTML = `${esc(F.long.format(nowD))} · ${hm(nowD)} · Ay şu an ${mm}. menzilde, ${esc(SQ.MN[mm - 1])}${nx ? `; ${fdt(nx)} dolayında ${mm % 28 + 1}. menzile geçer` : ''}. Sayfa dakikada bir yenilenir.`;
       $('#sqg-cap2').textContent = 'Aynı konumlar satranç diliyle: Güneş Şah, Ay Vezir, Jüpiter ve Venüs Fil, Merkür At, Satürn ve Mars Kale; küçük sembol taşın hangi gezegen olduğunu söyler. Kare adları satranç koordinatıdır: 1. menzil a1, sağ üst köşe h8; ortadaki çerçeve 36 dekanı çevreler. Her gezegen yukarıdaki tahtadaki gibi hem menzil hem dekan karesinde durur, yani iki karede görünür.';

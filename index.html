@@ -1464,6 +1464,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 @media (max-width: 760px) { .cv-rings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .cv-rings .mit-ring { text-align: center; } .cv-rings .mr-svg { margin: 0 auto; max-width: 110px; } }
 .cv-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .cv-pick .chip { white-space: nowrap; }
+/* Menzil ızgarası: 28 küçük kutu, yedi sütun = yönetici gezegen */
+.sq-mn28 { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 16px; }
+.sq-mn28 > div { cursor: default; font-size: 11px; padding: 5px 1px 4px; overflow-wrap: anywhere; }
+.sq-mn28 > div.ghost:not(.on) { border-style: dashed; border-color: var(--ink); }
+.sq-mn28 > div:focus-visible { outline: 2px solid var(--rubric); outline-offset: 1px; }
+@media (max-width: 760px) { .sq-mn28 > div { font-size: 9.5px; } }
 </style>
 </head>
 <body>
@@ -2333,19 +2339,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=198"></script>
-<script defer src="engine.js?v=198"></script>
-<script defer src="yorum.js?v=198"></script>
-<script defer src="sabian.js?v=198"></script>
-<script defer src="rapor.js?v=198"></script>
-<script defer src="lab.js?v=198"></script>
-<script defer src="cities.js?v=198"></script>
-<script defer src="satranc.js?v=198"></script>
-<script defer src="satranc-motor.js?v=198"></script>
-<script defer src="satranc-oyun.js?v=198"></script>
-<script defer src="veri-metin.js?v=198"></script>
-<script defer src="harita-veri.js?v=198"></script>
-<script defer src="app.js?v=198"></script>
-<script defer src="ux.js?v=198"></script>
+<script defer src="lib/astronomy.browser.min.js?v=199"></script>
+<script defer src="engine.js?v=199"></script>
+<script defer src="yorum.js?v=199"></script>
+<script defer src="sabian.js?v=199"></script>
+<script defer src="rapor.js?v=199"></script>
+<script defer src="lab.js?v=199"></script>
+<script defer src="cities.js?v=199"></script>
+<script defer src="satranc.js?v=199"></script>
+<script defer src="satranc-motor.js?v=199"></script>
+<script defer src="satranc-oyun.js?v=199"></script>
+<script defer src="veri-metin.js?v=199"></script>
+<script defer src="harita-veri.js?v=199"></script>
+<script defer src="app.js?v=199"></script>
+<script defer src="ux.js?v=199"></script>
 </body>
 </html>
