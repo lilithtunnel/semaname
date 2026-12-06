@@ -1470,6 +1470,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .sq-mn28 > div.ghost:not(.on) { border-style: dashed; border-color: var(--ink); }
 .sq-mn28 > div:focus-visible { outline: 2px solid var(--rubric); outline-offset: 1px; }
 @media (max-width: 760px) { .sq-mn28 > div { font-size: 9.5px; } }
+/* Bugün sen: manşet 4, zaman lordları 2 */
+.bg-head .news-lead { margin-bottom: 0; }
+.bg-head .sq-hr { margin-top: 18px; }
+/* Salınım çubukları tıklanabilir */
+.track .seg-b[data-zr] { cursor: pointer; }
+.track .seg-b[data-zr].sel { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 2; }
+.track .seg-b[data-zr]:focus-visible { outline: 2px solid var(--rubric); outline-offset: -2px; }
 </style>
 </head>
 <body>
@@ -1603,12 +1610,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <p class="news-spot" id="ba-deck"></p>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bu ay</span><h3>Sana değen anlar</h3><div class="tbl-wrap" id="ba-tbl"></div></div><div class="lun-r"><div class="entries" id="ba-list"></div></div></div>
-    <div class="spread bg-grid">
-        <div class="block"><span class="kicker">Ayın anlatısı</span><h3>Bu ayın çerçevesi</h3><div class="prose" id="ba-read" data-nofold></div></div>
-        <div class="block"><span class="kicker">Ay döngüsü</span><h3>Yeni Ay ve Dolunay</h3><div id="ba-lun"></div></div>
-        <div class="block"><span class="kicker">Aylık profeksiyon</span><h3 id="ba-prof-h">Ayın lordu</h3><div class="prose" id="ba-prof" data-nofold></div></div>
-        <div class="block"><span class="kicker">Gelecek ay</span><h3 id="ba-next-h">Sırada</h3><div id="ba-next"></div></div>
-    </div>
+    <div id="ba-frame"></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Bu ay sana gelen son açılar</h3><p class="meta">Son 3 ayda natal noktalarına yapılan tam açılar; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bap-tbl"></div></div><div class="lun-r"><div class="entries" id="bap-list"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Bu ay sana yaklaşan açılar</h3><p class="meta">Önümüzdeki 3 ayın tam açıları; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ban-tbl"></div></div><div class="lun-r"><div class="entries" id="ban-list"></div></div></div>
   </section>
@@ -1619,8 +1621,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <p class="news-spot" id="ov-deck"></p>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Tarih sırasıyla</span><h3>Yaklaşan güçlü tetikleyiciler</h3><div class="tbl-wrap" id="ov-tbl"></div><p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p></div><div class="lun-r"><div class="entries" id="ov-up"></div></div></div>
+    <div id="ov-frame"></div>
     <div class="spread bg-grid">
-        <div class="block"><span class="kicker">Yılın anlatısı</span><h3>Zaman lordlarının çerçevesi</h3><div class="prose" id="ov-year"></div></div>
         <div class="block"><figure class="plate"><div id="ov-wheel"></div><figcaption id="ov-cap"></figcaption></figure></div>
         <div class="block bg-wide">
           <span class="kicker">Konverjans</span>
@@ -1711,12 +1713,10 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <div><span class="kicker">Hayat boyu</span><h2 class="sec-h">Uzun vade</h2><p class="deck">Zodyakal salınım hayatı bölümlere ayırır: Ruh Noktası eylem ve kariyer anlatısını, Talih Noktası beden ve koşullar anlatısını açar.</p></div>
     <div class="zr-life" id="zr-life"></div>
     <div class="legend-z"><span><i style="background:var(--rubric)"></i>Talih’ten 10.: zirve</span><span><i style="background:var(--rubric-wash)"></i>Talih’ten 1. ve 7.</span><span><i style="background:repeating-linear-gradient(135deg,var(--rubric-wash) 0 3px,transparent 3px 7px)"></i>Talih’ten 4.</span><span><i style="background:var(--ink);width:2px"></i>bugün</span></div>
-    <div class="block"><span class="kicker">Ruh ve Talih</span><h3>Ana bölümler ve alt dönemler</h3><div class="col" id="zr-texts"></div></div>
-    <div class="spread">
-      <div class="col"><div class="block"><span class="kicker">Firdar</span><h3>Pers dönemleri</h3><div class="prose" id="fird-text"></div><div class="tbl-wrap" id="fird"></div></div></div>
-      <div class="col"><div class="block"><span class="kicker">Profeksiyon</span><h3>Yaşların evleri</h3><p class="meta">Her yaş, Yükselen’den başlayarak bir burç ilerler; o burcun yöneticisi yılın lordudur.</p><div class="tbl-wrap" id="prof-grid"></div></div></div>
-    </div>
-  </section>
+    <div class="block dk-nolist"><span class="kicker">Ruh ve Talih</span><h3>Seçilen dönemin okuması</h3><p class="meta">Yukarıdaki çubuklarda bir bölüme tıkla; okuması burada açılır.</p><div class="col" id="zr-texts"></div></div>
+    <div id="fird-frame"></div>
+    <div id="prof-frame"></div>
+</section>
 
   <!-- AY DÖNGÜSÜ -->
   <section class="panel" id="tab-ay" role="tabpanel" aria-labelledby="t-ay" hidden>
@@ -1760,22 +1760,14 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- BUGÜN -->
   <section class="panel" id="tab-bugun" role="tabpanel" aria-labelledby="t-bugun" hidden>
-    <div class="news-lead">
+    <div class="sq-head bg-head"><div class="sq-hl"><div class="news-lead">
       <div class="news-meta"><span class="tag tag-red">Manşet</span><time id="bg-date"></time></div>
       <h2 class="news-h" id="bg-title">Bugün</h2>
       <p class="news-spot" id="bg-spot"></p>
-    </div>
+    </div></div><div class="sq-hr"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Transit</span><h3>Bugünün transitleri</h3><p class="meta">Şu an gökyüzündeki gezegenlerin doğum haritana yaptığı açılar, en sıkıdan başlayarak. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bg-tbl"></div></div><div class="lun-r"><div class="entries" id="bg-slow"></div></div></div>
-    <div class="spread bg-grid">
-        <div class="block"><h3>Gün akışı</h3><div id="bg-today"></div></div>
-        <div class="block"><h3>Yaklaşanlar · 7 gün</h3><div id="bg-next"></div></div>
-        <div class="block"><span class="kicker">Ay</span><h3 id="bg-moon-h">Ay</h3><div class="prose" id="bg-moon"></div></div>
-        <div class="block"><h3>Gökyüzü şimdi</h3><div class="sky-now" id="bg-sky"></div></div>
-        <div class="block"><span class="kicker">Zaman lordları</span><h3>Bugünün çerçevesi</h3><div id="bg-lords"></div></div>
-        <div class="block"><span class="kicker">Bülten</span><h3>Düz metin</h3><p class="meta">Aynı içeriğin kısa hâli; kopyalayıp not ya da mesaja yapıştırabilirsin. Doğum verin bu metinde yer almaz.</p>
-          <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
-          <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
-    </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bugün</span><h3>Gün akışı</h3><p class="meta">Bugün saat saat gelen temaslar ve Ay’ın hareketi. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bg-today-tbl"></div></div><div class="lun-r"><div class="entries" id="bg-today"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önümüzdeki yedi gün</span><h3>Yaklaşanlar</h3><p class="meta">Yedi gün içindeki Yeni Ay, Dolunay ve öne çıkan tarihler. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bg-next-tbl"></div></div><div class="lun-r"><div class="entries" id="bg-next"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Doğum haritana gelen son açılar</h3><p class="meta">Son 30 günde yavaş gezegenlerin, Ay düğümünün ve Mars’ın natal noktalarına yaptığı tam açılar; tarih ve saatle. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgp-tbl"></div></div><div class="lun-r"><div class="entries" id="bgp-list"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Doğum haritana yaklaşan açılar</h3><p class="meta">Önümüzdeki 30 günün tam açıları; tarih ve saatle. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgn-tbl"></div></div><div class="lun-r"><div class="entries" id="bgn-list"></div></div></div>
   </section>
@@ -2333,19 +2325,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=201"></script>
-<script defer src="engine.js?v=201"></script>
-<script defer src="yorum.js?v=201"></script>
-<script defer src="sabian.js?v=201"></script>
-<script defer src="rapor.js?v=201"></script>
-<script defer src="lab.js?v=201"></script>
-<script defer src="cities.js?v=201"></script>
-<script defer src="satranc.js?v=201"></script>
-<script defer src="satranc-motor.js?v=201"></script>
-<script defer src="satranc-oyun.js?v=201"></script>
-<script defer src="veri-metin.js?v=201"></script>
-<script defer src="harita-veri.js?v=201"></script>
-<script defer src="app.js?v=201"></script>
-<script defer src="ux.js?v=201"></script>
+<script defer src="lib/astronomy.browser.min.js?v=202"></script>
+<script defer src="engine.js?v=202"></script>
+<script defer src="yorum.js?v=202"></script>
+<script defer src="sabian.js?v=202"></script>
+<script defer src="rapor.js?v=202"></script>
+<script defer src="lab.js?v=202"></script>
+<script defer src="cities.js?v=202"></script>
+<script defer src="satranc.js?v=202"></script>
+<script defer src="satranc-motor.js?v=202"></script>
+<script defer src="satranc-oyun.js?v=202"></script>
+<script defer src="veri-metin.js?v=202"></script>
+<script defer src="harita-veri.js?v=202"></script>
+<script defer src="app.js?v=202"></script>
+<script defer src="ux.js?v=202"></script>
 </body>
 </html>
