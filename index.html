@@ -1363,7 +1363,6 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
       <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
       <button type="button" data-group="zodyak" data-first="zodyak" data-expert aria-pressed="false">4 Zodyak</button>
-      <button type="button" data-group="dekan" data-first="dekan" data-expert aria-pressed="false">Dekan</button>
       <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Satranç</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
@@ -1407,8 +1406,6 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-zgenel" data-tab="zgenel" data-expert data-group="zodyak" aria-controls="tab-zgenel" aria-selected="false">Genel</button>
       <button role="tab" hidden id="t-zodyak" data-tab="zodyak" data-expert data-group="zodyak" aria-controls="tab-zodyak" aria-selected="false">4 Katman</button>
       <button role="tab" hidden id="t-zkisisel" data-tab="zkisisel" data-expert data-group="zodyak" aria-controls="tab-zkisisel" aria-selected="false">Kişisel</button>
-      <button role="tab" hidden id="t-dekan" data-tab="dekan" data-expert data-group="dekan" aria-controls="tab-dekan" aria-selected="false">Genel</button>
-      <button role="tab" hidden id="t-dekankisisel" data-tab="dekankisisel" data-expert data-group="dekan" aria-controls="tab-dekankisisel" aria-selected="false">Kişisel</button>
       <button role="tab" hidden id="t-satranc" data-tab="satranc" data-expert data-group="satranc" aria-controls="tab-satranc" aria-selected="false">Genel</button>
       <button role="tab" hidden id="t-satranckisisel" data-tab="satranckisisel" data-expert data-group="satranc" aria-controls="tab-satranckisisel" aria-selected="false">Kişisel</button>
     </nav>
@@ -1435,11 +1432,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
         <div class="block dw-akis"><span class="kicker">Gün akışı</span><h3>Bugün gökyüzünde</h3><div id="dw-flow"></div></div>
       </div>
       <div class="block dw-acilar"><span class="kicker">Liste</span><h3>Açılar</h3><div class="tbl-wrap" id="dw-asp"></div><div id="dw-par"></div></div>
+      <div class="block dw-okuma"><span class="kicker">Okuma</span><h3>Açıların okuması</h3><div class="prose" id="dw-read" data-nofold></div></div>
       <div class="block dw-cet"><span class="kicker">Cetvel</span><h3>Konumlar</h3><div class="tbl-wrap" id="dw-pos"></div></div>
       <div class="block dw-retro"><span class="kicker">Geri hareket</span><h3>Retrolar hakkında</h3><div id="dw-retro"></div></div>
       <div class="dw-cta" id="dw-cta"></div>
     </div>
-    <div class="block"><span class="kicker">Okuma</span><h3>Açıların okuması</h3><div class="prose" id="dw-read" data-nofold></div></div>
   </section>
 
   <!-- BU YIL DÜNYA -->
@@ -1836,14 +1833,6 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <div id="mit-k"></div>
   </section>
   <!-- DEKAN -->
-  <section class="panel" id="tab-dekan" role="tabpanel" aria-labelledby="t-dekan" hidden>
-    <div><span class="kicker">Dekan · Genel · gökyüzünde şimdi</span><h2 class="sec-h">36 yüz</h2><p class="deck">Her burç 10°’lik üç yüze (dekana) bölünür; bir gezegenin hangi yüzde durduğu, aynı burçtaki öbür gezegenlerden ayrışan bir ton verir. Altı gezegen noktasının kendi 36’lık tablosu vardır. Aşağıda şu anki gökyüzü, ardından gezegen sıralaması ile yaşam yolu sayısı eşleşmesi var.</p></div>
-    <div id="dek-g"></div>
-  </section>
-  <section class="panel" id="tab-dekankisisel" role="tabpanel" aria-labelledby="t-dekankisisel" hidden>
-    <div><span class="kicker">Dekan · Kişisel · doğum anın</span><h2 class="sec-h">Senin yüzlerin</h2><p class="deck">Doğum haritandaki tepe noktası (MC), Jüpiter, Venüs, Satürn, Mars ve Merkür’ün yüzleri; ardından haritanın gezegen sıralaması ve yaşam yolu sayının açı eşleşmesi.</p></div>
-    <div id="dek-k"></div>
-  </section>
   <!-- 4 ZODYAK -->
   <section class="panel" id="tab-zodyak" role="tabpanel" aria-labelledby="t-zodyak" hidden>
     <div><span class="kicker">4 Zodyak · özet</span><h2 class="sec-h">Aynı gökyüzü, dört katman</h2><p class="deck">Güneş merkezli, sidereal, tropikal ve drakonik zodyak aynı doğum anına dört ayrı yerden bakar. Gelenek bunları dört bilinç katmanı olarak okur: bilinç, ruh, kişilik ve soy. Hepsi aynı anda, yan yana.</p></div>
@@ -2217,19 +2206,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=141"></script>
-<script defer src="engine.js?v=141"></script>
-<script defer src="yorum.js?v=141"></script>
-<script defer src="sabian.js?v=141"></script>
-<script defer src="rapor.js?v=141"></script>
-<script defer src="lab.js?v=141"></script>
-<script defer src="cities.js?v=141"></script>
-<script defer src="satranc.js?v=141"></script>
-<script defer src="satranc-motor.js?v=141"></script>
-<script defer src="satranc-oyun.js?v=141"></script>
-<script defer src="veri-metin.js?v=141"></script>
-<script defer src="harita-veri.js?v=141"></script>
-<script defer src="app.js?v=141"></script>
-<script defer src="ux.js?v=141"></script>
+<script defer src="lib/astronomy.browser.min.js?v=142"></script>
+<script defer src="engine.js?v=142"></script>
+<script defer src="yorum.js?v=142"></script>
+<script defer src="sabian.js?v=142"></script>
+<script defer src="rapor.js?v=142"></script>
+<script defer src="lab.js?v=142"></script>
+<script defer src="cities.js?v=142"></script>
+<script defer src="satranc.js?v=142"></script>
+<script defer src="satranc-motor.js?v=142"></script>
+<script defer src="satranc-oyun.js?v=142"></script>
+<script defer src="veri-metin.js?v=142"></script>
+<script defer src="harita-veri.js?v=142"></script>
+<script defer src="app.js?v=142"></script>
+<script defer src="ux.js?v=142"></script>
 </body>
 </html>
