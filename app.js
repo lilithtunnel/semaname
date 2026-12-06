@@ -886,11 +886,11 @@
     }
     {
       const as = C.signOf(N.houses.asc), age = SNAP.profection.age, pf = [];
-      for (let a = Math.max(0, age - 5); a <= age + 15; a++) {
+      for (let a = 0; a <= 95; a++) {
         const hs = a % 12 + 1, sg = (as + a) % 12, lord = C.RULER[sg], hy = Y.HOUSE[hs];
         pf.push({ row: [`${a}${a === age ? ' <b class="red">· şu an</b>' : ''}`, `${hs}. ev <span class="muted">${esc(hy.short)}</span>`, `${SG(sg)} ${C.SIGNS[sg]} · ${G(lord)}${NM(lord)}`], card: zqCard('prof', a, `${a}. yaş · ${hs}. ev`, `${SG(sg)} ${C.SIGNS[sg]} · yılın lordu ${NM(lord)}${a === age ? ' · şu an' : a < age ? ' · geçti' : ''}`, `${hy.year}${Y.P[lord] && Y.P[lord].lord ? `\n${NM(lord)} yılın lordudur: ${Y.P[lord].lord}` : ''}`) });
       }
-      $('#prof-frame').innerHTML = lunSplitHtml('Profeksiyon', 'Yaşların evleri', ['Yaş', 'Ev', 'Burç ve yılın lordu'], pf, 'Okuma', 'Yılın okuması'); lunWire($('#prof-frame'));
+      $('#prof-frame').innerHTML = lunSplitHtml('Profeksiyon', 'Yaşların evleri', ['Yaş', 'Ev', 'Burç ve yılın lordu'], pf, 'Okuma', 'Yılın okuması', 10, age); lunWire($('#prof-frame'));
     }
   }
 
@@ -912,7 +912,8 @@
   function lunWire(host) {
     if (!host) return;
     const go = tr => { const sp = tr && tr.closest('.lun-split') || host, dk = sp.querySelector('.zq-deck, #cv-deck-g, #cv-deck-k'); if (tr && dk && window.SemDeckGo) window.SemDeckGo(dk, +tr.dataset.i); };
-    host.onclick = e => go(e.target.closest('tr.asp-go'));
+    for (const pg of host.querySelectorAll('.lun-pg')) lunPage(pg, 0);
+    host.onclick = e => { const b = e.target.closest('.lun-pg [data-pg]'); if (b) { lunPage(b.closest('.lun-pg'), +b.dataset.pg); return; } go(e.target.closest('tr.asp-go')); };
     host.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(tr); } } };
   }
   function renderLunations() {
@@ -3852,10 +3853,13 @@
   /* Dört katman: 2×2 yorum destesi (sol üst Heliosentrik, sağ üst Sidereal, sol alt Tropikal, sağ alt Drakonik).
      Tropikal, Doğum haritan sekmesindeki kartların aynısıdır; diğerleri aynı biçimde, kendi katmanlarının anlamıyla yazılır. */
   // liste (sol) + deste (sağ) bölmesi: items = [{row:[...], card}]
-  const lunSplitHtml = (kick, h3, heads, items, rkick, rh3) => {
-    const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
-    return `<div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">${kick}</span><h3>${h3}</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">${rkick}</span><h3>${rh3}</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div></div>`;
+  const lunSplitHtml = (kick, h3, heads, items, rkick, rh3, per, at) => {
+    const pg0 = per ? Math.floor((at || 0) / per) : 0;
+    const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}"${per && Math.floor(i / per) !== pg0 ? ' hidden' : ''} tabindex="0" role="button" title="Okumaya git">${it.row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+    return `<div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">${kick}</span><h3>${h3}</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>${per ? `<div class="lun-pg" data-per="${per}" data-p="${pg0}" data-n="${items.length}"><button type="button" data-pg="-1">‹ Önceki ${per}</button><span></span><button type="button" data-pg="1">Sonraki ${per} ›</button></div>` : ''}</div><div class="block lun-r"><span class="kicker">${rkick}</span><h3>${rh3}</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div></div>`;
   };
+  // sayfalı liste: ‹ › düğmeleri satırları per’lik gruplar hâlinde gösterir
+  const lunPage = (pg, d) => { const per = +pg.dataset.per, n = +pg.dataset.n, last = Math.ceil(n / per) - 1; let p = Math.max(0, Math.min(last, +pg.dataset.p + (d || 0))); pg.dataset.p = p; const sp = pg.closest('.lun-split'); for (const tr of sp.querySelectorAll('tr.asp-go')) tr.hidden = Math.floor(+tr.dataset.i / per) !== p; pg.querySelector('span').textContent = `${p * per}–${Math.min(n - 1, p * per + per - 1)}. yaş`; pg.querySelector('[data-pg="-1"]').disabled = p === 0; pg.querySelector('[data-pg="1"]').disabled = p === last; };
   // <p><span class="sc red">Başlık.</span> metin</p> biçimindeki paragrafı {t, x} olarak ayırır
   const paraSplit = (p, dflt) => { const m = /^<p[^>]*>(?:<span class="sc red">(.*?)\.?<\/span>\s*)?([\s\S]*?)<\/p>$/.exec(p); return m ? { t: m[1] || dflt, x: m[2] } : { t: dflt, x: p.replace(/<\/?p[^>]*>/g, '') }; };
   const frameItems = (layer, paras, dflt) => paras.map((p, i) => { const q = paraSplit(p, dflt); const plain = q.x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return { row: [q.t, esc(plain.length > 70 ? plain.slice(0, 68).replace(/\s\S*$/, '') + '…' : plain)], card: zqCard(layer, i, q.t, '', q.x) }; });
