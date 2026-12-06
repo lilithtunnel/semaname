@@ -3548,6 +3548,19 @@
   // Genel çevrimleri sayfa boştayken önceden hazırla: sekmeye girince hesap beklenmez (açılışı geciktirmesin diye geç ve boşta).
   setTimeout(() => { const run = () => { try { if (NOW) renderCevrim('g'); } catch (e) { /* sekme açılınca yeniden denenir */ } }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 15000 }); else setTimeout(run, 1000); }, 6000);
   let CV_GCACHE = null;
+  /* Çevrim halkaları: mitolojideki evre pastasıyla aynı mantık (n evre; doğum koyu, şimdi kırmızı) */
+  function cvRing(name, n, idx, now, nat, evName, nowName) {
+    const cx = 80, cy = 80, R = 70, r = 44, pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)], st = 360 / n;
+    let sv = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = (i * st - 90 + 1.2) * Math.PI / 180, a1 = ((i + 1) * st - 90 - 1.2) * Math.PI / 180, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
+      const isNow = i === (nat ? now : idx), isBirth = nat && i === idx;
+      sv += `<path class="mr-seg ${isNow && isBirth ? 'mr-both' : isNow ? 'mr-now' : isBirth ? 'mr-birth' : ''}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z"/>`;
+    }
+    const lab = nat ? (now === idx ? 'doğum ve şimdi aynı evrede' : `doğum ${idx + 1}. evre`) : `şimdi ${idx + 1}. evre`;
+    const cap = nat ? (now === idx ? `doğum ve şimdi: ${idx + 1}. evre: ${esc(evName)}` : `doğum ${idx + 1}. evre: ${esc(evName)}<br>şimdi ${now + 1}. evre: ${esc(nowName)}`) : `şimdi ${idx + 1}. evre: ${esc(evName)}`;
+    return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${idx + 1}/${n}</text></svg><figcaption><span class="muted">${cap}</span></figcaption></figure>`;
+  }
   function renderCevrim(which) {
     const g = which === 'k' ? null : $('#cv-genel'); if (g) {
       lunWire(g);
@@ -3560,17 +3573,17 @@
         const story = `${cvEnd(p[4])}. Çevrim yaklaşık ${p[3]} sürer ve sekiz faza bölünür. Şu an ${i + 1}. fazın %${pct} noktasında, “${ph[0]}” evresindeyiz: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}`.replace(/\s+/g, ' ').trim()
           + '\n' + `Bir önceki evre “${pvp[0]}” idi: ${cvLc(cvEnd(pvp[1]))}. Bir sonraki evre “${nxp[0]}”: ${cvLc(cvEnd(nxp[1]))}. ${when ? `Geçiş ${when} civarında; çevrim ${nx.to + 1}. faza ${nx.to < i ? 'geri hareketle ' : ''}geçecek.` : ''}${pv ? ` Bu çevrim ${cvFmt(pv)} civarında başladı.` : ''}`.replace(/\s+/g, ' ').trim();
         const tech = `Açı ${n1(ang)}°, faz içinde %${pct}${pv ? '; çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''}`;
-        return { c: cvCard('g', p[2], p[3], `${i + 1}. faz · ${ph[0]}`, story), r: [p[2], p[3], `${i + 1}. faz · ${ph[0]} <span class="muted">%${pct}</span>`, when || '—'] };
+        return { c: cvCard('g', p[2], p[3], `${i + 1}. faz · ${ph[0]}`, story), r: [p[2], p[3], `${i + 1}. faz · ${ph[0]} <span class="muted">%${pct}</span>`, when || '—'], ring: cvRing(p[2], 8, i, i, false, ph[0]) };
       };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
         const story = `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Venüs şu an ${CV_VEN[i][0]} evresinde (${cvLc(cvEnd(CV_VEN[i][1]))}): ${cvLc(cvEnd(CV_VEN[i][2]))}.\nBir önceki evre “${CV_VEN[(i + 6) % 7][0]}” idi, bir sonraki “${CV_VEN[(i + 1) % 7][0]}”. ${nx ? `Sıradaki evre ${cvFmt(nx.ut)} civarında başlayacak.` : ''}`.replace(/ +/g, ' ').trim();
-        return { c: cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story), r: ['Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, nx ? cvFmt(nx.ut) : '—'] };
+        return { c: cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story), r: ['Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, nx ? cvFmt(nx.ut) : '—'], ring: cvRing('Venüs–Güneş', 7, i, i, false, CV_VEN[i][0]) };
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
       const sorted = CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => slide(q)]).concat([[cvOrd('Venus', 'Sun'), venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       const cvT = (rs, hd) => `<div class="block lun-l"><span class="kicker">Çevrimler</span><h3>Gezegen çiftleri</h3><div class="tbl-wrap"><table class="asp-list lun-t cv-t"><thead><tr>${hd.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
-      g.innerHTML = `<div class="lun-split">${cvT(sorted.map(x => x.r), ['Çevrim', 'Süre', 'Şimdiki faz', 'Sonraki geçiş'])}<div class="block lun-r"><span class="kicker">Okuma</span><h3>Çevrimlerin okuması</h3><div id="cv-deck-g">${sorted.map(x => x.c).join('')}</div></div></div>`
+      g.innerHTML = `<div class="cv-rings">${sorted.map(x => x.ring).join('')}</div><div class="lun-split">${cvT(sorted.map(x => x.r), ['Çevrim', 'Süre', 'Şimdiki faz', 'Sonraki geçiş'])}<div class="block lun-r"><span class="kicker">Okuma</span><h3>Çevrimlerin okuması</h3><div id="cv-deck-g">${sorted.map(x => x.c).join('')}</div></div></div>`
         + `<figure class="plate cv-plate"><div class="cv-plate-h"><span class="kicker">Barbault endeksi</span><h3>Dış gezegenlerin toplu uzaklığı, 1900–2060</h3></div>${cvBarbSvg()}<figcaption>Bugün ${Math.round(cur)}°, aralığın %${pc} düzeyinde. Beş dış gezegenin (Jüpiter–Plüton) on çiftinin açısal uzaklıklarının (her biri 0–180°) toplamı: düşük değer gezegenlerin bir arada toplandığı, yüksek değer dağıldığı dönemlerdir. Kırmızı noktalar çukur, siyah noktalar tepedir. Bir iklim göstergesidir, kehanet değil.</figcaption></figure>`;
       CV_GCACHE = { k: hourKey, h: g.innerHTML };
     }
@@ -3582,13 +3595,13 @@
         const pvp = cvPh(p, (i + 7) % 8), nxp = cvPh(p, (i + 1) % 8);
         const story = `${cvEnd(p[4])}. Çevrim yaklaşık ${p[3]} sürer ve sekiz faza bölünür. Doğduğunda ${i + 1}. fazın %${pct} noktasındaydı, “${ph[0]}” evresinde: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}${edge}`.replace(/\s+/g, ' ').trim()
           + '\n' + `Komşu evreler: öncesinde “${pvp[0]}” (${cvLc(cvEnd(pvp[1]))}), sonrasında “${nxp[0]}” (${cvLc(cvEnd(nxp[1]))}). Bu bir karakter etiketi değil, çevrimin hangi evresinde doğduğunun tarifidir. Yavaş çiftlerde aynı yıllarda doğanlar aynı fazı paylaşır. Şimdi gökyüzünde aynı çevrim ${now + 1}. fazda (“${nph[0]}”): ${cvLc(cvEnd(nph[1]))}.`.replace(/\s+/g, ' ').trim();
-        return { c: cvCard('k', p[2], p[3], `Doğumda ${i + 1}. faz · ${ph[0]}`, story), r: [p[2], p[3], `${i + 1}. faz · ${ph[0]}`, `${now + 1}. faz · ${nph[0]}`] };
+        return { c: cvCard('k', p[2], p[3], `Doğumda ${i + 1}. faz · ${ph[0]}`, story), r: [p[2], p[3], `${i + 1}. faz · ${ph[0]}`, `${now + 1}. faz · ${nph[0]}`], ring: cvRing(p[2], 8, i, now, true, ph[0], nph[0]) };
       };
       const vi = cvVenusFrom(C.sdiff(N.pts.Venus.lon, N.pts.Sun.lon), N.pts.Venus.speed, N.pts.Sun.speed), vnow = cvVenusIdx(NOW);
       const v = cvCard('k', 'Venüs–Güneş', '584 gün', `Doğumda ${vi + 1}. evre · ${CV_VEN[vi][0]}`, `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Doğduğunda Venüs ${CV_VEN[vi][0]} evresindeydi (${cvLc(cvEnd(CV_VEN[vi][1]))}): ${cvLc(cvEnd(CV_VEN[vi][2]))}.\nBu karakter etiketi değil, Venüs’ün doğumdaki konumunun tarifidir; arketip her cinsiyette iç ya da dış ifade olarak okunabilir. Önceki evre “${CV_VEN[(vi + 6) % 7][0]}”, sonraki evre “${CV_VEN[(vi + 1) % 7][0]}” idi. Şimdi gökyüzünde Venüs ${vnow + 1}. evrede (${CV_VEN[vnow][0]}): ${cvLc(cvEnd(CV_VEN[vnow][2]))}.`);
-      const sortedK = CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => one(q)]).concat([[cvOrd('Venus', 'Sun'), () => ({ c: v, r: ['Venüs–Güneş', '584 gün', `${vi + 1}. evre · ${CV_VEN[vi][0]}`, `${vnow + 1}. evre · ${CV_VEN[vnow][0]}`] })]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
+      const sortedK = CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => one(q)]).concat([[cvOrd('Venus', 'Sun'), () => ({ c: v, r: ['Venüs–Güneş', '584 gün', `${vi + 1}. evre · ${CV_VEN[vi][0]}`, `${vnow + 1}. evre · ${CV_VEN[vnow][0]}`], ring: cvRing('Venüs–Güneş', 7, vi, vnow, true, CV_VEN[vi][0], CV_VEN[vnow][0]) })]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       lunWire(k);
-      k.innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Doğum anın</span><h3>Gezegen çiftleri</h3><div class="tbl-wrap"><table class="asp-list lun-t cv-t"><thead><tr><th>Çevrim</th><th>Süre</th><th>Doğumdaki faz</th><th>Şimdiki faz</th></tr></thead><tbody>${sortedK.map((x, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${x.r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Çevrimlerin okuması</h3><div id="cv-deck-k">${sortedK.map(x => x.c).join('')}</div></div></div>`;
+      k.innerHTML = `<div class="cv-rings">${sortedK.map(x => x.ring).join('')}</div><div class="lun-split"><div class="block lun-l"><span class="kicker">Doğum anın</span><h3>Gezegen çiftleri</h3><div class="tbl-wrap"><table class="asp-list lun-t cv-t"><thead><tr><th>Çevrim</th><th>Süre</th><th>Doğumdaki faz</th><th>Şimdiki faz</th></tr></thead><tbody>${sortedK.map((x, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${x.r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Çevrimlerin okuması</h3><div id="cv-deck-k">${sortedK.map(x => x.c).join('')}</div></div></div>`;
     }
   }
   // ------------------------------------------------------------ Mitoloji · Dekan · 4 Zodyak
