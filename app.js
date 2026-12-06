@@ -1490,7 +1490,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -3089,6 +3089,15 @@
     for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode']) { const t = c.pts[k]; if (t) h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(t.lon)}${t.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${t.house}</td><td class="r">${t.natalHouse}</td></tr>`; }
     return h + `<tr><td>Yükselen</td><td>${posL(c.houses.asc)}</td><td class="r">1</td><td class="r">${c.natalHouseOfAsc}</td></tr></tbody></table>`;
   }
+  function donContacts(kind, c, id, note) {
+    const el = $('#' + id); if (!el) return;
+    const hits = Y.returnContacts(kind, N, c), nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k), gl = k => (k === 'ASC' || k === 'MC') ? '' : G(k);
+    const items = hits.map((x, i) => { const ad = AN_TR[x.asp] || aspN(x.asp), t = `Dönüş ${gl(x.a)}${nm(x.a)} ${aspG(x.asp)} doğum ${gl(x.b)}${nm(x.b)}`; return { row: [t, `${ad} <span class="muted">${n1(x.dev)}°</span>`], card: zqCard('don' + id, 'c' + i, t, `${ad} · sapma ${n1(x.dev)}°`, x.text) }; });
+    if (!items.length) items.push({ row: ['—', 'Temas yok'], card: zqCard('don' + id, 'yok', 'Temas yok', 'Doğum haritanla', 'Dönüş gezegenleri doğum noktalarıyla dar orbda temas kurmuyor; bu dönem doğum haritandaki temalara doğrudan dokunmuyor, daha çok ev değişimlerinin gösterdiği alanlarda yaşanıyor.') });
+    const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+    el.innerHTML = `<div class="block lun-l"><span class="kicker">Dönüşten doğuma</span><h3>Doğum haritanla temaslar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Çift</th><th>Açı</th></tr></thead><tbody>${rows}</tbody></table></div>${note || ''}</div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Temasların okuması</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div>`;
+    lunWire(el);
+  }
   function donHouses(c, id, per) {
     const el = $('#' + id); if (!el) return;
     const items = [];
@@ -3104,7 +3113,7 @@
     lunWire(el);
   }
   function renderDonus() {
-    if (!HAS || !$('#sd-read')) return;
+    if (!HAS || !$('#sd-ct')) return;
     renderPSR(NOW);
     const so = srOpts(), noT = S.noTime === '1';
     const note = noT ? '<p class="note">Doğum saatini bilmediğin için dönüş haritasının evleri natal evlere göre yaklaşıktır; Yükselen ve ev yorumlarına temkinli bak.</p>' : '';
@@ -3117,7 +3126,7 @@
       const sr = sy.sr;
       $('#sd-h').textContent = `${sy.y} Güneş dönüşü`;
       $('#sd-meta').innerHTML = `${fdt(sr.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. ev`;
-      $('#sd-read').innerHTML = Y.returnReading('year', N, sr, C.profectionAt(N, sr.ut + 0.01)).map(t => `<p>${t}</p>`).join('') + note;
+      donContacts('year', sr, 'sd-ct', note);
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
       $('#sd-tbl').innerHTML = donTable(sr);
@@ -3126,13 +3135,13 @@
     }
     // ay dönüşü
     const lr = C.lunarReturns(N, NOW, so.srLat, so.srLon, S.hsys), list = [lr.prev, lr.next].filter(Boolean);
-    if (!list.length) { $('#ld-read').innerHTML = '<p class="muted">Ay dönüşü hesaplanamadı.</p>'; return; }
+    if (!list.length) { $('#ld-ct').innerHTML = '<p class="muted">Ay dönüşü hesaplanamadı.</p>'; return; }
     DON_ST.ly = Math.min(DON_ST.ly, list.length - 1);
     $('#ld-sel').innerHTML = list.map((c, i) => `<option value="${i}"${i === DON_ST.ly ? ' selected' : ''}>${fdl(c.ut)}${c === lr.prev ? ' (şimdiki ay)' : ' (sonraki)'}</option>`).join('');
     const c = list[DON_ST.ly];
     $('#ld-h').textContent = `Ay dönüşü · ${fdl(c.ut)}`;
     $('#ld-meta').innerHTML = `${fdt(c.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(c.houses.asc)}, natal ${c.natalHouseOfAsc}. ev`;
-    $('#ld-read').innerHTML = Y.returnReading('month', N, c).map(t => `<p>${t}</p>`).join('') + note;
+    donContacts('month', c, 'ld-ct', note);
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
     $('#ld-tbl').innerHTML = donTable(c);

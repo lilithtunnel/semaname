@@ -2459,6 +2459,25 @@
     'Son dördün': 'Son dördün evresi: gözden geçirme ve eskiyi bırakma kriz noktası.',
     'Balsamik Ay': 'Balsamik evre: dinlenme, bırakma ve yeni döngüye hazırlanma zamanı.'
   };
+  /* Dönüş gezegeni ↔ doğum noktası temasları (liste-deste için; metinler returnReading ile aynı) */
+  function returnContacts(kind, n, c) {
+    const yr = kind === 'year', out = [];
+    const orbs = { conj: yr ? 3 : 2, opp: yr ? 3 : 2, sq: yr ? 3 : 2, tri: yr ? 2 : 1.5, sext: yr ? 2 : 1.5 }, asp = { 0: 'conj', 60: 'sext', 90: 'sq', 120: 'tri', 180: 'opp' };
+    const RK = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], NK = RK.concat(['ASC', 'MC']);
+    for (const a of RK) for (const b of NK) {
+      if (a === b || (a === 'Moon' && b === 'Moon')) continue;
+      if (!yr && ['Uranus', 'Neptune', 'Pluto'].includes(a)) continue;
+      if (!n.pts[b]) continue;
+      const dd = Math.abs(C.sdiff(c.pts[a].lon, n.pts[b].lon));
+      for (const ang of [0, 60, 90, 120, 180]) { const dv = Math.abs(dd - ang); if (dv <= orbs[asp[ang]]) out.push({ a, b, asp: asp[ang], dev: dv }); }
+    }
+    out.sort((x, y) => x.dev - y.dev);
+    return out.map(x => {
+      const [an, tail] = RET_ASP[x.asp];
+      const theme = (URA[x.a] && URA[x.b]) ? uraTheme(x.a, x.b) : `${HKEY(x.a)} (${KEY[x.a] || 'bir nokta'}) ile ${HKEY(x.b)} (${KEY[x.b] || 'bir nokta'}) aynı konuda karşılaşıyor.`;
+      return { a: x.a, b: x.b, asp: x.asp, dev: x.dev, an, text: `${theme} ${cap(tail)}` };
+    });
+  }
   function returnReading(kind, n, c, prof) {
     const yr = kind === 'year', span = yr ? 'yıl' : 'ay', out = [], B = (l, t) => `<b>${l}.</b> ${t}`;
     const as = C.signOf(c.houses.asc), nh = c.natalHouseOfAsc, lord = C.RULER[as], lp = c.pts[lord];
@@ -3042,7 +3061,7 @@
     HOUR_TXT, RETRO_NOW, NAME, GEN, DAT, KEY, P, SIGN, PS, HOUSE, ASPECT, TONE, PAIR, ZR, FIRDAR, PHASE,
     explain, lunationText, NEW_HOUSE, HOUSE_RULER, houseRulers, HR_PLANET, HR_SPECIFIC, houseRulerAspectText, houseRulerAspects, FULL_HOUSE, zrPeriodText, PAIR_CONJ, ELEMENT_PAIR, MODALITY_PAIR, ASPECT_DYN, natalPlanet, natalPlanetParts, rankSignals, aspectPhase, dynamicLine, SPEED_ORDER, NATAL_PAIR, ANGLE_PAIR, NODE_PAIR, ASK, natalSummary, planetCondition, natalContext, dignityTxt, rulesHouses,
     themes, themeSentence, synthesisPrompt, tags,
-    srText, lrText, returnReading, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
+    srText, lrText, returnReading, returnContacts, draconicReading, HUBER, apNow, apEventText, AP_ASP_NAME, synLine, overlayText, compositeText, phaseName, SYN_PAIR, POSS2, POSS3,
     URA, uraTheme, uraPicture, uraArcText, uraTransitText,
     HARM, harmonicIntro, harmonicPair, PERSONA, personaText, personaAspectText, harmonicNatalText, synthesisDeck
   };
