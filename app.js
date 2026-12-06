@@ -888,7 +888,7 @@
       const pr = C.profectionAt(N, e.ut), txt = Y.lunationText(N, e, { yearSign: pr.sign, yearLord: pr.lord });
       return zqCard('lun', e.ut.toFixed(2), `${mk(e)} ${nmE(e)}`, `${dstr(e)} · ${pos(e.lon)} · ${e.house}. ev`, txt);
     }).join('');
-    $('#lun-list').innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th><th>Düştüğü ev</th><th>Natal temas</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma · Haritana değmeyen ${all.length - list.length} olay listelenmedi.</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="lun-deck">${cards}</div></div></div>`;
+    $('#lun-list').innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Konum</th><th>Ev</th><th>Natal temas</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma · Haritana değmeyen ${all.length - list.length} olay listelenmedi.</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="lun-deck">${cards}</div></div></div>`;
     lunWire($('#lun-list'));
   }
 
@@ -1001,7 +1001,7 @@
   function geoSelect(lat, lon, name) {
     if (!name) { let best = null, bd = 99; for (const c of CITIES) { const d = Math.hypot((c[1] - lat), (c[2] - lon) * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = c; } } if (best && bd < Math.max(0.6, GEO.w / 90)) { lat = best[1]; lon = best[2]; name = best[0]; } }
     GEO.sel = { name: name || `${n1(lat, 1)}°, ${n1(lon, 1)}°`, lat, lon };
-    const sel = $('#geo-city'); if (sel) sel.value = name && cityOf(name) ? name : '__pt';
+    const sel = $('#geo-city'); if (sel && document.activeElement !== sel) sel.value = GEO.sel.name;
     geoDraw(); geoInfo();
   }
   function geoInfo() {
@@ -1082,7 +1082,27 @@
     $('#geo-out').addEventListener('click', () => geoZoom(1 / 1.6, GEO.cx, GEO.cy));
     $('#geo-reset').addEventListener('click', () => { GEO.w = 360; GEO.cx = 0; GEO.cy = -8; geoDraw(); });
     window.addEventListener('resize', () => { if (!$('#tab-cografya').hidden) geoDraw(); });
-    $('#geo-city').addEventListener('change', ev => { const v = ev.target.value; if (v === '__birth') { GEO.sel = null; geoDraw(); geoInfo(); return; } if (v === '__pt') return; const c = cityOf(v); if (c) { GEO.cx = c[2]; GEO.cy = -c[1]; if (GEO.w > 120) GEO.w = 120; geoSelect(c[1], c[2], c[0]); } });
+    { const el = $('#geo-city'), ul = $('#sug-geo'), PL = window.SemPlaces; let cur = [], act = -1;
+      const hide = () => { ul.hidden = true; el.setAttribute('aria-expanded', 'false'); act = -1; };
+      const mark = () => { [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === act))); if (act >= 0) ul.children[act].scrollIntoView({ block: 'nearest' }); };
+      const birth = () => { GEO.sel = null; el.value = 'Doğum yerin'; geoDraw(); geoInfo(); };
+      const apply = c => { el.value = c.name; hide(); GEO.cx = c.lon; GEO.cy = -c.lat; if (GEO.w > 120) GEO.w = 120; geoSelect(c.lat, c.lon, c.name); };
+      const show = () => { cur = PL ? PL.suggest(el.value, 8) : []; if (!cur.length) { hide(); return; }
+        ul.innerHTML = cur.map((c, i) => `<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="false">${esc(c.name)}<small>${c.tr ? 'Türkiye' : ''}</small></li>`).join('');
+        ul.hidden = false; el.setAttribute('aria-expanded', 'true'); act = -1; };
+      el.addEventListener('input', show);
+      el.addEventListener('focus', () => el.select());
+      el.addEventListener('keydown', ev => {
+        if (ul.hidden && ev.key === 'ArrowDown') { show(); ev.preventDefault(); return; }
+        if (ul.hidden) return;
+        if (ev.key === 'ArrowDown') { act = (act + 1) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'ArrowUp') { act = (act - 1 + cur.length) % cur.length; mark(); ev.preventDefault(); }
+        else if (ev.key === 'Enter') { apply(cur[act >= 0 ? act : 0]); ev.preventDefault(); }
+        else if (ev.key === 'Escape') hide();
+      });
+      ul.addEventListener('pointerdown', ev => { const li = ev.target.closest('li'); if (!li) return; ev.preventDefault(); apply(cur[+li.dataset.i]); });
+      el.addEventListener('blur', () => { setTimeout(hide, 120); const t = el.value.trim(); if (!t) { birth(); return; } const c = PL && PL.find(t); if (c && (!GEO.sel || GEO.sel.name !== c.name)) apply(c); else el.value = GEO.sel ? GEO.sel.name : 'Doğum yerin'; });
+      const gb = $('#geo-birth'); if (gb) gb.addEventListener('click', birth); }
     $('#geo-chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (GEO.off.has(k)) GEO.off.delete(k); else GEO.off.add(k); b.setAttribute('aria-pressed', String(!GEO.off.has(k))); geoDraw(); geoInfo(); });
     $('#geo-layers').addEventListener('click', ev => { const b = ev.target.closest('button[data-l]'); if (!b) return; const l = b.dataset.l; if (GEO.on.has(l)) GEO.on.delete(l); else GEO.on.add(l); b.setAttribute('aria-pressed', String(GEO.on.has(l))); geoDraw(); });
   }
@@ -1092,10 +1112,9 @@
     geoWire();
     if (GEO.sig !== sig) {
       GEO.sig = sig; GEO.sel = null; GEO.lines = geoLines(); GEO.cross = geoCross(GEO.lines.main);
-      $('#geo-city').innerHTML = `<option value="__birth">Doğum yerin</option><option value="__pt" hidden>Haritada seçilen nokta</option><optgroup label="Türkiye">${CITIES.filter(c => c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup><optgroup label="Dünya">${CITIES.filter(c => !c[3]).map(c => `<option>${esc(c[0])}</option>`).join('')}</optgroup>`;
       $('#geo-chips').innerHTML = GEO_PL.map(k => `<button type="button" class="geo-chip" data-k="${k}" aria-pressed="${!GEO.off.has(k)}"><span class="geo-sw" style="background:${GEO_COL[k]}"></span>${NM(k)}</button>`).join('');
       $('#geo-layers').innerHTML = [['main', 'Ana hatlar'], ['asp', 'Açı hatları'], ['cross', 'Kesişimler'], ['parans', 'Parans enlemleri']].map(([l, t]) => `<button type="button" class="geo-chip lay" data-l="${l}" aria-pressed="${GEO.on.has(l)}">${t}</button>`).join('');
-      $('#geo-city').value = '__birth';
+      $('#geo-city').value = 'Doğum yerin';
     }
     geoDraw(); geoInfo();
   }
@@ -2998,11 +3017,22 @@
     const el = $('#stz-plain'); if (!el || !HAS) return;
     const noT = S.noTime === '1';
     const res = C.crossSynthesis(N, N.lat, N.lon, N.houses.hsys, noT, SNAP.profection ? { lord: SNAP.profection.lord, house: SNAP.profection.house, hits: SNAP.transitAspects || [] } : null);
-    el.innerHTML = Y.synthesisDeck(res).map(t => `<p>${t}</p>`).join('') + (noT ? '<p class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</p>' : '');
-    if (!el.dataset.why) { el.dataset.why = 1; el.addEventListener('click', e => { const b = e.target.closest('.stz-btn'); if (!b) return; const w = b.nextElementSibling, open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Gerekçeyi gizle' : 'Gerekçeyi göster'; }); }
-    let h = `<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
-    for (const r of res) h += `<tr><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`;
-    $('#stz-tbl').innerHTML = h + '</tbody></table>';
+    // Solda cetvel (satıra tıkla), sağda yorum destesi: kart sırası = deste sırası
+    const deck = Y.synthesisDeck(res);
+    const top = res.filter(r => r.layers >= 2).slice(0, 5);
+    const hasTop = top.length > 0;
+    const cards = deck.map((t, i) => {
+      const isTop = hasTop && i >= 1 && i <= top.length, r = isTop ? top[i - 1] : null;
+      const h = i === 0 ? (hasTop ? 'Kısaca' : 'Öne çıkan konu yok') : isTop ? `${NM(r.key)} teması` : 'Nereden başlamalı?';
+      return zqCard('stz', String(i), h, isTop ? `${n1(r.score, 1)} puan` : 'Sentez', t + (i === 0 && noT ? '\n<span class="note">Doğum saatini bilmediğin için Yükselen, MC ve evler hesaba katılmadı.</span>' : ''));
+    }).join('');
+    const rowIdx = new Map(top.map((r, i) => [r.key, i + 1]));
+    let h = `<table class="asp-list"><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Harmonik</th><th class="r">Persona</th><th class="r">Toplam</th></tr></thead><tbody>`;
+    for (const r of res) { const di = rowIdx.get(r.key); h += `<tr${di != null ? ` class="asp-go" data-i="${di}" tabindex="0" role="button" title="Okumaya git"` : ''}><td>${G(r.key)}${NM(r.key)}</td><td class="r">${n1(r.sN, 1)}</td><td class="r">${n1(r.sH, 1)} <span class="muted">(${r.harm.length})</span></td><td class="r">${n1(r.sP, 1)} <span class="muted">(${r.per.length})</span></td><td class="r"><b>${n1(r.score, 1)}</b></td></tr>`; }
+    const host = $('#stz-split');
+    host.innerHTML = `<div class="block lun-l"><span class="kicker">Cetvel</span><h3>Katman katman puanlar</h3><p class="meta">Doğum: sıkı açılar, açı evi, harita yöneticisi, burç gücü. Harmonik: 2–12. harmoniklerde 1° içindeki temas sayısı. Persona: dokuz persona haritasında 2° içindeki temas sayısı. Harmonik ve persona katkısı sınırlıdır, çünkü rastlantıyla da çıkar. İlk beş sıradaki satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap">${h}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Sana en çok tekrar eden temalar</span><h3>Gündelik dille</h3><div class="zq-deck" id="stz-deck">${cards}</div></div>`;
+    el.hidden = true;
+    lunWire(host);
     renderSabian();
   }
   // Ayrım derecesi sembolleri (bible 2.9b): yalnız orb < 1° açılar

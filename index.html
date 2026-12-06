@@ -1604,7 +1604,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
     <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Üstteki katmanlarla ana hatların yanında açı hatlarını (gezegenin MC ve Yükselen’e 60°, 90°, 120° yaptığı yerler), iki çizginin kesiştiği noktaları ve parans enlemlerini de açabilirsin. Yorumlar gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
     <div class="qbar" id="geo-bar">
-      <label for="geo-city">Yer<select id="geo-city"></select></label>
+      <label for="geo-city" class="sugwrap">Yer<input type="text" id="geo-city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-geo" aria-autocomplete="list" placeholder="Şehir ya da ilçe yazmaya başla" spellcheck="false"><ul class="sug" id="sug-geo" role="listbox" hidden></ul></label><button class="btn" type="button" id="geo-birth">Doğum yerim</button>
       <div class="geo-zoom" role="group" aria-label="Yakınlaştırma"><button class="btn" type="button" id="geo-in" aria-label="Yakınlaştır">+</button><button class="btn" type="button" id="geo-out" aria-label="Uzaklaştır">−</button><button class="btn" type="button" id="geo-reset">Dünya</button></div>
     </div>
     <div id="geo-layers" class="geo-chips" role="group" aria-label="Katmanlar"></div>
@@ -1914,14 +1914,9 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- SENTEZ -->
   <section class="panel" id="tab-sentez" role="tabpanel" aria-labelledby="t-sentez" hidden>
     <div><span class="kicker">Katmanlar birlikte</span><h2 class="sec-h">Sentez</h2><p class="deck">Doğum haritası, harmonikler ve persona haritaları tek tek çok şey söyler. Burada hepsi aynı anda taranır ve aynı noktayı birden fazla katmanda gösteren temalar öne alınır. Sıralama bir hüküm değil, nereye daha çok bakacağını gösteren bir ipucudur.</p></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Sana en çok tekrar eden temalar</span><h3>Gündelik dille</h3><div class="prose" id="stz-plain"></div></div>
-      </div>
-      <div class="col">
-        <div class="block"><span class="kicker">Cetvel</span><h3>Katman katman puanlar</h3><p class="meta">Doğum: sıkı açılar, açı evi, harita yöneticisi, burç gücü. Harmonik: 2–12. harmoniklerde 1° içindeki temas sayısı. Persona: dokuz persona haritasında 2° içindeki temas sayısı. Harmonik ve persona katkısı sınırlıdır, çünkü rastlantıyla da çıkar.</p><div class="tbl-wrap" id="stz-tbl"></div></div>
-      </div>
-    </div>
+    <div id="stz-split" class="lun-split"></div>
+    <div id="stz-plain" hidden></div>
+    <div hidden id="stz-tbl"></div>
   </section>
 
   <!-- ÖNGÖRÜ GÜNLÜĞÜ -->
