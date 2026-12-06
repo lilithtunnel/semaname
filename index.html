@@ -1264,6 +1264,19 @@ body { zoom: var(--zoom, 1); }
   .ar-side { grid-column: 5 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); position: sticky; top: 150px; }
 }
 @media (max-width: 960px) { .ar-side { margin-bottom: 18px; } .ar-grid { display: flex; flex-direction: column; } .ar-side { order: -1; } }
+/* Satranç oyunu: iki tahta */
+.sq-game { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 18px; }
+.sg-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 8px 0 10px; }
+.sg-bar label { display: grid; gap: 3px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sg-bar select { font: 15px var(--font-body); padding: 7px 10px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); }
+.sg-status { margin: 4px 0 10px; font-weight: 600; min-height: 1.5em; }
+.sg-last .sq-cell, .sg-last .sq2-cell { fill: var(--rubric-wash); }
+.sg-chk .sq-cell, .sg-chk .sq2-cell { fill: #f1b9b0; }
+.sg-dot { fill: var(--rubric); opacity: .7; pointer-events: none; }
+.sg-ring { fill: none; stroke: var(--rubric); stroke-width: 4; opacity: .85; pointer-events: none; }
+.sg-list { columns: 2; column-gap: 24px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 15px; max-height: 280px; overflow: auto; }
+.sg-list li { break-inside: avoid; padding: 2px 0; }
+@media (max-width: 560px) { .sg-list { columns: 1; } }
 /* Doğum haritan: 4-2 / 2-2-2 */
 @media (min-width: 961px) {
   #tab-natal .nat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; }
@@ -2092,6 +2105,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       </div>
       <div class="block sq-howto"><span class="kicker">Nasıl okunur</span><div class="prose" id="sqg-how"></div></div>
     </div>
+    <div class="sq-game">
+      <span class="kicker">Oyun</span><h2 class="sec-h">İki tahtada satranç</h2>
+      <p class="deck">Aynı oyun iki tahtada birden oynanır: solda taşlar gezegen, kareler Ay menzili ve dekan; sağda her zamanki satranç. Birinde yaptığın hamle ötekinde de görünür. Şah Güneş, Vezir Ay, At Merkür, Filler Venüs ve Jüpiter, Kaleler Satürn ve Mars’tır. İstersen motoru kendi kendine oynarken de izleyebilirsin.</p>
+      <div id="sg-root"></div>
+    </div>
   </section>
   <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
     <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel satranç</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
@@ -2199,17 +2217,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=140"></script>
-<script defer src="engine.js?v=140"></script>
-<script defer src="yorum.js?v=140"></script>
-<script defer src="sabian.js?v=140"></script>
-<script defer src="rapor.js?v=140"></script>
-<script defer src="lab.js?v=140"></script>
-<script defer src="cities.js?v=140"></script>
-<script defer src="satranc.js?v=140"></script>
-<script defer src="veri-metin.js?v=140"></script>
-<script defer src="harita-veri.js?v=140"></script>
-<script defer src="app.js?v=140"></script>
-<script defer src="ux.js?v=140"></script>
+<script defer src="lib/astronomy.browser.min.js?v=141"></script>
+<script defer src="engine.js?v=141"></script>
+<script defer src="yorum.js?v=141"></script>
+<script defer src="sabian.js?v=141"></script>
+<script defer src="rapor.js?v=141"></script>
+<script defer src="lab.js?v=141"></script>
+<script defer src="cities.js?v=141"></script>
+<script defer src="satranc.js?v=141"></script>
+<script defer src="satranc-motor.js?v=141"></script>
+<script defer src="satranc-oyun.js?v=141"></script>
+<script defer src="veri-metin.js?v=141"></script>
+<script defer src="harita-veri.js?v=141"></script>
+<script defer src="app.js?v=141"></script>
+<script defer src="ux.js?v=141"></script>
 </body>
 </html>

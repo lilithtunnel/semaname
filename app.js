@@ -4081,6 +4081,7 @@
       if (id === 'satranc' || id === 'satranckisisel') {
         const w = id === 'satranc' ? 'g' : 'k';
         renderSatranc(w);
+        const gh = $('#sg-root'); if (id === 'satranc' && gh && !gh.dataset.on && window.SatrancMotor && window.SatrancOyun) { gh.dataset.on = '1'; try { window.SatrancOyun.mount(gh, { SQ, M: window.SatrancMotor, glyph: sqGl(), nm: sqNm(), signs: C.SIGNS, signGlyph: C.SIGN_GLYPH }); } catch (e) { console.error(e); } }
         SQ_T = setInterval(() => { const ae = document.activeElement; if (document.hidden || (ae && ae.closest && ae.closest('.sq-board'))) return; try { renderSatranc(w); } catch (e) { console.error(e); } }, 60000);
       }
     } catch (err) { console.error(err); }
