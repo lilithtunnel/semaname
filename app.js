@@ -3089,6 +3089,20 @@
     for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode']) { const t = c.pts[k]; if (t) h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(t.lon)}${t.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${t.house}</td><td class="r">${t.natalHouse}</td></tr>`; }
     return h + `<tr><td>Yükselen</td><td>${posL(c.houses.asc)}</td><td class="r">1</td><td class="r">${c.natalHouseOfAsc}</td></tr></tbody></table>`;
   }
+  function donHouses(c, id, per) {
+    const el = $('#' + id); if (!el) return;
+    const items = [];
+    for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode']) {
+      const t = c.pts[k]; if (!t || t.house === t.natalHouse) continue;
+      const nh = t.natalHouse, dh = t.house, H = Y.HOUSE;
+      items.push({ row: [`${G(k)}${NM(k)}`, `${nh}. ev → ${dh}. ev`], card: zqCard('don' + id, k, `${G(k)}${NM(k)}`, `${nh}. ev → ${dh}. ev`, `Natal haritanda ${nh}. evde (${H[nh].short}) durur; ${per} ${dh}. eve (${H[dh].short}) geçer: ${PP(k)} bu dönemde ${H[dh].topic} alanına kayar.`) });
+    }
+    if (c.natalHouseOfAsc !== 1) items.unshift({ row: ['Yükselen', `${c.natalHouseOfAsc}. ev → 1. ev`], card: zqCard('don' + id, 'ASC', 'Yükselen', `${c.natalHouseOfAsc}. ev → 1. ev`, `Dönüşün Yükselen’i natal haritanın ${c.natalHouseOfAsc}. evine (${Y.HOUSE[c.natalHouseOfAsc].short}) düşer: ${per} gündelik yüz ve ilk izlenim ${Y.HOUSE[c.natalHouseOfAsc].topic} alanından kurulur.`) });
+    if (!items.length) items.push({ row: ['—', 'Ev değişmedi'], card: zqCard('don' + id, 'yok', 'Değişim yok', 'Dönüş evleri', 'Hiçbir gezegen natal evinden başka bir eve geçmedi; bu dönüş natal ev düzenini aynen sürdürür.') });
+    const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+    el.innerHTML = `<div class="block lun-l"><span class="kicker">Natal evden dönüş evine</span><h3>Ev değişimleri</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Nokta</th><th>Değişim</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Ev değişimlerinin okuması</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div>`;
+    lunWire(el);
+  }
   function renderDonus() {
     if (!HAS || !$('#sd-read')) return;
     renderPSR(NOW);
@@ -3107,6 +3121,7 @@
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
       $('#sd-tbl').innerHTML = donTable(sr);
+      donHouses(sr, 'sd-hs', 'bu yıl');
       { const w = $('#sd-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid, 12) : null; $('#sd-asp').innerHTML = T ? T.asp : ''; }
     }
     // ay dönüşü
@@ -3121,6 +3136,7 @@
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
     $('#ld-tbl').innerHTML = donTable(c);
+    donHouses(c, 'ld-hs', 'bu ay');
     { const w = $('#ld-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid, 12) : null; $('#ld-asp').innerHTML = T ? T.asp : ''; }
   }
 
