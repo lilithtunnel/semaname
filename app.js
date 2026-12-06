@@ -770,6 +770,16 @@
   }
 
   // ------------------------------------------------------------ tarih sorgula
+  function renderPSR(ut) {
+    if (!$('#sd-psr')) return;
+    const so = srOpts(), psr = C.progressedSR(N, ut, so.srLat, so.srLon, S.hsys);
+    if (psr) {
+      const pc = C.psrContacts(N, ut - 7, ut + 21, so.srLat, so.srLon, S.hsys);
+      const pTxt = x => `İlerletilmiş dönüş ${x.angle === 'ASC' ? 'Yükselen’i' : 'MC’si'}, ${x.src === 'natal' ? 'natal' : 'dönüş haritasındaki'} ${x.asp === 'conj' ? NM(x.target) + ' üzerinden geçer' : Y.GEN[x.target] + ' karşısından geçer'}`;
+      $('#sd-psr').innerHTML = `<p>Bugün ilerletilmiş dönüş Yükselen’i ${posL(psr.houses.asc)} (natal ${C.houseOf(psr.houses.asc, N.houses.cusps)}. ev), MC’si ${posL(psr.houses.mc)} (natal ${C.houseOf(psr.houses.mc, N.houses.cusps)}. ev). İlerletilmiş dönüş Ay’ı ${posL(psr.pts.Moon.lon)}.</p>` +
+        (pc.length ? `<div class="today-list" style="margin-top:8px">${pc.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span${x.ut < ut ? ' class="muted"' : ''}>${pTxt(x)}</span></div>`).join('')}</div><p class="meta" style="margin-top:6px">Seçilen tarihin bir hafta öncesinden üç hafta sonrasına kadar. Bu temaslar birkaç günlük kısa vurgulardır.</p>` : '<p class="muted">Seçilen tarihin çevresinde açı teması yok.</p>');
+    } else $('#sd-psr').innerHTML = '<p class="muted">İlerletilmiş dönüş hesaplanamadı.</p>';
+  }
   function renderQuery(ut) {
     Q_UT = ut;
     const sn = C.snapshot(N, ut, srOpts());
@@ -797,20 +807,7 @@
     $('#q-tr').innerHTML = tr.length ? tr.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde transit teması yok.</p>';
     const pr = contactEvents(sn, ['prog', 'sa']);
     $('#q-prog').innerHTML = `<p class="meta">İlerletilmiş tarih ${fdt(sn.prog.pu)} · güneş arkı ${n1(sn.prog.sa, 2)}° · ilerletilmiş Ay evresi ${Math.round(sn.prog.phase)}°</p>` + (pr.length ? pr.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">1° içinde progresyon ya da güneş arkı teması yok.</p>');
-    const sr = sn.sr;
-    if (sr) {
-      $('#q-sr-h').textContent = `Dönüş haritası, ${D(sr.ut).getFullYear()}`;
-      const h = sr.natalHouseOfAsc;
-      $('#q-sr').innerHTML = `<p class="meta">${fdt(sr.ut)}, ${esc(S.srPlace || '')} · dönüş Yükselen’i ${posL(sr.houses.asc)}, natal ${h}. ev</p><div class="prose" style="margin-top:6px">${Y.srText(N, sr, sn.profection).map(t => `<p>${t}</p>`).join('')}</div>` +
-        `<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Dönüş evi</th><th class="r">Natal ev</th></tr></thead><tbody>${['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'].map(k => { const t = sr.pts[k]; return `<tr><td>${G(k)}${SH(k)}</td><td>${posL(t.lon)}${t.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${t.house}</td><td class="r">${t.natalHouse}</td></tr>`; }).join('')}</tbody></table></div>`;
-    } else $('#q-sr').innerHTML = '<p class="muted">Güneş dönüşü hesaplanamadı.</p>';
-    const so = srOpts(), psr = C.progressedSR(N, ut, so.srLat, so.srLon, S.hsys);
-    if (psr) {
-      const pc = C.psrContacts(N, ut - 7, ut + 21, so.srLat, so.srLon, S.hsys);
-      const pTxt = x => `İlerletilmiş dönüş ${x.angle === 'ASC' ? 'Yükselen’i' : 'MC’si'}, ${x.src === 'natal' ? 'natal' : 'dönüş haritasındaki'} ${x.asp === 'conj' ? NM(x.target) + ' üzerinden geçer' : Y.GEN[x.target] + ' karşısından geçer'}`;
-      $('#q-psr').innerHTML = `<p>Bu tarihte ilerletilmiş dönüş Yükselen’i ${posL(psr.houses.asc)} (natal ${C.houseOf(psr.houses.asc, N.houses.cusps)}. ev), MC’si ${posL(psr.houses.mc)} (natal ${C.houseOf(psr.houses.mc, N.houses.cusps)}. ev). İlerletilmiş dönüş Ay’ı ${posL(psr.pts.Moon.lon)}.</p>` +
-        (pc.length ? `<div class="today-list" style="margin-top:8px">${pc.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span${x.ut < ut ? ' class="muted"' : ''}>${pTxt(x)}</span></div>`).join('')}</div><p class="meta" style="margin-top:6px">Seçilen tarihin bir hafta öncesinden üç hafta sonrasına kadar. Bu temaslar birkaç günlük kısa vurgulardır.</p>` : '<p class="muted">Seçilen tarihin çevresinde açı teması yok.</p>');
-    } else $('#q-psr').innerHTML = '<p class="muted">İlerletilmiş dönüş hesaplanamadı.</p>';
+
     let T = `<table><thead><tr><th>Nokta</th><th>Transit</th><th class="r">Natal ev</th><th>İlerletilmiş</th></tr></thead><tbody>`;
     for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'ASC', 'MC']) {
       const t = sn.transit[k], q = sn.prog.pts[k];
@@ -3094,6 +3091,7 @@
   }
   function renderDonus() {
     if (!HAS || !$('#sd-read')) return;
+    renderPSR(NOW);
     const so = srOpts(), noT = S.noTime === '1';
     const note = noT ? '<p class="note">Doğum saatini bilmediğin için dönüş haritasının evleri natal evlere göre yaklaşıktır; Yükselen ve ev yorumlarına temkinli bak.</p>' : '';
     // güneş dönüşü
