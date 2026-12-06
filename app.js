@@ -3339,15 +3339,15 @@
     ['Athena', 'İleri hareketli, doğuda, Güneş’ten yavaş', 'Özgürlük, strateji ve keskin akıl; ilişkiye aniden girer, bağımsızlığını korur, doğrudanlığı sürtüşme yaratabilir.'],
     ['Artemis', 'İleri hareketli, doğuda, Güneş’ten hızlı', 'Ne istediğini bilen, avcı sezgili biri; kalıcı bir bağ ister ama ortağından destek bekler.'],
     ['Hera', 'Güneş’e çok yakın (±10°), kavuşum çevresinde', 'Bağlılık, evlilik ve görünür olma; çekicilik, uyum ve ilişkinin içinde var olma ihtiyacı.'],
-    ['Demeter', 'İleri hareketli, batıda, Güneş’ten hızlı', 'Sabır, pratik şefkat ve emek; aileye, bakıma ve duygusal dayanıklılığa yaslanır.'],
-    ['Persefone', 'İleri hareketli, batıda, Güneş’ten yavaş', 'Tutku ile inziva arasında uçlar; duyusallık, yalnızlık dönemleri, derin sezgi ve olgunluk.'],
+    ['Ceres (Demeter)', 'İleri hareketli, batıda, Güneş’ten hızlı', 'Sabır, pratik şefkat ve emek; aileye, bakıma ve duygusal dayanıklılığa yaslanır.'],
+    ['Persephone', 'İleri hareketli, batıda, Güneş’ten yavaş', 'Tutku ile inziva arasında uçlar; duyusallık, yalnızlık dönemleri, derin sezgi ve olgunluk.'],
     ['Vesta (Hestia)', 'Geri hareketli, sabah tarafında (Güneş’in batısında)', 'Kutsal ocak: içe dönük amaç duygusu, ya hep ya hiç ilişki, özgünlük ve empati.']
   ];
   /* tanrı / tanrıça karşılıkları (kendi yorumum) */
   const CV_MYTH = {
     'Moon-Sun': [
       [['Zeus', 'İlk hamleyi yapan, düzeni başlatan irade; öncülük ve kurucu cesaret.'], ['Afrodit', 'Çekimle başlatan; arzu, doğrudan duygu ve sevilme isteği.']],
-      [['Hermes', 'Merak, hız, aracılık; farklı olma ve kendi yolunu kurcalayarak bulma.'], ['Persefone', 'İki dünya arasında gidip gelen; kendine ait bir iç dünya ve bağımsızlık.']],
+      [['Hermes', 'Merak, hız, aracılık; farklı olma ve kendi yolunu kurcalayarak bulma.'], ['Persephone', 'İki dünya arasında gidip gelen; kendine ait bir iç dünya ve bağımsızlık.']],
       [['Ares', 'Kendini ortaya koyma, savunma ve işe girişme gücü.'], ['Demeter', 'Besleyen ve koruyan emek; yer edinme, somut bakım.']],
       [['Apollon', 'Ölçü ve bilgi; öğrenip eksiği düzelterek ilerleme.'], ['Athena', 'Strateji ve zanaat; aklı kullanarak ustalaşma.']],
       [['Hephaistos', 'Eserin ortaya konduğu an; usta, ama kusuru da görünür.'], ['Hera', 'Bağ ve görünürlük; ortak bir yol kurma isteği.']],
@@ -3422,13 +3422,13 @@
   };
   const cvPh = (p, i) => (CV_PHP[p[0] + '-' + p[1]] || CV_PH)[i];
   const CV_MOONX = [
-    ['Yang (eylem)', '1', 'Kader Çarkı, İmparatoriçe, Deli'],
+    ['Yang (eylem)', '1', 'Kader Çarkı, İmparatoriçe, Mecnun (Deli)'],
     ['Yin (tepki)', '5', 'Büyücü, Aziz'],
     ['Yang (eylem)', '4', 'Güç, İmparator, Yıkılan Kule'],
     ['Yin (tepki)', '8', 'Savaş Arabası, Güneş, Dünya'],
-    ['Yang (eylem)', '2', 'Âşıklar, Adalet'],
+    ['Yang (eylem)', '2', 'Aşıklar, Adalet'],
     ['Yin (tepki)', '3 ve 9', 'Ermiş, Ay'],
-    ['Yang (eylem)', '11, 22, 33', 'Yüksek Rahibe, Şeytan, Yıldız'],
+    ['Yang (eylem)', '11, 22, 33', 'Azize, Şeytan, Yıldız'],
     ['Yin (tepki)', '7', 'Mahkeme, Ölüm, Asılan Adam']
   ];
   const cvMythBlock = (key, i) => {
