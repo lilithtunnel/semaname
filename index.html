@@ -1254,6 +1254,16 @@ body { zoom: var(--zoom, 1); }
   #tab-genel .bg-grid > .block.bg-wide { grid-column: 1 / -1; padding: 0; border-left: 0; }
 }
 @media (max-width: 960px) { #tab-bugun .bg-grid, #tab-buay .bg-grid, #tab-genel .bg-grid { gap: 26px; } }
+/* Almanak ve Rapor: 4-2, solda okuyucu, sağda başlık ve araçlar */
+.ar-side .filters, .ar-side .rp-bar { flex-direction: column; align-items: flex-start; }
+.ar-side .rp-bar { border-top: 1px solid var(--ink); }
+.ar-side .rp-bar label, .ar-side .rp-bar input, .ar-side .rp-bar select { width: 100%; box-sizing: border-box; }
+@media (min-width: 961px) {
+  .ar-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; }
+  .ar-main { grid-column: 1 / 5; min-width: 0; padding-right: 26px; }
+  .ar-side { grid-column: 5 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); position: sticky; top: 150px; }
+}
+@media (max-width: 960px) { .ar-side { margin-bottom: 18px; } .ar-grid { display: flex; flex-direction: column; } .ar-side { order: -1; } }
 /* Doğum haritan: 4-2 / 2-2-2 */
 @media (min-width: 961px) {
   #tab-natal .nat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; }
@@ -1283,6 +1293,8 @@ body { zoom: var(--zoom, 1); }
 /* Kişisel sekmeler: tam genişlikte tablo | deste */
 .td-wide { margin: 18px 0 8px; }
 .td-t td:nth-child(2) { white-space: normal; }
+.td-t.td-w td:first-child { white-space: normal; }
+.td-t.td-w td:nth-child(2) { font-size: 13px; color: var(--muted); }
 .td-t tr.past td { opacity: .55; }
 #np-tbl td:nth-child(3) { white-space: nowrap; }
 .td-t tr[data-tone="destekleyici"] td { background: #e6f1e3; }
@@ -1493,6 +1505,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- TAKVİM -->
   <section class="panel" id="tab-takvim" role="tabpanel" aria-labelledby="t-takvim" hidden>
+    <div class="ar-grid">
+    <div class="ar-main">
+      <div class="rp al" id="al-root"></div>
+  
+    </div>
+    <aside class="ar-side">
     <div><span class="kicker">On iki ay</span><h2 class="sec-h">Almanak</h2><p class="deck">On iki ayın bütün etkileri burada, süzülmeden: her açı ve her tetikleyici kendi kaydıyla yer alır. Rapor ise bunlardan yalnızca en öne çıkan üçer tanesini seçip sunum biçimine sokar. Her kayıt bir tekniğin kesinleştiği an ve onun haritandaki anlamıdır. Ayın teması, o aya değen tekniklerin buluştuğu evlerdir. Öncelik işaretleri mekanik bir ağırlıktır: tekniğin gücü, hedef noktanın önemi ve yıl lorduna değip değmediği.</p></div>
     <div class="filters">
       <div class="chips" id="cal-chips" role="group" aria-label="Teknik filtresi"></div>
@@ -1503,7 +1521,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       </div>
       <button class="btn" type="button" id="al-print">Yazdır / PDF</button>
     </div>
-    <div class="rp al" id="al-root"></div>
+    </aside>
+    </div>
   </section>
 
   <!-- SORGU -->
@@ -1971,6 +1990,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- RAPOR -->
   <section class="panel" id="tab-rapor" role="tabpanel" aria-labelledby="t-rapor" hidden>
+    <div class="ar-grid">
+    <div class="ar-main">
+      <div class="rp" id="rp-root"></div>
+  
+    </div>
+    <aside class="ar-side">
     <div><span class="kicker">Paylaşmak için</span><h2 class="sec-h">Rapor</h2><p class="deck">Bilgilerin sekmesinde girili olan harita için teknik terimsiz, A4 dikey sayfalardan oluşan bir yıllık rapor; tam ekranda incelenebilir, yazdırılabilir. Bir arkadaşının raporunu hazırlamak için önce onun doğum bilgilerini Bilgilerim sekmesine gir, sonra buradan raporu indirip yalnızca o dosyayı gönder; sayfanın kendisi ve senin verilerin dosyada yer almaz.</p></div>
     <div class="rp-bar">
       <label for="rp-name" class="sc" style="display:grid;gap:3px;font-size:14px">Raporda görünen ad<input type="text" id="rp-name"></label>
@@ -1979,7 +2004,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button class="btn" type="button" id="rp-print">Yazdır / PDF</button>
       <span class="muted" id="rp-msg" style="font-size:13px"></span>
     </div>
-    <div class="rp" id="rp-root"></div>
+    </aside>
+    </div>
   </section>
 
   <!-- DOĞUM BİLGİLERİM -->
@@ -2173,17 +2199,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=139"></script>
-<script defer src="engine.js?v=139"></script>
-<script defer src="yorum.js?v=139"></script>
-<script defer src="sabian.js?v=139"></script>
-<script defer src="rapor.js?v=139"></script>
-<script defer src="lab.js?v=139"></script>
-<script defer src="cities.js?v=139"></script>
-<script defer src="satranc.js?v=139"></script>
-<script defer src="veri-metin.js?v=139"></script>
-<script defer src="harita-veri.js?v=139"></script>
-<script defer src="app.js?v=139"></script>
-<script defer src="ux.js?v=139"></script>
+<script defer src="lib/astronomy.browser.min.js?v=140"></script>
+<script defer src="engine.js?v=140"></script>
+<script defer src="yorum.js?v=140"></script>
+<script defer src="sabian.js?v=140"></script>
+<script defer src="rapor.js?v=140"></script>
+<script defer src="lab.js?v=140"></script>
+<script defer src="cities.js?v=140"></script>
+<script defer src="satranc.js?v=140"></script>
+<script defer src="veri-metin.js?v=140"></script>
+<script defer src="harita-veri.js?v=140"></script>
+<script defer src="app.js?v=140"></script>
+<script defer src="ux.js?v=140"></script>
 </body>
 </html>

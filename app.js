@@ -1587,7 +1587,7 @@
       const noTech = kind === 'e' && !us.some(u => q(u, '.entry-tech'));
       const heads = kind === 'e' ? [us.some(u => u.querySelector('time[datetime]')) || !us.some(u => /°/.test(q(u, 'time'))) ? 'Tarih' : 'Orb', 'Olay'].concat(noTech ? [] : ['Teknik']) : kind === 'c' ? ['Başlık', 'Ayrıntı'] : ['No', 'Konu'];
       const row = (u, i) => kind === 'e' ? [q(u, 'time'), q(u, '.entry-t')].concat(noTech ? [] : [q(u, '.entry-tech')]) : kind === 'c' ? [q(u, 'h3'), q(u, '.meta')] : [String(i + 1), titleOf([u])];
-      d.side.innerHTML = `<div class="tbl-wrap"><table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${escT(x)}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${escT(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${row(u, i).map(c => `<td>${escT(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      d.side.innerHTML = `<div class="tbl-wrap"><table class="asp-list lun-t td-t${kind === 'e' ? '' : ' td-w'}"><thead><tr>${heads.map(x => `<th>${escT(x)}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${escT(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${row(u, i).map(c => `<td>${escT(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       tdMark(d);
     }
     function autoTd(d) {
