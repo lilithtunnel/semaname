@@ -153,11 +153,11 @@
   }
   // Tam ekran çarkta solda açılar, sağda konumlar: çarkın verisi kayıt altında tutulur, tabloları buradan kurulur.
   const WHEELS = new Map(); let WHEEL_N = 0;
-  window.SemWheelTables = wid => {
+  window.SemWheelTables = (wid, lim) => {
     const c = WHEELS.get(+wid); if (!c || !c.pts) return null;
     const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Earth', 'Fortune'].filter(k => c.pts[k]);
     const pos_ = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.map(k => `<tr><td>${G(k)}${NM(k)}${c.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(c.pts[k].lon)}</td><td class="r">${c.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
-    const ak = (c.aspects || []).filter(a => c.pts[a.a] && c.pts[a.b] && C.ASP[a.asp]).slice().sort((x, y) => x.dev - y.dev);
+    const ak = (c.aspects || []).filter(a => c.pts[a.a] && c.pts[a.b] && C.ASP[a.asp]).slice().sort((x, y) => x.dev - y.dev).slice(0, lim || 999);
     const asp_ = ak.length ? `<table class="asp-list"><thead><tr><th>Açı</th><th class="r">Orb</th></tr></thead><tbody>${ak.map(a => `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Açı yok.</p>';
     return { asp: asp_, pos: pos_ };
   };
@@ -3861,7 +3861,7 @@
   /* Kişisel Zodyak: üstte 4-2 (solda açılar | harita | konumlar, sağda dört düğme ve katman girişi), altta 3-3 liste-deste */
   function zkPane(z, o) {
     const x = Object.fromEntries(MT.KATMAN.map(v => [v.k, v]))[o.layer];
-    const T = o.wid && window.SemWheelTables ? window.SemWheelTables(o.wid) : null;
+    const T = o.wid && window.SemWheelTables ? window.SemWheelTables(o.wid, 12) : null;
     const seg = `<div class="zk-seg" role="group" aria-label="Zodyak katmanı">${[['h', 'Heliosentrik'], ['s', 'Sidereal'], ['t', 'Tropikal'], ['d', 'Drakonik']].map(([k, n]) => `<button class="chip" type="button" data-z="${k}" aria-pressed="${k === ZPANE.k}">${n}</button>`).join('')}</div>`;
     const head = `<div class="zhead-c"><span class="kicker">${x.katman} katmanı · ${x.duzey}</span><h3>${o.title}</h3><p>${o.intro}</p>${o.extra || ''}</div>`;
     const rows = o.items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
