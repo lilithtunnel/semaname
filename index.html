@@ -1245,6 +1245,10 @@ body { zoom: var(--zoom, 1); }
 .lun-l { grid-column: 1 / 4; padding-right: 26px; } .lun-r { grid-column: 4 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
 .lun-t { table-layout: auto; } .lun-t td { white-space: normal; } .lun-t td:first-child { white-space: nowrap; } .lun-t td:nth-child(4) .muted { display: none; } .cv-t td:nth-child(4) .muted { display: inline; }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
+.ura-trio { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap: 0; align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin: 8px 0 26px; }
+.ura-l { padding-right: 22px; } .ura-c { padding: 0 22px; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); } .ura-r { padding-left: 22px; }
+.ura-trio .block { margin-bottom: 0; } .ura-trio .dek-seq .muted { font-size: 14px; }
+@media (max-width: 960px) { .ura-trio { grid-template-columns: minmax(0,1fr); gap: 22px; } .ura-l, .ura-c, .ura-r { padding: 0; border: 0; } .ura-c { order: -1; } }
 /* Bugün sen: altı blok, 3-3 yan yana */
 @media (min-width: 961px) {
   #tab-bugun .spread.bg-grid, #tab-buay .spread.bg-grid, #tab-genel .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
@@ -1725,20 +1729,26 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <label for="ura-orb">Orb<select id="ura-orb"><option value="0.5">0,5°</option><option value="1" selected>1°</option><option value="1.5">1,5°</option></select></label>
       <label for="ura-dsel">Kadran<select id="ura-dsel"><option value="360">360°</option><option value="90" selected>90°</option><option value="45">45°</option></select></label>
     </div>
+    <div class="ura-trio">
+      <div class="ura-l"><div class="block"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><p class="meta">Kadran konumuna göre döngüsel sıra: en düşük dereceli nokta döngüyü açar, en yüksek dereceli kapatır.</p><div id="ura-fac"></div></div></div>
+      <div class="ura-c">
+        <figure class="plate"><div id="ura-dial"></div><figcaption id="ura-dcap">90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
+        <div class="qbar" id="ura-ptbar"><label for="ura-pt" class="wide-range">İşaretçi<input type="range" id="ura-pt" min="0" max="89.75" step="0.25" value="0"></label><span id="ura-ptv" class="muted"></span></div>
+      </div>
+      <div class="ura-r">
+        <div class="block"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
+      </div>
+    </div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Kişisel noktalar</span><h3>Gezegen resimleri ve yorumları</h3><p class="meta">Koç noktası, MC, Yükselen, Güneş, Ay ve Ay düğümü Hamburg Okulu’nun altı kişisel noktasıdır. Bunlara değen resimler karakterin kalıcı parçası sayılır; bu noktalara gelen her transit ya da güneş arkı aynı resmi yeniden canlandırır.</p><div class="entries" id="ura-pers"></div></div>
+      </div>
+      <div class="col">
         <div class="block"><span class="kicker">Güneş arkı</span><h3>Önümüzdeki on iki ay</h3><p class="meta">Uranyen okulun ana zamanlama tekniği. Güneş arkıyla ilerleyen noktaların kişisel noktalara, MC ile Güneş’in de orta noktalara 45° modülde tam temasları. Bir derece yaklaşık bir yıldır; etki tam tarihten birkaç ay önce başlar.</p><div class="entries" id="ura-sa"></div></div>
         <div class="block"><span class="kicker">Transit</span><h3>Şu an kadranda</h3><p class="meta">Jüpiter’den Plüton’a transitlerin kişisel noktalara ve kişisel noktalı orta noktalara orb içindeki temasları.</p><div class="entries" id="ura-tr"></div></div>
       </div>
-      <div class="col">
-        <figure class="plate"><div id="ura-dial"></div><figcaption id="ura-dcap">90° kadran. Kırmızı işaretçinin iki ucu (0° ve 45°) aynı ekseni gösterir; kesikli çizgiler 22,5° eksenidir. Kısaltmalar: KU Kupido, HA Hades, ZE Zeus, KR Kronos, AP Apollon, AD Admetos, VU Vulkanus, PO Poseidon.</figcaption></figure>
-        <div class="qbar" id="ura-ptbar"><label for="ura-pt" class="wide-range">İşaretçi<input type="range" id="ura-pt" min="0" max="89.75" step="0.25" value="0"></label><span id="ura-ptv" class="muted"></span></div>
-        <div class="block"><span class="kicker">İşaretçi</span><h3 id="ura-tree-h">Orta nokta ağacı</h3><div id="ura-tree"></div></div>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Diğer resimler</h3><div class="tbl-wrap" id="ura-all"></div></div>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Kadrandaki noktalar</h3><div class="tbl-wrap" id="ura-fac"></div></div>
-      </div>
     </div>
+    <div class="lun-split td-wide" id="ura-oth"></div>
     <div class="block"><span class="kicker">Rehber</span><h3>Hangi kadran ne için?</h3><p class="meta">Kadran, zodyağı üst üste katlayarak benzer ilişkileri aynı yere toplayan bir okuma aracıdır. Üç kadran aynı haritaya farklı ölçekte bakar; üstteki Kadran seçiminden değiştirebilirsin.</p><div class="entries" id="ura-dials">
 <article class="entry pr-3"><header class="entry-h"><span class="entry-t">90° kadran · ana kadran</span><span class="leader" aria-hidden="true"></span><time>başlangıç noktası</time></header><p class="entry-p">Witte ve Hamburg Okulu’nun asıl çalışma kadranıdır. Zodyak dörde katlanır; böylece kavuşum, yarım kare, kare, bir buçuk kare ve karşıt gibi gerilimli açıların hepsi aynı çizgiye düşer ve tek bakışta görünür. Orta nokta resimleri, güneş arkı ve transitlerin zamanlaması bu kadranda okunur. Ne aradığından emin değilsen buradan başla. Orb olarak 0,5° ile 1,5° arası kullanılır; çoğu zaman 1° yeter.</p></article>
 <article class="entry pr-2"><header class="entry-h"><span class="entry-t">360° kadran · zodyağın kendisi</span><span class="leader" aria-hidden="true"></span><time>sade ve seçici</time></header><p class="entry-p">Burada katlama yoktur; harita gerçek burç konumlarıyla görünür ve yalnızca kavuşum ile karşıt sayılır. Bu yüzden çok az resim çıkar, çıkanlar da ağırlıklıdır. 90° kadranda kaybolan simetrileri görmek, bir yerleşimin hangi burçta ve derecede durduğuna bakmak için uygundur. Bazı kaynaklar bu kadranda orbü beş dereceye kadar çıkarır; uygulamada genellikle 1° ile 2° arası yeterli kabul edilir.</p></article>

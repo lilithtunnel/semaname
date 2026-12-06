@@ -3148,9 +3148,14 @@
       };
       go();
     }
-    pager($('#ura-all'), others, 10, sl => `<table><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${sl.map(p => `<tr><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('')}</tbody></table>`, 'oth');
-    // etkenler
-    $('#ura-fac').innerHTML = `<table><thead><tr><th>Nokta</th><th>Zodyak</th><th>Kadran</th></tr></thead><tbody>${F.map(x => `<tr><td>${uG(x.key)}${uN(x.key)}</td><td>${posL(x.lon)}</td><td>${dialPos(x.lon)} <span class="muted">${modName(x.lon)}</span></td></tr>`).join('')}</tbody></table>`;
+    { const oc = others.map((p, i) => zqCard('ura', String(i), `${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}`, `${devTxt(p.dev)} · ${uN(p.c)} resimleri`, Y.uraPicture(p.a, p.b, p.c))).join('');
+      const orows = others.map((p, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uG(p.c)}${uN(p.c)}</td><td class="r">${devTxt(p.dev)}</td></tr>`).join('');
+      const oh = $('#ura-oth');
+      oh.innerHTML = others.length ? `<div class="block lun-l"><span class="kicker">Liste</span><h3>Diğer resimler</h3><p class="meta">Kişisel noktalar dışındaki orta nokta resimleri. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap"><table class="asp-list"><thead><tr><th>Resim</th><th class="r">Orb</th></tr></thead><tbody>${orows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Resimlerin okuması</h3><div class="zq-deck" id="ura-deck">${oc}</div></div>` : '<div class="block"><span class="kicker">Liste</span><h3>Diğer resimler</h3><p class="muted">Orb içinde başka resim yok.</p></div>';
+      lunWire(oh); }
+    // etkenler: kadran konumuna göre döngüsel sıra, ilk nokta döngüyü açar, son nokta kapatır
+    { const Fs = F.slice().sort((p, q) => (C.norm(p.lon) % URA_ST.dial) - (C.norm(q.lon) % URA_ST.dial));
+      $('#ura-fac').innerHTML = `<ol class="dek-seq">${Fs.map((x, i) => `<li><div>${uG(x.key)}<b>${uN(x.key)}</b> ${posL(x.lon)}<br><span class="muted">${dialPos(x.lon)} · ${modName(x.lon)}</span>${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === Fs.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}</div></li>`).join('')}</ol>`; }
     // güneş arkı
     const sa = C.uranianArcEvents(N, F, NOW - 90, NOW + 365, M);
     $('#ura-sa').innerHTML = sa.length ? sa.map(e => {
@@ -3673,7 +3678,7 @@
   function dekSeq(L, nat, o) {
     o = o || {};
     const arr = (o.keys || Object.keys(MT.SIRA)).map(k => ({ k, lon: L(k), d: C.norm(L(k)) % 30 })).sort((a, b) => a.d - b.d);
-    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü başlatan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
+    const li = arr.map((x, i) => `<li><div>${G(x.k)}<b>${NM(x.k)}</b> ${posL(x.lon)}${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === arr.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}${i === 0 || i === arr.length - 1 ? `<br><span class="muted">${MT.SIRA[x.k]}</span>` : ''}</div></li>`).join('');
     const a = arr[0].k, z = arr[arr.length - 1].k;
     return `<div class="block"><span class="kicker">${o.kicker || (nat ? 'Doğum anın' : 'Şimdi') + ' · sıra'}</span><h3>${o.title || (nat ? 'Gezegen sıralaması' : 'Bugünün gezegen sıralaması')}</h3><p class="meta">Burçtan bağımsız olarak, burç içindeki dereceye göre dizilir. Gelenek her döngünün en düşük dereceli gezegenle başlayıp en yüksek dereceli gezegenle bittiğini söyler; aradakiler döngünün sırasını anlatır.</p><ol class="dek-seq">${li}</ol><p class="dek-sum">${o.lead || (nat ? 'Haritanda' : 'Şu an gökyüzünde')} döngü ${G(a)}<b>${NM(a)}</b> konusuyla açılıyor (${MT.SIRA[a].split(', ').slice(0, 3).join(', ')}), ${G(z)}<b>${NM(z)}</b> konusuyla kapanıyor (${MT.SIRA[z].split(', ').slice(0, 3).join(', ')}).</p></div>`;
   }
