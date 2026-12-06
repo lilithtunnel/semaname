@@ -3234,7 +3234,10 @@
   function scheduleEvents() {
     EV = null; renderCalendar(); renderYearBlocks(); renderReport();
     // Yıllık olay hesabı (~1–3 sn) parça parça çalışır; aralarda tarayıcı dokunuşlara ve kaydırmaya yanıt verir.
-    const tok = (scheduleEvents._tok = (scheduleEvents._tok || 0) + 1), nat = N, u0 = NOW - 0.5, u1 = NOW + 366;
+    // Aynı gün ve aynı harita için sonuç tarayıcıda saklanır: dönen ziyaretçide 1–3 sn’lik hesap atlanır.
+    const dayK = Math.floor(NOW), tok = (scheduleEvents._tok = (scheduleEvents._tok || 0) + 1), nat = N, u0 = dayK - 0.5, u1 = dayK + 366.5;
+    const evVer = (([...document.scripts].find(x => /app\.js/.test(x.src)) || {}).src || '').split('?v=')[1] || '0';
+    const evKey = 'semaname.ev|' + evVer + '|' + chartSig() + '|' + dayK;
     let parts = null, acc = [], i = 0;
     const done = () => {
       renderCalendar(); renderYearBlocks(); renderReport(); restoreSynth('y:12', $('#synth-year'));
@@ -3248,9 +3251,11 @@
         acc = acc.concat(parts[i]());
         if (++i < parts.length) { setTimeout(step, 0); return; }
         EV = C.finishEvents ? C.finishEvents(nat, acc) : acc;
+        try { for (const k of Object.keys(localStorage)) if (k.startsWith('semaname.ev|')) localStorage.removeItem(k); localStorage.setItem(evKey, JSON.stringify(EV)); } catch (err) { /* kota dolu: sorun değil */ }
       } catch (err) { EV = []; console.error(err); }
       done();
     };
+    try { const c = localStorage.getItem(evKey); if (c) { const a = JSON.parse(c); if (Array.isArray(a) && a.length) { setTimeout(() => { if (tok !== scheduleEvents._tok) return; EV = a; done(); }, 0); return; } } } catch (err) { /* önbellek yoksa hesapla */ }
     setTimeout(step, 40);
   }
   function renderAll() {
