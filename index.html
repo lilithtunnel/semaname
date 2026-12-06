@@ -1295,6 +1295,7 @@ body { zoom: var(--zoom, 1); }
 .mit-ring figcaption .muted { font-size: 13px; }
 @media (max-width: 760px) { .mit-rings { grid-template-columns: 1fr; } .mit-ring { padding: 16px 0; border-right: 0; border-bottom: 1px solid var(--hair); text-align: left; } .mr-svg { margin: 0; max-width: 150px; } }
 /* 4 Zodyak özet: 4-2, solda karşılaştırma tabloları, sağda katman rehberi */
+.zo-side > .block { border-top: 0; padding-top: 0; margin-top: 0; }
 .zo-lay { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 14px; counter-reset: zl; }
 .zo-lay li { border-top: 1px solid var(--hair); padding-top: 12px; font-size: 15px; line-height: 1.5; }
 .zo-lay li b { font: 600 17px var(--font-display, sans-serif); color: var(--ink); } .zo-d { color: var(--ink-2); }
@@ -1872,8 +1873,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- DEKAN -->
   <!-- 4 ZODYAK -->
   <section class="panel" id="tab-zodyak" role="tabpanel" aria-labelledby="t-zodyak" hidden>
-    <div><span class="kicker">4 Zodyak · özet</span><h2 class="sec-h">Aynı gökyüzü, dört katman</h2><p class="deck">Güneş merkezli, sidereal, tropikal ve drakonik zodyak aynı doğum anına dört ayrı yerden bakar. Gelenek bunları dört bilinç katmanı olarak okur: bilinç, ruh, kişilik ve soy. Hepsi aynı anda, yan yana.</p></div>
-    <div id="zod-ov"></div>
+    <div class="zo-grid">
+      <div class="zo-main"><div><span class="kicker">4 Zodyak · özet</span><h2 class="sec-h">Aynı gökyüzü, dört katman</h2><p class="deck">Güneş merkezli, sidereal, tropikal ve drakonik zodyak aynı doğum anına dört ayrı yerden bakar. Gelenek bunları dört bilinç katmanı olarak okur: bilinç, ruh, kişilik ve soy. Hepsi aynı anda, yan yana.</p></div>
+      <div id="zod-ov"></div></div>
+      <aside class="zo-side" id="zod-side"></aside>
+    </div>
   </section>
   <section class="panel" id="tab-zgenel" role="tabpanel" aria-labelledby="t-zgenel" hidden>
     <div><span class="kicker">4 Zodyak · şimdiki gökyüzü</span><h2 class="sec-h">Gökyüzü dört zodyakta</h2><p class="deck">Şu anki gökyüzü dört katmanda: önce kart kart yorum, altında yerleşimlerin kendisi. Herkes için aynıdır; harita yeri Bugün dünya sekmesindeki şehirdir.</p></div>
@@ -2239,19 +2243,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=152"></script>
-<script defer src="engine.js?v=152"></script>
-<script defer src="yorum.js?v=152"></script>
-<script defer src="sabian.js?v=152"></script>
-<script defer src="rapor.js?v=152"></script>
-<script defer src="lab.js?v=152"></script>
-<script defer src="cities.js?v=152"></script>
-<script defer src="satranc.js?v=152"></script>
-<script defer src="satranc-motor.js?v=152"></script>
-<script defer src="satranc-oyun.js?v=152"></script>
-<script defer src="veri-metin.js?v=152"></script>
-<script defer src="harita-veri.js?v=152"></script>
-<script defer src="app.js?v=152"></script>
-<script defer src="ux.js?v=152"></script>
+<script defer src="lib/astronomy.browser.min.js?v=153"></script>
+<script defer src="engine.js?v=153"></script>
+<script defer src="yorum.js?v=153"></script>
+<script defer src="sabian.js?v=153"></script>
+<script defer src="rapor.js?v=153"></script>
+<script defer src="lab.js?v=153"></script>
+<script defer src="cities.js?v=153"></script>
+<script defer src="satranc.js?v=153"></script>
+<script defer src="satranc-motor.js?v=153"></script>
+<script defer src="satranc-oyun.js?v=153"></script>
+<script defer src="veri-metin.js?v=153"></script>
+<script defer src="harita-veri.js?v=153"></script>
+<script defer src="app.js?v=153"></script>
+<script defer src="ux.js?v=153"></script>
 </body>
 </html>
