@@ -2770,25 +2770,27 @@
     const A = mk(pa), B = mk(p);
     const sy = C.synastry(A, B, { aNoTime: pa.notime, bNoTime: p.notime }), co = (p.notime || pa.notime) ? null : C.composite(A, B, S.hsys || 'P');
     const who = esc(p.name), whoA = esc(pa.name);
-    const top = sy.aspects.slice(0, 12).map(x => {
-      const l = Y.synLine(x);
-      return `<article class="entry pr-${x.w >= 4 ? 3 : x.w >= 3 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${G(x.a)}${PN(x.a)} ${aspG(x.asp)} ${G(x.b)}${PN(x.b)} <span class="muted" style="font-weight:400">(${who})</span></span><span class="leader" aria-hidden="true"></span><time>${n1(x.dev)}°</time></header><p class="entry-p"><b>${esc(l.head)}.</b> ${l.text}</p></article>`;
-    }).join('');
-    const ovKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
-    const ovMe = p.notime ? '<p class="muted">İkinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.map(k => `<p>${Y.overlayText(k, sy.aInB[k], 'me')}</p>`).join('');
-    const ovThem = pa.notime ? '<p class="muted">Birinci kişinin doğum saati bilinmediği için evleri hesaplanamıyor.</p>' : ovKeys.filter(k => !(p.notime && k === 'Moon')).map(k => `<p>${Y.overlayText(k, sy.bInA[k], 'other')}</p>`).join('');
-    let all = `<table><thead><tr><th>${whoA}</th><th>Açı</th><th>${who}</th><th class="r">Orb</th><th class="r">Ağırlık</th></tr></thead><tbody>${sy.aspects.map(x => `<tr><td>${G(x.a)}${PN(x.a)}</td><td>${aspG(x.asp)}</td><td>${G(x.b)}${PN(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="r">${n1(x.w)}</td></tr>`).join('')}</tbody></table>`;
-    const inner_komp = `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>`;
+    const mkSplit = (kick, h3, heads, items, rkick, rh3) => {
+      const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+      return `<div class="lun-split"><div class="block lun-l"><span class="kicker">${kick}</span><h3>${h3}</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">${rkick}</span><h3>${rh3}</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div></div>`;
+    };
+    const aspItems = sy.aspects.slice(0, 12).map((x, i) => {
+      const l = Y.synLine(x), t = `${G(x.a)}${PN(x.a)} ${aspG(x.asp)} ${G(x.b)}${PN(x.b)}`;
+      return { row: [t, `${AN_TR[x.asp] || aspN(x.asp)} <span class="muted">${n1(x.dev)}°</span>`], card: zqCard('syn', 'a' + i, t, `${esc(l.head)} · orb ${n1(x.dev)}°`, l.text) };
+    });
+    const ovKeys = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], ovItems = [];
+    if (!p.notime) for (const k of ovKeys) { const h = sy.aInB[k]; ovItems.push({ row: [`${whoA} · ${G(k)}${NM(k)}`, `${who}: ${h}. ev`], card: zqCard('syn', 'o' + k, `${whoA} · ${G(k)}${NM(k)}`, `${who} haritasında ${h}. ev`, Y.overlayText(k, h, 'me')) }); }
+    if (!pa.notime) for (const k of ovKeys.filter(k => !(p.notime && k === 'Moon'))) { const h = sy.bInA[k]; ovItems.push({ row: [`${who} · ${G(k)}${NM(k)}`, `${whoA}: ${h}. ev`], card: zqCard('syn', 'p' + k, `${who} · ${G(k)}${NM(k)}`, `${whoA} haritasında ${h}. ev`, Y.overlayText(k, h, 'other')) }); }
+    const synAsp = aspItems.length ? mkSplit('Sinastri', 'Öne çıkan açılar', ['Çift', 'Açı'], aspItems, 'Okuma', 'Açıların okuması') : '<p class="muted">Orb içinde açı yok.</p>';
+    const synOv = ovItems.length ? mkSplit('Ev yerleşimleri', 'Gezegenler karşı haritanın evlerinde', ['Gezegen', 'Ev'], ovItems, 'Okuma', 'Ev yerleşimlerinin okuması') : '<p class="muted">Doğum saati bilinmediği için ev yerleşimleri hesaplanamıyor.</p>';
+    const inner_komp = !co ? '' : `<figure class="plate"><div>${wheel(co, null, 'Kompozit harita')}</div><figcaption>Kompozit harita: iki haritanın orta noktaları; evler iki MC’nin orta noktasından ve ortalama enlemden.</figcaption></figure><div class="block"><span class="kicker">Kompozit</span><h3>İlişkinin kendi haritası</h3><div class="prose">${Y.compositeText(co).map(t => `<p>${t}</p>`).join('')}</div></div>`;
     const dv = co ? C.davison(A, B, S.hsys || 'P') : null;
     const compBlock = co ? `<div class="seg" role="group" aria-label="Harita türü"><button type="button" class="btn" data-syn-mode="komp" aria-pressed="true">Kompozit</button><button type="button" class="btn" data-syn-mode="dav" aria-pressed="false">Davison</button></div>` +
       `<div data-syn-pane="komp">${inner_komp}</div>` +
       `<div data-syn-pane="dav" hidden><figure class="plate"><div>${wheel(dv, null, 'Davison haritası')}</div><figcaption>Davison haritası: iki doğum anının ortası (${fdt(dv.ut)}) ve iki doğum yerinin orta noktası için kurulmuş gerçek bir harita; evler bu yer ve zamandan hesaplanır.</figcaption></figure><div class="block"><span class="kicker">Davison</span><h3>İlişkinin doğum anı</h3><div class="prose">${Y.compositeText(dv).map(t => `<p>${t}</p>`).join('')}</div></div><p class="meta">Kompozit ile Davison aynı soruya iki yoldan bakar: kompozit noktaların matematiksel ortasıdır, Davison gerçekten var olan bir gökyüzüdür (gezegenler birbirine gerçek açılar yapar, geri hareket görünür). İkisi çoğu zaman benzer çıkar; ayrıştıklarında hangisinin sana daha çok şey söylediğine bakabilirsin.</p></div>` : '';
-    $('#syn-out').innerHTML = `<div class="spread"><div class="col"><div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${whoA} ve ${who}</h2><p class="deck">Metinler birinci kişinin gözünden yazılır: “senin” birinci kişiyi (${whoA}), “onun” ikinci kişiyi (${who}) anlatır.</p>${(p.notime || pa.notime) ? '<p class="deck">Bir kişinin doğum saati bilinmediği için Ay birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
-      `<div class="block"><span class="kicker">Sinastri</span><h3>Öne çıkan açılar</h3><p class="meta">Ağırlık, iki gezegenin ilişki açısından önemi ve açının sıkılığıyla hesaplanır. Dış gezegenlerin birbiriyle açıları nesil açısı olduğu için atlanır.</p><div class="entries">${top || '<p class="muted">Orb içinde açı yok.</p>'}</div></div>` +
-      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${whoA} gezegenleri ${who} evlerinde</h3><div class="prose">${ovMe}</div></div>` +
-      `<div class="block"><span class="kicker">Ev yerleşimleri</span><h3>${who} gezegenleri ${whoA} evlerinde</h3><div class="prose">${ovThem}</div></div></div>` +
-      `<div class="col">${co ? compBlock : ''}` +
-      `<div class="block"><span class="kicker">Cetvel</span><h3>Bütün sinastri açıları</h3><div class="tbl-wrap">${all}</div></div></div></div>`;
+    $('#syn-out').innerHTML = `<div><span class="kicker">Karşılaştırma</span><h2 class="sec-h">${whoA} ve ${who}</h2><p class="deck">Metinler birinci kişinin gözünden yazılır: “senin” birinci kişiyi (${whoA}), “onun” ikinci kişiyi (${who}) anlatır. Ağırlık, iki gezegenin ilişki açısından önemi ve açının sıkılığıyla hesaplanır; dış gezegenlerin birbiriyle açıları nesil açısı olduğu için atlanır.</p>${(p.notime || pa.notime) ? '<p class="deck">Bir kişinin doğum saati bilinmediği için Ay birkaç derece oynayabilir; Yükselen, MC ve evler hesaba katılmadı, kompozit harita kurulmadı.</p>' : ''}</div>` +
+      synAsp + synOv + (co ? `<div class="block syn-komp">${compBlock}</div>` : '');
+    for (const sp of $$('#syn-out .lun-split')) lunWire(sp);
     $('#syn-out').scrollIntoView({ block: 'start' });
   }
 
