@@ -3593,12 +3593,13 @@
     const nowM = cvIdx(angM(NOW)), nowMa = cvIdx(angMa(NOW)), nowV = cvVenusIdx(NOW);
     const edge = (a, i) => { const r = 45 - (a - i * 45); return nat && r < 5 ? ` Sonraki evreye ${n1(r)}° kala doğdun; o evrenin tonundan da pay alıyor olabilirsin.` : ''; };
     const gokte = (d, nowName) => d === 0 ? `Şu an gökyüzü senin doğum evrende (“${nowName}”): hikâyenin ilk sahnesi yeniden oynanıyor olabilir.` : d === 4 ? `Şu an gökyüzü doğum evrenin tam karşısında (“${nowName}”): hikâyenin öbür yüzü sahnede olabilir.` : `Şu an gökyüzü “${nowName}” evresinde, doğum evrenden ${d} evre ileride: hikâyenin ${d + 1}. bölümü oynanıyor olabilir.`;
+    const moonGods = i => CV_MYTH['Moon-Sun'][i].map(g => g[0]).join(' / ');
     const cards = [], PLS = []; const pl = (...ks) => { PLS[cards.length] = ks; };
     const dtTxt = ut => ut ? cvFmt(ut) : '';
-    // Ay ile Güneş
+    // Güneş ile Ay
     { pl('Sun', 'Moon'); const T = MT.MIT.AY[iM];
       const link = nat ? `<p>${gokte((nowM - iM + 8) % 8, CV_PH[nowM][0])}</p>` : '';
-      cards.push(mitCard('ay', nat ? T[0] : T[3], `${k0} · Ay ile Güneş · ${iM + 1}. evre: ${CV_PH[iM][0]}`,
+      cards.push(mitCard('ay', nat ? T[0] : T[3], `${k0} · Güneş ile Ay · ${iM + 1}. evre: ${moonGods(iM)}`,
         `<p>${nat ? T[1] : T[4]}${edge(aM, iM)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
         + mitWhy([`Ay–Güneş açısı ${n1(aM)}°, ${iM + 1}. evre (${CV_PH[iM][0]}).`, `Evre tarifi: ${CV_PH[iM][1]}`, mitGods('Moon-Sun', iM), `Kutup: ${CV_MOONX[iM][0]} · yaşam yolu sayısı ${CV_MOONX[iM][1]} · tarot: ${CV_MOONX[iM][2]}.`, nxM ? `Sıradaki evre: ${F.dt.format(D(nxM.ut))}.` : ''].filter(Boolean)))); }
     // Güneş ile Venüs
@@ -3658,9 +3659,9 @@
         sv += `<path class="mr-seg ${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z"/>`;
       }
       const lab = nat ? (now === idx ? 'doğum ve şimdi aynı evrede' : `doğum ${idx + 1}. evre`) : `şimdi ${idx + 1}. evre`;
-      return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><b>${esc(evName)}</b><span class="muted">${lab}${nat && now !== idx ? ` · şimdi ${now + 1}. evre: ` + esc(nowName) : ''}</span></figcaption></figure>`;
+      return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><span class="muted">${nat ? (now === idx ? `doğum ve şimdi: ${idx + 1}. evre: ${esc(evName)}` : `doğum ${idx + 1}. evre: ${esc(evName)} – şimdi ${now + 1}. evre: ${esc(nowName)}`) : `şimdi ${idx + 1}. evre: ${esc(evName)}`}</span></figcaption></figure>`;
     };
-    const rings = `<div class="mit-rings">${ring('Ay ile Güneş', iM, nowM, CV_PH[iM][0], CV_PH[nowM][0])}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, CV_MYTH['Mars-Sun'][iMa][0], CV_MYTH['Mars-Sun'][nowMa][0])}</div>`;
+    const rings = `<div class="mit-rings">${ring('Güneş ile Ay', iM, nowM, moonGods(iM), moonGods(nowM))}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, CV_MYTH['Mars-Sun'][iMa][0], CV_MYTH['Mars-Sun'][nowMa][0])}</div>`;
     const tmp = document.createElement('div');
     const rows = cards.map((c, i) => { tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}${(() => { const ord = ['Sun', ...MIT_PL], ks = [...new Set(PLS[i] || [])].sort((a, b) => ord.indexOf(a) - ord.indexOf(b)); return ks.length ? ` <span class="muted">(${ks.map(k => esc(NM(k))).join(', ')})</span>` : ''; })()}</td><td>${esc(h ? h.textContent : '')}</td></tr>`; }).join('');
     return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th><th>Okuma</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
