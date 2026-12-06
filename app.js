@@ -3124,8 +3124,6 @@
     const sy = ys.find(x => x.y === DON_ST.sy) || ys[0];
     if (sy) {
       const sr = sy.sr;
-      $('#sd-h').textContent = `${sy.y} Güneş dönüşü`;
-      $('#sd-meta').innerHTML = `${fdt(sr.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(sr.houses.asc)}, natal ${sr.natalHouseOfAsc}. ev`;
       donContacts('year', sr, 'sd-ct', note);
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
@@ -3138,8 +3136,6 @@
     DON_ST.ly = Math.min(DON_ST.ly, list.length - 1);
     $('#ld-sel').innerHTML = list.map((c, i) => `<option value="${i}"${i === DON_ST.ly ? ' selected' : ''}>${fdl(c.ut)}${c === lr.prev ? ' (şimdiki ay)' : ' (sonraki)'}</option>`).join('');
     const c = list[DON_ST.ly];
-    $('#ld-h').textContent = `Ay dönüşü · ${fdl(c.ut)}`;
-    $('#ld-meta').innerHTML = `${fdt(c.ut)} · ${S.srPlace || 'dönüş yeri'} · Yükselen ${posL(c.houses.asc)}, natal ${c.natalHouseOfAsc}. ev`;
     donContacts('month', c, 'ld-ct', note);
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
