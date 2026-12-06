@@ -3601,18 +3601,18 @@
       cards.push(mitCard('ay', nat ? T[0] : T[3], `${k0} · Ay ile Güneş · ${iM + 1}. evre: ${CV_PH[iM][0]}`,
         `<p>${nat ? T[1] : T[4]}${edge(aM, iM)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
         + mitWhy([`Ay–Güneş açısı ${n1(aM)}°, ${iM + 1}. evre (${CV_PH[iM][0]}).`, `Evre tarifi: ${CV_PH[iM][1]}`, mitGods('Moon-Sun', iM), `Kutup: ${CV_MOONX[iM][0]} · yaşam yolu sayısı ${CV_MOONX[iM][1]} · tarot: ${CV_MOONX[iM][2]}.`, nxM ? `Sıradaki evre: ${F.dt.format(D(nxM.ut))}.` : ''].filter(Boolean)))); }
-    // Güneş ile Mars
-    { const T = MT.MIT.MARS[iMa];
-      const link = nat ? `<p>${gokte((nowMa - iMa + 8) % 8, cvPh(CV_PAIRS[1], nowMa)[0])}</p>` : '';
-      cards.push(mitCard('mars', nat ? T[0] : T[3], `${k0} · Güneş ile Mars · ${iMa + 1}. evre: ${cvPh(CV_PAIRS[1], iMa)[0]}`,
-        `<p>${nat ? T[1] : T[4]}${edge(aMa, iMa)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
-        + mitWhy([`Güneş–Mars açısı ${n1(aMa)}°, ${iMa + 1}. evre.`, `Evre tarifi: ${cvPh(CV_PAIRS[1], iMa)[1]}`, mitGods('Mars-Sun', iMa), nxMa ? `Sıradaki evre: ${cvFmt(nxMa.ut)}.` : ''].filter(Boolean)))); }
     // Güneş ile Venüs
     { const T = MT.MIT.VEN[iV];
       const link = nat ? `<p>${nowV === iV ? 'Şu an Venüs de aynı evrede: doğumundaki ton gökyüzünde yeniden öne çıkıyor olabilir.' : `Şu an Venüs “${CV_VEN[nowV][0]}” evresinde; doğumundaki “${CV_VEN[iV][0]}” tonundan farklı bir hava var.`}</p>` : '';
       cards.push(mitCard('venus', nat ? T[0] : T[3], `${k0} · Güneş ile Venüs · ${iV + 1}. evre: ${CV_VEN[iV][0]}`,
         `<p>${nat ? T[1] : T[4]}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
         + mitWhy([`Venüs’ün konumu: ${CV_VEN[iV][1]}.`, `Evre tarifi: ${CV_VEN[iV][2]}`, nxV ? `Sıradaki evre: ${cvFmt(nxV.ut)} (${CV_VEN[nxV.to][0]}).` : ''].filter(Boolean)))); }
+    // Güneş ile Mars
+    { const T = MT.MIT.MARS[iMa];
+      const link = nat ? `<p>${gokte((nowMa - iMa + 8) % 8, cvPh(CV_PAIRS[1], nowMa)[0])}</p>` : '';
+      cards.push(mitCard('mars', nat ? T[0] : T[3], `${k0} · Güneş ile Mars · ${iMa + 1}. evre: ${cvPh(CV_PAIRS[1], iMa)[0]}`,
+        `<p>${nat ? T[1] : T[4]}${edge(aMa, iMa)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
+        + mitWhy([`Güneş–Mars açısı ${n1(aMa)}°, ${iMa + 1}. evre.`, `Evre tarifi: ${cvPh(CV_PAIRS[1], iMa)[1]}`, mitGods('Mars-Sun', iMa), nxMa ? `Sıradaki evre: ${cvFmt(nxMa.ut)}.` : ''].filter(Boolean)))); }
     // Kahramanın yolculuğu
     const su = L('Sun'); let behind = null, ahead = null;
     for (const k of MIT_PL) {
@@ -3659,7 +3659,7 @@
       const lab = nat ? (now === idx ? 'doğum ve şimdi aynı evrede' : `doğum ${idx + 1}. evre`) : `şimdi ${idx + 1}. evre`;
       return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><b>${esc(evName)}</b><span class="muted">${lab}${nat && now !== idx ? ` · şimdi ${now + 1}. evre: ` + esc(nowName) : ''}</span></figcaption></figure>`;
     };
-    const rings = `<div class="mit-rings">${ring('Ay ile Güneş', iM, nowM, CV_PH[iM][0], CV_PH[nowM][0])}${ring('Güneş ile Mars', iMa, nowMa, cvPh(CV_PAIRS[1], iMa)[0], cvPh(CV_PAIRS[1], nowMa)[0])}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}</div>`;
+    const rings = `<div class="mit-rings">${ring('Ay ile Güneş', iM, nowM, CV_PH[iM][0], CV_PH[nowM][0])}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, cvPh(CV_PAIRS[1], iMa)[0], cvPh(CV_PAIRS[1], nowMa)[0])}</div>`;
     const tmp = document.createElement('div');
     const rows = cards.map((c, i) => { tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}</td><td>${esc(h ? h.textContent : '')}</td></tr>`; }).join('');
     return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th><th>Okuma</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
@@ -3668,8 +3668,8 @@
   function mitRefHtml() {
     return `<h3 class="sec-h" style="font-size:25px;margin-top:14px">Mitoloji cetvelleri</h3><p class="meta">Mitoloji sekmesindeki kartların dayandığı tablolar.</p>`
       + mitRef('Cetvel', 'Ay evreleri: tanrı ve tanrıça', '', mitTbl(['Evre', 'Tanrı ve tanrıça', 'Kutup · sayı · tarot'], CV_MYTH['Moon-Sun'].map((g, i) => [`${i + 1}. ${CV_PH[i][0]}`, g.map(([n, t]) => `<b>${n}</b> — ${t}`).join('<br>'), `${CV_MOONX[i][0]} · ${CV_MOONX[i][1]} · ${CV_MOONX[i][2]}`]), -1))
-      + mitRef('Cetvel', 'Mars evreleri: tanrı', '', mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${cvPh(CV_PAIRS[1], i)[0]}`, `<b>${n}</b> — ${t}`]), -1))
       + mitRef('Cetvel', 'Venüs evreleri: tanrıça', '', mitTbl(['Evre', 'Venüs’ün konumu', 'Tarif'], CV_VEN.map((v, i) => [`${i + 1}. ${v[0]}`, v[1], v[2]]), -1))
+      + mitRef('Cetvel', 'Mars evreleri: tanrı', '', mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${cvPh(CV_PAIRS[1], i)[0]}`, `<b>${n}</b> — ${t}`]), -1))
       + mitRef('Cetvel', 'Dokuz gezegenin kahramanı', '', mitTbl(['Gezegen', 'Kimlik', 'Gidilecek yer ve deneyim'], MIT_PL.map(k => [`${G(k)}${NM(k)}`, `<b>${MT.KAHRAMAN[k][0]}</b><br><span class="muted">${MT.KAHRAMAN[k][1]}</span>`, `<b>${MT.KAHRAMAN[k][2]}</b><br>${MT.KAHRAMAN[k][3]}`]), -1))
       + mitRef('Cetvel', 'Harita arketipleri', 'Burç rolün niteliğini, ev faaliyet alanını, açı da roller arası ilişkiyi gösterir.', mitTbl(['Arketip', 'Gezegenler', 'Rol'], MT.ARKETIP.map(([ad, pls, rol]) => [`<b>${ad}</b>`, pls.map(k => `${G(k)}${NM(k)}`).join('<br>'), rol]), -1));
   }
