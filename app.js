@@ -3381,14 +3381,14 @@
       [['Hades', 'Kapanış, görünmeyen olan; tortunun saklandığı yer, bırakma ve bilgelik.'], ['Hekate', 'Eşik ve kavşak bekçisi; son ile yeni arasında yol gösteren ışık.']]
     ],
     'Mars-Sun': [
-      ['Dionysos', 'Coşku, atılganlık ve risk; sınırı hissetmeden ilerleyen cesaret.'],
-      ['Hermes', 'Çeviklik ve çok yönlülük; hızlı zekâyla tasarlayıp deneyen el.'],
-      ['Ares', 'Doğrudan mücadele; zorlukla beslenen dayanıklılık, savaşçı iç.'],
-      ['Hephaistos', 'Sabırlı usta emek; ocak başında çalışarak üstünlük, bağ kurmakta zorlanma.'],
-      ['Apollon', 'Işık ve ifade; yeteneği parlatma, görünürlük, yaratıcı ihtişam.'],
-      ['Hades', 'Perde arkasındaki tutku; araştırma, derinlik, yalnızlık ve görünmeyen emek.'],
-      ['Zeus', 'Hepsi ya da hiç; özgünlük, öğretici otorite, yönetme isteği.'],
-      ['Poseidon', 'Derinlerde ilerleyen hayal; sabır, ileri görüş ve öngörülemeyen taşkınlıklar.']
+      ['Dionysos', 'Macera, coşku, yaratıcı tutku ve cesaret; saflık, ani atılım, tehlikeli işler.'],
+      ['Hermes', 'Çok yetenek, tasarım, bilim, buluş; eyleme geçmekte zorlanma, akıl hocası ve destek ihtiyacı.'],
+      ['Ares', 'İç güç, sebat, sıkı çalışma; krizde ve sınavda her şeye rağmen kazanma, gerçekleştirmede zorluk.'],
+      ['Hephaistos', 'Israr ve ustalık, olağanüstü başarı; tıkanma, güvensizlik, ilişkilerde zorlanma.'],
+      ['Apollon', 'Popülerlik, yaratıcılık, üstün başarı, itibar, rahat ifade; babayla karmaşık ilişki, çok hassaslık.'],
+      ['Hades', 'Gizli tutku, perde arkası çalışma, araştırma, eskiden yeni üretme; yalnızlık, ödülsüz kalma.'],
+      ['Zeus', 'Güç, hepsi ya da hiç, özgünlük, akıl hocalığı, buluş, liderlik; ebeveynlerle sorun, toplumda kara koyun.'],
+      ['Poseidon', 'İlham, vizyon, idealizm, sabır, zamanının ilerisinde düşünme, başarı hayatın ikinci yarısında; mantık dışı ve öngörülemez davranış.']
     ]
   };
 
