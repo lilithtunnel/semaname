@@ -3137,6 +3137,7 @@
     $('#ld-sel').innerHTML = list.map((c, i) => `<option value="${i}"${i === DON_ST.ly ? ' selected' : ''}>${fdl(c.ut)}${c === lr.prev ? ' (şimdiki ay)' : ' (sonraki)'}</option>`).join('');
     const c = list[DON_ST.ly];
     donContacts('month', c, 'ld-ct', note);
+    { const el = $('#ld-sum'); if (el) el.innerHTML = `<p>Bu ayın dönüş Yükselen’i ${posL(c.houses.asc)} (natal ${c.natalHouseOfAsc}. ev),<br>MC’si ${posL(c.houses.mc)} (natal ${C.houseOf(c.houses.mc, N.houses.cusps)}. ev).<br>Dönüş Güneş’i ${posL(c.pts.Sun.lon)}.</p><p class="meta">${fdt(c.ut)} · ${esc(S.srPlace || 'dönüş yeri')}</p>`; }
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
     donHouses(c, 'ld-hs', 'bu ay');
