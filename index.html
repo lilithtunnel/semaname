@@ -1253,6 +1253,18 @@ body { zoom: var(--zoom, 1); }
   #tab-bugun .bg-grid > .block:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--hair); }
 }
 @media (max-width: 960px) { #tab-bugun .bg-grid { gap: 26px; } }
+/* Doğum haritan: 4-2 / 2-2-2 */
+@media (min-width: 961px) {
+  #tab-natal .nat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; }
+  #tab-natal .nat-a { grid-column: 1 / 5; padding-right: 26px; }
+  #tab-natal .nat-b { grid-column: 5 / 7; padding-left: 26px; border-left: 1px solid var(--hair); }
+  #tab-natal .nat-c, #tab-natal .nat-d, #tab-natal .nat-e { grid-column: span 2; border-top: 1px solid var(--hair); margin-top: 26px; padding-top: 22px; }
+  #tab-natal .nat-c { padding-right: 22px; }
+  #tab-natal .nat-d { padding: 22px 22px 0; border-left: 1px solid var(--hair); }
+  #tab-natal .nat-e { padding-left: 22px; border-left: 1px solid var(--hair); }
+  #tab-natal .nat-b .sen-strip { grid-template-columns: 1fr 1fr; }
+  #tab-natal .nat-b .sen-strip > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
 /* Her deste: solda tıklanabilir tablo | sağda deste */
 .td-blk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin: 18px 0 8px; }
 .td-blk > .td-side { padding-right: 26px; max-height: 720px; overflow: auto; }
@@ -1449,20 +1461,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- NATAL -->
   <section class="panel" id="tab-natal" role="tabpanel" aria-labelledby="t-natal" hidden>
-    <div class="spread">
-      <div class="col">
-        <div><span class="kicker">Sen</span><h2 class="sec-h">Haritanın özü</h2></div>
-        <div class="sen-strip" id="sen-strip"></div>
-        <div class="prose" id="nat-sum"></div>
-      </div>
-      <div class="col">
-        <figure class="plate"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption></figure>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Ev başlangıçları</h3><div class="tbl-wrap" id="nat-houses"></div></div>
-      </div>
+    <div class="spread nat-grid">
+      <div class="nat-a"><div><span class="kicker">Sen</span><h2 class="sec-h">Haritanın özü</h2></div><div class="prose" id="nat-sum"></div></div>
+      <div class="nat-b"><span class="kicker">Haritanın manşeti</span><div class="sen-strip" id="sen-strip"></div></div>
+      <div class="nat-c" id="nat-seq"></div>
+      <figure class="plate nat-d"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption></figure>
+      <div class="nat-e" id="nat-lp"></div>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Haritanın öne çıkanlarından başlayarak</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
-    <section id="nat-rulers" class="block">  <div id="nat-lp"></div>
-  </section>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Evler</span><h3>On iki ev, başlangıç ve yöneticileriyle</h3><p class="meta">Satıra tıkla, o evin okuması sağda açılsın.</p><div class="tbl-wrap" id="nh-tbl"></div></div><div class="lun-r"><div id="nat-hdeck" class="col"></div></div></div>
+    <div class="lun-split td-wide" id="nat-rulers"><div class="block lun-l"><span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Satıra tıkla, yöneticinin açıları sağda açılsın.</p><div class="tbl-wrap" id="nr-tbl"></div></div><div class="lun-r" id="nat-rulers-d"></div></div>
     <div class="block"><span class="kicker">Cetvel</span><h3>Gezegenler ve noktalar</h3><p class="meta">Görünür geosentrik, tropikal konumlar. Burç gücü puanı Lilly ölçeğiyle: ev sahibi +5, yücelim +4, üçlük +3, sınır +2, dekan +1; zarar −5, düşüş −4, gezgin (peregrin) −5.</p><div class="tbl-wrap" id="nat-pts"></div></div>
     <div class="block" id="nat-pn-blk"><span class="kicker">Önceki ve sonraki</span><h3>Doğum haritana gelen son ve yaklaşan açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar. Solda geçenler, sağda gelecekler; en yakın tarih en üstte.</p><div class="pn-cols" id="nat-pn"></div></div>
     <div class="block"><span class="kicker">Cetvel</span><h3>Açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5).</p><div class="tbl-wrap" id="nat-asp"></div></div>
@@ -2148,17 +2156,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=128"></script>
-<script defer src="engine.js?v=128"></script>
-<script defer src="yorum.js?v=128"></script>
-<script defer src="sabian.js?v=128"></script>
-<script defer src="rapor.js?v=128"></script>
-<script defer src="lab.js?v=128"></script>
-<script defer src="cities.js?v=128"></script>
-<script defer src="satranc.js?v=128"></script>
-<script defer src="veri-metin.js?v=128"></script>
-<script defer src="harita-veri.js?v=128"></script>
-<script defer src="app.js?v=128"></script>
-<script defer src="ux.js?v=128"></script>
+<script defer src="lib/astronomy.browser.min.js?v=129"></script>
+<script defer src="engine.js?v=129"></script>
+<script defer src="yorum.js?v=129"></script>
+<script defer src="sabian.js?v=129"></script>
+<script defer src="rapor.js?v=129"></script>
+<script defer src="lab.js?v=129"></script>
+<script defer src="cities.js?v=129"></script>
+<script defer src="satranc.js?v=129"></script>
+<script defer src="veri-metin.js?v=129"></script>
+<script defer src="harita-veri.js?v=129"></script>
+<script defer src="app.js?v=129"></script>
+<script defer src="ux.js?v=129"></script>
 </body>
 </html>

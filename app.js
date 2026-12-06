@@ -530,7 +530,7 @@
   });
   function renderNatal() {
     const n = N;
-    { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); }
+    { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); const sq = $('#nat-seq'); if (sq) sq.innerHTML = dekSeq(k => n.pts[k].lon, true); }
     const sum = Y.natalSummary(n);
     $('#nat-sum').innerHTML = sum.map((t, i) => `<p${i === 0 ? ' class="dropcap"' : ''}>${t}</p>`).join('');
     const keys = Y.rankSignals(n).order;
@@ -539,7 +539,8 @@
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
     {
       const hra = Y.houseRulerAspects(n), hrr = Y.houseRulers(n);
-      $('#nat-rulers').innerHTML = `<span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Altındaki maddeler o yöneticinin natal haritandaki açılarıdır.</p><div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<details class="hr-item"><summary>${r.head}${ra && ra.aspects.length ? ` · ${ra.aspects.length} açı` : ''}</summary><p>${foldTxt(r.text)}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${foldTxt(x.text)}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</details>'; }).join('')}</div>`;
+      $('#nat-rulers-d').innerHTML = `<div class="hr-grid">${hrr.map(r => { const ra = hra.find(x => x.house === r.house); return `<details class="hr-item"><summary>${r.head}${ra && ra.aspects.length ? ` · ${ra.aspects.length} açı` : ''}</summary><p>${foldTxt(r.text)}</p>` + (ra && ra.aspects.length ? `<ul class="hr-asp">${ra.aspects.map(x => `<li><b>${x.head}.</b> ${foldTxt(x.text)}</li>`).join('')}</ul>` : '<p class="muted">Bu yöneticiye gelen sıkı bir açı yok.</p>') + '</details>'; }).join('')}</div>`;
+      tdSync('#nat-rulers-d .hr-grid', '#nr-tbl', ['Ev', 'Yönetici ve yeri', 'Açı'], (u, q) => { const s = q('summary').split(' · '); const m = (s[0] || '').match(/^(\d+\.\s*ev)(?:in)?\s*(?:yöneticisi)?\s*[:·-]?\s*(.*)$/); return [m ? m[1] : (s[0] || ''), m ? m[2] : '', s[1] || '']; });
       const sumEl = $('#nat-sum'); if (sumEl) sumEl.insertAdjacentHTML('beforeend', '<p><a href="#nat-rulers">Ev yöneticileri ve onlara gelen açıların yorumları aşağıda, “Ev yöneticileri” bölümünde.</a></p>');
     }
     $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
@@ -559,12 +560,18 @@
       h += `<tr><td>${G(k)}${NM(k)}</td><td>${posL(p.lon)}${p.retro ? ' <span class="muted">geri</span>' : ''}</td><td class="r">${p.house}</td><td class="r">${p.ws}</td><td class="r">${p.speed != null ? n1(p.speed, 3) : '–'}</td><td>${d ? dgChips(d) : ''}</td><td class="r">${d ? `<span class="score ${d.score > 0 ? 'plus' : d.score < 0 ? 'minus' : ''}">${d.score > 0 ? '+' : ''}${d.score}</span>` : ''}</td><td class="muted">${SH(tr)} · ${SH(fc)}</td></tr>`;
     }
     $('#nat-pts').innerHTML = h + '</tbody></table>';
-    let hh = `<table><thead><tr><th>Ev</th><th>Başlangıç</th><th>Yönetici</th><th>Yeri</th></tr></thead><tbody>`;
-    for (let i = 1; i <= 12; i++) {
-      const l = n.houses.cusps[i], s = C.signOf(l), r = C.RULER[s], rp = n.pts[r];
-      hh += `<tr><td>${i}. <span class="muted">${Y.HOUSE[i].short}</span></td><td>${posL(l)}</td><td>${G(r)}${SH(r)}</td><td>${rp.house}. ev</td></tr>`;
+    {
+      const rows = [];
+      for (let i = 1; i <= 12; i++) {
+        const l = n.houses.cusps[i], s = C.signOf(l), r = C.RULER[s], rp = n.pts[r];
+        const inside = Object.keys(n.pts).filter(k => n.pts[k].house === i && !['ASC', 'MC', 'SouthNode', 'Fortune', 'Spirit'].includes(k));
+        const nm = k => Y.NAME ? Y.NAME[k] : k;
+        const txt = [Y.HOUSE[i].long, `Eşiği ${C.SIGNS[s]} burcunda; yöneticisi ${nm(r)} ${rp.house}. evde (${Y.HOUSE[rp.house].short}), bu yüzden bu evin konusu o alana akabilir.`, inside.length ? `Bu evde ${inside.map(nm).join(', ')} var; evin konusu onların tonuyla çalışır.` : 'Bu evde gezegen yok; konu daha çok yöneticisi üzerinden okunur.'];
+        rows.push(`<div class="block pl-card" data-a="${esc(dms(l).t + ' ' + C.SIGNS[s])}" data-b="${esc(nm(r) + ', ' + rp.house + '. evde')}" data-c="${inside.length}"><h3>${i}. ev · ${esc(Y.HOUSE[i].short)}</h3><p class="meta">${C.SIGNS[s]} ${dms(l).t} · yönetici ${esc(nm(r))}, ${rp.house}. ev${inside.length ? ' · içinde ' + inside.length + ' nokta' : ''}</p><div class="prose">${txt.map(t => `<p>${t}</p>`).join('')}</div></div>`);
+      }
+      $('#nat-hdeck').innerHTML = rows.join('');
+      tdSync('#nat-hdeck', '#nh-tbl', ['Ev', 'Başlangıç', 'Yönetici'], (u, q) => [q('h3').split(' · ')[0], u.dataset.a, u.dataset.b]);
     }
-    $('#nat-houses').innerHTML = hh + '</tbody></table>';
     {
       // Ağır hesap (≈5 sn): ilk boyamayı bekletmesin diye açılıştan sonra boşta çalışır; veri değişirse eski iş iptal olur.
       const el = $('#nat-pn'); const tok = (renderNatal._tok = (renderNatal._tok || 0) + 1);
@@ -763,7 +770,7 @@
   // Kişisel sekmeler: soldaki tıklanabilir tablo, sağdaki deste. Tablo, destenin kartlarından okunur; satır tıklanınca deste o karta gider.
   function tdSync(hostSel, tblSel, heads, rowFn) {
     const host = $(hostSel), t = $(tblSel); if (!host || !t) return;
-    const us = [...host.children].filter(c => c.classList.contains('entry') || c.classList.contains('pl-card'));
+    const us = [...host.children].filter(c => c.classList.contains('entry') || c.classList.contains('pl-card') || c.classList.contains('hr-item'));
     host._tbl = t;
     if (!us.length) { t.innerHTML = ''; return; }
     const tx = (u, s) => { const el = u.querySelector(s); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
@@ -1358,7 +1365,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#nat-hdeck, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #sd-read, #ld-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #nat-sum, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -1376,7 +1383,7 @@
     const unitsOf = host => {
       if (host.classList.contains('entries')) return [...host.children].filter(c => c.classList.contains('entry')).map(c => [c]);
       if (host.classList.contains('months')) return [...host.children].filter(c => c.classList.contains('month')).map(c => [c]);
-      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
+      if (host.matches('.hr-grid, #zr-texts, #nat-planets, #nat-hdeck, #cv-deck-g, #cv-deck-k, .zq-deck')) return [...host.children].filter(c => c.classList.contains('block') || c.classList.contains('hr-item')).map(c => [c]);
       const u = [];
       for (const c of host.children) { if (c.classList.contains('note') && u.length) u[u.length - 1].push(c); else if (c.tagName === 'P') u.push([c]); }
       return u;
@@ -1491,7 +1498,7 @@
       fitSoon(d); tdMark(d);
     }
     // Her desteye soldan tıklanabilir tablo: kartlar tablo satırı olur, satır tıklanınca deste o karta gider
-    const TD_SKIP = '.lun-split, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
+    const TD_SKIP = '.lun-split, .nat-grid, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
     function tdMark(d) { const t = d.side || d.host._tbl; if (t) t.querySelectorAll('tr.asp-go').forEach((r, i) => r.classList.toggle('cur', i === d.cur)); }
     function tdBuild(d) {
       if (!d.side) return;
