@@ -2500,7 +2500,7 @@
     const host = $('#j-list'); if (!host) return;
     const open = DATA.journal.filter(j => j.status === 'acik').sort((a, b) => a.w1 < b.w1 ? -1 : 1);
     const done = DATA.journal.filter(j => j.status !== 'acik').sort((a, b) => (b.resolved || b.w1) < (a.resolved || a.w1) ? -1 : 1);
-    host.innerHTML = (open.length || done.length) ? open.concat(done).map(jCard).join('') : '<p class="muted">Henüz kayıt yok. Takvimdeki ya da tarih sorgusundaki bir tetikleyicinin altındaki “günlüğe ekle” bağlantısıyla ya da sağdaki formla başlayabilirsin.</p>';
+    host.innerHTML = (open.length || done.length) ? open.concat(done).map(jCard).join('') : '<p class="muted">Henüz kayıt yok. Takvimdeki ya da tarih sorgusundaki bir tetikleyicinin altındaki “günlüğe ekle” bağlantısıyla ya da aşağıdaki formla başlayabilirsin.</p>';
     const rows = new Map();
     const add = (k, j) => {
       if (!rows.has(k)) rows.set(k, { n: 0, res: 0, hit: 0, part: 0, miss: 0, days: 0 });

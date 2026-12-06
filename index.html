@@ -344,6 +344,7 @@ fieldset.techs legend { font-size: 12px; text-transform: uppercase; letter-spaci
 .mini:hover { color: var(--ink); }
 
 /* öngörü günlüğü */
+@media (min-width: 961px) { #jform .form.one { grid-template-columns: repeat(2, minmax(0, 1fr)); } #jform .form.one > label:first-child, #jform .form.one > .check { grid-column: 1 / -1; } }
 .jcard { display: grid; gap: 6px; padding: 14px 0 16px; border-top: 1px solid var(--hair); }
 .jcard:first-child { border-top: 0; }
 .jcard h4 { font: 600 18px/1.25 var(--font-display); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
@@ -1967,27 +1968,27 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       </div>
       <div class="col">
         <div class="block"><span class="kicker">İsabet</span><h3>Teknik başına sonuç</h3><div id="j-stats"></div></div>
-        <form class="block" id="jform">
-          <span class="kicker">Yeni kayıt</span><h3>Öngörü ekle</h3>
-          <div class="form one">
-            <label for="j-title">Ne olacak<input type="text" id="j-title" required placeholder="ör. yeni iş teklifi gelir"></label>
-            <fieldset class="techs"><legend>Dayandığı teknik</legend><div id="j-techs"></div></fieldset>
-            <div class="form two">
-              <label for="j-w0">Pencere başı<input type="date" id="j-w0" required></label>
-              <label for="j-w1">Pencere sonu<input type="date" id="j-w1" required></label>
-              <label for="j-c0">Çekirdek başı (isteğe bağlı)<input type="date" id="j-c0"></label>
-              <label for="j-c1">Çekirdek sonu<input type="date" id="j-c1"></label>
-            </div>
-            <label for="j-crit">Tuttu sayılması için<textarea id="j-crit" rows="2" required placeholder="Gözlenebilir, tek anlamlı bir ölçüt yaz"></textarea></label>
-            <label for="j-part">Kısmen sayılır<textarea id="j-part" rows="2"></textarea></label>
-            <label for="j-excl">Değerlendirme dışı<textarea id="j-excl" rows="2"></textarea></label>
-            <label for="j-note">Not<input type="text" id="j-note"></label>
-            <label class="check" for="j-retro"><input type="checkbox" id="j-retro"> Geriye dönük kayıt (sonuç zaten biliniyor; istatistiğe katılmaz)</label>
-          </div>
-          <div class="form-actions"><button class="btn solid" type="submit">Kaydet</button><button class="btn" type="reset">Temizle</button><span class="err-line" id="j-err" role="alert"></span></div>
-        </form>
       </div>
     </div>
+      <form class="block" id="jform">
+        <span class="kicker">Yeni kayıt</span><h3>Öngörü ekle</h3>
+        <div class="form one">
+          <label for="j-title">Ne olacak<input type="text" id="j-title" required placeholder="ör. yeni iş teklifi gelir"></label>
+          <fieldset class="techs"><legend>Dayandığı teknik</legend><div id="j-techs"></div></fieldset>
+          <div class="form two">
+            <label for="j-w0">Pencere başı<input type="date" id="j-w0" required></label>
+            <label for="j-w1">Pencere sonu<input type="date" id="j-w1" required></label>
+            <label for="j-c0">Çekirdek başı (isteğe bağlı)<input type="date" id="j-c0"></label>
+            <label for="j-c1">Çekirdek sonu<input type="date" id="j-c1"></label>
+          </div>
+          <label for="j-crit">Tuttu sayılması için<textarea id="j-crit" rows="2" required placeholder="Gözlenebilir, tek anlamlı bir ölçüt yaz"></textarea></label>
+          <label for="j-part">Kısmen sayılır<textarea id="j-part" rows="2"></textarea></label>
+          <label for="j-excl">Değerlendirme dışı<textarea id="j-excl" rows="2"></textarea></label>
+          <label for="j-note">Not<input type="text" id="j-note"></label>
+          <label class="check" for="j-retro"><input type="checkbox" id="j-retro"> Geriye dönük kayıt (sonuç zaten biliniyor; istatistiğe katılmaz)</label>
+        </div>
+        <div class="form-actions"><button class="btn solid" type="submit">Kaydet</button><button class="btn" type="reset">Temizle</button><span class="err-line" id="j-err" role="alert"></span></div>
+      </form>
   </section>
 
   <!-- OLAYLAR -->
@@ -2243,19 +2244,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=161"></script>
-<script defer src="engine.js?v=161"></script>
-<script defer src="yorum.js?v=161"></script>
-<script defer src="sabian.js?v=161"></script>
-<script defer src="rapor.js?v=161"></script>
-<script defer src="lab.js?v=161"></script>
-<script defer src="cities.js?v=161"></script>
-<script defer src="satranc.js?v=161"></script>
-<script defer src="satranc-motor.js?v=161"></script>
-<script defer src="satranc-oyun.js?v=161"></script>
-<script defer src="veri-metin.js?v=161"></script>
-<script defer src="harita-veri.js?v=161"></script>
-<script defer src="app.js?v=161"></script>
-<script defer src="ux.js?v=161"></script>
+<script defer src="lib/astronomy.browser.min.js?v=162"></script>
+<script defer src="engine.js?v=162"></script>
+<script defer src="yorum.js?v=162"></script>
+<script defer src="sabian.js?v=162"></script>
+<script defer src="rapor.js?v=162"></script>
+<script defer src="lab.js?v=162"></script>
+<script defer src="cities.js?v=162"></script>
+<script defer src="satranc.js?v=162"></script>
+<script defer src="satranc-motor.js?v=162"></script>
+<script defer src="satranc-oyun.js?v=162"></script>
+<script defer src="veri-metin.js?v=162"></script>
+<script defer src="harita-veri.js?v=162"></script>
+<script defer src="app.js?v=162"></script>
+<script defer src="ux.js?v=162"></script>
 </body>
 </html>
