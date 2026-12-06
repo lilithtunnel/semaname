@@ -3659,7 +3659,7 @@
         sv += `<path class="mr-seg ${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z"/>`;
       }
       const lab = nat ? (now === idx ? 'doğum ve şimdi aynı evrede' : `doğum ${idx + 1}. evre`) : `şimdi ${idx + 1}. evre`;
-      return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><span class="muted">${nat ? (now === idx ? `doğum ve şimdi: ${idx + 1}. evre: ${esc(evName)}` : `doğum ${idx + 1}. evre: ${esc(evName)} – şimdi ${now + 1}. evre: ${esc(nowName)}`) : `şimdi ${idx + 1}. evre: ${esc(evName)}`}</span></figcaption></figure>`;
+      return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><span class="muted">${nat ? (now === idx ? `doğum ve şimdi: ${idx + 1}. evre: ${esc(evName)}` : `doğum ${idx + 1}. evre: ${esc(evName)}<br>şimdi ${now + 1}. evre: ${esc(nowName)}`) : `şimdi ${idx + 1}. evre: ${esc(evName)}`}</span></figcaption></figure>`;
     };
     const rings = `<div class="mit-rings">${ring('Güneş ile Ay', iM, nowM, moonGods(iM), moonGods(nowM))}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, CV_MYTH['Mars-Sun'][iMa][0], CV_MYTH['Mars-Sun'][nowMa][0])}</div>`;
     const tmp = document.createElement('div');
