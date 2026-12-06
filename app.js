@@ -3370,6 +3370,20 @@
   /* Ortalama çevrim süreleri (gün); sıralama ve tarama adımı bundan çıkar. Venüs–Güneş ayrıca 584 gündür. */
   const CV_DAYS = { 'Moon-Sun': 29.53, 'Mercury-Uranus': 116, 'Sun-Uranus': 369.7, 'Venus-Mars': 334.6, 'Mars-Sun': 779.9, 'Jupiter-Saturn': 7253, 'Saturn-Pluto': 12200, 'Saturn-Neptune': 13110, 'Saturn-Uranus': 16590, 'Uranus-Pluto': 46460, 'Uranus-Neptune': 62600, 'Neptune-Pluto': 179700 };
   const CV_VEN_DAYS = 583.9;
+  /* Tüm gezegen çiftleri: elle yazılı 12 çiftin dışındakiler ortalama dolanım sürelerinden üretilir (sinodik süre). Güneş ile Merkür ve Venüs, Merkür ile Venüs bir çevrim yapmaz (açı hep dar kalır): Venüs–Güneş ayrı evrelerle ele alınır. */
+  { const PER = { Moon: 27.3217, Mercury: 87.969, Venus: 224.701, Sun: 365.2564, Mars: 686.98, Jupiter: 4332.59, Saturn: 10759.22, Uranus: 30688.5, Neptune: 60182, Pluto: 90560 },
+      KW = { Moon: 'duygu ve beden', Sun: 'kimlik ve irade', Mercury: 'zihin ve söz', Venus: 'sevgi ve değer', Mars: 'eylem ve öfke', Jupiter: 'büyüme ve şans', Saturn: 'sorumluluk ve sınır', Uranus: 'yenilik ve kopuş', Neptune: 'hayal ve inanç', Pluto: 'güç ve dönüşüm' },
+      NO = new Set(['Mercury-Sun', 'Sun-Mercury', 'Venus-Sun', 'Sun-Venus', 'Mercury-Venus', 'Venus-Mercury']),
+      have = new Set(CV_PAIRS.map(q => [q[0], q[1]].sort().join('|'))), ks = Object.keys(PER).sort((a, b) => PER[a] - PER[b]);
+    const dur = d => d < 60 ? `${Math.round(d)} gün` : d < 730 ? `${Math.round(d / 30.44)} ay` : `${String(Math.round(d / 36.525) / 10).replace('.', ',')} yıl`;
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+      const a = ks[i], b = ks[j]; if (NO.has(a + '-' + b) || have.has([a, b].sort().join('|'))) continue;
+      const d = 1 / Math.abs(1 / PER[a] - 1 / PER[b]);
+      CV_PAIRS.push([a, b, `${C.NAMES[a]}–${C.NAMES[b]}`, dur(d), `${KW[a][0].toLocaleUpperCase('tr')}${KW[a].slice(1)} ile ${KW[b]} arasındaki ilişkinin ritmi.`]);
+      CV_DAYS[a + '-' + b] = d;
+    }
+  }
+
   // Adım, sürenin altıda biri değil yüzde biri kadardır: tarama yüzlerce adımda biter, kesin an ikiye bölmeyle bulunur.
   const cvStep = days => Math.min(60, Math.max(0.25, days / 600));
   function cvNext(a, b, ut) {
