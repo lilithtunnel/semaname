@@ -868,7 +868,8 @@
     host.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr.asp-go'); if (tr) { e.preventDefault(); go(tr); } } };
   }
   function renderLunations() {
-    const list = C.lunations(N, NOW - 0.5, NOW + 366);
+    const all = C.lunations(N, NOW - 0.5, NOW + 366);
+    const list = all.filter(e => e.contacts && e.contacts.length); // yalnız natal temas taşıyan olaylar
     const ECLT = { total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' };
     const mk = e => e.eclipse ? (e.type === 'new' ? '◐' : '◑') : e.type === 'new' ? '●' : '○';
     const nmE = e => e.eclipse ? `${e.type === 'new' ? 'Güneş' : 'Ay'} tutulması (${ECLT[e.eclipse]})` : e.type === 'new' ? 'Yeni Ay' : 'Dolunay';
@@ -880,7 +881,7 @@
       const pr = C.profectionAt(N, e.ut), txt = Y.lunationText(N, e, { yearSign: pr.sign, yearLord: pr.lord });
       return zqCard('lun', e.ut.toFixed(2), `${mk(e)} ${nmE(e)}`, `${dstr(e)} · ${pos(e.lon)} · ${e.house}. ev`, txt);
     }).join('');
-    $('#lun-list').innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th><th>Düştüğü ev</th><th>Natal temas</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="lun-deck">${cards}</div></div></div>`;
+    $('#lun-list').innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th><th>Düştüğü ev</th><th>Natal temas</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma · Haritana değmeyen ${all.length - list.length} olay listelenmedi.</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="lun-deck">${cards}</div></div></div>`;
     lunWire($('#lun-list'));
   }
 
@@ -902,7 +903,7 @@
       const sg = Y.SIGN[l.sign], base = l.eclipse ? 'Etkisi aylarca sürer; büyük kararları birkaç gün ertelemek gelenekte önerilir.' : l.type === 'new' ? 'Bir niyet yaz, küçük bir adım at.' : 'Neyin tamamlandığına bak, gereksizi bırak.';
       return zqCard('gay', l.ut.toFixed(2), `${mk(l)} ${nm(l)}`, `${dstr(l)} · ${pos(l.lon)}`, `${base}\n${C.SIGNS[l.sign]} burcunda gerçekleştiği için ${sg.zr} alanı gündemde; ${sg.light} bir ton taşıyor, gölgede ${sg.shadow} olabilir.`);
     }).join('');
-    host.innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="gay-deck">${cards}</div></div></div>`;
+    host.innerHTML = `<div class="lun-split"><div class="block lun-l"><span class="kicker">Önümüzdeki on iki ay</span><h3>Yeni Ay, Dolunay ve tutulmalar</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr><th>Tarih</th><th>Olay</th><th>Burç ve derece</th></tr></thead><tbody>${rows}</tbody></table></div><p class="al-leg">● Yeni Ay · ○ Dolunay · ◐ ◑ tutulma · Haritana değmeyen ${all.length - list.length} olay listelenmedi.</p></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>Olayların okuması</h3><div class="zq-deck" id="gay-deck">${cards}</div></div></div>`;
     lunWire(host);
   }
 
