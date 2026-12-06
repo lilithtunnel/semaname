@@ -1585,7 +1585,7 @@
       const q = (u, s) => { const el = u.querySelector(s); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
       const kind = us[0].classList.contains('entry') ? 'e' : us[0].querySelector(':scope > h3') ? 'c' : 'p';
       const noTech = kind === 'e' && !us.some(u => q(u, '.entry-tech'));
-      const heads = kind === 'e' ? [us.some(u => u.querySelector('time[datetime]')) ? 'Tarih' : 'Orb', 'Olay'].concat(noTech ? [] : ['Teknik']) : kind === 'c' ? ['Başlık', 'Ayrıntı'] : ['No', 'Konu'];
+      const heads = kind === 'e' ? [us.some(u => u.querySelector('time[datetime]')) || !us.some(u => /°/.test(q(u, 'time'))) ? 'Tarih' : 'Orb', 'Olay'].concat(noTech ? [] : ['Teknik']) : kind === 'c' ? ['Başlık', 'Ayrıntı'] : ['No', 'Konu'];
       const row = (u, i) => kind === 'e' ? [q(u, 'time'), q(u, '.entry-t')].concat(noTech ? [] : [q(u, '.entry-tech')]) : kind === 'c' ? [q(u, 'h3'), q(u, '.meta')] : [String(i + 1), titleOf([u])];
       d.side.innerHTML = `<div class="tbl-wrap"><table class="asp-list lun-t td-t"><thead><tr>${heads.map(x => `<th>${escT(x)}</th>`).join('')}</tr></thead><tbody>${us.map((u, i) => `<tr class="asp-go${u.classList.contains('past') ? ' past' : ''}"${u.dataset.tone ? ` data-tone="${escT(u.dataset.tone)}"` : ''} data-i="${i}" tabindex="0" role="button" title="Okumaya git">${row(u, i).map(c => `<td>${escT(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       tdMark(d);
@@ -1595,11 +1595,11 @@
       if (d.side || d.n < MIN || host.closest(TD_SKIP)) return;
       let blk = host.parentNode; if (!blk) return;
       if (!blk.classList.contains('block')) {
-        if (blk.classList.contains('col') || blk.classList.contains('spread') || blk.closest('.col')) return;
+        if ((blk.classList.contains('col') || blk.classList.contains('spread') || blk.closest('.col')) && !host.id) return;
         const w = mk('div', 'block'); blk.insertBefore(w, d.bar); w.append(d.bar, host, d.nav); blk = w;
       }
-      const sp = blk.closest('.spread');
-      if (sp) { if (!host.id) return; const at = sp._tdLast || sp; at.after(blk); sp._tdLast = blk; }
+      const sp = blk.closest('.spread, .dw-pyr');
+      if (sp) { if (!host.id) return; const top = sp.parentNode.closest('.spread, .dw-pyr') || sp, at = top._tdLast || top; at.after(blk); top._tdLast = blk; }
       else if (blk.closest('.col')) return;
       blk.classList.add('td-blk');
       const side = mk('div', 'td-side'); d.side = side; blk.insertBefore(side, d.bar);
