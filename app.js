@@ -126,6 +126,16 @@
     }
     return a;
   }
+  // Tam ekran çarkta solda açılar, sağda konumlar: çarkın verisi kayıt altında tutulur, tabloları buradan kurulur.
+  const WHEELS = new Map(); let WHEEL_N = 0;
+  window.SemWheelTables = wid => {
+    const c = WHEELS.get(+wid); if (!c || !c.pts) return null;
+    const ord = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Chiron', 'Earth', 'Fortune'].filter(k => c.pts[k]);
+    const pos_ = `<table><thead><tr><th>Nokta</th><th>Konum</th><th class="r">Ev</th></tr></thead><tbody>${ord.map(k => `<tr><td>${G(k)}${NM(k)}${c.pts[k].retro ? ' <span class="muted">R</span>' : ''}</td><td>${pos(c.pts[k].lon)}</td><td class="r">${c.pts[k].house || ''}</td></tr>`).join('')}</tbody></table>`;
+    const ak = (c.aspects || []).filter(a => c.pts[a.a] && c.pts[a.b] && C.ASP[a.asp]).slice().sort((x, y) => x.dev - y.dev);
+    const asp_ = ak.length ? `<table class="asp-list"><thead><tr><th>Açı</th><th class="r">Orb</th></tr></thead><tbody>${ak.map(a => `<tr><td style="white-space:nowrap">${G(a.a)}${SH(a.a)} ${aspG(a.asp)} ${G(a.b)}${SH(a.b)}</td><td class="r">${n1(a.dev)}°</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Açı yok.</p>';
+    return { asp: asp_, pos: pos_ };
+  };
   function wheel(c, outer, label) {
     const W = 660, cx = 330, cy = 330, has = !!outer;
     const R0 = 300, R1 = 262, RT = has ? 220 : R1, RH2 = RT - 28, RP = RH2 - 22, RD = RP - 21, RA = has ? 118 : 150;
@@ -135,7 +145,8 @@
     const f = v => v.toFixed(1);
     const line = (l, r1, r2, cls) => { const [a, b] = P(l, r1), [x, y] = P(l, r2); return `<line x1="${f(a)}" y1="${f(b)}" x2="${f(x)}" y2="${f(y)}" class="${cls}"/>`; };
     const circ = (r, cls) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}"/>`;
-    let s = `<svg viewBox="0 0 ${W} ${W}" class="wheel-svg" role="img" aria-label="${esc(label || 'Doğum haritası çarkı')}">`;
+    const wid = ++WHEEL_N; WHEELS.set(wid, c); if (WHEELS.size > 80) WHEELS.delete(WHEELS.keys().next().value);
+    let s = `<svg viewBox="0 0 ${W} ${W}" class="wheel-svg" data-wid="${wid}" role="img" aria-label="${esc(label || 'Doğum haritası çarkı')}">`;
     s += circ(R0 + 4, 'w-bg') + circ(R0 + 4, 'w-line fine') + circ(R0, 'w-line') + circ(R1, 'w-line');
     for (let i = 0; i < 12; i++) {
       s += line(i * 30, R0, R1, 'w-sep');

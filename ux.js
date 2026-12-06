@@ -204,7 +204,14 @@
     const c = svg.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); c.removeAttribute('tabindex'); c.classList.add('zoom-svg');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-x'; b.setAttribute('aria-label', 'Kapat'); b.textContent = '×';
     const today = !!svg.closest('#dw-wheel'), q = id => { const e = document.getElementById(id); return e ? e.innerHTML : ''; };
-    if (today) {
+    const T = !today && svg.dataset.wid && window.SemWheelTables ? window.SemWheelTables(svg.dataset.wid) : null;
+    if (T) {
+      ov.classList.add('zoom-3');
+      const g = document.createElement('div'); g.className = 'zoom-g';
+      const l = document.createElement('div'); l.className = 'zoom-l'; l.innerHTML = '<span class="kicker">Liste</span><h3>Açılar</h3>' + T.asp;
+      const r = document.createElement('div'); r.className = 'zoom-r'; r.innerHTML = '<span class="kicker">Cetvel</span><h3>Konumlar</h3>' + T.pos;
+      g.appendChild(l); g.appendChild(c); g.appendChild(r); ov.appendChild(g);
+    } else if (today) {
       ov.classList.add('zoom-3');
       const g = document.createElement('div'); g.className = 'zoom-g';
       const l = document.createElement('div'); l.className = 'zoom-l'; l.innerHTML = '<span class="kicker">Liste</span><h3>Açılar</h3>' + q('dw-asp') + '<div class="zoom-par">' + q('dw-par') + '</div>';
