@@ -820,23 +820,19 @@
       h += `<div class="nowline" style="left:${pct(NOW).toFixed(2)}%" title="Bugün"></div></div><div class="axis">${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map(a => `<span style="left:${(a / 90 * 100).toFixed(2)}%">${a}</span>`).join('')}</div></div>`;
     }
     $('#zr-life').innerHTML = h;
+    // Liste-deste: solda tüm dönemlerin tablosu, sağda her dönemin okuması. Ruh ve Talih için şu anki ana bölüm ve alt dönemleri.
     let tx = '';
+    const zc = (lot, kick, sg, lord, a, b, body, extra) => `<div class="block pl-card" data-dk="zr|${lot}|${kick}|${sg}|${Math.round(a)}"><span class="kicker">${kick}</span><h3>${LOT[lot]} · ${SG(sg)} ${C.SIGNS[sg]} <span class="muted">(${SH(lord)})</span></h3><p class="meta">${kick.split(' · ')[1] === 'ana bölüm' ? 'Ana bölüm · ' : 'Alt dönem · '}${fd(a)} – ${fd(b)}${extra || ''}</p><div class="prose"><p>${body}</p></div></div>`;
     for (const lot of ['Spirit', 'Fortune']) {
-      const ch = SNAP.zr[lot];
-      if (!ch[0]) continue;
-      tx += `<div class="block"><span class="kicker">${LOT[lot]} · ana bölüm</span><h3>${SG(ch[0].sign)} ${C.SIGNS[ch[0].sign]}, ${D(ch[0].start).getFullYear()}–${D(ch[0].end).getFullYear()}</h3><div class="prose"><p>${Y.zrPeriodText(N, lot, ch[0])}</p>${ch[1] ? `<p><span class="sc red">Alt bölüm, ${C.SIGNS[ch[1].sign]} (${fdxl(ch[1].end)} tarihine kadar).</span> ${Y.zrPeriodText(N, lot, ch[1], false)}</p>` : ''}</div></div>`;
+      const ch = SNAP.zr[lot], l1 = ch[0];
+      if (!l1) continue;
+      tx += zc(lot, `${LOT[lot]} · ana bölüm`, l1.sign, l1.lord, l1.start, l1.end, Y.zrPeriodText(N, lot, l1), NOW >= l1.start && NOW < l1.end ? ' · şu an' : '');
+      for (const s of C.zrSubs(l1, 2)) {
+        const cur = NOW >= s.start && NOW < s.end, pk = C.zrPeak(N, s.sign);
+        tx += zc(lot, `${LOT[lot]} · alt dönem`, s.sign, s.lord, s.start, s.end, Y.zrPeriodText(N, lot, s, false), (cur ? ' · şu an' : s.end < NOW ? ' · geçti' : '') + (pk ? ` · ${PEAK_TXT[pk]}` : ''));
+      }
     }
     $('#zr-texts').innerHTML = tx;
-    for (const [lot, id] of [['Spirit', '#zr-l2-s'], ['Fortune', '#zr-l2-f']]) {
-      const l1 = SNAP.zr[lot][0];
-      if (!l1) { $(id).innerHTML = ''; continue; }
-      let t = `<p class="meta" style="margin-bottom:6px">L1 ${C.SIGNS[l1.sign]} (${SH(l1.lord)}) · ${fd(l1.start)} – ${fd(l1.end)}</p><table><thead><tr><th>Alt dönem</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead><tbody>`;
-      for (const s of C.zrSubs(l1, 2)) {
-        const cur = NOW >= s.start && NOW < s.end;
-        t += `<tr class="${cur ? 'cur' : s.end < NOW ? 'past' : ''}"><td>${SG(s.sign)} ${C.SIGNS[s.sign]} <span class="muted">(${SH(s.lord)})</span></td><td class="d">${fd(s.start)}</td><td class="d">${fd(s.end)}</td><td>${peak(C.zrPeak(N, s.sign))}${lbB(s.lb)}</td></tr>`;
-      }
-      $(id).innerHTML = t + '</tbody></table>';
-    }
     const cur = SNAP.firdar;
     if (cur) {
       const fx = Y.explain(N, { tech: 'firdar', major: cur.major.lord, sub: null, ut: NOW, w: 3 });
