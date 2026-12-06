@@ -1249,6 +1249,10 @@ body { zoom: var(--zoom, 1); }
 .ura-l { padding-right: 22px; } .ura-c { padding: 0 22px; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); } .ura-r { padding-left: 22px; }
 .ura-trio .block { margin-bottom: 0; } .ura-trio .dek-seq .muted { font-size: 14px; }
 @media (max-width: 960px) { .ura-trio { grid-template-columns: minmax(0,1fr); gap: 22px; } .ura-l, .ura-c, .ura-r { padding: 0; border: 0; } .ura-c { order: -1; } }
+.zov-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin-top: 8px; }
+.zov-main { grid-column: 1 / 5; min-width: 0; padding-right: 26px; } .zov-side { grid-column: 5 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); }
+.zov-lay { padding: 0 0 12px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); } .zov-lay:last-child { border-bottom: 0; } .zov-lay p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+@media (max-width: 960px) { .zov-grid { display: flex; flex-direction: column; } .zov-main, .zov-side { padding: 0; border: 0; } .zov-side { order: -1; margin-bottom: 18px; } }
 /* Bugün sen: altı blok, 3-3 yan yana */
 @media (min-width: 961px) {
   #tab-bugun .spread.bg-grid, #tab-buay .spread.bg-grid, #tab-genel .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
