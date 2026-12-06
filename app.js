@@ -612,9 +612,6 @@
         if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px' }); io.observe(el); } else go();
       }
     }
-    { let ha = `<table><thead><tr><th>Açı</th><th class="r">Orb</th><th>Durum</th><th>Anlam</th></tr></thead><tbody>`;
-      for (const x of n.aspects) ha += `<tr><td style="white-space:nowrap">${G(x.a)}${SH(x.a)} ${aspG(x.asp)} ${G(x.b)}${SH(x.b)}</td><td class="r">${n1(x.dev)}°</td><td class="muted">${x.applying == null ? '' : x.applying ? 'yaklaşan' : 'ayrılan'}</td><td class="muted">${cap(Y.KEY[x.a])} ile ${Y.KEY[x.b]} arasında ${Y.ASPECT[x.asp].rel}</td></tr>`;
-      $('#nat-asp').innerHTML = ha + '</tbody></table>'; }
     {
       const cards = [...n.aspects].sort((p, q) => p.dev - q.dev).slice(0, 12).map(x => `<div class="block pl-card" data-a="${x.dev.toFixed(1).replace('.', ',')}°" data-b="${x.applying == null ? '' : x.applying ? 'yaklaşan' : 'ayrılan'}"><h3>${G(x.a)}${NM(x.a)} ${aspG(x.asp)} ${G(x.b)}${NM(x.b)}</h3><p class="meta">orb ${n1(x.dev)}°${x.applying == null ? '' : x.applying ? ' · yaklaşan' : ' · ayrılan'}</p><div class="prose"><p>${cap(Y.KEY[x.a])} ile ${Y.KEY[x.b]} arasında ${Y.ASPECT[x.asp].rel}.</p>${Y.dynamicLine ? `<p>${Y.dynamicLine(n, x)}</p>` : ''}</div></div>`);
       $('#nat-adeck').innerHTML = cards.join('');
