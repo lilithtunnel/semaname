@@ -3168,7 +3168,10 @@
     }
     { const ao = $('#ura-all'); ao.classList.add('entries'); ao.innerHTML = others.length ? others.slice().sort((x, y) => Math.abs(x.dev) - Math.abs(y.dev)).slice(0, 60).map(pic).join('') : '<p class="muted">Orb içinde başka resim yok.</p>'; }
     // etkenler
-    { const seq = F.map(x => ({ x, d: C.norm(x.lon) % URA_ST.dial })).sort((p, q) => p.d - q.d);
+    { const seq0 = F.map(x => ({ x, d: C.norm(x.lon) % URA_ST.dial })).sort((p, q) => p.d - q.d);
+      // döngüyü açan: Koç noktası dışındaki ilk nokta; yalnız açan ve kapatan gösterilir
+      const op = seq0.find(o => o.x.key !== 'AriesPoint'), cl = seq0[seq0.length - 1];
+      const seq = op && cl && op !== cl ? [op, cl] : seq0.slice(0, 1);
       $('#ura-fac').innerHTML = `<ol class="dek-seq">${seq.map((o, i) => `<li data-k="${o.x.key}" tabindex="0" role="button" class="${URA_ST.key === o.x.key ? 'on' : ''}"><div>${uG(o.x.key)}<b>${uN(o.x.key)}</b> ${dialPos(o.x.lon)} <span class="muted">${modName(o.x.lon)}</span><br><span class="muted">${posL(o.x.lon)}</span>${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === seq.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}</div></li>`).join('')}</ol>`; }
     { const fe = $('#ura-fac'); if (!fe._w) { fe._w = 1; const go = ev => { const li = ev.target.closest('li[data-k]'); if (li) uraPick(li.dataset.k); }; fe.addEventListener('click', go); fe.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } }); } }
     // güneş arkı
