@@ -1499,7 +1499,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
       <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
-      <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Satranç</button>
+      <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Menzil</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
       <button type="button" id="expert-btn" class="expert" aria-pressed="false" title="Yaş noktası, uranyen kadran, tarih sorgu, test ve teknik açıklamaları göster">Uzman</button>
       <button type="button" id="read-btn" class="expert" aria-pressed="true" title="Yorumları kart kart oku; kapatınca düz liste (scroll)">Kart</button>
@@ -2206,8 +2206,9 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- SATRANÇ: 28 menzil + 36 dekan -->
   <section class="panel" id="tab-satranc" role="tabpanel" aria-labelledby="t-satranc" hidden>
     <div class="sq-head"><div class="sq-hl">
-    <div><span class="kicker">Genel · herkes için · anlık</span><h2 class="sec-h">Genel satranç</h2><p class="deck">Gökyüzünün şu anki hâli satranç tahtasında: dış çerçevede 28 Ay menzili, içte 36 dekan. Yedi gezegen taş olarak, bulunduğu menzil ve dekan karesinde durur; Ay’ın menzili kırmızı yanar.</p></div>
+    <div><span class="kicker">Genel · herkes için · anlık</span><h2 class="sec-h">Genel menzil</h2><p class="deck">Gökyüzünün şu anki hâli satranç tahtasında: dış çerçevede 28 Ay menzili, içte 36 dekan. Yedi gezegen taş olarak, bulunduğu menzil ve dekan karesinde durur; Ay’ın menzili kırmızı yanar.</p></div>
     </div><div class="sq-hr"><p class="meta" id="sqg-now"></p></div></div>
+    <div class="lun-split sq-mn"><div class="block lun-l"><span class="kicker">Menziller hakkında</span><h3>Ay’ın yirmi sekiz konağı</h3><div class="prose" id="sqg-mn-l"></div></div><div class="block lun-r"><span class="kicker">Şu an</span><h3>Mevcut menzil</h3><div class="prose" id="sqg-mn-r"></div></div></div>
     <div class="sq-pair">
         <figure class="plate"><span class="kicker">Gökyüzü tahtası</span><div id="sqg-board"></div><figcaption id="sqg-cap"></figcaption></figure>
         <figure class="plate sq-chess"><span class="kicker">Yeryüzü tahtası</span><div id="sqg-board2"></div><figcaption id="sqg-cap2"></figcaption></figure>
@@ -2227,9 +2228,10 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
   <section class="panel" id="tab-satranckisisel" role="tabpanel" aria-labelledby="t-satranckisisel" hidden>
     <div class="sq-head"><div class="sq-hl">
-    <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel satranç</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
+    <div><span class="kicker">Kişisel · doğum ve şimdi</span><h2 class="sec-h">Kişisel menzil</h2><p class="deck">Doğum anındaki yedi gezegen tahtada dolu daire, şu anki gökyüzü içi boş daire olarak durur. Ay’ın doğumdaki menzili kırmızı dolu, şimdiki menzili kırmızı çerçeveli yanar.</p></div>
     <div class="chips sq-mode" id="sqk-mode" role="group" aria-label="Gösterim"><button class="chip" type="button" data-mode="natal" aria-pressed="false">Doğum anın</button><button class="chip" type="button" data-mode="now" aria-pressed="false">Şimdi</button><button class="chip" type="button" data-mode="both" aria-pressed="true">İkisi birlikte</button></div>
     </div><div class="sq-hr"><p class="meta" id="sqk-now"></p></div></div>
+    <div class="lun-split sq-mn"><div class="block lun-l"><span class="kicker">Menziller hakkında</span><h3>Ay’ın yirmi sekiz konağı</h3><div class="prose" id="sqk-mn-l"></div></div><div class="block lun-r"><span class="kicker">Doğumda ve şimdi</span><h3>Menzillerin</h3><div class="prose" id="sqk-mn-r"></div></div></div>
     <div class="sq-pair">
         <figure class="plate"><span class="kicker">Gökyüzü tahtası</span><div id="sqk-board"></div><figcaption id="sqk-cap"></figcaption></figure>
         <figure class="plate sq-chess"><span class="kicker">Yeryüzü tahtası</span><div id="sqk-board2"></div><figcaption id="sqk-cap2"></figcaption></figure>
@@ -2331,19 +2333,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=197"></script>
-<script defer src="engine.js?v=197"></script>
-<script defer src="yorum.js?v=197"></script>
-<script defer src="sabian.js?v=197"></script>
-<script defer src="rapor.js?v=197"></script>
-<script defer src="lab.js?v=197"></script>
-<script defer src="cities.js?v=197"></script>
-<script defer src="satranc.js?v=197"></script>
-<script defer src="satranc-motor.js?v=197"></script>
-<script defer src="satranc-oyun.js?v=197"></script>
-<script defer src="veri-metin.js?v=197"></script>
-<script defer src="harita-veri.js?v=197"></script>
-<script defer src="app.js?v=197"></script>
-<script defer src="ux.js?v=197"></script>
+<script defer src="lib/astronomy.browser.min.js?v=198"></script>
+<script defer src="engine.js?v=198"></script>
+<script defer src="yorum.js?v=198"></script>
+<script defer src="sabian.js?v=198"></script>
+<script defer src="rapor.js?v=198"></script>
+<script defer src="lab.js?v=198"></script>
+<script defer src="cities.js?v=198"></script>
+<script defer src="satranc.js?v=198"></script>
+<script defer src="satranc-motor.js?v=198"></script>
+<script defer src="satranc-oyun.js?v=198"></script>
+<script defer src="veri-metin.js?v=198"></script>
+<script defer src="harita-veri.js?v=198"></script>
+<script defer src="app.js?v=198"></script>
+<script defer src="ux.js?v=198"></script>
 </body>
 </html>

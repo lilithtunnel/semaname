@@ -4135,6 +4135,22 @@
 <p>İçteki 36 kare dekandır: her burç 10°’lik üç dekana bölünür ve her sütunda iki burç alt alta durur. Yöneticiler klasik Keldani sırasıyla (Mars, Güneş, Venüs, Merkür, Ay, Satürn, Jüpiter) Koç’un ilk dekanından başlayıp kesintisiz akar. Bir gezegen kendi dekanındaysa “yüzünde” sayılır; bu, eski değer cetvelinin en küçük basamağıdır ve dairesi kırmızı halkayla çizilir.</p>
 <p>Taşlar: arka sıra yedi gezegenden kurulur (Merkür iki at olarak iki kez sayılır). Gündüz tarafı Satürn, Merkür, Jüpiter, Güneş; gece tarafı Ay, Venüs, Merkür, Mars. Sekiz piyon Ay’ın sekiz evresidir. ${who}</p>
 <p class="muted">Bu tahta bir konum haritasıdır, yorum değil: satranç oyununu etkilemez ve bir kareye ya da taşa kehanet bağlamaz. Menziller tropik 0° Koç’tan sayılır; menzil yöneticilerinin hafta günü sırasıyla atanması bu şemaya özgüdür, klasik kaynaklarda başka atamalar da vardır.</p>`;
+  const SQ_RU = {
+    Sun: ['ilgi kendine ve görünür olana dönebilir; yaptığın işin görülmesini daha çok isteyebilirsin', 'netlik ve cesaret', 'başkasının payını gözden kaçırmak', 'Kimin takdirini bekliyorsun, ve o olmadan da yapar mıydın?'],
+    Moon: ['duygular ve gündelik ihtiyaçlar öne çıkabilir; ev, sofra ve tanıdık insanlar daha değerli görünebilir', 'yumuşaklık ve sezgi', 'ruh hâlinin kararları yönetmesi', 'Bugün hangi küçük ihtiyacını erteliyorsun?'],
+    Mars: ['iş, rekabet ve acele öne çıkabilir; bir şeyi başlatma isteği artabilir', 'kararlılık', 'sabırsızlık ve sert çıkışlar', 'Bugün neyi başlatmak için yalnızca biraz cesarete ihtiyacın var?'],
+    Mercury: ['konuşma, yazışma ve öğrenme öne çıkabilir; zihin her zamankinden daha çabuk dönebilir', 'çabukluk ve merak', 'dağınıklık ve yarım kalan cümleler', 'Söylemek istediğin hangi şeyi hâlâ yazmadın?'],
+    Jupiter: ['genişleme, öğrenme ve cömertlik öne çıkabilir; olasılıklara daha iyimser bakabilirsin', 'cömertlik ve geniş bakış', 'abartı ve fazla söz vermek', 'Bugün neyi büyütmeden önce bir kez ölçmeye değer?'],
+    Venus: ['ilişkiler, zevk ve uyum öne çıkabilir; yumuşak bir ton daha kolay tutabilir', 'nezaket ve uyum', 'hoşnutluk uğruna susmak', 'Bugün kime içtenlikle bir şey vermek istiyorsun?'],
+    Saturn: ['sorumluluk, düzen ve sabır öne çıkabilir; ağır işler daha dikkatli ilerleyebilir', 'sabır ve ciddiyet', 'sertlik ve fazla yük almak', 'Bugün hangi yükü sadeleştirebilirsin?']
+  };
+  const sqRuText = (m, nowTag) => {
+    const ru = SQ.mansionRuler(m), t = SQ_RU[ru], a = SQ.mansionStart(m);
+    return `<p><b>${m}. menzil · ${esc(SQ.MN[m - 1])}</b> <span class="muted">${pos(a)} – ${pos(a + SQ.MSPAN)} · yönetici ${G(ru)}${NM(ru)}</span></p><p>${NM(ru)} yönetiminde ${t[0]}. Armağanı ${t[1]}; gölgesi ${t[2]} olabilir.</p><p class="muted">Gözlem sorusu: ${t[3]}</p>`;
+  };
+  const SQ_INTRO = `<p>Menzil, Ay’ın zodyak çevresindeki günlük konağıdır. Ay zodyağı yaklaşık 27,3 günde dolaşır; yol 28 eşit dilime bölününce her dilim bir menzil olur ve Ay hemen her gün bir sonrakine geçer. Her dilim yaklaşık 12°51′ genişliğindedir.</p>
+<p>Arap geleneğinde menziller takvim ve mevsim işaretiydi; Hint geleneğinde benzer bölüm 27 nakshatra olarak kullanılır. Menziller burç ve evin yerini almaz; Ay’ın o günkü ritmine eklenen ince bir ayrıntı gibi okunur.</p>
+<p class="muted">Bu sitede menziller tropik 0° Koç’tan sayılır ve her birine hafta günü sırasıyla bir yönetici gezegen atanır; klasik kaynaklarda başka atamalar da vardır. Aşağıdaki okuma bir gözlem önerisidir, kesin hüküm değildir.</p>`;
   function renderSatranc(which, focusKey, focusBoard) {
     const g = which === 'g', P = '#sq' + which;
     if (!SQ || !$(P + '-board')) return;
@@ -4159,6 +4175,8 @@
     $(P + '-tbl').innerHTML = sqTable(sets);
     $(P + '-rank').innerHTML = sqRank(isDay, sets.map(s => ({ i: sqPhase(s.lons.Moon, s.lons.Sun), hol: !!s.hol })), city);
     const nowL = sqNowLons(ut), mm = SQ.mansionOf(nowL.Moon), nx = sqMoonNext(ut, SQ.mansionStart(mm % 28 + 1));
+    $(P + '-mn-l').innerHTML = SQ_INTRO;
+    $(P + '-mn-r').innerHTML = g ? sqRuText(mm) : `<h4>Şimdi</h4>${sqRuText(mm)}<h4>Doğumda</h4>${sqRuText(SQ.mansionOf(N.pts.Moon.lon))}`;
     if (g) {
       $('#sqg-now').innerHTML = `${esc(F.long.format(nowD))} · ${hm(nowD)} · Ay şu an ${mm}. menzilde, ${esc(SQ.MN[mm - 1])}${nx ? `; ${fdt(nx)} dolayında ${mm % 28 + 1}. menzile geçer` : ''}. Sayfa dakikada bir yenilenir.`;
       $('#sqg-cap2').textContent = 'Aynı konumlar satranç diliyle: Güneş Şah, Ay Vezir, Jüpiter ve Venüs Fil, Merkür At, Satürn ve Mars Kale; küçük sembol taşın hangi gezegen olduğunu söyler. Kare adları satranç koordinatıdır: 1. menzil a1, sağ üst köşe h8; ortadaki çerçeve 36 dekanı çevreler. Her gezegen yukarıdaki tahtadaki gibi hem menzil hem dekan karesinde durur, yani iki karede görünür.';
