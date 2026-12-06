@@ -519,7 +519,7 @@
     if (!pr) return `<div class="block pl-card" data-pl="${k}">${head}<div class="prose"><p>${Y.natalPlanet(n, k)}</p></div></div>`;
     const paras = [pr.lead, ...pr.body, pr.pair, pr.cond].filter(Boolean).map(t => `<p>${t}</p>`).join('');
     const ask = pr.ask ? `<p><b>Gözlem sorusu.</b> ${pr.ask}</p>` : '';
-    const why = pr.why.length ? `<p><button type="button" class="stz-btn" aria-expanded="false">Gerekçeyi göster</button><span class="stz-why" hidden>${pr.why.join(' ')}</span></p>` : '';
+    const why = ''; // Gerekçe hesaplanır ama okura gösterilmez (YORUM-BIBLE: gerekçe sunma kuralı)
     return `<div class="block pl-card" data-pl="${k}" data-ask="${esc(pr.ask || '')}">${head}<div class="prose">${paras}${ask}${why}</div></div>`;
   };
   // Doğum haritası kartlarındaki “Gerekçeyi göster” düğmesi (Sentez’in kendi dinleyicisi var; yalnız .pl-card içi)
@@ -3477,7 +3477,7 @@
   const mitTbl = (head, rows, cur) => `<div class="tbl-wrap"><table class="mit-ph"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === cur ? ' class="cur"' : ''}>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const mitCard = (key, h3, meta, body) => `<div class="block pl-card" data-dk="mit|${key}"><h3>${h3}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}<div class="prose">${body}</div></div>`;
   const mitRef = (kick, h, meta, tbl) => `<div class="block"><span class="kicker">${kick}</span><h3>${h}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}${tbl}</div>`;
-  const mitWhy = items => items.length ? `<p><button type="button" class="stz-btn" aria-expanded="false">Gerekçeyi göster</button><span class="stz-why" hidden>${items.join(' ')}</span></p>` : '';
+  const mitWhy = () => ''; // Gerekçe okura gösterilmez
   const mitAsk = q => `<p><b>Gözlem sorusu.</b> ${q}</p>`;
   const mitGods = (key, i) => { const m = CV_MYTH[key]; if (!m) return ''; const rows = Array.isArray(m[i][0]) ? m[i] : [m[i]]; return rows.map(([n, t]) => `<b>${n}</b>: ${t}`).join(' ') ; };
   function mitHtml(nat) {

@@ -10,7 +10,9 @@ Karar geçmişi için ayrıca Claude Project'teki `karar-defteri.md`'ye bakılı
 
 ## 1. Site sesi
 
-Semaname bir haber ajansı gibi konuşur: sakin, açık, abartısız. Okura "sen" diye hitap eder. Astrolojiyi bilmeyen biri her cümleyi anlayabilmelidir; teknik bilgi silinmez, kartın altına (gerekçe katmanına) iner.
+Semaname bir haber ajansı gibi konuşur: sakin, açık, abartısız. Okura "sen" diye hitap eder. Astrolojiyi bilmeyen biri her cümleyi anlayabilmelidir; teknik bilgi silinmez ama okura gösterilmez.
+
+**Gerekçe kuralı (değişmez):** Her yorumun gerekçesi vardır ve hesapta tutulur; ancak hiçbir yorumda okura gerekçe sunmayız ("Gerekçeyi göster" düğmesi, gerekçe katmanı, teknik dökümler yok). Aşağıda geçen "gerekçe katmanı" ifadeleri, kodda tutulan ama arayüzde gösterilmeyen veri anlamına gelir.
 
 **Temel ölçüt (değişmez):** Okur, kartın ilk cümlesini bir iş arkadaşına aynı kelimelerle aktarabilmeli. "Venüs Oğlak'ta peregrin" aktarılamaz; "Sevgiyi zamanla ve emekle kanıtlanacak bir şey gibi yaşıyor olabilirim" aktarılır.
 

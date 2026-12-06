@@ -2992,12 +2992,12 @@
   function synthesisDeck(res) {
     const top = res.filter(r => r.layers >= 2).slice(0, 5), out = [];
     if (!top.length) { out.push('<b>Öne çıkan bir konu yok.</b> Haritanda hiçbir konu birden fazla yerde belirgin biçimde tekrar etmiyor; yorumları tek tek okumak daha verimli olabilir.'); return out; }
-    out.push(`<b>Kısaca.</b> Haritanın birbirinden bağımsız birkaç yerinde aynı konular tekrar ediyor: ${top.map(r => (SYN_TH[r.key] || HKEY(r.key)).toLocaleLowerCase('tr-TR')).join('; ')}. Bu bir kehanet değil, “nereye bakmalı” ipucu: doğum haritan, harmonikler, persona haritaları ve bu yılın zaman lordları birlikte taranıyor; tekrar eden konular hayatında sana daha sık geri dönmüş olabilir. Bazı temaslar rastlantıyla da çıkar; her kartın altındaki “Gerekçeyi göster” hangi katmandan geldiğini açar.`);
+    out.push(`<b>Kısaca.</b> Haritanın birbirinden bağımsız birkaç yerinde aynı konular tekrar ediyor: ${top.map(r => (SYN_TH[r.key] || HKEY(r.key)).toLocaleLowerCase('tr-TR')).join('; ')}. Bu bir kehanet değil, “nereye bakmalı” ipucu: doğum haritan, harmonikler, persona haritaları ve bu yılın zaman lordları birlikte taranıyor; tekrar eden konular hayatında sana daha sık geri dönmüş olabilir. Bazı temaslar rastlantıyla da çıkar; bu yüzden kartları kesin hüküm gibi değil, gözlem için bir başlangıç olarak oku.`);
     for (const r of top) {
       const yr = (r.yearLord || r.yearHouse || (r.yr && r.yr.length)) ? ' <b>Bu yıl</b> bu konu özellikle gündemde olabilir.' : '';
       const why = synthesisEvidence(r);
       out.push(`<b>${SYN_TH[r.key] || HKEY(r.key)} haritanda sık sık öne çıkıyor.</b> ${SYN_PLAIN[r.key] || ''}${yr} <b>Gözlem sorusu.</b> ${P[r.key].ask || ''}` +
-        (why ? ` <button type="button" class="stz-btn" aria-expanded="false">Gerekçeyi göster</button><span class="stz-why" hidden>${why}</span>` : ''));
+        '');
     }
     out.push('<b>Nereden başlamalı?</b> İlk iki konuyu geçen yıllarına bakarak kendine sor: gerçekten tekrar eden bir hikâye var mı? Varsa o konu sana ait bir tema olabilir; yoksa bu sıralama sana yalnızca bir fikir vermiştir.');
     return out;
