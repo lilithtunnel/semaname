@@ -3580,9 +3580,7 @@
 
   /* ---- Mitoloji */
   const mitBlk = (kick, h, head, meta, body, tbl, lab) => `<div class="block"><span class="kicker">${kick}</span><h3>${h}</h3>${head ? `<p class="cv-head">${head}</p>` : ''}${meta ? `<p class="meta">${meta}</p>` : ''}${body || ''}${tbl ? `<details class="mit-all"><summary>${lab || 'Hepsini göster'}</summary>${tbl}</details>` : ''}</div>`;
-  const mitTbl = (head, rows, cur) => `<div class="tbl-wrap"><table class="mit-ph"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === cur ? ' class="cur"' : ''}>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const mitCard = (key, h3, meta, body) => `<div class="block pl-card" data-dk="mit|${key}"><h3>${h3}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}<div class="prose">${body}</div></div>`;
-  const mitRef = (kick, h, meta, tbl) => `<div class="block"><span class="kicker">${kick}</span><h3>${h}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}${tbl}</div>`;
   const mitWhy = () => ''; // Gerekçe okura gösterilmez
   const mitAsk = q => `<p><b>Gözlem sorusu.</b> ${q}</p>`;
   const mitGods = (key, i) => { const m = CV_MYTH[key]; if (!m) return ''; const rows = Array.isArray(m[i][0]) ? m[i] : [m[i]]; return rows.map(([n, t]) => `<b>${n}</b>: ${t}`).join(' ') ; };
@@ -3667,17 +3665,7 @@
     const rings = `<div class="mit-rings">${ring('Güneş ile Ay', iM, nowM, moonGods(iM), moonGods(nowM))}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, CV_MYTH['Mars-Sun'][iMa][0], CV_MYTH['Mars-Sun'][nowMa][0])}</div>`;
     const tmp = document.createElement('div');
     const mkRows = (from, to) => cards.slice(from, to).map((c, k) => { const i = from + k; tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${k}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}${(() => { const ord = ['Sun', ...MIT_PL], ks = [...new Set(PLS[i] || [])].sort((a, b) => ord.indexOf(a) - ord.indexOf(b)); return ks.length ? ` <span class="muted">(${ks.map(k => esc(NM(k))).join(', ')})</span>` : ''; })()}</td></tr>`; }).join('');
-    return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th></tr></thead><tbody>${mkRows(0, 3)}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.slice(0, 3).join('')}</div></div></div><div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>Kahramanın yolculuğu</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th></tr></thead><tbody>${mkRows(3, cards.length)}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Yolculuğun ve rollerin' : 'Gökyüzünde yolculuk ve roller'}</h3><div id="mit-deck2-${sfx}" class="zq-deck">${cards.slice(3).join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;  }
-  /* Mitoloji cetvelleri (başvuru): Teknik açıklamalar sekmesinin sonunda */
-  function mitRefHtml() {
-    return `<h3 class="sec-h" style="font-size:25px;margin-top:14px">Mitoloji cetvelleri</h3><p class="meta">Mitoloji sekmesindeki kartların dayandığı tablolar.</p>`
-      + mitRef('Cetvel', 'Ay evreleri: tanrı ve tanrıça', '', mitTbl(['Evre', 'Tanrı ve tanrıça', 'Kutup · sayı · tarot'], CV_MYTH['Moon-Sun'].map((g, i) => [`${i + 1}. ${CV_PH[i][0]}`, g.map(([n, t]) => `<b>${n}</b> — ${t}`).join('<br>'), `${CV_MOONX[i][0]} · ${CV_MOONX[i][1]} · ${CV_MOONX[i][2]}`]), -1))
-      + mitRef('Cetvel', 'Venüs evreleri: tanrıça', '', mitTbl(['Evre', 'Venüs’ün konumu', 'Tarif'], CV_VEN.map((v, i) => [`${i + 1}. ${v[0]}`, v[1], v[2]]), -1))
-      + mitRef('Cetvel', 'Mars evreleri: tanrı', '', mitTbl(['Evre', 'Tanrı'], CV_MYTH['Mars-Sun'].map(([n, t], i) => [`${i + 1}. ${CV_MYTH['Mars-Sun'][i][0]}`, `<b>${n}</b> — ${t}`]), -1))
-      + mitRef('Cetvel', 'Dokuz gezegenin kahramanı', '', mitTbl(['Gezegen', 'Kimlik', 'Gidilecek yer ve deneyim'], MIT_PL.map(k => [`${G(k)}${NM(k)}`, `<b>${MT.KAHRAMAN[k][0]}</b><br><span class="muted">${MT.KAHRAMAN[k][1]}</span>`, `<b>${MT.KAHRAMAN[k][2]}</b><br>${MT.KAHRAMAN[k][3]}`]), -1))
-      + mitRef('Cetvel', 'Harita arketipleri', 'Burç rolün niteliğini, ev faaliyet alanını, açı da roller arası ilişkiyi gösterir.', mitTbl(['Arketip', 'Gezegenler', 'Rol'], MT.ARKETIP.map(([ad, pls, rol]) => [`<b>${ad}</b>`, pls.map(k => `${G(k)}${NM(k)}`).join('<br>'), rol]), -1));
-  }
-  function renderMitRef() { const el = $('#mit-ref'); if (el && !el.dataset.done) { el.dataset.done = 1; el.innerHTML = mitRefHtml(); } }
+    return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th></tr></thead><tbody>${mkRows(0, 3)}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.slice(0, 3).join('')}</div></div></div><div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>Kahramanın yolculuğu</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th></tr></thead><tbody>${mkRows(3, cards.length)}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Yolculuğun ve rollerin' : 'Gökyüzünde yolculuk ve roller'}</h3><div id="mit-deck2-${sfx}" class="zq-deck">${cards.slice(3).join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi.</p>`;  }
   function renderMit(nat) {
     const el = $(nat ? '#mit-k' : '#mit-g'); if (!el) return;
     if (nat && !gateOk()) { el.innerHTML = ''; return; }
@@ -4145,7 +4133,6 @@
       if (id === 'an') renderAn();
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
-      if (id === 'aciklamalar') renderMitRef();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();
