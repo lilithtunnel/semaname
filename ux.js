@@ -159,7 +159,7 @@
   async function shareCard(host, btn) {
     const c = textOfCard(host); if (!c) return;
     const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-    const F = "'Outfit','Inter',system-ui,-apple-system,'Segoe UI',sans-serif";
+    const F = "'Newsreader',Georgia,'Times New Roman',serif";
     x.fillStyle = '#FBFBF9'; x.fillRect(0, 0, W, H); x.strokeStyle = '#151515'; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
     x.fillStyle = '#A8241A'; x.font = `600 28px ${F}`; x.fillText('SEMANAME · GÖKYÜZÜNDE GÖRÜNEN ANLAM', 90, 120);
     x.fillStyle = '#72726C'; x.font = `400 28px ${F}`; x.fillText(new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long' }).format(new Date()), 90, 165);

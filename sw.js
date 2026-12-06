@@ -5,7 +5,7 @@
 const N = 207;
 const VER = 'semaname-v' + N;
 const JS = ['lib/astronomy.browser.min.js', 'engine.js', 'yorum.js', 'sabian.js', 'rapor.js', 'lab.js', 'cities.js', 'satranc.js', 'satranc-motor.js', 'satranc-oyun.js', 'veri-metin.js', 'harita-veri.js', 'app.js', 'ux.js'].map(f => f + '?v=' + N);
-const STATIC = ['fonts/inter-latin-400.woff2', 'fonts/inter-latin-500.woff2', 'fonts/inter-latin-600.woff2', 'fonts/inter-latin-ext-400.woff2', 'fonts/outfit-latin-200.woff2', 'fonts/outfit-latin-300.woff2', 'fonts/outfit-latin-400.woff2', 'fonts/outfit-latin-500.woff2', 'fonts/newsreader-latin-400.woff2','fonts/newsreader-latin-500.woff2','fonts/newsreader-latin-ext-400.woff2','fonts/newsreader-latin-ext-500.woff2','fonts/noto-symbols-2-subset.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const STATIC = ['fonts/newsreader-latin-400.woff2','fonts/newsreader-latin-500.woff2','fonts/newsreader-latin-ext-400.woff2','fonts/newsreader-latin-ext-500.woff2','fonts/noto-symbols-2-subset.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PAGES = ['./', 'index.html', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll([...PAGES, ...JS, ...STATIC])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
