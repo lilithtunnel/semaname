@@ -2,7 +2,7 @@
  * Sayfa (index.html, manifest) önce ağdan gelir, böylece yayın hemen görünür.
  * Betikler, yazı tipleri ve simgeler sürüm numaralı adreslerle (?v=N) önbellekten sunulur:
  * dönen ziyaretçi için ağa gitmez. Sürümü `node tools/surum.js` artırır (sw.js ve index.html birlikte). */
-const N = 146;
+const N = 147;
 const VER = 'semaname-v' + N;
 const JS = ['lib/astronomy.browser.min.js', 'engine.js', 'yorum.js', 'sabian.js', 'rapor.js', 'lab.js', 'cities.js', 'satranc.js', 'satranc-motor.js', 'satranc-oyun.js', 'veri-metin.js', 'harita-veri.js', 'app.js', 'ux.js'].map(f => f + '?v=' + N);
 const STATIC = ['fonts/inter-latin-400.woff2', 'fonts/inter-latin-500.woff2', 'fonts/inter-latin-600.woff2', 'fonts/inter-latin-ext-400.woff2', 'fonts/outfit-latin-200.woff2', 'fonts/outfit-latin-300.woff2', 'fonts/outfit-latin-400.woff2', 'fonts/outfit-latin-500.woff2', 'fonts/newsreader-latin-400.woff2','fonts/newsreader-latin-500.woff2','fonts/newsreader-latin-ext-400.woff2','fonts/newsreader-latin-ext-500.woff2','fonts/noto-symbols-2-subset.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];

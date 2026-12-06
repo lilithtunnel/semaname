@@ -244,7 +244,7 @@
     '.zoom-ov{position:fixed;inset:0;z-index:9999;background:var(--paper,#fafaf8);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}' +
     '.zoom-svg{width:min(96vw,96vh)!important;height:min(96vw,96vh)!important;max-width:none!important;max-height:none!important;margin:0!important}' +
     '.zoom-3{overflow:auto;align-items:flex-start;cursor:default;padding:56px 32px 32px}' +
-    '.zoom-g{display:grid;grid-template-columns:minmax(0,1fr) min(64vh,600px) minmax(0,1fr);align-items:start;width:100%;max-width:1700px;margin:0 auto}' +
+    '.zoom-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;width:100%;max-width:1700px;margin:0 auto}' +
     '.zoom-3 .zoom-svg{width:100%!important;height:auto!important;padding:0 26px;box-sizing:border-box;cursor:zoom-out}' +
     '.zoom-l,.zoom-r{font-size:14px;color:var(--ink,#111)}.zoom-l{padding-right:26px;border-right:1px solid var(--hair,#ddd)}.zoom-r{padding-left:26px;border-left:1px solid var(--hair,#ddd)}' +
     '.zoom-g td,.zoom-g th{white-space:nowrap}.zoom-g .asp-list{table-layout:fixed}.zoom-r td,.zoom-r th{white-space:normal}.zoom-r table{width:100%}.zoom-g h3{font:500 24px/1.18 var(--font-serif,serif);margin:4px 0 12px}.zoom-par{margin-top:18px}' +
