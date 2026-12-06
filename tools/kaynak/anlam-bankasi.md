@@ -427,18 +427,39 @@ Her giriş: Başlık (≤9 kelime), İlişki, Sahne, Soru. Başlık kartın baş
 
 ## D. Alan sözlüğü (ev yerine)
 
-- 1. alan: ilk izlenim — kendini tanıtma ve ilk izlenim
+Güncellendi 6 Aralık 2026: Rudhyar tadında, yaşantı alanı bakışı. Her satır "anahtar — cümlede geçen ad" biçiminde; kart cümle 3'te "… konularında" kalıbına oturur. Ad seçilirken işlev adlarıyla (bölüm A) aynı sözcüğü kullanmamaya dikkat edildi (ilk izlenim, kendini ortaya koyuş, inanç, düşünme ve konuşma).
+
+- 1. alan: ilk tanışma — kendini tanıtma ve ilk tanışmalar
 - 2. alan: para — para ve kendi kaynakların
-- 3. alan: yakın çevre — günlük konuşmalar ve yakın çevre
-- 4. alan: yuva — yuva ve aile
-- 5. alan: keyif — keyif ve yaratıcılık
-- 6. alan: günlük düzen — günlük düzen ve iş
+- 3. alan: yakın çevre — yakın çevre ve günlük iletişim
+- 4. alan: yuva — yuva ve kökler
+- 5. alan: keyif — keyif ve yaratma
+- 6. alan: günlük düzen — günlük emek ve düzen
 - 7. alan: yakın ilişkiler — yakın ilişkiler
 - 8. alan: ortak kaynaklar — ortak kaynaklar ve derin bağlar
-- 9. alan: inançlar — inançlar ve uzak yerler
-- 10. alan: meslek — iş ve toplumdaki yerin
-- 11. alan: arkadaşlar — arkadaşlar ve gelecek hedefleri
+- 9. alan: anlam arayışı — anlam arayışı ve uzak yerler
+- 10. alan: meslek — iş ve toplumdaki rolün
+- 11. alan: arkadaşlar — arkadaşlar ve topluluk
 - 12. alan: iç dünya — iç dünya ve yalnızlık
+
+### D2. Alan soruları (alanın yaşantı sorusu)
+
+Kartın kendi sorusunun yerine geçmez ("Bir bilgi, bir yer"). Yeri: Gerekçe katmanında "Bu alan şunu sorar: …" satırı; Kademe 6 ve 7'de alan kartlarının soru türetimi; ileride bir "Alanların" sayfası. Okur katmanında alan numarası yine geçmez.
+
+1. Yeni biriyle karşılaşırken kendini nasıl tanıtıyorsun?
+2. Kendini güvende hissetmek için neye dayanıyorsun?
+3. Çevrenle hangi dille konuşuyorsun?
+4. Hangi zemine basıyorsun?
+5. Neyi yaparken zamanın nasıl geçtiğini fark etmiyorsun?
+6. Gündelik emeğin seni nasıl biçimlendiriyor?
+7. Yakınındaki biriyle birlikteyken kendinde neyi fark ediyorsun?
+8. Başkasıyla ortak bir şey kurarken sende ne değişiyor?
+9. Hangi anlama doğru yürüyorsun?
+10. Dünyaya hangi biçimi veriyorsun?
+11. Kendini hangi topluluğa ve hangi geleceğe yakın hissediyorsun?
+12. Yalnız kaldığında içinden neler geçiyor?
+
+Çiftli okuma notu (yazar ipucu, okurda görünmez): 1–7 ben ve karşım; 2–8 kendi kaynağım ve ortak kaynak; 3–9 yakın anlam ve uzak anlam; 4–10 kök ve görünürlük; 5–11 yaratma ve topluluk; 6–12 gündelik emek ve içe çekilme.
 
 ## E. Üslup sözlüğü (burç yerine)
 
