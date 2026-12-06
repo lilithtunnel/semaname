@@ -557,7 +557,7 @@
     $('#ov-wheel').innerHTML = wheel(N, null, 'Doğum haritası çarkı');
     $('#ov-cap').textContent = `Levha I. ${N.isDay ? 'Gündüz' : 'Gece'} haritası; Yükselen ${C.SIGNS[N.pts.ASC.sign]}, harita yöneticisi ${SH(N.chartRuler)}. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil.`;
     const act = contactEvents(SNAP, ['transit', 'slow', 'prog', 'sa']);
-    $('#ov-active').innerHTML = act.length ? act.map(a => entry(a.e, { when: a.when, note: false, nopri: true, nopast: true })).join('') : '<p class="muted">Bugün orb içinde temas yok.</p>';
+    $('#ov-active').innerHTML = act.length ? act.slice(0, 12).map(a => entry(a.e, { when: a.when, note: false, nopri: true, nopast: true })).join('') : '<p class="muted">Bugün orb içinde temas yok.</p>';
     tdSync('#ov-active', '#oa-tbl', tdHeadsO, tdEntry);
     renderYearBlocks();
   }
@@ -1509,7 +1509,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #bap-list, #ban-list, #ovp-list, #ovn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-read, #har-list, #har-nat, #per-read, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
