@@ -92,19 +92,20 @@
     else { h.list = h.list.slice(0, h.i + 1); h.list.push(b); if (h.list.length > 30) h.list.shift(); h.i = h.list.length - 1; }
     store.set(HKEY, h);
   }
-  const histNav = d => {
+  const histNav = (d, el) => {
     const h = histGet(), j = h.i + d, e = h.list[j];
-    if (!e) return;
+    if (!e) {
+      if (d > 0 && HAS) { randomChart(true); return; }
+      if (el) { const t = el.textContent; el.textContent = d < 0 ? 'önceki yok' : 'sonraki yok'; setTimeout(() => { el.textContent = t; }, 1400); }
+      return;
+    }
     h.i = j; store.set(HKEY, h);
     S = Object.assign({}, S, e); HAS = true;
     store.set(KEY, Object.assign(prefsOf(S), birthOf(S)));
     Q_UT = null; compute(); renderAll(); applyGate(); fillForm();
   };
   const histLinks = () => {
-    const h = histGet(), has = HAS && h.i >= 0;
-    const prev = has && h.i > 0, next = has && h.i < h.list.length - 1;
-    return [prev ? '<a href="#" class="calc-link" data-hist="-1">önceki</a>' : '<span class="muted">önceki</span>',
-      next ? '<a href="#" class="calc-link" data-hist="1">sonraki</a>' : '<span class="muted">sonraki</span>'];
+    return ['<a href="#" class="calc-link" data-hist="-1">önceki</a>', '<a href="#" class="calc-link" data-hist="1">sonraki</a>'];
   };
   function momentS() {
     const d = new Date(Date.now() + 3 * 3600000), p = n => String(n).padStart(2, '0');
@@ -2334,9 +2335,9 @@
     const pi = $('#f-pinfo'); if (pi) { pi.className = 'place-info'; pi.textContent = ''; if (HAS) placeInfo(); }
   }
   // Rastgele harita: rastgele tarih (1950–2005), saat ve listeden bir yer; formu doldurup hesaplar.
-  function randomChart() {
+  function randomChart(noAsk) {
     if (!P || !P.all || !P.all.length) return;
-    if (HAS && !/^Rastgele/.test(S.name || '') && !confirm('Kayıtlı doğum bilgin silinip rastgele bir harita kurulacak. Devam edilsin mi?')) return;
+    if (!noAsk && HAS && !/^Rastgele/.test(S.name || '') && !confirm('Kayıtlı doğum bilgin silinip rastgele bir harita kurulacak. Devam edilsin mi?')) return;
     const rnd = n => Math.floor(Math.random() * n), pad = x => String(x).padStart(2, '0');
     const c = P.all[rnd(P.all.length)], y = 1950 + rnd(56), m = 1 + rnd(12), d = 1 + rnd(new Date(y, m, 0).getDate());
     $('#f-name').value = 'Rastgele harita'; $('#f-date').value = `${y}-${pad(m)}-${pad(d)}`;
@@ -4164,7 +4165,7 @@
     for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
     for (const h of $$('.home-link, .mini-brand')) h.addEventListener('click', ev => { if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); if (location.hash.slice(1) !== 'bugun') location.hash = 'bugun'; else showTab('bugun'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#tab-select').addEventListener('change', ev => { location.hash = ev.target.value; });
-    document.addEventListener('click', ev => { const hn = ev.target.closest && ev.target.closest('[data-hist]'); if (hn) { ev.preventDefault(); histNav(+hn.dataset.hist); return; } const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
+    document.addEventListener('click', ev => { const hn = ev.target.closest && ev.target.closest('[data-hist]'); if (hn) { ev.preventDefault(); histNav(+hn.dataset.hist, hn); return; } const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
     $('#expert-btn').addEventListener('click', () => { EXPERT = !EXPERT; store.set('semaname-uzman', EXPERT); showTab(location.hash.slice(1)); });
     document.addEventListener('click', ev => { const tm = ev.target.closest('.term'); for (const o of $$('.term.open')) if (o !== tm) o.classList.remove('open'); if (tm) tm.classList.toggle('open'); });
     new MutationObserver(() => { clearTimeout(POLISH_T); POLISH_T = setTimeout(polish, 120); }).observe(document.body, { childList: true, subtree: true });
