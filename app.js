@@ -82,6 +82,30 @@
   const BIRTH_KEYS = ['name', 'date', 'time', 'noTime', 'tz', 'place', 'lat', 'lon', 'srPlace', 'srLat', 'srLon'];
   const prefsOf = o => Object.fromEntries(PREF_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
   const birthOf = o => Object.fromEntries(BIRTH_KEYS.filter(k => o && o[k] != null).map(k => [k, o[k]]));
+  // doğum bilgisi geçmişi: önceki / sonraki
+  const HKEY = 'sem-hist';
+  const histGet = () => { const h = store.get(HKEY); return h && Array.isArray(h.list) ? h : { list: [], i: -1 }; };
+  const histSig = o => [o.name, o.date, o.time, o.noTime, o.tz, o.place, o.lat, o.lon].join('|');
+  function histPush(o) {
+    const h = histGet(), b = birthOf(o), cur = h.list[h.i];
+    if (cur && histSig(cur) === histSig(b)) { h.list[h.i] = b; }
+    else { h.list = h.list.slice(0, h.i + 1); h.list.push(b); if (h.list.length > 30) h.list.shift(); h.i = h.list.length - 1; }
+    store.set(HKEY, h);
+  }
+  const histNav = d => {
+    const h = histGet(), j = h.i + d, e = h.list[j];
+    if (!e) return;
+    h.i = j; store.set(HKEY, h);
+    S = Object.assign({}, S, e); HAS = true;
+    store.set(KEY, Object.assign(prefsOf(S), birthOf(S)));
+    Q_UT = null; compute(); renderAll(); applyGate(); fillForm();
+  };
+  const histLinks = () => {
+    const h = histGet(), has = HAS && h.i >= 0;
+    const prev = has && h.i > 0, next = has && h.i < h.list.length - 1;
+    return [prev ? '<a href="#" class="calc-link" data-hist="-1">önceki</a>' : '<span class="muted">önceki</span>',
+      next ? '<a href="#" class="calc-link" data-hist="1">sonraki</a>' : '<span class="muted">sonraki</span>'];
+  };
   function momentS() {
     const d = new Date(Date.now() + 3 * 3600000), p = n => String(n).padStart(2, '0');
     return { name: 'Anlık harita', date: `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`, time: `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`, tz: '3', place: 'İstanbul', lat: '41°01′K', lon: '28°58′D' };
@@ -361,12 +385,13 @@
 
   // ------------------------------------------------------------ künye ve cetvel
   function renderHeader() {
+    if (HAS && histGet().i < 0) histPush(S);
     { const th = $('#t-hesapla'); if (th) th.textContent = HAS ? 'Bilgilerin' : 'Hesapla'; }
     if (!HAS) { $('#mast-date').textContent = F.long.format(new Date()); $('#who').innerHTML = 'Genel yorumlar herkes için · kişisel için <a href="#hesapla" class="calc-link">hesapla</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>'; return; }
     const hs = { P: 'Placidus', K: 'Koch', W: 'burç evleri', O: 'Porphyry', E: 'eşit ev', R: 'Regiomontanus' }[N.houses.hsys];
     const tz = String(S.tz).replace('.', ',');
     $('#mast-date').textContent = F.long.format(new Date());
-    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''}<span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''}${S.node === 'mean' ? ' · ortalama düğüm' : ''}</span><br><a href="#hesapla" class="calc-link">değiştir</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a>${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
+    $('#who').innerHTML = `${esc(S.name || 'İsimsiz harita')} · ${esc(F.dl.format(new Date(S.date + 'T12:00:00')))}${S.place ? ' · ' + esc(String(S.place).split(',')[0]) : ''}<span class="who-x"> · ${S.noTime === '1' ? 'saat bilinmiyor' : esc(S.time.replace(':', '.'))} (UTC${parseFloat(S.tz) >= 0 ? '+' : ''}${esc(tz)}) · ${fmtCoord(N.lat, true)} ${fmtCoord(N.lon, false)} · ${hs}${N.houses.fallback ? ' (kutup enlemi: Porphyry)' : ''}${S.node === 'mean' ? ' · ortalama düğüm' : ''}</span><br>${histLinks()[0]} &nbsp; <a href="#hesapla" class="calc-link">değiştir</a> · <a href="#hesapla" class="calc-link" data-random>rastgele</a> &nbsp; ${histLinks()[1]}${S.noTime === '1' ? '<br><b>Doğum saati bilinmiyor: yükselen, evler ve Ay yaklaşıktır.</b>' : ''}`;
   }
   const zrShort = ch => ch.slice(0, 2).map(p => `L${p.level} ${SG(p.sign)} ${C.SIGNS[p.sign]} <span class="muted">(${SH(p.lord)})</span>${peak(p.peak)}${lbB(p.lb)}`).join('<br>');
   function renderLords() {
@@ -4136,7 +4161,7 @@
     for (const g of $$('.groups [data-group]')) g.addEventListener('click', () => { const t = LAST_IN_GROUP[g.dataset.group] || g.dataset.first; if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
     for (const h of $$('.home-link, .mini-brand')) h.addEventListener('click', ev => { if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); if (location.hash.slice(1) !== 'bugun') location.hash = 'bugun'; else showTab('bugun'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#tab-select').addEventListener('change', ev => { location.hash = ev.target.value; });
-    document.addEventListener('click', ev => { const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
+    document.addEventListener('click', ev => { const hn = ev.target.closest && ev.target.closest('[data-hist]'); if (hn) { ev.preventDefault(); histNav(+hn.dataset.hist); return; } const r = ev.target.closest && ev.target.closest('[data-random]'); if (r) { ev.preventDefault(); randomChart(); } });
     $('#expert-btn').addEventListener('click', () => { EXPERT = !EXPERT; store.set('semaname-uzman', EXPERT); showTab(location.hash.slice(1)); });
     document.addEventListener('click', ev => { const tm = ev.target.closest('.term'); for (const o of $$('.term.open')) if (o !== tm) o.classList.remove('open'); if (tm) tm.classList.toggle('open'); });
     new MutationObserver(() => { clearTimeout(POLISH_T); POLISH_T = setTimeout(polish, 120); }).observe(document.body, { childList: true, subtree: true });
@@ -4218,7 +4243,7 @@
         try {
           S = Object.assign({}, S, r.o);
           const wasNew = !HAS; HAS = true;
-          store.set(KEY, Object.assign(prefsOf(S), birthOf(S)));
+          store.set(KEY, Object.assign(prefsOf(S), birthOf(S))); histPush(S);
           Q_UT = null; compute(); renderAll(); applyGate();
           $('#f-err').textContent = 'Hesaplandı. Kişisel sekmeler açıldı.';
           if (wasNew) location.hash = 'bugun';
