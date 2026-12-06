@@ -235,6 +235,36 @@
   }
   const priOf = e => e.w >= 5 ? 3 : e.w >= 3 ? 2 : 1;
   const dots = p => `<span class="pr" title="Öncelik ${['', 'düşük', 'orta', 'yüksek'][p]}" aria-label="Öncelik ${['', 'düşük', 'orta', 'yüksek'][p]}">${'◆'.repeat(p)}<span class="off">${'◇'.repeat(3 - p)}</span></span>`;
+  // Önceki | Sonraki açılar: üç kişisel sekmede (Bugün sen, Bu ay sen, Bu yıl sen) aynı düzen, ölçek sekmeye göre.
+  const PNC = [
+    { id: 'bg', days: 30, pad: 40, fmt: 'g' },
+    { id: 'ba', days: 90, pad: 60, fmt: 'a' },
+    { id: 'ov', days: 800, pad: 420, fmt: 'y' }
+  ];
+  function pnRender(n) {
+    const tok = (pnRender._tok = (pnRender._tok || 0) + 1);
+    for (const c of PNC) {
+      const el = $('#' + c.id + 'p-list'), el2 = $('#' + c.id + 'n-list');
+      if (!el) continue;
+      el.innerHTML = '<p class="muted">Hesaplanıyor…</p>'; if (el2) el2.innerHTML = '<p class="muted">Hesaplanıyor…</p>';
+      const finish = evs0 => {
+        if (tok !== pnRender._tok) return;
+        const evs = evs0.filter(e => e.pass > 0);
+        const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 10), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 10);
+        const o = e => { const dt = D(e.ut); return c.fmt === 'g' ? { when: `${F.dml.format(dt)}, ${F.wd.format(dt)} · ${hm(dt)}`, nopri: true, nojadd: true, nopast: true } : { year: c.fmt === 'y', nopri: true, nojadd: true, nopast: true }; };
+        el.innerHTML = prev.map(e => entry(e, o(e))).join('') || '<p class="muted">Bu aralıkta tam açı yok.</p>';
+        if (el2) el2.innerHTML = next.map(e => entry(e, o(e))).join('') || '<p class="muted">Bu aralıkta tam açı yok.</p>';
+        tdSync('#' + c.id + 'p-list', '#' + c.id + 'p-tbl', tdHeadsD, tdEntry); tdSync('#' + c.id + 'n-list', '#' + c.id + 'n-tbl', tdHeadsD, tdEntry);
+      };
+      const bodies = ['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'NorthNode', 'Mars']; let acc = [], bi = 0;
+      const step = () => { if (tok !== pnRender._tok) return;
+        try { acc = acc.concat(C.transitEvents(n, NOW - c.days, NOW + c.days, { only: [bodies[bi]], pad: c.pad })); } catch (err) { console.error(err); }
+        if (++bi < bodies.length) setTimeout(step, 60); else finish(acc); };
+      // Bölüm görünür olana kadar hesaplanmaz: çoğu ziyaretçi bu sekmeyi hiç açmaz.
+      let started = false; const go = () => { if (started) return; started = true; setTimeout(step, 50); };
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px' }); io.observe(el); } else go();
+    }
+  }
   function entry(e, opt) {
     opt = opt || {};
     const d = describe(e), x = Y.explain(N, e), p = priOf(e), dt = D(e.ut);
@@ -627,28 +657,7 @@
       $('#nat-hdeck').innerHTML = rows.join('');
       tdSync('#nat-hdeck', '#nh-tbl', ['Ev', 'Başlangıç', 'Yönetici'], (u, q) => [q('h3').split(' · ')[0], u.dataset.a, u.dataset.b]);
     }
-    {
-      // Ağır hesap (≈5 sn): ilk boyamayı bekletmesin diye açılıştan sonra boşta çalışır; veri değişirse eski iş iptal olur.
-      const el = $('#bgp-list'), el2 = $('#bgn-list'); const tok = (renderNatal._tok = (renderNatal._tok || 0) + 1);
-      if (el) {
-        el.innerHTML = '<p class="muted">Hesaplanıyor…</p>'; if (el2) el2.innerHTML = '<p class="muted">Hesaplanıyor…</p>';
-        const finish = evs0 => { if (tok !== renderNatal._tok) return;
-        const evs = evs0.filter(e => !e.fast && e.pass > 0);
-        const prev = evs.filter(e => e.ut < NOW).sort((x, y) => y.ut - x.ut).slice(0, 10), next = evs.filter(e => e.ut >= NOW).sort((x, y) => x.ut - y.ut).slice(0, 10);
-        el.innerHTML = prev.map(e => entry(e, { year: true, nopri: true, nojadd: true, nopast: true })).join('') || '<p class="muted">Son iki yılda tam açı yok.</p>';
-        if (el2) el2.innerHTML = next.map(e => entry(e, { year: true, nopri: true, nojadd: true, nopast: true })).join('') || '<p class="muted">Önümüzdeki iki yılda tam açı yok.</p>';
-        tdSync('#bgp-list', '#bgp-tbl', tdHeadsD, tdEntry); tdSync('#bgn-list', '#bgn-tbl', tdHeadsD, tdEntry);
-        };
-        // Gezegen başına parça parça (her parça ≈0,5 sn) ve yükleme bittikten sonra: sayfa boyanıp etkileşime açık kalsın.
-        const bodies = ['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'NorthNode']; let acc = [], bi = 0;
-        const step = () => { if (tok !== renderNatal._tok) return;
-          try { acc = acc.concat(C.transitEvents(n, NOW - 800, NOW + 800, { only: [bodies[bi]] })); } catch (err) { console.error(err); }
-          if (++bi < bodies.length) setTimeout(step, 60); else finish(acc); };
-        // Bölüm görünür olana kadar hesaplanmaz: çoğu ziyaretçi bu sekmeyi hiç açmaz.
-        let started = false; const go = () => { if (started) return; started = true; setTimeout(step, 50); };
-        if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px' }); io.observe(el); } else go();
-      }
-    }
+    try { pnRender(n); } catch (err) { console.error(err); }
     {
       const cards = [...n.aspects].sort((p, q) => p.dev - q.dev).slice(0, 12).map(x => `<div class="block pl-card" data-a="${x.dev.toFixed(1).replace('.', ',')}°" data-b="${x.applying == null ? '' : x.applying ? 'yaklaşan' : 'ayrılan'}"><h3>${G(x.a)}${NM(x.a)} ${aspG(x.asp)} ${G(x.b)}${NM(x.b)}</h3><p class="meta">orb ${n1(x.dev)}°${x.applying == null ? '' : x.applying ? ' · yaklaşan' : ' · ayrılan'}</p><div class="prose"><p>${cap(Y.KEY[x.a])} ile ${Y.KEY[x.b]} arasında ${Y.ASPECT[x.asp].rel}.</p>${Y.dynamicLine ? `<p>${Y.dynamicLine(n, x)}</p>` : ''}</div></div>`);
       $('#nat-adeck').innerHTML = cards.join('');

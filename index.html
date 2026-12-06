@@ -1443,6 +1443,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       </div>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bu ay</span><h3>Sana değen anlar</h3><div class="tbl-wrap" id="ba-tbl"></div></div><div class="lun-r"><div class="entries" id="ba-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Bu ay sana gelen son açılar</h3><p class="meta">Son 3 ayda natal noktalarına yapılan tam açılar; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bap-tbl"></div></div><div class="lun-r"><div class="entries" id="bap-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Bu ay sana yaklaşan açılar</h3><p class="meta">Önümüzdeki 3 ayın tam açıları; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ban-tbl"></div></div><div class="lun-r"><div class="entries" id="ban-list"></div></div></div>
   </section>
   <section class="panel" id="tab-genel" role="tabpanel" aria-labelledby="t-genel" hidden>
     <div class="spread">
@@ -1464,6 +1466,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Tarih sırasıyla</span><h3>Yaklaşan güçlü tetikleyiciler</h3><div class="tbl-wrap" id="ov-tbl"></div><p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p></div><div class="lun-r"><div class="entries" id="ov-up"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bugün orb içinde</span><h3>Etkin temaslar</h3><div class="tbl-wrap" id="oa-tbl"></div></div><div class="lun-r"><div class="entries" id="ov-active"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Bu yıl sana gelen son açılar</h3><p class="meta">Son iki yılda natal noktalarına yapılan tam açılar; ay ve yıl olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ovp-tbl"></div></div><div class="lun-r"><div class="entries" id="ovp-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Bu yıl sana yaklaşan açılar</h3><p class="meta">Önümüzdeki iki yılın tam açıları; ay ve yıl olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ovn-tbl"></div></div><div class="lun-r"><div class="entries" id="ovn-list"></div></div></div>
   </section>
 
   <!-- NATAL -->
@@ -1604,8 +1608,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
           <div class="form-actions" style="margin-top:4px"><button class="btn solid" id="bg-copy" type="button">Bülten metnini kopyala</button><span class="err-line" id="bg-msg" role="status"></span></div>
           <textarea id="bg-text" class="plain" rows="12" readonly aria-label="Bülten metni"></textarea></div>
     </div>
-      <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Doğum haritana gelen son açılar</h3><p class="meta">Yavaş gezegenlerin (Plüton’dan Jüpiter’e) ve Ay düğümünün natal noktalarına yaptığı tam açılar; en yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgp-tbl"></div></div><div class="lun-r"><div class="entries" id="bgp-list"></div></div></div>
-    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Doğum haritana yaklaşan açılar</h3><p class="meta">Aynı yavaş gezegenlerin önümüzdeki tam açıları; en yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgn-tbl"></div></div><div class="lun-r"><div class="entries" id="bgn-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Doğum haritana gelen son açılar</h3><p class="meta">Son 30 günde yavaş gezegenlerin, Ay düğümünün ve Mars’ın natal noktalarına yaptığı tam açılar; tarih ve saatle. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgp-tbl"></div></div><div class="lun-r"><div class="entries" id="bgp-list"></div></div></div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Doğum haritana yaklaşan açılar</h3><p class="meta">Önümüzdeki 30 günün tam açıları; tarih ve saatle. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bgn-tbl"></div></div><div class="lun-r"><div class="entries" id="bgn-list"></div></div></div>
   </section>
 
   <!-- GÜN SEÇ -->
@@ -2167,17 +2171,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=136"></script>
-<script defer src="engine.js?v=136"></script>
-<script defer src="yorum.js?v=136"></script>
-<script defer src="sabian.js?v=136"></script>
-<script defer src="rapor.js?v=136"></script>
-<script defer src="lab.js?v=136"></script>
-<script defer src="cities.js?v=136"></script>
-<script defer src="satranc.js?v=136"></script>
-<script defer src="veri-metin.js?v=136"></script>
-<script defer src="harita-veri.js?v=136"></script>
-<script defer src="app.js?v=136"></script>
-<script defer src="ux.js?v=136"></script>
+<script defer src="lib/astronomy.browser.min.js?v=137"></script>
+<script defer src="engine.js?v=137"></script>
+<script defer src="yorum.js?v=137"></script>
+<script defer src="sabian.js?v=137"></script>
+<script defer src="rapor.js?v=137"></script>
+<script defer src="lab.js?v=137"></script>
+<script defer src="cities.js?v=137"></script>
+<script defer src="satranc.js?v=137"></script>
+<script defer src="veri-metin.js?v=137"></script>
+<script defer src="harita-veri.js?v=137"></script>
+<script defer src="app.js?v=137"></script>
+<script defer src="ux.js?v=137"></script>
 </body>
 </html>
