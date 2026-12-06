@@ -3593,22 +3593,22 @@
     const nowM = cvIdx(angM(NOW)), nowMa = cvIdx(angMa(NOW)), nowV = cvVenusIdx(NOW);
     const edge = (a, i) => { const r = 45 - (a - i * 45); return nat && r < 5 ? ` Sonraki evreye ${n1(r)}° kala doğdun; o evrenin tonundan da pay alıyor olabilirsin.` : ''; };
     const gokte = (d, nowName) => d === 0 ? `Şu an gökyüzü senin doğum evrende (“${nowName}”): hikâyenin ilk sahnesi yeniden oynanıyor olabilir.` : d === 4 ? `Şu an gökyüzü doğum evrenin tam karşısında (“${nowName}”): hikâyenin öbür yüzü sahnede olabilir.` : `Şu an gökyüzü “${nowName}” evresinde, doğum evrenden ${d} evre ileride: hikâyenin ${d + 1}. bölümü oynanıyor olabilir.`;
-    const cards = [];
+    const cards = [], PLS = []; const pl = (...ks) => { PLS[cards.length] = ks; };
     const dtTxt = ut => ut ? cvFmt(ut) : '';
     // Ay ile Güneş
-    { const T = MT.MIT.AY[iM];
+    { pl('Sun', 'Moon'); const T = MT.MIT.AY[iM];
       const link = nat ? `<p>${gokte((nowM - iM + 8) % 8, CV_PH[nowM][0])}</p>` : '';
       cards.push(mitCard('ay', nat ? T[0] : T[3], `${k0} · Ay ile Güneş · ${iM + 1}. evre: ${CV_PH[iM][0]}`,
         `<p>${nat ? T[1] : T[4]}${edge(aM, iM)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
         + mitWhy([`Ay–Güneş açısı ${n1(aM)}°, ${iM + 1}. evre (${CV_PH[iM][0]}).`, `Evre tarifi: ${CV_PH[iM][1]}`, mitGods('Moon-Sun', iM), `Kutup: ${CV_MOONX[iM][0]} · yaşam yolu sayısı ${CV_MOONX[iM][1]} · tarot: ${CV_MOONX[iM][2]}.`, nxM ? `Sıradaki evre: ${F.dt.format(D(nxM.ut))}.` : ''].filter(Boolean)))); }
     // Güneş ile Venüs
-    { const T = MT.MIT.VEN[iV];
+    { pl('Sun', 'Venus'); const T = MT.MIT.VEN[iV];
       const link = nat ? `<p>${nowV === iV ? 'Şu an Venüs de aynı evrede: doğumundaki ton gökyüzünde yeniden öne çıkıyor olabilir.' : `Şu an Venüs “${CV_VEN[nowV][0]}” evresinde; doğumundaki “${CV_VEN[iV][0]}” tonundan farklı bir hava var.`}</p>` : '';
       cards.push(mitCard('venus', nat ? T[0] : T[3], `${k0} · Güneş ile Venüs · ${iV + 1}. evre: ${CV_VEN[iV][0]}`,
         `<p>${nat ? T[1] : T[4]}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
         + mitWhy([`Venüs’ün konumu: ${CV_VEN[iV][1]}.`, `Evre tarifi: ${CV_VEN[iV][2]}`, nxV ? `Sıradaki evre: ${cvFmt(nxV.ut)} (${CV_VEN[nxV.to][0]}).` : ''].filter(Boolean)))); }
     // Güneş ile Mars
-    { const T = MT.MIT.MARS[iMa];
+    { pl('Sun', 'Mars'); const T = MT.MIT.MARS[iMa];
       const link = nat ? `<p>${gokte((nowMa - iMa + 8) % 8, cvPh(CV_PAIRS[1], nowMa)[0])}</p>` : '';
       cards.push(mitCard('mars', nat ? T[0] : T[3], `${k0} · Güneş ile Mars · ${iMa + 1}. evre: ${cvPh(CV_PAIRS[1], iMa)[0]}`,
         `<p>${nat ? T[1] : T[4]}${edge(aMa, iMa)}</p>${link}${mitAsk(nat ? T[2] : T[5])}`
@@ -3620,7 +3620,7 @@
       if (!behind || d < behind.d) behind = { k, d };
       if (!ahead || e < ahead.d) ahead = { k, d: e };
     }
-    { const kb = MT.KAHRAMAN[behind.k], ka = MT.KAHRAMAN[ahead.k], yb = MT.MIT.YOL[behind.k][0], ya = MT.MIT.YOL[ahead.k][1];
+    { pl('Sun', behind.k, ahead.k); const kb = MT.KAHRAMAN[behind.k], ka = MT.KAHRAMAN[ahead.k], yb = MT.MIT.YOL[behind.k][0], ya = MT.MIT.YOL[ahead.k][1];
       cards.push(mitCard('yolculuk', nat ? `Yola ${NM(behind.k)} ile çıkıp ${NM(ahead.k)} alanına doğru yürüyen biri olabilirsin` : `Gökyüzünde kahraman ${NM(behind.k)} ile yola çıkıp ${NM(ahead.k)} alanına yürüyor`, `${k0} · Kahramanın yolculuğu`,
         `<p>${nat ? 'Yola çıkarken yanında şunu taşıyor olabilirsin' : 'Bu günlerde geride bırakılan beceri'}: ${yb}.</p><p>${nat ? 'Önünde duran' : 'Önümüzdeki sahne'}: ${ya}.</p>${mitAsk(nat ? 'Yanında taşıdığın beceri ile önünde duran alan birbirine ne söylüyor?' : 'Bu günlerin sahnesi için hangi beceriyi yanına almak istersin?')}`
         + mitWhy([`Güneş ${posL(su)}.`, `Hemen gerisinde ${G(behind.k)}${NM(behind.k)} (${n1(behind.d)}° geride): ${kb[0]} · ${kb[1]}.`, `Hemen ilerisinde ${G(ahead.k)}${NM(ahead.k)} (${n1(ahead.d)}° ileride): ${ka[2]}. ${ka[3]}`]))); }
@@ -3642,6 +3642,7 @@
       }
       const mc = ad === 'Kahraman' ? `Ay/Güneş orta noktası ${posL(midLon(L('Moon'), L('Sun')))}.` : '';
       const lead = nat ? (noTime() ? 'Bu rolü şu gezegenler oynuyor' : 'Bu rolü şu gezegenler, şu alanlarda oynuyor olabilir') : 'Gökyüzünde bu rolü şu an şunlar oynuyor';
+      pl(...pls);
       cards.push(mitCard('ark-' + ad, nat ? A.hk : A.hg, `${k0} · ${ad}`,
         `<p>${lead}:</p><ul class="cv-myth">${lines}</ul><p>${nat ? A.rol : A.rg} ${A.armagan}</p>${asp}${mitAsk(A.soru)}`
         + mitWhy([mc, ...why].filter(Boolean))));
@@ -3661,7 +3662,7 @@
     };
     const rings = `<div class="mit-rings">${ring('Ay ile Güneş', iM, nowM, CV_PH[iM][0], CV_PH[nowM][0])}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}${ring('Güneş ile Mars', iMa, nowMa, cvPh(CV_PAIRS[1], iMa)[0], cvPh(CV_PAIRS[1], nowMa)[0])}</div>`;
     const tmp = document.createElement('div');
-    const rows = cards.map((c, i) => { tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}</td><td>${esc(h ? h.textContent : '')}</td></tr>`; }).join('');
+    const rows = cards.map((c, i) => { tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}${(() => { const ord = ['Sun', ...MIT_PL], ks = [...new Set(PLS[i] || [])].sort((a, b) => ord.indexOf(a) - ord.indexOf(b)); return ks.length ? ` <span class="muted">(${ks.map(k => esc(NM(k))).join(', ')})</span>` : ''; })()}</td><td>${esc(h ? h.textContent : '')}</td></tr>`; }).join('');
     return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th><th>Okuma</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
   }
   /* Mitoloji cetvelleri (başvuru): Teknik açıklamalar sekmesinin sonunda */
