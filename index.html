@@ -1280,6 +1280,20 @@ body { zoom: var(--zoom, 1); }
   .ura-trio > .ura-r { padding-left: 26px; border-left: 1px solid var(--hair); margin: 0; }
 }
 @media (max-width: 960px) { .ura-trio > .ura-c { order: -1; } .ura-trio > .block { margin-bottom: 22px; } }
+/* Mitoloji: evre halkaları ve sahne listesi */
+.mit-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); margin: 6px 0 26px; }
+.mit-ring { margin: 0; padding: 18px 26px 6px; text-align: center; border-right: 1px solid var(--hair); }
+.mit-ring:first-child { padding-left: 0; } .mit-ring:last-child { padding-right: 0; border-right: 0; }
+.mit-ring .kicker { display: block; text-align: left; margin-bottom: 8px; }
+.mr-svg { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
+.mr-seg { fill: var(--paper-2); stroke: var(--hair); stroke-width: 1; }
+.mr-seg.mr-now { fill: var(--rubric); stroke: var(--rubric); } .mr-seg.mr-birth { fill: var(--ink); stroke: var(--ink); }
+.mr-seg.mr-both { fill: var(--rubric); stroke: var(--ink); stroke-width: 2.5; }
+.mr-n { font: 500 22px var(--font-display, sans-serif); fill: var(--ink); letter-spacing: -0.01em; }
+.mit-ring figcaption { margin-top: 10px; display: grid; gap: 2px; }
+.mit-ring figcaption b { font: 500 21px/1.2 var(--font-display, sans-serif); color: var(--ink); }
+.mit-ring figcaption .muted { font-size: 13px; }
+@media (max-width: 760px) { .mit-rings { grid-template-columns: 1fr; } .mit-ring { padding: 16px 0; border-right: 0; border-bottom: 1px solid var(--hair); text-align: left; } .mr-svg { margin: 0; max-width: 150px; } }
 /* Satranç oyunu: iki tahta */
 .sq-game { margin-top: 34px; border-top: 2px solid var(--ink); padding-top: 18px; }
 .sg-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 8px 0 10px; }
@@ -2214,19 +2228,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=149"></script>
-<script defer src="engine.js?v=149"></script>
-<script defer src="yorum.js?v=149"></script>
-<script defer src="sabian.js?v=149"></script>
-<script defer src="rapor.js?v=149"></script>
-<script defer src="lab.js?v=149"></script>
-<script defer src="cities.js?v=149"></script>
-<script defer src="satranc.js?v=149"></script>
-<script defer src="satranc-motor.js?v=149"></script>
-<script defer src="satranc-oyun.js?v=149"></script>
-<script defer src="veri-metin.js?v=149"></script>
-<script defer src="harita-veri.js?v=149"></script>
-<script defer src="app.js?v=149"></script>
-<script defer src="ux.js?v=149"></script>
+<script defer src="lib/astronomy.browser.min.js?v=150"></script>
+<script defer src="engine.js?v=150"></script>
+<script defer src="yorum.js?v=150"></script>
+<script defer src="sabian.js?v=150"></script>
+<script defer src="rapor.js?v=150"></script>
+<script defer src="lab.js?v=150"></script>
+<script defer src="cities.js?v=150"></script>
+<script defer src="satranc.js?v=150"></script>
+<script defer src="satranc-motor.js?v=150"></script>
+<script defer src="satranc-oyun.js?v=150"></script>
+<script defer src="veri-metin.js?v=150"></script>
+<script defer src="harita-veri.js?v=150"></script>
+<script defer src="app.js?v=150"></script>
+<script defer src="ux.js?v=150"></script>
 </body>
 </html>

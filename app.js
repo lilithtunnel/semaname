@@ -3621,7 +3621,23 @@
         `<p>${lead}:</p><ul class="cv-myth">${lines}</ul><p>${nat ? A.rol : A.rg} ${A.armagan}</p>${asp}${mitAsk(A.soru)}`
         + mitWhy([mc, ...why].filter(Boolean))));
     }
-    return `<div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
+    // Sahne: üstte üç evre halkası, altta solda tıklanabilir konu listesi, sağda kart destesi
+    const ring = (name, idx, now, evName, nowName) => {
+      const cx = 80, cy = 80, R = 70, r = 44, pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+      let sv = '';
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i * 45 - 90 + 1.2) * Math.PI / 180, a1 = ((i + 1) * 45 - 90 - 1.2) * Math.PI / 180, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
+        const isNow = i === (nat ? now : idx), isBirth = nat && i === idx;
+        const cls = isNow && isBirth ? 'mr-both' : isNow ? 'mr-now' : isBirth ? 'mr-birth' : '';
+        sv += `<path class="mr-seg ${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z"/>`;
+      }
+      const lab = nat ? (now === idx ? 'doğum ve şimdi aynı evrede' : `doğum ${idx + 1}. evre`) : `şimdi ${idx + 1}. evre`;
+      return `<figure class="mit-ring"><span class="kicker">${name}</span><svg viewBox="0 0 160 160" role="img" aria-label="${esc(name)}: ${esc(lab)}" class="mr-svg">${sv}<text x="80" y="86" class="mr-n" text-anchor="middle">${(nat ? idx : idx) + 1}/8</text></svg><figcaption><b>${esc(evName)}</b><span class="muted">${lab}${nat && now !== idx ? ` · şimdi ${now + 1}. evre: ` + esc(nowName) : ''}</span></figcaption></figure>`;
+    };
+    const rings = `<div class="mit-rings">${ring('Ay ile Güneş', iM, nowM, CV_PH[iM][0], CV_PH[nowM][0])}${ring('Güneş ile Mars', iMa, nowMa, cvPh(CV_PAIRS[1], iMa)[0], cvPh(CV_PAIRS[1], nowMa)[0])}${ring('Güneş ile Venüs', iV, nowV, CV_VEN[iV][0], CV_VEN[nowV][0])}</div>`;
+    const tmp = document.createElement('div');
+    const rows = cards.map((c, i) => { tmp.innerHTML = c; const h = tmp.querySelector('h3'), m = tmp.querySelector('.meta'); return `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git"><td>${esc((m ? m.textContent : '').replace(/^(Doğum anın|Şimdi) · /, ''))}</td><td>${esc(h ? h.textContent : '')}</td></tr>`; }).join('');
+    return `${rings}<div class="lun-split mit-split"><div class="block lun-l"><span class="kicker">${nat ? 'Doğum anın' : 'Gökyüzünde şimdi'}</span><h3>${nat ? 'Hikâyenin sahneleri' : 'Bugünün sahneleri'}</h3><div class="tbl-wrap"><table class="asp-list lun-t td-w"><thead><tr><th>Sahne</th><th>Okuma</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${nat ? 'Senin hikâyen' : 'Gökyüzünün hikâyesi'}</h3><div id="mit-deck-${sfx}" class="zq-deck">${cards.join('')}</div></div></div><p class="meta">Tanrı ve tanrıça figürleri sembolik birer ayna: ne kehanet ne de kişilik testi. Evre ve figür tarifleri <a href="#aciklamalar">Teknik açıklamalar</a> sekmesinin sonundaki mitoloji cetvellerinde.</p>`;
   }
   /* Mitoloji cetvelleri (başvuru): Teknik açıklamalar sekmesinin sonunda */
   function mitRefHtml() {
@@ -3636,7 +3652,7 @@
   function renderMit(nat) {
     const el = $(nat ? '#mit-k' : '#mit-g'); if (!el) return;
     if (nat && !gateOk()) { el.innerHTML = ''; return; }
-    el.innerHTML = mitHtml(nat);
+    el.innerHTML = mitHtml(nat); lunWire(el);
   }
 
   /* ---- Dekan */
