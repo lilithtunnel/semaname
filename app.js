@@ -3850,31 +3850,31 @@
   function zPaneShow(w) {
     const root = $(w === 'g' ? '#tab-zgenel' : '#tab-zkisisel'); if (!root) return;
     for (const p of $$('.zpane', root)) p.hidden = p.dataset.zp !== ZPANE[w];
-    for (const b of $$(w === 'g' ? '#zg-seg [data-z]' : '#tab-zkisisel .zk-seg [data-z]')) b.setAttribute('aria-pressed', String(b.dataset.z === ZPANE[w]));
+    for (const b of $$((w === 'g' ? '#tab-zgenel' : '#tab-zkisisel') + ' .zk-seg [data-z]')) b.setAttribute('aria-pressed', String(b.dataset.z === ZPANE[w]));
   }
   let ZWIRED = false;
   function zWire() {
     if (ZWIRED) return; ZWIRED = true;
-    const seg = $('#zg-seg'); if (seg) seg.addEventListener('click', ev => { const b = ev.target.closest('[data-z]'); if (!b) return; ZPANE.g = b.dataset.z; zPaneShow('g'); });
+    const rg = $('#tab-zgenel'); if (rg) rg.addEventListener('click', ev => { const b = ev.target.closest('.zk-seg [data-z]'); if (!b) return; ZPANE.g = b.dataset.z; zPaneShow('g'); });
     const rk = $('#tab-zkisisel'); if (rk) rk.addEventListener('click', ev => { const b = ev.target.closest('.zk-seg [data-z]'); if (!b) return; ZPANE.k = b.dataset.z; zPaneShow('k'); });
   }
   /* Kişisel Zodyak: üstte 4-2 (solda açılar | harita | konumlar, sağda dört düğme ve katman girişi), altta 3-3 liste-deste */
-  function zkPane(z, o) {
+  function zkPane(w, z, o) {
+    const root = w === 'g' ? '#tab-zgenel' : '#tab-zkisisel';
     const x = Object.fromEntries(MT.KATMAN.map(v => [v.k, v]))[o.layer];
     const T = o.wid && window.SemWheelTables ? window.SemWheelTables(o.wid, 12) : null;
-    const seg = `<div class="zk-seg" role="group" aria-label="Zodyak katmanı">${[['h', 'Heliosentrik'], ['s', 'Sidereal'], ['t', 'Tropikal'], ['d', 'Drakonik']].map(([k, n]) => `<button class="chip" type="button" data-z="${k}" aria-pressed="${k === ZPANE.k}">${n}</button>`).join('')}</div>`;
+    const seg = `<div class="zk-seg" role="group" aria-label="Zodyak katmanı">${[['h', 'Heliosentrik'], ['s', 'Sidereal'], ['t', 'Tropikal'], ['d', 'Drakonik']].map(([k, n]) => `<button class="chip" type="button" data-z="${k}" aria-pressed="${k === ZPANE[w]}">${n}</button>`).join('')}</div>`;
     const head = `<div class="zhead-c"><span class="kicker">${x.katman} katmanı · ${x.duzey}</span><h3>${o.title}</h3><p>${o.intro}</p>${o.extra || ''}</div>`;
     const rows = o.items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
     const split = `<div class="lun-split"><div class="block lun-l"><span class="kicker">${o.lk}</span><h3>${o.lh}</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr>${o.heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>${o.leg ? `<p class="al-leg">${o.leg}</p>` : ''}</div><div class="block lun-r"><span class="kicker">Okuma</span><h3>${o.rh}</h3><div class="zq-deck">${o.items.map(it => it.card).join('')}</div></div></div>`;
-    const el = $('#tab-zkisisel .zpane[data-zp=' + z + ']'); if (!el) return;
+    const el = $(root + ' .zpane[data-zp=' + z + ']'); if (!el) return;
     el.innerHTML = `<div class="zk-top"><div class="zk-l"><div class="zk-trio"><div class="zk-a"><span class="kicker">Açılar</span><div class="tbl-wrap">${T ? T.asp : ''}</div></div><div class="zk-c"><figure class="plate"><div>${o.svg}</div><figcaption>${o.cap}</figcaption></figure></div><div class="zk-p"><span class="kicker">Konumlar</span><div class="tbl-wrap">${T ? T.pos : ''}</div></div></div></div><div class="zk-r">${seg}${head}</div></div>${split}`;
     lunWire(el.querySelector('.lun-split'));
-    const sel = $('#zs-ay'); if (sel) { sel.value = ZS_ST.ay; sel.addEventListener('change', () => { ZS_ST.ay = sel.value; renderZKisisel(); }); }
+    const sel = el.querySelector('.zs-ay'); if (sel) { sel.value = ZS_ST.ay; sel.addEventListener('change', () => { ZS_ST.ay = sel.value; (w === 'g' ? renderZGenel : renderZKisisel)(); }); }
   }
-  function renderZKisisel() {
-    zWire();
-    if (!gateOk()) { for (const p of $$('#tab-zkisisel .zpane')) p.innerHTML = ''; zPaneShow('k'); return; }
-    const Z = zodLayers(), cards = zodQuad(Z), noT = Z.noT, X = Object.fromEntries(MT.KATMAN.map(v => [v.k, v]));
+  function renderZKisisel() { zWire(); if (!gateOk()) { for (const p of $$('#tab-zkisisel .zpane')) p.innerHTML = ''; zPaneShow('k'); return; } const Z = zodLayers(); zRender('k', N, Z, zodQuad(Z).t); }
+  function zRender(w, n, Z, tCards) {
+    const noT = Z.noT, LK = w === 'g' ? 'Şu an' : 'Doğum anın', cards = { t: tCards }, X = Object.fromEntries(MT.KATMAN.map(v => [v.k, v]));
     const widOf = svg => { const m = svg.match(/data-wid="(\d+)"/); return m ? m[1] : null; };
     const PL = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
     const cardsOf = html => html.map(h => { const t = document.createElement('div'); t.innerHTML = h; return t; });
@@ -3894,15 +3894,15 @@
         const [p, q] = ord.indexOf(x.a) <= ord.indexOf(x.b) ? [x.a, x.b] : [x.b, x.a], e = NP[p] && NP[p][q], tx = e && e[kind]; if (!tx) continue;
         items.push({ row: [`${G(x.a)}${NM(x.a)} ${aspG(x.asp)} ${G(x.b)}${NM(x.b)}`, `${AN_TR[x.asp] || aspN(x.asp)} <span class="muted">${n1(x.dev)}°</span>`], card: zqCard('helio', 'a' + items.length, `${G(x.a)}${NM(x.a)} ${aspG(x.asp)} ${G(x.b)}${NM(x.b)}`, `${AN_TR[x.asp] || aspN(x.asp)} · orb ${n1(x.dev)}° · Güneş’ten bakış`, tx) });
       }
-      zkPane('h', { layer: 'helio', wid: widOf(svg), svg, cap: 'Heliosentrik harita (Fagan–Allen zodyağı): 0° Koç’tan başlar.', title: 'Heliosentrik harita', intro: `Gezegenler Güneş’ten görüldüğü gibi yerleşir; Dünya Güneş’in karşısındadır. ${X.helio.not}`, lk: 'Doğum anın', lh: 'Heliosentrik açılar', heads: ['Çift', 'Açı'], rh: 'Açıların okuması', items, leg: 'Dünya’yla kurulan açılar listelenmedi; yalnız gezegen çiftleri gösterilir.' });
+      zkPane(w, 'h', { layer: 'helio', wid: widOf(svg), svg, cap: 'Heliosentrik harita (Fagan–Allen zodyağı): 0° Koç’tan başlar.', title: 'Heliosentrik harita', intro: `Gezegenler Güneş’ten görüldüğü gibi yerleşir; Dünya Güneş’in karşısındadır. ${X.helio.not}`, lk: LK, lh: 'Heliosentrik açılar', heads: ['Çift', 'Açı'], rh: 'Açıların okuması', items, leg: 'Dünya’yla kurulan açılar listelenmedi; yalnız gezegen çiftleri gösterilir.' });
     }
     // Sidereal: burç ve ev değişimleri
-    { const asc = noT ? 0 : C.norm(N.houses.asc - Z.ay), cusps = [0].concat(Array.from({ length: 12 }, (_, i) => C.norm(asc + i * 30))), hOf = lon => Math.floor(C.norm(lon - asc) / 30) + 1;
-      const pts = {}; for (const k of ZPTS) pts[k] = { lon: Z.sid[k], retro: N.pts[k].retro, house: noT ? 1 : hOf(Z.sid[k]) };
-      const wc = { houses: { asc, mc: noT ? 270 : Z.sid.MC, cusps }, pts, aspects: N.aspects.filter(x => pts[x.a] && pts[x.b]) };
+    { const asc = noT ? 0 : C.norm(n.houses.asc - Z.ay), cusps = [0].concat(Array.from({ length: 12 }, (_, i) => C.norm(asc + i * 30))), hOf = lon => Math.floor(C.norm(lon - asc) / 30) + 1;
+      const pts = {}; for (const k of ZPTS) pts[k] = { lon: Z.sid[k], retro: n.pts[k].retro, house: noT ? 1 : hOf(Z.sid[k]) };
+      const wc = { houses: { asc, mc: noT ? 270 : Z.sid.MC, cusps }, pts, aspects: n.aspects.filter(x => pts[x.a] && pts[x.b]) };
       const svg = wheel(wc, null, 'Sidereal çark'), items = [];
       for (const k of PL) {
-        const ts = C.signOf(Z.trop[k]), ss = C.signOf(Z.sid[k]), th = noT ? null : N.pts[k].house, sh = noT ? null : hOf(Z.sid[k]);
+        const ts = C.signOf(Z.trop[k]), ss = C.signOf(Z.sid[k]), th = noT ? null : n.pts[k].house, sh = noT ? null : hOf(Z.sid[k]);
         if (ts === ss && (noT || th === sh)) continue;
         const bits = []; if (ts !== ss) bits.push(`${SGN(ts)} → ${SGN(ss)}`); if (!noT && th !== sh) bits.push(`${th}. ev → ${sh}. ev`);
         const txt = []; if (ts !== ss) txt.push(`Tropikalde ${C.SIGNS[ts]} burcundaydı: kişilikte ${Y.SIGN[ts].light} yaşanan bu ilke, ruh düzeyinde ${Y.SIGN[ss].light} bir çizgiye doğru olgunlaşıyor.`);
@@ -3910,27 +3910,27 @@
         items.push({ row: [`${G(k)}${NM(k)}`, bits.join(' · ')], card: zqCard('sidereal', 'c' + k, `${G(k)}${NM(k)}`, bits.join(' · '), txt.join('\n')) });
       }
       if (!items.length) items.push({ row: ['—', 'Burç ya da ev değişmedi'], card: zqCard('sidereal', 'yok', 'Değişim yok', `${C.AYANAMSA[ZS_ST.ay].ad} ayanamşası`, 'Bu ayanamşayla hiçbir gezegen burç ya da ev değiştirmedi; kişilik ve ruh katmanı aynı çizgiyi paylaşıyor.') });
-      const sel = `<div class="qbar"><label for="zs-ay">Ayanamşa<select id="zs-ay"><option value="lahiri">Lahiri (Hint resmî)</option><option value="fagan">Fagan–Bradley (Batı sidereal)</option></select></label></div>`;
-      zkPane('s', { layer: 'sidereal', wid: widOf(svg), svg, cap: `Sidereal harita (${C.AYANAMSA[ZS_ST.ay].ad}): tropikal konumdan ${n1(Z.ay)}° çıkarıldı.`, title: 'Sidereal harita', intro: `Tropikal konumdan ${n1(Z.ay)}° geri kayılır. ${X.sidereal.not}`, extra: sel, lk: 'Tropikalden siderale', lh: 'Burç ve ev değişimleri', heads: ['Gezegen', 'Değişim'], rh: 'Değişimlerin okuması', items, leg: noT ? 'Doğum saati bilinmediği için yalnız burç değişimleri gösterilir.' : 'Evler Yükselen’den eşit 30°’lik dilimlerle kurulur.' });
+      const sel = `<div class="qbar"><label>Ayanamşa<select class="zs-ay"><option value="lahiri">Lahiri (Hint resmî)</option><option value="fagan">Fagan–Bradley (Batı sidereal)</option></select></label></div>`;
+      zkPane(w, 's', { layer: 'sidereal', wid: widOf(svg), svg, cap: `Sidereal harita (${C.AYANAMSA[ZS_ST.ay].ad}): tropikal konumdan ${n1(Z.ay)}° çıkarıldı.`, title: 'Sidereal harita', intro: `Tropikal konumdan ${n1(Z.ay)}° geri kayılır. ${X.sidereal.not}`, extra: sel, lk: 'Tropikalden siderale', lh: 'Burç ve ev değişimleri', heads: ['Gezegen', 'Değişim'], rh: 'Değişimlerin okuması', items, leg: noT ? 'Doğum saati bilinmediği için yalnız burç değişimleri gösterilir.' : 'Evler Yükselen’den eşit 30°’lik dilimlerle kurulur.' });
     }
     // Tropikal: mevcut kartlar
-    { const svg = wheel(N, null, 'Tropikal çark'), cs = cardsOf(cards.t);
+    { const svg = wheel(n, null, 'Tropikal çark'), cs = cardsOf(cards.t);
       const items = cs.map((t, i) => { const h = t.querySelector('h3'), m = t.querySelector('.meta'); return { row: [h ? h.textContent : '', esc(m ? m.textContent : '')], card: cards.t[i] }; });
-      zkPane('t', { layer: 'tropik', wid: widOf(svg), svg, cap: 'Tropikal harita: Doğum haritan sekmesindeki harita.', title: 'Tropikal harita', intro: X.tropik ? X.tropik.not : '', lk: 'Doğum anın', lh: 'Tropikal yerleşimler', heads: ['Başlık', 'Konum'], rh: 'Yerleşimlerin okuması', items });
+      zkPane(w, 't', { layer: 'tropik', wid: widOf(svg), svg, cap: 'Tropikal harita: Doğum haritan sekmesindeki harita.', title: 'Tropikal harita', intro: X.tropik ? X.tropik.not : '', lk: LK, lh: 'Tropikal yerleşimler', heads: ['Başlık', 'Konum'], rh: 'Yerleşimlerin okuması', items });
     }
     // Drakonik: ev değişimleri
     { const D = Z.dr, pts = {}; for (const k of D.keys) if (k !== 'ASC' && k !== 'MC') pts[k] = { lon: D.pts[k].lon, retro: D.pts[k].retro, house: D.pts[k].house };
-      const wc = { houses: { asc: D.asc, mc: D.mc, cusps: D.cusps }, pts, aspects: N.aspects.filter(x => pts[x.a] && pts[x.b]) };
+      const wc = { houses: { asc: D.asc, mc: D.mc, cusps: D.cusps }, pts, aspects: n.aspects.filter(x => pts[x.a] && pts[x.b]) };
       const svg = wheel(wc, null, 'Drakonik çark'), items = [];
       if (!noT) for (const k of PL) {
-        const q = D.pts[k]; if (!q) continue; const th = N.pts[k].house;
+        const q = D.pts[k]; if (!q) continue; const th = n.pts[k].house;
         if (q.onNatal === th) continue;
-        items.push({ row: [`${G(k)}${NM(k)}`, `${th}. ev → ${q.onNatal}. ev`], card: zqCard('draconic', 'e' + k, `${G(k)}${NM(k)}`, `${th}. ev → ${q.onNatal}. ev · drakonikte ${C.SIGNS[q.sign]}`, `Doğum haritanda ${th}. evdeydi (${Y.HOUSE[th].short}); drakonik konumu doğum haritanın ${q.onNatal}. evine (${Y.HOUSE[q.onNatal].short}) düşer: ruhsal zeminde bu ilke ${Y.HOUSE[q.onNatal].topic} alanını arar.`) });
+        items.push({ row: [`${G(k)}${NM(k)}`, `${th}. ev → ${q.onNatal}. ev`], card: zqCard('draconic', 'e' + k, `${G(k)}${NM(k)}`, `${th}. ev → ${q.onNatal}. ev · drakonikte ${C.SIGNS[q.sign]}`, `${w === 'g' ? 'Şimdiki haritada' : 'Doğum haritanda'} ${th}. evdeydi (${Y.HOUSE[th].short}); drakonik konumu ${w === 'g' ? 'şimdiki haritanın' : 'doğum haritanın'} ${q.onNatal}. evine (${Y.HOUSE[q.onNatal].short}) düşer: ruhsal zeminde bu ilke ${Y.HOUSE[q.onNatal].topic} alanını arar.`) });
       }
       if (!items.length) items.push({ row: ['—', noT ? 'Doğum saati yok' : 'Ev değişmedi'], card: zqCard('draconic', 'yok', noT ? 'Ev bilinmiyor' : 'Değişim yok', 'Drakonik evler', noT ? 'Doğum saatini bilmediğin için evler hesaba katılmadı.' : 'Hiçbir gezegenin drakonik konumu doğumdaki evinden başka bir eve düşmedi.') });
-      zkPane('d', { layer: 'draconic', wid: widOf(svg), svg, cap: 'Drakonik harita: her nokta doğum boylamından Kuzey Düğüm boylamı çıkarılarak yerleşir.', title: 'Drakonik harita', intro: `Zodyak Kuzey Düğüm’den başlatılır. ${X.draconic.not}`, lk: 'Doğumdan drakoniğe', lh: 'Ev değişimleri', heads: ['Gezegen', 'Değişim'], rh: 'Değişimlerin okuması', items });
+      zkPane(w, 'd', { layer: 'draconic', wid: widOf(svg), svg, cap: 'Drakonik harita: her nokta doğum boylamından Kuzey Düğüm boylamı çıkarılarak yerleşir.', title: 'Drakonik harita', intro: `Zodyak Kuzey Düğüm’den başlatılır. ${X.draconic.not}`, lk: 'Doğumdan drakoniğe', lh: 'Ev değişimleri', heads: ['Gezegen', 'Değişim'], rh: 'Değişimlerin okuması', items });
     }
-    zPaneShow('k');
+    zPaneShow(w);
   }
   /* Genel: şimdiki gökyüzü dört zodyakta (Bugün dünya şehrinin anı) */
   function renderZGenel() {
@@ -3977,11 +3977,7 @@
       dC.push(zqCard('g-drac', k, `${G(k)}${NM(k)}`, `${C.SIGNS[sg]} ${dms(Z.dra[k]).t} · tropikalde ${C.SIGNS[ts]}`,
         body(k, sg, 'Drakonik zodyakta şu an') + `\nTropikal konumu ${C.SIGNS[ts]} burcunda: ${sg === ts ? 'iki katman aynı çizgide, dışarıda görünen ile ruhsal eğilim örtüşüyor.' : `görünen hâli ${SG_(ts).light}, ruhsal eğilimi ${SG_(sg).light}; aradaki fark ilkenin iki yüzünü gösterir.`} ${tail(k, sg)} Drakonik katman ruhsal sözleşmeler ve kalıtım düzeyi olarak okunur; bir gözlem hipotezidir.`));
     }
-    const decks = { h: hC, s: sC, t: tC, d: dC };
-    for (const k of ['h', 's', 't', 'd']) { const el = $('#zg-deck-' + k); if (el) el.innerHTML = decks[k].join(''); }
-    const lay = { h: ['Heliosentrik konumlar', Z.hel], s: ['Sidereal konumlar', Z.sid], t: ['Tropikal konumlar', Z.trop], d: ['Drakonik konumlar', Z.dra] };
-    const put = (k, keys, nm) => { const [t, L] = lay[k]; const el = $('#zg-pos-' + k); if (el) el.innerHTML = tbl([t, 'Nokta', 'Konum', 'Tropikal'], keys.map(x => [`${G(x)}${nm(x)}`, posL(L[x]), x === 'Earth' ? posL(gl(x)) : posL(Z.trop[x])])); };
-    put('h', HB, k => k === 'Earth' ? 'Dünya' : NM(k)); put('s', PL10, NM); put('t', PL10, NM); put('d', PL10, NM);
+    zRender('g', M, Z, tC);
   }
   function zodWheel(pts, asc, cusps, aspects, label) {
     return wheel({ houses: { asc, mc: C.norm(asc + 270), cusps }, pts, aspects }, null, label);
