@@ -12,6 +12,19 @@
   const TAS = [, 'Piyon', 'At', 'Fil', 'Kale', 'Vezir', 'Şah'];
   const PROMO_ID = { 5: 'Moon', 4: 'Mars', 3: 'Venus', 2: 'Mercury' };
   const LEVELS = { 1: { depth: 1, ms: 150, noise: 140 }, 2: { depth: 3, ms: 450, noise: 30 }, 3: { depth: 5, ms: 1300, noise: 0 } };
+  /* Piyon = Ay fazı: 2. sıradan (siyahta 7.) başlayıp her adımda bir dilim ilerler; terfi anında döngü tamamlanır, piyon Vezir (Ay) olur. */
+  const PH = ['Yeni Ay', 'Hilal', 'İlk dördün', 'Şişkin Ay', 'Dolunay', 'Yayılan Ay', 'Son dördün', 'Balsamik Ay'];
+  const pawnTheta = (s, white) => { const r = s >> 3, step = white ? 6 - r : r - 1; return Math.max(0, Math.min(5, step)) / 6 * 360; };
+  const phName = th => PH[Math.round(th / 45) % 8];
+  function moonSvg(cx, cy, R, th, cls) {
+    const t = th <= 180 ? th : 360 - th, k = Math.cos(t * Math.PI / 180), rx = Math.abs(k) * R, flip = th > 180;
+    let lit = '';
+    if (t > 0.5) {
+      const sw = k > 0 ? 0 : 1;
+      lit = `<path class="mp-lit" d="M ${cx} ${cy - R} A ${R} ${R} 0 0 1 ${cx} ${cy + R} A ${rx.toFixed(2)} ${R} 0 0 ${sw} ${cx} ${cy - R} Z"${flip ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : ''}/>`;
+    }
+    return `<g class="mp ${cls || ''}"><circle class="mp-dark" cx="${cx}" cy="${cy}" r="${R}"/>${lit}<circle class="mp-rim" cx="${cx}" cy="${cy}" r="${R}"/></g>`;
+  }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CELL = 80, OFF = 8, W = CELL * 8 + OFF * 2;
 
@@ -140,12 +153,12 @@
         const top = key[0] === 'o' ? key.slice(1) : (signGlyph[Math.floor(+key.slice(1) / 3)] || '') + (+key.slice(1) % 3 + 1);
         const cls = `sq-c sq-${kind}${G.sel === s ? ' sq-sel' : ''}${s === mk.lastF || s === mk.lastT ? ' sg-last' : ''}${s === mk.chk ? ' sg-chk' : ''}`;
         const name = M.sqName(s);
-        out += `<g class="${cls}" data-s="${s}" tabindex="0" role="button" aria-label="${esc(name + ', ' + cellLabel(s) + (v ? ': ' + (white ? 'beyaz ' : 'siyah ') + TAS[Math.abs(v)] + (id && id !== 'P' ? ' (' + nm[id] + ')' : '') : ''))}">`;
+        out += `<g class="${cls}" data-s="${s}" tabindex="0" role="button" aria-label="${esc(name + ', ' + cellLabel(s) + (v ? ': ' + (white ? 'beyaz ' : 'siyah ') + TAS[Math.abs(v)] + (id && id !== 'P' ? ' (' + nm[id] + ')' : id === 'P' ? ' (' + phName(pawnTheta(s, white)) + ')' : '') : ''))}">`;
         out += `<rect class="sq-cell" x="${x}" y="${y}" width="${CELL}" height="${CELL}"/><rect class="sq-hl" x="${x + 1.5}" y="${y + 1.5}" width="${CELL - 3}" height="${CELL - 3}"/><rect class="sq-hs" x="${x + 5}" y="${y + 5}" width="${CELL - 10}" height="${CELL - 10}"/>`;
         out += `<text class="sq-n" x="${x + 6}" y="${y + 17}">${esc(top)}</text><text class="sq-r" x="${x + CELL - 6}" y="${y + 19}">${glyph[ru] || ''}</text>`;
         if (v) {
-          const pawn = id === 'P', R = pawn ? 12 : 23, cx = x + CELL / 2, cy = y + 52;
-          out += `<g class="sq-p${white ? ' hol' : ''}"><circle class="sq-disc" cx="${cx}" cy="${cy}" r="${R}"/>${pawn ? '' : `<text class="sq-pg" style="font-size:26px" x="${cx}" y="${cy}">${glyph[id] || ''}</text>`}</g>`;
+          const pawn = id === 'P', R = pawn ? 17 : 23, cx = x + CELL / 2, cy = y + 52;
+          out += `<g class="sq-p${white ? ' hol' : ''}"><circle class="sq-disc" cx="${cx}" cy="${cy}" r="${R}"/>${pawn ? moonSvg(cx, cy, 11, pawnTheta(s, white)) : `<text class="sq-pg" style="font-size:26px" x="${cx}" y="${cy}">${glyph[id] || ''}</text>`}</g>`;
         }
         out += dots(s, x, y, v, y + 52) + '</g>';
       }
@@ -156,13 +169,13 @@
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const s = r * 8 + c, x = OFF + c * CELL, y = OFF + r * CELL, v = G.st.b[s], id = G.id[s], white = v > 0, name = M.sqName(s);
         const cls = `sq-c sq2-${(r + c) % 2 ? 'd' : 'l'}${G.sel === s ? ' sq-sel' : ''}${s === mk.lastF || s === mk.lastT ? ' sg-last' : ''}${s === mk.chk ? ' sg-chk' : ''}`;
-        out += `<g class="${cls}" data-s="${s}" tabindex="0" role="button" aria-label="${esc(name + (v ? ': ' + (white ? 'beyaz ' : 'siyah ') + TAS[Math.abs(v)] + (id && id !== 'P' ? ' (' + nm[id] + ')' : '') : ''))}">`;
+        out += `<g class="${cls}" data-s="${s}" tabindex="0" role="button" aria-label="${esc(name + (v ? ': ' + (white ? 'beyaz ' : 'siyah ') + TAS[Math.abs(v)] + (id && id !== 'P' ? ' (' + nm[id] + ')' : id === 'P' ? ' (' + phName(pawnTheta(s, white)) + ')' : '') : ''))}">`;
         out += `<rect class="sq2-cell" x="${x}" y="${y}" width="${CELL}" height="${CELL}"/><rect class="sq-hl" x="${x + 1.5}" y="${y + 1.5}" width="${CELL - 3}" height="${CELL - 3}"/><rect class="sq-hs" x="${x + 5}" y="${y + 5}" width="${CELL - 10}" height="${CELL - 10}"/>`;
         if (c === 0) out += `<text class="sq2-co" x="${x + 5}" y="${y + 14}">${8 - r}</text>`;
         if (r === 7) out += `<text class="sq2-co" x="${x + CELL - 5}" y="${y + CELL - 6}" style="text-anchor:end">${'abcdefgh'[c]}</text>`;
         if (v) {
           const cx = x + CELL / 2, cy = y + 44;
-          out += `<g class="sq2-p ${white ? 'wh' : 'bk'}"><text class="sq2-pc" style="font-size:54px" x="${cx}" y="${cy}">${TYP[Math.abs(v)]}</text>${id && id !== 'P' ? `<text class="sq2-bd" x="${cx + 19}" y="${cy + 21}">${glyph[id] || ''}</text>` : ''}</g>`;
+          out += `<g class="sq2-p ${white ? 'wh' : 'bk'}"><text class="sq2-pc" style="font-size:54px" x="${cx}" y="${cy}">${TYP[Math.abs(v)]}</text>${id && id !== 'P' ? `<text class="sq2-bd" x="${cx + 19}" y="${cy + 21}">${glyph[id] || ''}</text>` : id === 'P' ? moonSvg(cx + 21, cy + 23, 9, pawnTheta(s, white), 'mp-b') : ''}</g>`;
         }
         out += dots(s, x, y, v, y + 44) + '</g>';
       }
@@ -186,7 +199,7 @@
       el.status.textContent = t;
       el.undo.disabled = G.mode === 'a' || !G.undo.length || G.busy;
       if (G.last) {
-        const L = G.last, who = L.side === 1 ? 'Beyaz' : 'Siyah', pl = L.ident && L.ident !== 'P' ? ` (${nm[L.ident]})` : '';
+        const L = G.last, who = L.side === 1 ? 'Beyaz' : 'Siyah', pl = L.ident && L.ident !== 'P' ? ` (${nm[L.ident]})` : (L.piece === 1 ? ` (${phName(pawnTheta(L.f, L.side === 1))} → ${L.promo ? 'Vezir' : phName(pawnTheta(L.t, L.side === 1))})` : '');
         el.last.innerHTML = `<p><b>${who} ${TAS[L.piece].toLocaleLowerCase('tr-TR')}${pl}:</b> ${M.sqName(L.f)} → ${M.sqName(L.t)} <span class="muted">· ${esc(L.san)}</span></p>`
           + `<p>Gezegen tahtasında: <b>${esc(cellLabel(L.f))}</b> karesinden <b>${esc(cellLabel(L.t))}</b> karesine.${L.captured ? ` ${TAS[L.captured]} alındı.` : ''}${L.castle ? ' Rok yapıldı.' : ''}${L.promo ? ' Piyon terfi etti.' : ''}</p>`;
       }
