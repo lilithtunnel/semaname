@@ -3108,6 +3108,7 @@
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
       $('#sd-tbl').innerHTML = donTable(sr);
+      { const w = $('#sd-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid) : null; $('#sd-asp').innerHTML = T ? T.asp : ''; }
     }
     // ay dönüşü
     const lr = C.lunarReturns(N, NOW, so.srLat, so.srLon, S.hsys), list = [lr.prev, lr.next].filter(Boolean);
@@ -3121,6 +3122,7 @@
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
     $('#ld-tbl').innerHTML = donTable(c);
+    { const w = $('#ld-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid) : null; $('#ld-asp').innerHTML = T ? T.asp : ''; }
   }
 
   function renderUranyen() {
