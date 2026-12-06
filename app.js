@@ -776,7 +776,7 @@
     if (psr) {
       const pc = C.psrContacts(N, ut - 7, ut + 21, so.srLat, so.srLon, S.hsys);
       const pTxt = x => `İlerletilmiş dönüş ${x.angle === 'ASC' ? 'Yükselen’i' : 'MC’si'}, ${x.src === 'natal' ? 'natal' : 'dönüş haritasındaki'} ${x.asp === 'conj' ? NM(x.target) + ' üzerinden geçer' : Y.GEN[x.target] + ' karşısından geçer'}`;
-      $('#sd-psr').innerHTML = `<p>Bugün ilerletilmiş dönüş Yükselen’i ${posL(psr.houses.asc)} (natal ${C.houseOf(psr.houses.asc, N.houses.cusps)}. ev), MC’si ${posL(psr.houses.mc)} (natal ${C.houseOf(psr.houses.mc, N.houses.cusps)}. ev). İlerletilmiş dönüş Ay’ı ${posL(psr.pts.Moon.lon)}.</p>` +
+      $('#sd-psr').innerHTML = `<p>Bugün ilerletilmiş dönüş Yükselen’i ${posL(psr.houses.asc)} (natal ${C.houseOf(psr.houses.asc, N.houses.cusps)}. ev),<br>MC’si ${posL(psr.houses.mc)} (natal ${C.houseOf(psr.houses.mc, N.houses.cusps)}. ev).<br>İlerletilmiş dönüş Ay’ı ${posL(psr.pts.Moon.lon)}.</p>` +
         (pc.length ? `<div class="today-list" style="margin-top:8px">${pc.map(x => `<div class="t"><time>${F.dm.format(D(x.ut))}</time><span${x.ut < ut ? ' class="muted"' : ''}>${pTxt(x)}</span></div>`).join('')}</div><p class="meta" style="margin-top:6px">Seçilen tarihin bir hafta öncesinden üç hafta sonrasına kadar. Bu temaslar birkaç günlük kısa vurgulardır.</p>` : '<p class="muted">Seçilen tarihin çevresinde açı teması yok.</p>');
     } else $('#sd-psr').innerHTML = '<p class="muted">İlerletilmiş dönüş hesaplanamadı.</p>';
   }
