@@ -3091,7 +3091,7 @@
   }
   function donContacts(kind, c, id, note) {
     const el = $('#' + id); if (!el) return;
-    const hits = Y.returnContacts(kind, N, c), nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k), gl = k => (k === 'ASC' || k === 'MC') ? '' : G(k);
+    const hits = Y.returnContacts(kind, N, c).slice(0, 12), nm = k => k === 'ASC' ? 'Yükselen' : k === 'MC' ? 'MC' : NM(k), gl = k => (k === 'ASC' || k === 'MC') ? '' : G(k);
     const items = hits.map((x, i) => { const ad = AN_TR[x.asp] || aspN(x.asp), t = `Dönüş ${gl(x.a)}${nm(x.a)} ${aspG(x.asp)} doğum ${gl(x.b)}${nm(x.b)}`; return { row: [t, `${ad} <span class="muted">${n1(x.dev)}°</span>`], card: zqCard('don' + id, 'c' + i, t, `${ad} · sapma ${n1(x.dev)}°`, x.text) }; });
     if (!items.length) items.push({ row: ['—', 'Temas yok'], card: zqCard('don' + id, 'yok', 'Temas yok', 'Doğum haritanla', 'Dönüş gezegenleri doğum noktalarıyla dar orbda temas kurmuyor; bu dönem doğum haritandaki temalara doğrudan dokunmuyor, daha çok ev değişimlerinin gösterdiği alanlarda yaşanıyor.') });
     const rows = items.map((it, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${it.row.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
@@ -3129,7 +3129,6 @@
       donContacts('year', sr, 'sd-ct', note);
       $('#sd-wheel').innerHTML = wheel(sr, null, `${sy.y} Güneş dönüşü çarkı`);
       $('#sd-cap').textContent = `${sy.y} Güneş dönüşü: ${fdt(sr.ut)}.`;
-      $('#sd-tbl').innerHTML = donTable(sr);
       donHouses(sr, 'sd-hs', 'bu yıl');
       { const w = $('#sd-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid, 12) : null; $('#sd-asp').innerHTML = T ? T.asp : ''; }
     }
@@ -3144,7 +3143,6 @@
     donContacts('month', c, 'ld-ct', note);
     $('#ld-wheel').innerHTML = wheel(c, null, 'Ay dönüşü çarkı');
     $('#ld-cap').textContent = `Ay dönüşü: ${fdt(c.ut)}.`;
-    $('#ld-tbl').innerHTML = donTable(c);
     donHouses(c, 'ld-hs', 'bu ay');
     { const w = $('#ld-wheel svg'), T = w && window.SemWheelTables ? window.SemWheelTables(w.dataset.wid, 12) : null; $('#ld-asp').innerHTML = T ? T.asp : ''; }
   }
