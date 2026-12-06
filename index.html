@@ -1444,6 +1444,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .syn-c:first-child { padding-right: 26px; }
 .syn-c:last-child { padding-left: 26px; border-left: 1px solid var(--hair); }
 @media (max-width: 960px) { .syn-two { grid-template-columns: minmax(0, 1fr); } .syn-c:first-child, .syn-c:last-child { padding: 0; border: 0; } .syn-c + .syn-c { margin-top: 26px; } }
+/* Gün seç: açıklamalar solda, ısı haritası sağda, ortak tavan */
+.gs-hr .block { margin-top: 0; border-top: 0; padding-top: 0; }
+.gs-hl > div { margin-top: 0; }
+.gs-how h3 { margin: 18px 0 6px; font-size: 18px; }
+.gs-how p { margin: 0 0 8px; }
+@media (min-width: 961px) {
+  .gs-head { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; }
+  .gs-hl { grid-column: 1 / 4; min-width: 0; padding-right: 26px; }
+  .gs-hr { grid-column: 4 / 7; min-width: 0; padding-left: 26px; border-left: 1px solid var(--hair); }
+}
 </style>
 </head>
 <body>
@@ -1786,7 +1796,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 
   <section class="panel" id="tab-gunsec" role="tabpanel" aria-labelledby="t-gunsec" hidden>
+    <div class="gs-head">
+      <div class="gs-hl">
     <div><span class="kicker">Seçim astrolojisi</span><h2 class="sec-h">Gün seç</h2><p class="deck">Bir iş için uygun gün ve saati arar. Ay’ın boşlukta olup olmadığı, geri giden gezegenler, tutulmalar, Ay’ın evresi ve burcu, Ay’ın sıradaki açısı, seçim haritasının köşeleri ve Ay’ın senin haritana değdiği yerler puanlanır. Hesap, Bilgilerim sekmesindeki güneş dönüşü yerine (bulunduğun yer) göre yapılır.</p></div>
+        <div class="gs-how prose"><h3>Isı haritası nasıl okunur?</h3><p>Her kutu bir gündür; içindeki sayı o günün puanıdır. Koyu kutular uygun, pembe kutular kaçınılacak günlerdir; renk koyulaştıkça puan uçlaşır. Çerçeveli yedi gün dönemin en iyileridir, solda “En uygun günler” olarak açıklanır. Bir kutunun üstünde durunca tarihi ve puanı görünür.</p><p>Aşağıdaki listede her günün hangi kurallardan puan aldığı yazar: Ay’ın boşlukta olması en ağır cezayı, Ay’ın evresi ve burcu, geri giden gezegenler, tutulmalar ve seçim haritasının köşeleri puanı artırıp azaltır.</p></div>
+        <p class="note">Puanlar geleneksel seçim kurallarının toplamıdır; mekanik bir sıralamadır, garanti değildir. Ay boşluktayken başlatılan işler gelenekte “sonuçsuz kalır” sayılır; bu yüzden en ağır cezayı o alır. Sağlık işlemlerinde son karar her zaman hekimindir.</p>
+      </div>
+      <div class="gs-hr">
+        <div class="block"><span class="kicker">Isı haritası</span><h3>Günlerin puanı</h3><div id="gs-heat"></div></div>
+      </div>
+    </div>
     <form class="qbar" id="gsform">
       <label for="gs-p">Amaç<select id="gs-p"></select></label>
       <label for="gs-start">Başlangıç<input type="date" id="gs-start" required></label>
@@ -1801,9 +1820,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
         <div class="block"><span class="kicker">En uygun günler</span><h3 id="gs-h">Henüz arama yapılmadı</h3><div class="entries" id="gs-top"><p class="muted">Amacı ve tarih aralığını seçip “Ara”ya bas.</p></div></div>
       </div>
       <div class="col">
-        <div class="block"><span class="kicker">Isı haritası</span><h3>Günlerin puanı</h3><div id="gs-heat"></div></div>
         <div class="block"><span class="kicker">Kaçınılacaklar</span><h3>En zayıf günler</h3><div class="entries" id="gs-bad"></div></div>
-        <p class="note">Puanlar geleneksel seçim kurallarının toplamıdır; mekanik bir sıralamadır, garanti değildir. Ay boşluktayken başlatılan işler gelenekte “sonuçsuz kalır” sayılır; bu yüzden en ağır cezayı o alır. Sağlık işlemlerinde son karar her zaman hekimindir.</p>
       </div>
     </div>
   </section>
@@ -2304,19 +2321,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=191"></script>
-<script defer src="engine.js?v=191"></script>
-<script defer src="yorum.js?v=191"></script>
-<script defer src="sabian.js?v=191"></script>
-<script defer src="rapor.js?v=191"></script>
-<script defer src="lab.js?v=191"></script>
-<script defer src="cities.js?v=191"></script>
-<script defer src="satranc.js?v=191"></script>
-<script defer src="satranc-motor.js?v=191"></script>
-<script defer src="satranc-oyun.js?v=191"></script>
-<script defer src="veri-metin.js?v=191"></script>
-<script defer src="harita-veri.js?v=191"></script>
-<script defer src="app.js?v=191"></script>
-<script defer src="ux.js?v=191"></script>
+<script defer src="lib/astronomy.browser.min.js?v=192"></script>
+<script defer src="engine.js?v=192"></script>
+<script defer src="yorum.js?v=192"></script>
+<script defer src="sabian.js?v=192"></script>
+<script defer src="rapor.js?v=192"></script>
+<script defer src="lab.js?v=192"></script>
+<script defer src="cities.js?v=192"></script>
+<script defer src="satranc.js?v=192"></script>
+<script defer src="satranc-motor.js?v=192"></script>
+<script defer src="satranc-oyun.js?v=192"></script>
+<script defer src="veri-metin.js?v=192"></script>
+<script defer src="harita-veri.js?v=192"></script>
+<script defer src="app.js?v=192"></script>
+<script defer src="ux.js?v=192"></script>
 </body>
 </html>
