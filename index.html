@@ -1269,6 +1269,9 @@ body { zoom: var(--zoom, 1); }
   #tab-natal .nat-a .prose { margin-top: 10px; }
   #tab-natal .nat-b .sen-strip > div:nth-child(odd) { border-left: 0; padding-left: 0; }
 }
+.gs-nat { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hair); text-align: left; }
+.gs-nat h3 { margin: 2px 0 8px; }
+.gs-nat p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; }
 /* Her deste: solda tıklanabilir tablo | sağda deste */
 .td-blk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; border-top: 2px solid var(--ink); padding-top: 20px; margin: 18px 0 8px; }
 .td-blk > .td-side { padding-right: 26px; max-height: 720px; overflow: auto; }
@@ -1469,10 +1472,10 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <div class="nat-a"><div><span class="kicker">Sen</span><h2 class="sec-h">Haritanın özü</h2></div><div class="prose" id="nat-sum"></div></div>
       <div class="nat-b"><span class="kicker">Haritanın manşeti</span><div class="sen-strip" id="sen-strip"></div></div>
       <div class="nat-c" id="nat-seq"></div>
-      <figure class="plate nat-d"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption></figure>
+      <figure class="plate nat-d"><div id="nat-wheel"></div><figcaption>Levha II. Doğum haritası. Kırmızı çizgiler kare ve karşıt, kesikli çizgiler üçgen ve sekstil, noktalı ince çizgiler kuinkunks açılarıdır.</figcaption><div class="gs-nat" id="nat-gs" hidden></div></figure>
       <div class="nat-e" id="nat-lp"></div>
     </div>
-    <div class="lun-split td-wide" id="nat-gez"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Haritanın öne çıkanlarından başlayarak</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
+    <div class="lun-split td-wide" id="nat-gez"><div class="block lun-l"><span class="kicker">Gezegenler</span><h3>Güneş’ten Plüton’a, standart sırayla</h3><p class="meta">Satıra tıkla, o gezegenin okuması sağda açılsın.</p><div class="tbl-wrap" id="np-tbl"></div></div><div class="lun-r"><div id="nat-planets" class="col"></div></div></div>
     <div class="lun-split td-wide" id="nat-ev"><div class="block lun-l"><span class="kicker">Evler</span><h3>On iki ev, başlangıç ve yöneticileriyle</h3><p class="meta">Satıra tıkla, o evin okuması sağda açılsın.</p><div class="tbl-wrap" id="nh-tbl"></div></div><div class="lun-r"><div id="nat-hdeck" class="col"></div></div></div>
     <div class="lun-split td-wide" id="nat-rulers"><div class="block lun-l"><span class="kicker">Ev yöneticileri</span><h3>Her evin yöneticisi, bulunduğu ev ve ona gelen açılar</h3><p class="meta">Bir evin tepe noktasındaki burcun yöneticisi gezegen, o evin konusunun nereye ve nasıl aktığını gösterir. Satıra tıkla, yöneticinin açıları sağda açılsın.</p><div class="tbl-wrap" id="nr-tbl"></div></div><div class="lun-r" id="nat-rulers-d"></div></div>
     <div class="lun-split td-wide" id="nat-acilar"><div class="block lun-l"><span class="kicker">Açılar</span><h3>Doğum haritandaki açılar</h3><p class="meta">Ptolemaik açılar; orblar kavuşum ve karşıt 8°, kare ve üçgen 7°, sekstil 5°, kuinkunks 3° (açılarda ×0,75, düğümde ×0,5). Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="na-tbl"></div></div><div class="lun-r"><div class="col" id="nat-adeck"></div></div></div>
@@ -2163,17 +2166,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=130"></script>
-<script defer src="engine.js?v=130"></script>
-<script defer src="yorum.js?v=130"></script>
-<script defer src="sabian.js?v=130"></script>
-<script defer src="rapor.js?v=130"></script>
-<script defer src="lab.js?v=130"></script>
-<script defer src="cities.js?v=130"></script>
-<script defer src="satranc.js?v=130"></script>
-<script defer src="veri-metin.js?v=130"></script>
-<script defer src="harita-veri.js?v=130"></script>
-<script defer src="app.js?v=130"></script>
-<script defer src="ux.js?v=130"></script>
+<script defer src="lib/astronomy.browser.min.js?v=131"></script>
+<script defer src="engine.js?v=131"></script>
+<script defer src="yorum.js?v=131"></script>
+<script defer src="sabian.js?v=131"></script>
+<script defer src="rapor.js?v=131"></script>
+<script defer src="lab.js?v=131"></script>
+<script defer src="cities.js?v=131"></script>
+<script defer src="satranc.js?v=131"></script>
+<script defer src="veri-metin.js?v=131"></script>
+<script defer src="harita-veri.js?v=131"></script>
+<script defer src="app.js?v=131"></script>
+<script defer src="ux.js?v=131"></script>
 </body>
 </html>

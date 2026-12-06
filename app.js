@@ -533,7 +533,8 @@
     { const lp = $('#nat-lp'); if (lp) lp.innerHTML = lpHtml(true); const sq = $('#nat-seq'); if (sq) sq.innerHTML = dekSeq(k => n.pts[k].lon, true); }
     const sum = Y.natalSummary(n);
     $('#nat-sum').innerHTML = `<p class="dropcap">${sum[0]}</p><p class="nat-links">Aşağıda sırayla <a href="#nat-gez">gezegenlerin</a>, <a href="#nat-ev">evlerin</a>, <a href="#nat-rulers">ev yöneticilerinin</a>, <a href="#nat-acilar">açıların</a>, <a href="#nat-dekan">dekanların</a> ve <a href="#nat-sinir">sınırların</a> listeleri var; satıra tıklayınca okuması yanında açılır. Konumların ve burç gücü puanlarının tam cetveli <a href="#nat-pts">en altta</a>.</p>`;
-    const keys = Y.rankSignals(n).order;
+    const ord = Y.rankSignals(n).order, STD = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'ASC', 'MC', 'Fortune', 'Spirit'];
+    const keys = STD.filter(k => ord.includes(k)).concat(ord.filter(k => !STD.includes(k)));
     $('#nat-planets').innerHTML = keys.map(k => natalCardHtml(n, k)).join('');
     tdSync('#nat-planets', '#np-tbl', ['Gezegen', 'Burç ve derece', 'Ev'], (u, q) => { const m = q('.meta').split(' · '); return [q('h3'), m[0] || '', m[1] || '']; });
     { const el = $('#sen-strip'); if (el) { const cell = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`, P = n.pts; el.innerHTML = cell('Güneş', `${G('Sun')}${SG(P.Sun.sign)} ${C.SIGNS[P.Sun.sign]}`, `${dms(P.Sun.lon).t} · ${P.Sun.house}. ev`) + cell('Ay', `${G('Moon')}${SG(P.Moon.sign)} ${C.SIGNS[P.Moon.sign]}`, `${dms(P.Moon.lon).t} · ${P.Moon.house}. ev`) + cell('Yükselen', `${SG(P.ASC.sign)} ${C.SIGNS[P.ASC.sign]}`, dms(P.ASC.lon).t) + cell('Harita yöneticisi', `${G(n.chartRuler)}${NM(n.chartRuler)}`, `${n.isDay ? 'gündüz' : 'gece'} haritası`); } }
@@ -543,6 +544,24 @@
       tdSync('#nat-rulers-d .hr-grid', '#nr-tbl', ['Ev', 'Yönetici ve yeri', 'Açı'], (u, q) => { const s = q('summary').split(' · '); const m = (s[0] || '').match(/^(\d+\.\s*ev)(?:in)?\s*(?:yöneticisi)?\s*[:·-]?\s*(.*)$/); return [m ? m[1] : (s[0] || ''), m ? m[2] : '', s[1] || '']; });
     }
     $('#nat-wheel').innerHTML = wheel(n, null, 'Doğum haritası çarkı');
+    { const box = $('#nat-gs'); let html = '';
+      if (box && !noTime()) try {
+        const A_ = C.A, bd = D(n.ut), obs = new A_.Observer(n.lat, n.lon, 0), CH = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'], WD = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+        let r = A_.SearchRiseSet('Sun', obs, +1, new Date(bd.getTime() - 30 * 3600e3), 2), nr = null;
+        while (r) { const n2 = A_.SearchRiseSet('Sun', obs, +1, new Date(r.date.getTime() + 60e3), 2); if (n2 && n2.date <= bd) r = n2; else { nr = n2; break; } }
+        const st = r && A_.SearchRiseSet('Sun', obs, -1, new Date(r.date.getTime() + 60e3), 2);
+        if (r && st && nr) {
+          const wd = new Date(r.date.getTime() + n.lon / 15 * 3600e3).getUTCDay(), dayP = WD[wd], base = CH.indexOf(dayP), t0 = r.date.getTime(), t1 = st.date.getTime(), t2 = nr.date.getTime();
+          let hp = null, ha_ = 0, hb_ = 0;
+          for (let i = 0; i < 24; i++) { const x = i < 12 ? t0 + (t1 - t0) / 12 * i : t1 + (t2 - t1) / 12 * (i - 12), y = i < 12 ? t0 + (t1 - t0) / 12 * (i + 1) : t1 + (t2 - t1) / 12 * (i - 11); if (bd.getTime() >= x && bd.getTime() < y) { hp = CH[(base + i) % 7]; ha_ = x; hb_ = y; } }
+          const WN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], civil = new Date(S.date + 'T12:00:00').getDay();
+          const at = k => n.pts[k] ? `${C.SIGNS[n.pts[k].sign]} burcunda, ${n.pts[k].house}. evde` : '';
+          if (hp) html = `<span class="kicker">Doğum anın</span><h3>${WN[wd]} günü · ${NM(hp)} saati</h3>`
+            + `<p><b>Gezegen günü.</b> ${NM(dayP)} günüdür${wd !== civil ? ` (gezegen günü gün doğumunda başlar; takvimde ${WN[civil]} olsa da doğum anın ${WN[wd]} gününe düşer)` : ''}; ${Y.KEY[dayP]} konusunu öne çıkarabilir. ${NM(dayP)} senin haritanda ${at(dayP)}.</p>`
+            + `<p><b>Gezegen saati.</b> ${hm(new Date(ha_))}–${hm(new Date(hb_))} arasındaki ${NM(hp)} saatinde doğdun; gelenekte bu saat ${Y.HOUR_TXT[hp]} için uygun sayılır. ${NM(hp)} senin haritanda ${at(hp)}.</p>`;
+        }
+      } catch (err) { html = ''; }
+      if (box) { box.innerHTML = html; box.hidden = !html; } }
     const dgChips = d => {
       const c = [];
       if (d.domicile) c.push(['plus', 'ev sahibi']); if (d.exalt) c.push(['plus', 'yücelim']); if (d.trip) c.push(['plus', 'üçlük']);
