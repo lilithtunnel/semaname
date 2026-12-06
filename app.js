@@ -493,6 +493,7 @@
   function renderOverview() {
     const yp = yearProfection(), pr = yp.pr;
     const end = C.anniversaryUt(N, pr.age + 1);
+    if ($('#ov-title')) $('#ov-title').textContent = `Bu yıl ${pr.house}. ev: ${Y.HOUSE[pr.house].short}`;
     $('#ov-deck').innerHTML = `${yp.upcoming ? `${fdxl(yp.start)} itibarıyla` : 'Bu yıl'} profeksiyon ${pr.house}. evde, yılın lordu ${SH(pr.lord)}. Aşağıdaki metin zaman lordlarının birlikte çizdiği çerçevedir.`;
     const pe = { tech: 'profYear', house: pr.house, sign: pr.sign, lord: pr.lord, age: pr.age, ut: yp.start, w: 5 };
     const px = Y.explain(N, pe);
@@ -1576,7 +1577,7 @@
       fitSoon(d); tdMark(d);
     }
     // Her desteye soldan tıklanabilir tablo: kartlar tablo satırı olur, satır tıklanınca deste o karta gider
-    const TD_SKIP = '.lun-split, .nat-grid, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
+    const TD_SKIP = '.lun-split, .nat-grid, #tab-buay .bg-grid, #tab-genel .bg-grid, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
     function tdMark(d) { const t = d.side || d.host._tbl; if (t) t.querySelectorAll('tr.asp-go').forEach((r, i) => r.classList.toggle('cur', i === d.cur)); }
     function tdBuild(d) {
       if (!d.side) return;
@@ -2075,9 +2076,10 @@
     if (!$('#ba-read') || !HAS) return;
     const nowD = new Date(), m0 = new Date(nowD.getFullYear(), nowD.getMonth(), 1), m1 = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 1), m2 = new Date(nowD.getFullYear(), nowD.getMonth() + 2, 1);
     const u0 = C.utFromDate(m0), u1 = C.utFromDate(m1), u2 = C.utFromDate(m2);
-    $('#ba-title').textContent = 'Bu ay sen · ' + F.my.format(m0);
+    $('#ba-date').textContent = F.my.format(m0);
     const pm = SNAP.profection.month;
     $('#ba-deck').innerHTML = `Aylık profeksiyon ${pm.house}. evde, ay lordu ${NM(pm.lord)} (${fdx(pm.end)} tarihine kadar). Aşağıda bu takvim ayında doğum haritana değen her şey.`;
+    $('#ba-title').textContent = 'Bu ay sen';
     if (!EV) { $('#ba-read').innerHTML = '<p class="wait">Ay hesaplanıyor…</p>'; $('#ba-list').innerHTML = ''; return; }
     const evs = EV.filter(e => e.ut >= u0 && e.ut < u1), th = Y.themes(N, evs), sent = Y.themeSentence(th);
     const lun = C.lunations(N, u0, u1);
@@ -2087,7 +2089,10 @@
     for (const l of lun) paras.push(`<p><span class="sc red">${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : l.type === 'new' ? 'Yeni Ay' : 'Dolunay'} · ${fdx(l.ut)}, ${l.house}. ev.</span> ${l.type === 'new' ? capT(Y.NEW_HOUSE[l.house]) + ' için bir başlangıç zamanı.' : capT(Y.FULL_HOUSE[l.house]) + '.'}${l.contacts.length ? ` Doğrudan değiyor: natal ${NM(l.contacts[0].target)}.` : ''}</p>`);
     const hard = evs.filter(e => !e.fast && e.w >= 3 && ['sq', 'opp'].includes(e.asp)).length, soft = evs.filter(e => !e.fast && e.w >= 3 && ['tri', 'sext'].includes(e.asp)).length;
     paras.push(`<p><span class="sc red">Ayın dengesi.</span> ${hard > soft ? 'Zorlayıcı temaslar ağır basıyor: acele etme, yükü paylaş, kararları sağlam bilgiye dayandır.' : soft > hard ? 'Destekleyici temaslar ağır basıyor: açılan kapıları değerlendir, görünür ol, destek iste.' : 'Karışık bir tablo: rutinini koru, Yeni Ay’da küçük bir başlangıç, Dolunay’da küçük bir değerlendirme yap.'}</p>`);
-    $('#ba-read').innerHTML = paras.join('');
+    $('#ba-read').innerHTML = paras.filter((_, i) => i !== 1).join('');
+    $('#ba-prof').innerHTML = paras[1] || '';
+    $('#ba-prof-h').textContent = `${pm.house}. ev · ${NM(pm.lord)}`;
+    $('#ba-title').textContent = sent ? 'Bu ay: ' + sent.replace(/\d+\. ev \(([^)]*)\)/g, '$1') : 'Sakin bir ay';
     const list = evs.filter(e => e.w >= 3);
     $('#ba-list').innerHTML = list.length ? list.map(e => entry(e)).join('') : '<p class="muted">Bu ay öne çıkan bir temas yok.</p>';
     tdSync('#ba-list', '#ba-tbl', tdHeadsD, tdEntry);

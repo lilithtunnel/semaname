@@ -776,12 +776,12 @@ html[data-theme=dark] .tag-red { color: #151613; } /* karanlıkta açık kırmı
 .news-spot { margin-top: 12px; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 68ch; }
 #tab-bugun .block { border: 0; border-top: 3px solid var(--ink); border-radius: 0; background: none; padding: 10px 0 0; }
 #tab-bugun .block h3 { font: 700 26px/1.1 var(--font-news); letter-spacing: 0; }
-#tab-bugun .today-list { gap: 0; font-size: 16px; }
-#tab-bugun .today-list .t { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
+#tab-bugun .today-list, #tab-buay .today-list { gap: 0; font-size: 16px; }
+#tab-bugun .today-list .t, #tab-buay .today-list .t { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); }
 #tab-bugun .today-list time { white-space: nowrap; font: 700 24px/1 var(--font-news); color: var(--ink); font-variant-numeric: tabular-nums; }
-#tab-bugun .today-list .tt { display: block; margin-top: 4px; font-weight: 500; }
+#tab-bugun .today-list .tt, #tab-buay .today-list .tt { display: block; margin-top: 4px; font-weight: 500; }
 #tab-bugun .kv .sc { color: var(--rubric); }
-@media (max-width: 760px) { .news-spot { font-size: 16px; } #tab-bugun .today-list .t { grid-template-columns: 60px minmax(0, 1fr); } }
+@media (max-width: 760px) { .news-spot { font-size: 16px; } #tab-bugun .today-list .t, #tab-buay .today-list .t { grid-template-columns: 60px minmax(0, 1fr); } }
 
 /* --- ajans düzeni (Reuters tarzı kalıplar: ilk bakışta başlık, küçük meta, sıkı liste, tek vurgu) --- */
 .news-h { font: 700 clamp(30px, 4.6vw, 50px)/1.06 var(--font-news); letter-spacing: -0.03em; max-width: 26ch; }
@@ -790,8 +790,8 @@ html[data-theme=dark] .tag-red { color: #151613; } /* karanlıkta açık kırmı
 .news-meta time { font-weight: 500; letter-spacing: 0.02em; }
 #tab-bugun .block h3 { font: 700 20px/1.2 var(--font-news); letter-spacing: -0.02em; }
 #tab-bugun .today-list time { font: 600 13px var(--font-body); color: var(--muted); letter-spacing: 0.02em; }
-#tab-bugun .today-list .t { grid-template-columns: 64px minmax(0, 1fr); padding: 11px 0; }
-#tab-bugun .today-list .tt { font: 600 17px/1.3 var(--font-news); letter-spacing: -0.01em; margin-top: 5px; }
+#tab-bugun .today-list .t, #tab-buay .today-list .t { grid-template-columns: 64px minmax(0, 1fr); padding: 11px 0; }
+#tab-bugun .today-list .tt, #tab-buay .today-list .tt { font: 600 17px/1.3 var(--font-news); letter-spacing: -0.01em; margin-top: 5px; }
 /* tüm sekmeler */
 .sec-h { font: 700 34px/1.08 var(--font-news); letter-spacing: -0.03em; }
 .block { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: none; padding: 10px 0 0; }
@@ -1247,12 +1247,13 @@ body { zoom: var(--zoom, 1); }
 @media (max-width: 960px) { .lun-split { grid-template-columns: minmax(0, 1fr); } .lun-l, .lun-r { grid-column: 1; padding: 0; border: 0; } .lun-r { margin-top: 22px; } }
 /* Bugün sen: altı blok, 3-3 yan yana */
 @media (min-width: 961px) {
-  #tab-bugun .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
-  #tab-bugun .bg-grid > .block { grid-column: span 3; margin-bottom: 26px; }
-  #tab-bugun .bg-grid > .block:nth-child(odd) { padding-right: 26px; }
-  #tab-bugun .bg-grid > .block:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--hair); }
+  #tab-bugun .spread.bg-grid, #tab-buay .spread.bg-grid, #tab-genel .spread.bg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  #tab-bugun .bg-grid > .block, #tab-buay .bg-grid > .block, #tab-genel .bg-grid > .block { grid-column: span 3; margin-bottom: 26px; }
+  #tab-bugun .bg-grid > .block:nth-child(odd), #tab-buay .bg-grid > .block:nth-child(odd), #tab-genel .bg-grid > .block:nth-child(odd) { padding-right: 26px; }
+  #tab-bugun .bg-grid > .block:nth-child(even), #tab-buay .bg-grid > .block:nth-child(even), #tab-genel .bg-grid > .block:nth-child(even) { padding-left: 26px; border-left: 1px solid var(--hair); }
+  #tab-genel .bg-grid > .block.bg-wide { grid-column: 1 / -1; padding: 0; border-left: 0; }
 }
-@media (max-width: 960px) { #tab-bugun .bg-grid { gap: 26px; } }
+@media (max-width: 960px) { #tab-bugun .bg-grid, #tab-buay .bg-grid, #tab-genel .bg-grid { gap: 26px; } }
 /* Doğum haritan: 4-2 / 2-2-2 */
 @media (min-width: 961px) {
   #tab-natal .nat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: start; }
@@ -1432,26 +1433,32 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- BU AY SEN -->
   <section class="panel" id="tab-buay" role="tabpanel" aria-labelledby="t-buay" hidden>
-    <div><span class="kicker">Kişisel · bu ay</span><h2 class="sec-h" id="ba-title">Bu ay sen</h2><p class="deck" id="ba-deck"></p></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Ayın anlatısı</span><h3>Bu ayın çerçevesi</h3><div class="prose" id="ba-read" data-nofold></div></div>
-      </div>
-      <div class="col">
-        <div class="block"><span class="kicker">Ay döngüsü</span><h3>Yeni Ay ve Dolunay</h3><div id="ba-lun"></div></div>
-        <div class="block"><span class="kicker">Gelecek ay</span><h3 id="ba-next-h">Sırada</h3><div id="ba-next"></div></div>
-      </div>
+    <div class="news-lead">
+      <div class="news-meta"><span class="tag tag-red">Manşet</span><time id="ba-date"></time></div>
+      <h2 class="news-h" id="ba-title">Bu ay sen</h2>
+      <p class="news-spot" id="ba-deck"></p>
     </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bu ay</span><h3>Sana değen anlar</h3><div class="tbl-wrap" id="ba-tbl"></div></div><div class="lun-r"><div class="entries" id="ba-list"></div></div></div>
+    <div class="spread bg-grid">
+        <div class="block"><span class="kicker">Ayın anlatısı</span><h3>Bu ayın çerçevesi</h3><div class="prose" id="ba-read" data-nofold></div></div>
+        <div class="block"><span class="kicker">Ay döngüsü</span><h3>Yeni Ay ve Dolunay</h3><div id="ba-lun"></div></div>
+        <div class="block"><span class="kicker">Aylık profeksiyon</span><h3 id="ba-prof-h">Ayın lordu</h3><div class="prose" id="ba-prof" data-nofold></div></div>
+        <div class="block"><span class="kicker">Gelecek ay</span><h3 id="ba-next-h">Sırada</h3><div id="ba-next"></div></div>
+    </div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Bu ay sana gelen son açılar</h3><p class="meta">Son 3 ayda natal noktalarına yapılan tam açılar; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="bap-tbl"></div></div><div class="lun-r"><div class="entries" id="bap-list"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Bu ay sana yaklaşan açılar</h3><p class="meta">Önümüzdeki 3 ayın tam açıları; gün ve ay olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ban-tbl"></div></div><div class="lun-r"><div class="entries" id="ban-list"></div></div></div>
   </section>
   <section class="panel" id="tab-genel" role="tabpanel" aria-labelledby="t-genel" hidden>
-    <div class="spread">
-      <div class="col">
-        <div><span class="kicker">Önümüzdeki on iki ay</span><h2 class="sec-h">Bu yılın anlatısı</h2><p class="deck" id="ov-deck"></p></div>
-        <div class="prose" id="ov-year"></div>
-        <div class="block">
+    <div class="news-lead">
+      <div class="news-meta"><span class="tag tag-red">Manşet</span><time id="ov-date">Önümüzdeki on iki ay</time></div>
+      <h2 class="news-h" id="ov-title">Bu yılın anlatısı</h2>
+      <p class="news-spot" id="ov-deck"></p>
+    </div>
+    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Tarih sırasıyla</span><h3>Yaklaşan güçlü tetikleyiciler</h3><div class="tbl-wrap" id="ov-tbl"></div><p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p></div><div class="lun-r"><div class="entries" id="ov-up"></div></div></div>
+    <div class="spread bg-grid">
+        <div class="block"><span class="kicker">Yılın anlatısı</span><h3>Zaman lordlarının çerçevesi</h3><div class="prose" id="ov-year"></div></div>
+        <div class="block"><figure class="plate"><div id="ov-wheel"></div><figcaption id="ov-cap"></figcaption></figure></div>
+        <div class="block bg-wide">
           <span class="kicker">Konverjans</span>
           <h3>Tekniklerin buluştuğu alanlar</h3>
           <p class="meta">Her ev için, ona değen farklı tekniklerin en güçlü katkıları toplanır; tek bir teknikten gelen çok sayıda olay tek katkı sayılır.</p>
@@ -1459,12 +1466,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
           <div class="month-tools"><button class="btn solid synth-btn" type="button" data-synth="year" hidden>Yılı Claude ile yorumla</button></div>
           <div class="synth" id="synth-year" hidden></div>
         </div>
-      </div>
-      <div class="col">
-        <figure class="plate"><div id="ov-wheel"></div><figcaption id="ov-cap"></figcaption></figure>
-      </div>
     </div>
-    <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Tarih sırasıyla</span><h3>Yaklaşan güçlü tetikleyiciler</h3><div class="tbl-wrap" id="ov-tbl"></div><p style="margin-top:6px"><a href="#takvim">Almanak: on iki ayın tamamı</a></p></div><div class="lun-r"><div class="entries" id="ov-up"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Bugün orb içinde</span><h3>Etkin temaslar</h3><div class="tbl-wrap" id="oa-tbl"></div></div><div class="lun-r"><div class="entries" id="ov-active"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Önceki</span><h3>Bu yıl sana gelen son açılar</h3><p class="meta">Son iki yılda natal noktalarına yapılan tam açılar; ay ve yıl olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ovp-tbl"></div></div><div class="lun-r"><div class="entries" id="ovp-list"></div></div></div>
     <div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">Sonraki</span><h3>Bu yıl sana yaklaşan açılar</h3><p class="meta">Önümüzdeki iki yılın tam açıları; ay ve yıl olarak. En yakın tarih en üstte. Satıra tıkla, okuması sağda açılsın.</p><div class="tbl-wrap" id="ovn-tbl"></div></div><div class="lun-r"><div class="entries" id="ovn-list"></div></div></div>
@@ -2171,17 +2173,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=137"></script>
-<script defer src="engine.js?v=137"></script>
-<script defer src="yorum.js?v=137"></script>
-<script defer src="sabian.js?v=137"></script>
-<script defer src="rapor.js?v=137"></script>
-<script defer src="lab.js?v=137"></script>
-<script defer src="cities.js?v=137"></script>
-<script defer src="satranc.js?v=137"></script>
-<script defer src="veri-metin.js?v=137"></script>
-<script defer src="harita-veri.js?v=137"></script>
-<script defer src="app.js?v=137"></script>
-<script defer src="ux.js?v=137"></script>
+<script defer src="lib/astronomy.browser.min.js?v=138"></script>
+<script defer src="engine.js?v=138"></script>
+<script defer src="yorum.js?v=138"></script>
+<script defer src="sabian.js?v=138"></script>
+<script defer src="rapor.js?v=138"></script>
+<script defer src="lab.js?v=138"></script>
+<script defer src="cities.js?v=138"></script>
+<script defer src="satranc.js?v=138"></script>
+<script defer src="veri-metin.js?v=138"></script>
+<script defer src="harita-veri.js?v=138"></script>
+<script defer src="app.js?v=138"></script>
+<script defer src="ux.js?v=138"></script>
 </body>
 </html>
