@@ -1580,6 +1580,15 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 /* Teknik açıklamalar: liste-deste */
 .glossary.prose { max-width: none; }
 .gl-split { margin: 6px 0 26px; }
+
+/* Teknik açıklamalar: okuma sırası önerisi sağ üstte, manşet bölgesinde */
+@media (min-width: 961px) {
+  #tab-aciklamalar:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #tab-aciklamalar > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+  #tab-aciklamalar > .spread { display: contents; }
+  #tab-aciklamalar .glossary { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+  #tab-aciklamalar .aside-note { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 26px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
+}
 </style>
 </head>
 <body>
@@ -1798,17 +1807,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <div class="synth" id="synth-date" hidden></div>
     <div class="q-trio">
       <div class="q-l">
-        <div class="block"><span class="kicker">Zaman lordları</span><h3>O anın çerçevesi</h3><div class="lord-rows" id="q-lords"></div></div>
+        <div id="q-seq"></div>
       </div>
       <div class="q-c">
         <figure class="plate"><div id="q-wheel"></div><figcaption>İç halka doğum haritası, dış halkada kırmızıyla seçilen tarihin transitleri.</figcaption></figure>
       </div>
       <div class="q-r">
-        <div class="block"><span class="kicker">Konumlar</span><h3>Transit ve ilerletilmiş</h3><div class="tbl-wrap" id="q-pos"></div></div>
+        <div id="q-lp"></div>
       </div>
     </div>
+    <div id="q-frame"></div>
     <div class="block"><span class="kicker">Transit</span><h3>Orb içindeki temaslar</h3><div class="entries" id="q-tr"></div></div>
     <div class="block"><span class="kicker">Progresyon ve güneş arkı</span><h3>Yavaş saatler</h3><div class="entries" id="q-prog"></div></div>
+    <div class="block"><span class="kicker">Konumlar</span><h3>Transit ve ilerletilmiş</h3><div class="tbl-wrap" id="q-pos"></div></div>
   </section>
 
   <!-- DÖNEMLER -->
@@ -2338,7 +2349,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- AÇIKLAMALAR -->
   <section class="panel" id="tab-aciklamalar" role="tabpanel" aria-labelledby="t-aciklamalar" hidden>
-    <div><span class="kicker">Astrolojiyle ilk kez karşılaşanlar için</span><h2 class="sec-h">Teknik açıklamalar</h2><p class="deck">Bu sayfada geçen her terimin sade bir anlatımı. Yukarıdan aşağı okunursa, temelden zamanlama tekniklerine doğru ilerler.</p></div>
+    <div class="dn-head"><span class="kicker">Astrolojiyle ilk kez karşılaşanlar için</span><h2 class="sec-h">Teknik açıklamalar</h2><p class="deck">Bu sayfada geçen her terimin sade bir anlatımı. Yukarıdan aşağı okunursa, temelden zamanlama tekniklerine doğru ilerler.</p></div>
     <div class="spread narrow-aside">
       <div class="col prose glossary">
         <h3 class="sec-h" style="font-size:25px">Temeller</h3>
@@ -2424,19 +2435,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=228"></script>
-<script defer src="engine.js?v=228"></script>
-<script defer src="yorum.js?v=228"></script>
-<script defer src="sabian.js?v=228"></script>
-<script defer src="rapor.js?v=228"></script>
-<script defer src="lab.js?v=228"></script>
-<script defer src="cities.js?v=228"></script>
-<script defer src="satranc.js?v=228"></script>
-<script defer src="satranc-motor.js?v=228"></script>
-<script defer src="satranc-oyun.js?v=228"></script>
-<script defer src="veri-metin.js?v=228"></script>
-<script defer src="harita-veri.js?v=228"></script>
-<script defer src="app.js?v=228"></script>
-<script defer src="ux.js?v=228"></script>
+<script defer src="lib/astronomy.browser.min.js?v=229"></script>
+<script defer src="engine.js?v=229"></script>
+<script defer src="yorum.js?v=229"></script>
+<script defer src="sabian.js?v=229"></script>
+<script defer src="rapor.js?v=229"></script>
+<script defer src="lab.js?v=229"></script>
+<script defer src="cities.js?v=229"></script>
+<script defer src="satranc.js?v=229"></script>
+<script defer src="satranc-motor.js?v=229"></script>
+<script defer src="satranc-oyun.js?v=229"></script>
+<script defer src="veri-metin.js?v=229"></script>
+<script defer src="harita-veri.js?v=229"></script>
+<script defer src="app.js?v=229"></script>
+<script defer src="ux.js?v=229"></script>
 </body>
 </html>

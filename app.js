@@ -802,7 +802,12 @@
       const fx = Y.explain(N, { tech: 'firdar', major: fr.major.lord, sub: fr.sub ? fr.sub.lord : null, ut, w: 3 });
       rows.push(`<div class="lord-row"><span class="sc">Firdar</span><div class="txt"><span class="head">${G(fr.major.lord)}${SH(fr.major.lord)}${fr.sub ? ` / ${G(fr.sub.lord)}${SH(fr.sub.lord)}` : ''} <span class="muted">${fr.sub ? `${fdx(fr.sub.start)} – ${fdx(fr.sub.end)}` : ''}</span></span><p>${fx.text}</p></div></div>`);
     }
-    $('#q-lords').innerHTML = rows.join('');
+    { const tmp = document.createElement('div'); tmp.innerHTML = rows.join('');
+      const its = [...tmp.querySelectorAll('.lord-row')].map((r, i) => { const t = r.querySelector('.sc').textContent, hd = r.querySelector('.head'), head = hd ? hd.textContent.replace(/\s+/g, ' ').trim() : '', ps = [...r.querySelectorAll('.txt > p')].map(x => x.innerHTML); return { row: [esc(t), esc(head.length > 60 ? head.slice(0, 58).replace(/\s\S*$/, '') + '…' : head)], card: zqCard('q', i, esc(t), esc(head), ps.join('\n')) }; });
+      const fr0 = $('#q-frame'); if (fr0) { fr0.innerHTML = lunSplitHtml('Zaman lordları', 'O anın çerçevesi', ['Teknik', 'Dönem'], its, 'Okuma', 'Çerçevenin okuması'); lunWire(fr0); }
+      const dq = D(ut), dss = `${dq.getUTCFullYear()}-${String(dq.getUTCMonth() + 1).padStart(2, '0')}-${String(dq.getUTCDate()).padStart(2, '0')}`, dts = dss.split('-').reverse().join('.');
+      const qs = $('#q-seq'); if (qs) qs.innerHTML = dekSeq(k => C.bodyLon(k, ut), false, { kicker: 'Seçilen an · sıra', title: 'Gezegen sıralaması' });
+      const ql = $('#q-lp'); if (ql) ql.innerHTML = lpHtml(false, { ds: dss, lonOf: k => C.bodyLon(k, ut), kicker: 'Yaşam yolu · seçilen tarih ' + dts, title: 'Seçilen tarihin yaşam yolu sayısı' }); }
     const tr = contactEvents(sn, ['transit']);
     $('#q-tr').innerHTML = tr.length ? tr.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Orb içinde transit teması yok.</p>';
     const pr = contactEvents(sn, ['prog', 'sa']);
