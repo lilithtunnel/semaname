@@ -1555,6 +1555,27 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .geo-hr .qbar label, .geo-hr .qbar input { width: 100%; box-sizing: border-box; }
 .geo-hr .geo-zoom { display: flex; gap: 8px; }
 @media (max-width: 900px) { #tab-cografya:not([hidden]) { display: block; } #tab-cografya > .geo-hr { margin: 14px 0; } }
+
+/* Uranyen kadran: varsayımsal nokta, orb ve kadran seçimi sağ üstte */
+#tab-uranyen:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#tab-uranyen > * { grid-column: 1 / -1; min-width: 0; }
+#tab-uranyen > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#tab-uranyen > #ura-bar { grid-column: 5 / 7; grid-row: 1; align-self: start; flex-direction: column; align-items: stretch; margin: 4px 0 26px; padding: 10px 0 10px 16px; border: 0; border-left: 3px solid var(--rubric); }
+#tab-uranyen > #ura-bar label { width: 100%; }
+#tab-uranyen > #ura-bar select { width: 100%; box-sizing: border-box; }
+@media (max-width: 900px) { #tab-uranyen:not([hidden]) { display: block; } #tab-uranyen > #ura-bar { margin: 14px 0; } }
+
+/* Zodyak genel ve kişisel: katman düğmeleri ve açıklaması sağ üstte, manşet bölgesinde */
+@media (min-width: 961px) {
+  #tab-zgenel:not([hidden]), body:not(.nochart) #tab-zkisisel:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #tab-zgenel > *, body:not(.nochart) #tab-zkisisel > * { grid-column: 1 / -1; min-width: 0; }
+  #tab-zgenel > .dn-head, body:not(.nochart) #tab-zkisisel > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+  #tab-zgenel > .zpane:not([hidden]), body:not(.nochart) #tab-zkisisel > .zpane:not([hidden]) { display: contents; }
+  #tab-zgenel .zk-top, #tab-zkisisel .zk-top { display: contents; }
+  #tab-zgenel .zk-r, #tab-zkisisel .zk-r { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 26px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
+  #tab-zgenel .zk-l, #tab-zkisisel .zk-l { grid-column: 1 / -1; grid-row: 2; padding: 20px 0 0; border-top: 2px solid var(--ink); }
+  #tab-zgenel .zpane > .lun-split, #tab-zkisisel .zpane > .lun-split { grid-column: 1 / -1; grid-row: 3; }
+}
 </style>
 </head>
 <body>
@@ -1916,11 +1937,6 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- YAŞ NOKTASI -->
   <section class="panel" id="tab-huber" role="tabpanel" aria-labelledby="t-huber" hidden>
     <div><span class="kicker">Huber yöntemi</span><h2 class="sec-h">Yaş noktası</h2><p class="deck">Bruno ve Louise Huber’in hayat saati: Yükselen’den başlayıp her evde altı yıl kalarak haritayı 72 yılda dolaşan nokta. Evler Koch sistemiyle bölünür; nokta geniş evlerde hızlı, dar evlerde yavaş ilerler.</p></div>
-    <div class="qbar" id="ap-bar">
-      <label for="ap-pt" class="wide-range">İşaretçi (yaş)<input type="range" id="ap-pt" min="0" max="71.75" step="0.25" value="0"></label>
-      <span id="ap-ptv" class="muted"></span>
-      <button class="btn" type="button" id="ap-today">Bugüne dön</button>
-    </div>
     <div class="spread">
       <div class="col">
         <div class="block"><span class="kicker">Eşikler</span><h3>Yaş noktası takvimi</h3><p class="meta">Geçen üç yıl ve gelecek altı yıl: ev başlangıçları, denge ve düşük noktalar, natal noktalara açılar. Etki tam tarihten önce ve sonra birkaç ay hissedilir.</p><div class="entries" id="ap-ev"></div></div>
@@ -1928,6 +1944,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       </div>
       <div class="col">
         <figure class="plate"><div id="ap-clock"></div><figcaption>Hayat saati. İç halkada Koch evleri ve her evin başladığı yaş; noktalı işaretler düşük noktalar, kırmızı ibre bugünkü yaş noktası.</figcaption></figure>
+        <div class="qbar" id="ap-bar">
+      <label for="ap-pt" class="wide-range">İşaretçi (yaş)<input type="range" id="ap-pt" min="0" max="71.75" step="0.25" value="0"></label>
+      <span id="ap-ptv" class="muted"></span>
+      <button class="btn" type="button" id="ap-today">Bugüne dön</button>
+    </div>
         <div class="block"><span class="kicker" id="ap-kick">Şu an</span><h3 id="ap-h">Yaş noktası</h3><div class="prose" id="ap-now"></div></div>
       </div>
     </div>
@@ -1935,7 +1956,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- URANYEN -->
   <section class="panel" id="tab-uranyen" role="tabpanel" aria-labelledby="t-uranyen" hidden>
-    <div><span class="kicker">Hamburg Okulu</span><h2 class="sec-h">Uranyen kadran</h2><p class="deck">90° kadranda zodyak dörde katlanır: kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı çizgiye düşer. Uranyen astroloji haritayı burada, orta noktalar ve gezegen resimleri (A/B = C) üzerinden okur. Kadranda bir noktaya dokunarak işaretçiyi oraya getir.</p></div>
+    <div class="dn-head"><span class="kicker">Hamburg Okulu</span><h2 class="sec-h">Uranyen kadran</h2><p class="deck">90° kadranda zodyak dörde katlanır: kavuşum, yarım kare, kare, bir buçuk kare ve karşıt aynı çizgiye düşer. Uranyen astroloji haritayı burada, orta noktalar ve gezegen resimleri (A/B = C) üzerinden okur. Kadranda bir noktaya dokunarak işaretçiyi oraya getir.</p></div>
     <div class="qbar" id="ura-bar">
       <label class="check" for="ura-tnp"><input type="checkbox" id="ura-tnp" checked> Varsayımsal noktalar</label>
       <label for="ura-orb">Orb<select id="ura-orb"><option value="0.5">0,5°</option><option value="1" selected>1°</option><option value="1.5">1,5°</option></select></label>
@@ -2008,37 +2029,33 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- HARMONİK -->
   <section class="panel" id="tab-harmonik" role="tabpanel" aria-labelledby="t-harmonik" hidden>
     <div><span class="kicker">John Addey ve Hamblin çizgisi</span><h2 class="sec-h">Harmonik</h2><p class="deck">Doğum haritasındaki her noktanın boylamı seçtiğin sayıyla çarpılır ve zodyağa geri sarılır. Doğum haritasında 360°/n aralıklı olan noktalar yeni haritada aynı yere düşer. Harmonik astroloji doğum haritası kadar sınanmamıştır; buradaki her şeyi gözlem hipotezi olarak oku.</p></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Okuma</span><h3 id="har-h">Harmonik</h3><div class="prose" id="har-read"></div></div>
-        <div class="block"><span class="kicker">Temaslar</span><h3>Bu harmonikte birleşenler</h3><p class="meta">Orb harmonik derece cinsindendir; doğum haritasındaki karşılığı orbun harmonik sayısına bölünmüş hâlidir. En sıkı temas en başta.</p><div class="entries" id="har-list"></div></div>
-        <div class="block"><span class="kicker">Doğum haritanla</span><h3>Harmonik noktalar ve doğum haritası</h3><p class="meta" id="har-nat-m">Bu harmonikteki noktaların doğum haritandaki noktalara kavuşum, karşıt ya da kare yaptığı yerler (3° orb, en sıkısı başta).</p><div class="entries" id="har-nat"></div></div>
-      </div>
-      <div class="col">
-        <div class="qbar qbar-r" id="har-bar">
-          <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
-          <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
-        </div>
-        <figure class="plate"><div id="har-wheel"></div><figcaption id="har-cap">Harmonik harita. Evler, harmonik Yükselen’in burcundan başlayan burç evleridir.</figcaption></figure>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Harmonik konumlar</h3><div class="tbl-wrap" id="har-tbl"></div></div>
-      </div>
+    <div class="qbar" id="har-bar">
+      <label for="har-n">Harmonik<select id="har-n"><option value="2">2. harmonik</option><option value="3">3. harmonik</option><option value="4">4. harmonik</option><option value="5" selected>5. harmonik</option><option value="6">6. harmonik</option><option value="7">7. harmonik</option><option value="8">8. harmonik</option><option value="9">9. harmonik</option><option value="10">10. harmonik</option><option value="11">11. harmonik</option><option value="12">12. harmonik</option></select></label>
+      <label for="har-orb">Orb<select id="har-orb"><option value="3">3°</option><option value="5" selected>5°</option><option value="8">8°</option></select></label>
     </div>
+    <div class="ura-trio">
+      <div class="block ura-l"><span class="kicker">Cetvel</span><h3>Harmonik konumlar</h3><div class="tbl-wrap" id="har-tbl"></div></div>
+      <div class="ura-c">
+        <figure class="plate"><div id="har-wheel"></div><figcaption id="har-cap">Harmonik harita. Evler, harmonik Yükselen’in burcundan başlayan burç evleridir.</figcaption></figure>
+      </div>
+      <div class="block ura-r dk-nolist"><span class="kicker">Okuma</span><h3 id="har-h">Harmonik</h3><div class="prose" id="har-read"></div></div>
+    </div>
+    <div class="block"><span class="kicker">Temaslar</span><h3>Bu harmonikte birleşenler</h3><p class="meta">Orb harmonik derece cinsindendir; doğum haritasındaki karşılığı orbun harmonik sayısına bölünmüş hâlidir. En sıkı temas en başta.</p><div class="entries" id="har-list"></div></div>
+    <div class="block"><span class="kicker">Doğum haritanla</span><h3>Harmonik noktalar ve doğum haritası</h3><p class="meta" id="har-nat-m">Bu harmonikteki noktaların doğum haritandaki noktalara kavuşum, karşıt ya da kare yaptığı yerler (3° orb, en sıkısı başta).</p><div class="entries" id="har-nat"></div></div>
   </section>
 
   <!-- PERSONA -->
   <section class="panel" id="tab-persona" role="tabpanel" aria-labelledby="t-persona" hidden>
     <div><span class="kicker">Alt kişilikler</span><h2 class="sec-h">Persona</h2><p class="deck">Doğumdan sonra Güneş, her doğum gezegeninin konumuna ilk kez gelir; Ay’dan Plüton’a dokuz an, hepsi ilk yıl içinde kalır. Her anın haritası, o gezegenin temsil ettiği iç sesin kendi haritası gibi okunur. Doğum haritanın yerine geçmez; yeni ve az sınanmış bir kavramdır.</p></div>
     <div class="qbar"><label for="per-sel">Persona<select id="per-sel"></select></label></div>
-    <div class="spread">
-      <div class="col">
-        <div class="block"><span class="kicker">Okuma</span><h3 id="per-h">Persona</h3><div class="prose" id="per-read"></div></div>
-        <p class="meta" id="per-note"></p>
-      </div>
-      <div class="col">
+    <div class="ura-trio">
+      <div class="block ura-l"><span class="kicker">Cetvel</span><h3>Dokuz persona</h3><div class="tbl-wrap" id="per-tbl"></div></div>
+      <div class="ura-c">
         <figure class="plate"><div id="per-wheel"></div><figcaption id="per-cap"></figcaption></figure>
-        <div class="block"><span class="kicker">Cetvel</span><h3>Dokuz persona</h3><div class="tbl-wrap" id="per-tbl"></div></div>
       </div>
+      <div class="block ura-r dk-nolist"><span class="kicker">Okuma</span><h3 id="per-h">Persona</h3><div class="prose" id="per-read"></div></div>
     </div>
+    <p class="meta" id="per-note"></p>
   </section>
 
   <!-- MİTOLOJİ -->
@@ -2060,11 +2077,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     </div>
   </section>
   <section class="panel" id="tab-zgenel" role="tabpanel" aria-labelledby="t-zgenel" hidden>
-    <div><span class="kicker">Zodyak · şimdiki gökyüzü</span><h2 class="sec-h">Gökyüzü dört zodyakta</h2><p class="deck">Şu anki gökyüzü dört katmanda: sağdaki düğmelerle katmanı seç; ortada harita, solunda açılar, sağında konumlar. Altta o katmana özgü yorumlar liste ve deste olarak durur. Herkes için aynıdır; harita yeri Bugün dünya sekmesindeki şehirdir.</p></div>
+    <div class="dn-head"><span class="kicker">Zodyak · şimdiki gökyüzü</span><h2 class="sec-h">Gökyüzü dört zodyakta</h2><p class="deck">Şu anki gökyüzü dört katmanda: sağdaki düğmelerle katmanı seç; ortada harita, solunda açılar, sağında konumlar. Altta o katmana özgü yorumlar liste ve deste olarak durur. Herkes için aynıdır; harita yeri Bugün dünya sekmesindeki şehirdir.</p></div>
     <div class="zpane" data-zp="h"></div><div class="zpane" data-zp="s" hidden></div><div class="zpane" data-zp="t" hidden></div><div class="zpane" data-zp="d" hidden></div>
   </section>
   <section class="panel" id="tab-zkisisel" role="tabpanel" aria-labelledby="t-zkisisel" hidden>
-    <div><span class="kicker">Zodyak · doğum anın</span><h2 class="sec-h">Doğum haritan dört zodyakta</h2><p class="deck">Aynı doğum anı dört katmanda: sağdaki düğmelerle katmanı seç; ortada harita, solunda açılar, sağında konumlar. Altta o katmana özgü yorumlar liste ve deste olarak durur.</p></div>
+    <div class="dn-head"><span class="kicker">Zodyak · doğum anın</span><h2 class="sec-h">Doğum haritan dört zodyakta</h2><p class="deck">Aynı doğum anı dört katmanda: sağdaki düğmelerle katmanı seç; ortada harita, solunda açılar, sağında konumlar. Altta o katmana özgü yorumlar liste ve deste olarak durur.</p></div>
     <div class="zpane" data-zp="h"></div><div class="zpane" data-zp="s" hidden></div><div class="zpane" data-zp="t" hidden></div><div class="zpane" data-zp="d" hidden></div>
   </section>
   
@@ -2405,19 +2422,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=225"></script>
-<script defer src="engine.js?v=225"></script>
-<script defer src="yorum.js?v=225"></script>
-<script defer src="sabian.js?v=225"></script>
-<script defer src="rapor.js?v=225"></script>
-<script defer src="lab.js?v=225"></script>
-<script defer src="cities.js?v=225"></script>
-<script defer src="satranc.js?v=225"></script>
-<script defer src="satranc-motor.js?v=225"></script>
-<script defer src="satranc-oyun.js?v=225"></script>
-<script defer src="veri-metin.js?v=225"></script>
-<script defer src="harita-veri.js?v=225"></script>
-<script defer src="app.js?v=225"></script>
-<script defer src="ux.js?v=225"></script>
+<script defer src="lib/astronomy.browser.min.js?v=226"></script>
+<script defer src="engine.js?v=226"></script>
+<script defer src="yorum.js?v=226"></script>
+<script defer src="sabian.js?v=226"></script>
+<script defer src="rapor.js?v=226"></script>
+<script defer src="lab.js?v=226"></script>
+<script defer src="cities.js?v=226"></script>
+<script defer src="satranc.js?v=226"></script>
+<script defer src="satranc-motor.js?v=226"></script>
+<script defer src="satranc-oyun.js?v=226"></script>
+<script defer src="veri-metin.js?v=226"></script>
+<script defer src="harita-veri.js?v=226"></script>
+<script defer src="app.js?v=226"></script>
+<script defer src="ux.js?v=226"></script>
 </body>
 </html>
