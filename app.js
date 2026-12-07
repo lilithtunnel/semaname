@@ -2901,7 +2901,7 @@
       ['Firdar', fr ? `${NM(fr.major.lord)}${fr.sub ? ' / ' + NM(fr.sub.lord) + ` (bitiş ${fdx(fr.sub.end)})` : ''}` : '–'],
       ['Yaş noktası', ap ? `${ap.house}. ev, ${C.SIGNS[ap.sign]} ${Math.floor(ap.deg)}°; ${({ cusp: 'ev başı bölgesi', mid: 'denge ile düşük nokta arası', low: 'düşük noktadan sonra' })[ap.zone]}` : '–']
     ];
-    $('#bg-lords').innerHTML = `<div class="kv">${lords.map(([k, v]) => `<span class="sc">${k}</span><span>${v}</span>`).join('')}</div>`;
+    if ($('#bg-lords')) $('#bg-lords').innerHTML = `<div class="kv">${lords.map(([k, v]) => `<span class="sc">${k}</span><span>${v}</span>`).join('')}</div>`;
     const nx = [];
     for (const l of C.lunations(N, now, now + 7)) nx.push({ ut: l.ut, p: Y.lunationText(N, l, (() => { const pr = C.profectionAt(N, l.ut); return { yearSign: pr.sign, yearLord: pr.lord }; })()), h: lunHead(l), t: `${l.eclipse ? (l.type === 'new' ? 'Güneş tutulması' : 'Ay tutulması') : (l.type === 'new' ? 'Yeni Ay' : 'Dolunay')} ${C.SIGNS[l.sign]} ${dms(l.lon).t}, natal ${l.house}. ev${l.contacts.length ? `; natal ${NM(l.contacts[0].target)} ile ${C.ASP[l.contacts[0].asp].name.toLocaleLowerCase('tr-TR')}` : ''}` });
     if (EV) for (const e of EV) if (e.ut >= u1 && e.ut < now + 7 && e.w >= 4 && !['profMonth', 'lunation'].includes(e.tech)) nx.push({ ut: e.ut, e, h: plainHead(e), t: plain(describe(e).t) });
