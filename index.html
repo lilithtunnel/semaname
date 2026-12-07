@@ -1503,6 +1503,18 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .mast-top .vtoggle-d, .mast-top .vtoggle-m { background: none; border: 0; border-radius: 0; padding: 0; min-height: 0; min-width: 0; margin: 0; font: inherit; font-size: inherit; font-weight: 400; letter-spacing: 0; color: var(--ink-2); box-shadow: none; cursor: pointer; }
 .mast-top .vtoggle-d:hover, .mast-top .vtoggle-m:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 3px; }
 @media (max-width: 760px) { .mast-top .vtoggle-m { color: var(--muted); } }
+
+/* Bu yıl dünya: tek satır tarihler */
+#dy-next .today-list .t { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+#dy-next .today-list time, #dy-next .today-list span { white-space: nowrap; }
+#dy-next .today-list span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Çevrimler: manşet sağ üstte */
+#tab-cevrim:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 0; }
+#tab-cevrim > div:first-child { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#tab-cevrim > .manset { grid-column: 5 / 7; grid-row: 1; align-self: start; max-width: none; margin: 4px 0 26px; font-size: 21px; }
+#tab-cevrim > #cv-genel { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 900px) { #tab-cevrim:not([hidden]) { display: block; } #tab-cevrim > .manset { margin: 14px 0 4px; } }
 </style>
 </head>
 <body>
@@ -1620,8 +1632,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <div class="dw-top">
         <div><span class="kicker">Herkes için · önümüzdeki on iki ay</span><h2 class="sec-h">Bu yıl dünya</h2><p class="deck" id="dy-deck"></p></div>
       </div>
-      <div class="dw-c1"><div id="dy-seq"></div><div class="block dy-slow"><span class="kicker">Yavaş gezegenler</span><h3>Yıl boyunca burçlar</h3><div class="tbl-wrap" id="dy-slow"></div></div></div>
-      <div class="dw-c2"><figure class="plate"><div id="dy-wheel"></div><figcaption id="dy-cap"></figcaption></figure></div>
+      <div class="dw-c1"><div id="dy-seq"></div></div>
+      <div class="dw-c2"><figure class="plate"><div id="dy-wheel"></div><figcaption id="dy-cap"></figcaption></figure><div class="block dy-slow"><span class="kicker">Yavaş gezegenler</span><h3>Yıl boyunca burçlar</h3><div class="tbl-wrap" id="dy-slow"></div></div></div>
       <div class="dw-c3"><div id="dy-lp"></div><div class="block dy-next dw-akis"><span class="kicker">Sırada</span><h3>Yaklaşan tarihler</h3><div id="dy-next"></div></div></div>
     </div>
     <div class="block"><span class="kicker">Yılın anlatısı</span><h3>Büyük hareketler</h3><div class="prose" id="dy-read" data-nofold></div></div>
@@ -2351,19 +2363,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=214"></script>
-<script defer src="engine.js?v=214"></script>
-<script defer src="yorum.js?v=214"></script>
-<script defer src="sabian.js?v=214"></script>
-<script defer src="rapor.js?v=214"></script>
-<script defer src="lab.js?v=214"></script>
-<script defer src="cities.js?v=214"></script>
-<script defer src="satranc.js?v=214"></script>
-<script defer src="satranc-motor.js?v=214"></script>
-<script defer src="satranc-oyun.js?v=214"></script>
-<script defer src="veri-metin.js?v=214"></script>
-<script defer src="harita-veri.js?v=214"></script>
-<script defer src="app.js?v=214"></script>
-<script defer src="ux.js?v=214"></script>
+<script defer src="lib/astronomy.browser.min.js?v=215"></script>
+<script defer src="engine.js?v=215"></script>
+<script defer src="yorum.js?v=215"></script>
+<script defer src="sabian.js?v=215"></script>
+<script defer src="rapor.js?v=215"></script>
+<script defer src="lab.js?v=215"></script>
+<script defer src="cities.js?v=215"></script>
+<script defer src="satranc.js?v=215"></script>
+<script defer src="satranc-motor.js?v=215"></script>
+<script defer src="satranc-oyun.js?v=215"></script>
+<script defer src="veri-metin.js?v=215"></script>
+<script defer src="harita-veri.js?v=215"></script>
+<script defer src="app.js?v=215"></script>
+<script defer src="ux.js?v=215"></script>
 </body>
 </html>

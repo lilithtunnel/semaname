@@ -2134,6 +2134,12 @@
     L.sort((a, b) => a.ut - b.ut);
     $('#dy-list').innerHTML = L.map(x => x.h).join('');
     { const nx = L.filter(x => x.ut >= NOW - 1).slice(0, 7); $('#dy-next').innerHTML = nx.length ? `<div class="today-list">${nx.map(x => `<div class="t"><time>${F.dml.format(D(x.ut))}</time><span>${esc(DY_T.get(x.h) || '')}</span></div>`).join('')}</div>` : '<p class="muted">Önümüzdeki on iki ayda kayıtlı tarih yok.</p>'; }
+    { const o0 = outs.find(e => C.ASP[e.asp].kind === 'conj') || outs[0], i0 = ev.find(e => e.kind === 'ingress' && ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].includes(e.body) && !e.retro), t0 = ecl[0];
+      let hd = '', tc = [];
+      if (o0) { const kd = C.ASP[o0.asp].kind; hd = `${NM(o0.a)} ${kd === 'conj' ? 'ile' : '–'} ${NM(o0.b)} ${C.ASP[o0.asp].name.toLocaleLowerCase('tr-TR')}: ${fdx(o0.ut)} tarihinde ${kd === 'conj' ? 'yeni bir döngü başlıyor' : kd === 'hard' ? 'yapısal bir gerilim doruğa çıkıyor' : 'uzun vadeli bir destek devreye giriyor'}.`; tc = [`${NM(o0.a)} ${C.ASP[o0.asp].name.toLocaleLowerCase('tr-TR')} ${NM(o0.b)}`]; }
+      else if (i0) { hd = `${NM(i0.body)} ${fdx(i0.ut)} tarihinde ${C.SIGNS[i0.sign]} burcuna geçiyor; yılın tonu değişiyor.`; tc = ['Burç geçişi']; }
+      else if (t0) { hd = `${t0.type === 'new' ? 'Güneş' : 'Ay'} tutulması ${C.SIGNS[t0.sign]} burcunda: ${fdx(t0.ut)}.`; tc = ['Tutulma']; }
+      if (hd) manset('dunyayil', `<span class="sc">Yılın manşeti</span>${esc(hd)}<small>${tc.map(esc).join(' · ')}</small>`); }
     $('#dy-slow').innerHTML = `<table><thead><tr><th>Gezegen</th><th>Yıl başında</th><th>Değişimler</th></tr></thead><tbody>${['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'].map(k => { const ins = ev.filter(e => e.kind === 'ingress' && e.body === k); return `<tr><td>${G(k)}${NM(k)}</td><td>${SG(C.signOf(C.bodyLon(k, u0)))} ${C.SIGNS[C.signOf(C.bodyLon(k, u0))]}</td><td>${ins.length ? ins.map(e => `${fdx(e.ut)} → ${C.SIGNS[e.sign]}${e.retro ? ' (geri)' : ''}`).join('<br>') : '<span class="muted">aynı burçta</span>'}</td></tr>`; }).join('')}</tbody></table>`;
   }
   // ------------------------------------------------------------ kişisel: bu ay sen
@@ -3614,16 +3620,22 @@
         const story = `${cvEnd(p[4])}. Çevrim yaklaşık ${p[3]} sürer ve sekiz faza bölünür. Şu an ${i + 1}. fazın %${pct} noktasında, “${ph[0]}” evresindeyiz: ${cvLc(ph[1])} ${cvMythText(p[0] + '-' + p[1], i)}`.replace(/\s+/g, ' ').trim()
           + '\n' + `Bir önceki evre “${pvp[0]}” idi: ${cvLc(cvEnd(pvp[1]))}. Bir sonraki evre “${nxp[0]}”: ${cvLc(cvEnd(nxp[1]))}. ${when ? `Geçiş ${when} civarında; çevrim ${nx.to + 1}. faza ${nx.to < i ? 'geri hareketle ' : ''}geçecek.` : ''}${pv ? ` Bu çevrim ${cvFmt(pv)} civarında başladı.` : ''}`.replace(/\s+/g, ' ').trim();
         const tech = `Açı ${n1(ang)}°, faz içinde %${pct}${pv ? '; çevrim ' + cvFmt(pv) + ' civarında başladı' : ''}.${p[0] === 'Moon' ? ' Kutup: ' + CV_MOONX[i][0] + ' · yaşam yolu sayısı ' + CV_MOONX[i][1] + ' · tarot: ' + CV_MOONX[i][2] + '.' : ''}`;
-        const pn = cvPn(p, i); return { c: cvCard('g', p[2], p[3], `${i + 1}. faz · ${pn}`, story), r: [p[2], p[3], `${i + 1}. faz · ${pn} <span class="muted">%${pct}</span>`, when || '—'], ring: cvRing(p[2], 8, i, i, false, pn), pair: p };
+        const pn = cvPn(p, i); return { c: cvCard('g', p[2], p[3], `${i + 1}. faz · ${pn}`, story), r: [p[2], p[3], `${i + 1}. faz · ${pn} <span class="muted">%${pct}</span>`, when || '—'], ring: cvRing(p[2], 8, i, i, false, pn), pair: p, nxut: nx ? nx.ut : null, nxto: nx ? cvPn(p, nx.to) : '', now: pn };
       };
       const venus = () => {
         const i = cvVenusIdx(NOW), nx = cvScan(cvVenusIdx, 1, 800, NOW);
         const story = `Çekim, değer verme ve ilişki kurma biçiminin ritmi. Venüs–Güneş çevrimi yaklaşık 584 gün sürer ve yedi evreden oluşur. Venüs şu an ${CV_VEN[i][0]} evresinde (${cvLc(cvEnd(CV_VEN[i][1]))}): ${cvLc(cvEnd(CV_VEN[i][2]))}.\nBir önceki evre “${CV_VEN[(i + 6) % 7][0]}” idi, bir sonraki “${CV_VEN[(i + 1) % 7][0]}”. ${nx ? `Sıradaki evre ${cvFmt(nx.ut)} civarında başlayacak.` : ''}`.replace(/ +/g, ' ').trim();
-        return { c: cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story), r: ['Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, nx ? cvFmt(nx.ut) : '—'], ring: cvRing('Venüs–Güneş', 7, i, i, false, CV_VEN[i][0]), pair: ['Venus', 'Sun'] };
+        return { c: cvCard('g', 'Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, story), r: ['Venüs–Güneş', '584 gün', `${i + 1}. evre · ${CV_VEN[i][0]}`, nx ? cvFmt(nx.ut) : '—'], ring: cvRing('Venüs–Güneş', 7, i, i, false, CV_VEN[i][0]), pair: ['Venus', 'Sun'], nxut: nx ? nx.ut : null, nxto: CV_VEN[(i + 1) % 7][0], now: CV_VEN[i][0], nm: 'Venüs–Güneş' };
       };
       const cur = cvBarbNow(NOW), { pts } = cvBarb(), mn = Math.min(...pts.map(q => q[1])), mx = Math.max(...pts.map(q => q[1])), pc = Math.round((cur - mn) / (mx - mn) * 100);
       const sortedAll = (CV_GCACHE && CV_GCACHE.k === hourKey) ? CV_GCACHE.s : CV_PAIRS.map(q => [cvOrd(q[0], q[1]), () => slide(q)]).concat([[cvOrd('Venus', 'Sun'), venus]]).sort((a, b) => a[0] - b[0]).map(x => x[1]());
       CV_GCACHE = { k: hourKey, s: sortedAll };
+      { const RK = ['Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], far = x => Math.max(...x.pair.map(b => RK.indexOf(b)));
+        const cand = sortedAll.filter(x => x.nxut && x.nxut >= NOW && !x.pair.includes('Moon'));
+        let pick = null;
+        for (let r = RK.length - 1; r >= 2 && !pick; r--) { const w = cand.filter(x => far(x) === r && x.nxut - NOW <= 120).sort((p, q) => p.nxut - q.nxut); if (w.length) pick = w[0]; }
+        if (!pick) pick = cand.slice().sort((p, q) => p.nxut - q.nxut)[0];
+        if (pick) manset('cevrim', `<span class="sc">Çevrimin manşeti</span>${esc(pick.r[0])}: ${esc(cvFmt(pick.nxut))} civarında “${esc(pick.now)}” evresi bitip “${esc(pick.nxto)}” evresine geçiliyor.<small>${esc(pick.r[1])} süren çevrim · şimdi ${esc(pick.now)}</small>`); }
       const sorted = sortedAll.filter(x => x.pair.includes(CV_SEL.g));
       const cvT = (rs, hd) => `<div class="block lun-l"><span class="kicker">Çevrimler</span><h3>Gezegen çiftleri</h3><div class="tbl-wrap"><table class="asp-list lun-t cv-t"><thead><tr>${hd.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr class="asp-go" data-i="${i}" tabindex="0" role="button" title="Okumaya git">${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
       g.innerHTML = `${cvChips('g')}<div class="cv-rings">${sorted.map(x => x.ring).join('')}</div><div class="lun-split">${cvT(sorted.map(x => x.r), ['Çevrim', 'Süre', 'Şimdiki faz', 'Sonraki geçiş'])}<div class="block lun-r"><span class="kicker">Okuma</span><h3>Çevrimlerin okuması</h3><div id="cv-deck-g">${sorted.map(x => x.c).join('')}</div></div></div>`
