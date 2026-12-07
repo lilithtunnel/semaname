@@ -1527,6 +1527,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 #tab-cevrimkisisel > .manset { grid-column: 5 / 7; grid-row: 1; align-self: start; max-width: none; margin: 4px 0 26px; font-size: 21px; }
 #tab-cevrimkisisel > #cv-kisisel { grid-column: 1 / -1; grid-row: 2; }
 @media (max-width: 900px) { #tab-cevrimkisisel:not([hidden]) { display: block; } #tab-cevrimkisisel > .manset { margin: 14px 0 4px; } }
+
+/* Kompozit ve Davison: başlık, harita, açıklama ve yorum aynı hizadan başlasın */
+.syn-two { grid-template-rows: repeat(5, auto) 1fr; }
+.syn-two > .syn-c { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; }
+.syn-two > .syn-c > .plate { margin-top: 0; margin-bottom: 0; }
+@media (max-width: 960px) { .syn-two { grid-template-rows: none; } .syn-two > .syn-c { display: block; grid-row: auto; } }
 </style>
 </head>
 <body>
@@ -2375,19 +2381,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=219"></script>
-<script defer src="engine.js?v=219"></script>
-<script defer src="yorum.js?v=219"></script>
-<script defer src="sabian.js?v=219"></script>
-<script defer src="rapor.js?v=219"></script>
-<script defer src="lab.js?v=219"></script>
-<script defer src="cities.js?v=219"></script>
-<script defer src="satranc.js?v=219"></script>
-<script defer src="satranc-motor.js?v=219"></script>
-<script defer src="satranc-oyun.js?v=219"></script>
-<script defer src="veri-metin.js?v=219"></script>
-<script defer src="harita-veri.js?v=219"></script>
-<script defer src="app.js?v=219"></script>
-<script defer src="ux.js?v=219"></script>
+<script defer src="lib/astronomy.browser.min.js?v=220"></script>
+<script defer src="engine.js?v=220"></script>
+<script defer src="yorum.js?v=220"></script>
+<script defer src="sabian.js?v=220"></script>
+<script defer src="rapor.js?v=220"></script>
+<script defer src="lab.js?v=220"></script>
+<script defer src="cities.js?v=220"></script>
+<script defer src="satranc.js?v=220"></script>
+<script defer src="satranc-motor.js?v=220"></script>
+<script defer src="satranc-oyun.js?v=220"></script>
+<script defer src="veri-metin.js?v=220"></script>
+<script defer src="harita-veri.js?v=220"></script>
+<script defer src="app.js?v=220"></script>
+<script defer src="ux.js?v=220"></script>
 </body>
 </html>
