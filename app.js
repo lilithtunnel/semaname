@@ -3298,9 +3298,9 @@
         else if (items.length) items[items.length - 1].html += '\n' + (n.tagName === 'UL' ? Array.from(n.children).map(li => li.innerHTML).join('\n') : n.innerHTML);
       }
       if (items.length < 2) return;
-      const its = items.map((it, i) => { const plain = it.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return { row: [esc(it.t), esc(plain.length > 70 ? plain.slice(0, 68).replace(/\s\S*$/, '') + '…' : plain)], card: zqCard('gl' + gi, i, esc(it.t), '', it.html) }; });
+      const its = items.map((it, i) => { const plain = it.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return { row: [esc(it.t)], card: zqCard('gl' + gi, i, esc(it.t), '', it.html) }; });
       const host = document.createElement('div'); host.className = 'gl-split';
-      host.innerHTML = lunSplitHtml('Teknik açıklamalar', g.h.textContent, ['Terim', 'Kısaca'], its, 'Açıklama', 'Terimin anlatımı');
+      host.innerHTML = lunSplitHtml('Teknik açıklamalar', g.h.textContent, ['Terim'], its, 'Açıklama', 'Terimin anlatımı');
       for (const n of g.nodes) n.remove();
       g.h.replaceWith(host); lunWire(host);
     });
