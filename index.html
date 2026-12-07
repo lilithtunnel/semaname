@@ -1523,7 +1523,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
 /* Çevrimlerin: manşet sağ üstte */
 #tab-cevrimkisisel:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-#tab-cevrimkisisel > div:first-child { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#tab-cevrimkisisel > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
 #tab-cevrimkisisel > .manset { grid-column: 5 / 7; grid-row: 1; align-self: start; max-width: none; margin: 4px 0 26px; font-size: 21px; }
 #tab-cevrimkisisel > #cv-kisisel { grid-column: 1 / -1; grid-row: 2; }
 @media (max-width: 900px) { #tab-cevrimkisisel:not([hidden]) { display: block; } #tab-cevrimkisisel > .manset { margin: 14px 0 4px; } }
@@ -1544,7 +1544,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 @media (max-width: 900px) { #tab-gdonus:not([hidden]), #tab-adonus:not([hidden]) { display: block; } #tab-gdonus > .qbar, #tab-adonus > .qbar { margin: 14px 0; } }
 
 /* Çevrimlerin: açıklama tek satır */
-@media (min-width: 901px) { #tab-cevrimkisisel > .dn-head .deck, #tab-cevrimkisisel > div:first-child .deck { max-width: none; white-space: nowrap; } }
+@media (min-width: 901px) { #tab-cevrimkisisel > .dn-head .deck { max-width: none; white-space: nowrap; } }
 </style>
 </head>
 <body>
@@ -1797,7 +1797,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <div id="cv-genel" class="col"></div>
   </section>
   <section class="panel" id="tab-cevrimkisisel" role="tabpanel" aria-labelledby="t-cevrimkisisel" hidden>
-    <div><span class="kicker">Kişisel</span><h2 class="sec-h">Çevrimlerin</h2><p class="deck">Doğduğun anda her gezegen çiftinin çevriminin hangi fazında olduğu.</p></div>
+    <div class="dn-head"><span class="kicker">Kişisel</span><h2 class="sec-h">Çevrimlerin</h2><p class="deck">Doğduğun anda her gezegen çiftinin çevriminin hangi fazında olduğu.</p></div>
     <div id="cv-kisisel" class="col"></div>
   </section>
 
@@ -2393,19 +2393,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=223"></script>
-<script defer src="engine.js?v=223"></script>
-<script defer src="yorum.js?v=223"></script>
-<script defer src="sabian.js?v=223"></script>
-<script defer src="rapor.js?v=223"></script>
-<script defer src="lab.js?v=223"></script>
-<script defer src="cities.js?v=223"></script>
-<script defer src="satranc.js?v=223"></script>
-<script defer src="satranc-motor.js?v=223"></script>
-<script defer src="satranc-oyun.js?v=223"></script>
-<script defer src="veri-metin.js?v=223"></script>
-<script defer src="harita-veri.js?v=223"></script>
-<script defer src="app.js?v=223"></script>
-<script defer src="ux.js?v=223"></script>
+<script defer src="lib/astronomy.browser.min.js?v=224"></script>
+<script defer src="engine.js?v=224"></script>
+<script defer src="yorum.js?v=224"></script>
+<script defer src="sabian.js?v=224"></script>
+<script defer src="rapor.js?v=224"></script>
+<script defer src="lab.js?v=224"></script>
+<script defer src="cities.js?v=224"></script>
+<script defer src="satranc.js?v=224"></script>
+<script defer src="satranc-motor.js?v=224"></script>
+<script defer src="satranc-oyun.js?v=224"></script>
+<script defer src="veri-metin.js?v=224"></script>
+<script defer src="harita-veri.js?v=224"></script>
+<script defer src="app.js?v=224"></script>
+<script defer src="ux.js?v=224"></script>
 </body>
 </html>
