@@ -861,6 +861,317 @@
 
   // Transit kavuşumu için hedefe özgü metinler (bible 4.3, 5): PAIR ve PAIR_ALT sert/akışlı açıyı, bu tablo kavuşumu taşır.
   // Kavuşumda iki ilke aynı noktada birleşir: ne sert ne akışlı, yoğunlaşma ve odak dilidir. TONE[gezegen].conj genel karakteri ayrıca verir.
+  // Hızlı transitler (Güneş, Merkür, Venüs, Mars): [kavuşum, sert, akışlı]. Gövde manşetle aynı yöne bakar; TONE cümlesi eklenmez.
+  const FAST = {
+    Sun: {
+      Sun: [
+        'Birkaç gün boyunca kendini daha görünür ve diri hissedebilirsin; ne istediğin sana daha açık gelebilir. Armağanı taze bir başlangıç duygusu, gölgesi her konuyu kendinle ilgili sanmak olabilir. Önümüzdeki bir yıl için en çok neyi istiyorsun?',
+        'Bugünlerde özgüvenin sınanabilir; yaptığın iş beklediğin karşılığı hemen bulmayabilir. Armağanı yönünü yeniden tartmak, gölgesi haklı çıkmak için diretmek olabilir. Hangi eleştiride bir parça doğruluk payı görüyorsun?',
+        'Kendine birkaç gün daha rahat güvenebilirsin;niyetini söylemek daha az çaba isteyebilir. Armağanı sakin bir canlılık, gölgesi bu rahatlığı fark etmeden harcamak olabilir. Ertelediğin hangi küçük adımı bu hafta atabilirsin?'
+      ],
+      Moon: [
+        'Duyguların birkaç gün yüzeye daha yakın durabilir; neye ihtiyaç duyduğunu daha açık görebilirsin. Armağanı kendine dürüst davranmak, gölgesi her hissi hemen karara çevirmek olabilir. Son günlerde seni en çok ne rahatlattı?',
+        'İstediğin ile ihtiyaç duyduğun şey birkaç gün farklı yöne çekebilir; içinde bir huzursuzluk dolaşabilir. Armağanı ihmal ettiğin yanı fark etmek, gölgesi sıkıntıyı yakınındakinden bilmek olabilir. Yorgunluğunu en son kime açıkça söyledin?',
+        'İçin ile dışın birkaç gün aynı yöne bakabilir; evde ve yakın ilişkilerde yumuşak bir uyum doğabilir. Armağanı iç rahatlığı, gölgesi konuşulması gereken konuyu hoşluk bozulmasın diye geçmek olabilir. Kimin yanında kendin gibi kalabiliyorsun?'
+      ],
+      Mercury: [
+        'Aklın birkaç gün tek bir konuyla meşgul olabilir; söylemek istediklerin kendiliğinden sıraya girebilir. Armağanı açık bir ifade, gölgesi karşındakini dinlemeden anlatmaya dalmak olabilir. Hangi konuyu artık adını koyarak konuşmak istiyorsun?',
+        'Düşündüğün ile göstermek istediğin birkaç gün karışabilir; bir sözün niyetinden sert duyulabilir. Armağanı cümleni yeniden tartmak, gölgesi fikrini benliğinle bir tutup savunmak olabilir. Hangi tartışmada kazanmak yerine anlamayı deneyebilirsin?',
+        'Zihnin birkaç gün daha berrak çalışabilir; yazışma, sunum ve plan işleri kolayca yoluna girebilir. Armağanı derli toplu anlatmak, gölgesi her ayrıntıya yetişmeye çalışmak olabilir. Netleştirmek istediğin hangi mesajı bugün gönderebilirsin?'
+      ],
+      Venus: [
+        'Yakınlık ve hoşluk isteği birkaç gün öne çıkabilir; beğenilmek ve beğendiğini söylemek daha doğal gelebilir. Armağanı sıcak bir temas, gölgesi onay alamayınca içine kapanmak olabilir. Son zamanlarda kime değer verdiğini açıkça gösterdin?',
+        'İlişkilerde birkaç gün küçük bir gerginlik yaşanabilir; kendi isteğin ile karşındakinin beklentisi çakışmayabilir. Armağanı neyden vazgeçmeyeceğini görmek, gölgesi hoş görünmek için kırgınlığı saklamak olabilir. Hangi konuda içinden gelmeden evet dedin?',
+        'Birkaç gün insanlarla ilişkin daha yumuşak akabilir; bir davet, teşekkür ya da güzel bir rastlantı gelebilir. Armağanı kolay kurulan yakınlık, gölgesi keyif uğruna işleri ertelemek olabilir. Bu hafta kiminle zaman geçirmek sana iyi gelir?'
+      ],
+      Mars: [
+        'Hevesin birkaç gün kabarabilir; bir işi hemen başlatmak ve öne geçmek isteyebilirsin. Armağanı cesaretle ilk adımı atmak, gölgesi acele edip yanındakileri ezmek olabilir. Harekete geçmek için uzun süredir hangi işi bekletiyorsun?',
+        'Birkaç gün hevesin engele takılabilir;küçük bir gecikme bile seni çabuk kızdırabilir. Armağanı öfkenin neyi koruduğunu anlamak, gölgesi gerginliği ilk karşına çıkana yöneltmek olabilir. Sabrın en çok hangi saatlerde ya da kimlerle tükeniyor?',
+        'İsteğin ve gücün birkaç gün aynı yöne akabilir; emek isteyen bir işi daha rahat kaldırabilirsin. Armağanı kararlı ve ölçülü hareket, gölgesi fırsatı sıradan işlerle tüketmek olabilir. Bu canlılığı hangi tek işe vermek istersin?'
+      ],
+      Jupiter: [
+        'Umutların birkaç gün büyüyebilir; ufkunu genişletecek bir fikir ya da kişi dikkatini çekebilir. Armağanı cömert bir iyimserlik, gölgesi yapabileceğinden fazlasını söz vermek olabilir. Gerçekten büyütmek istediğin şey hangisi?',
+        'Birkaç gün ölçü kaçabilir; büyük plan, büyük harcama ya da büyük söz sana kolay görünebilir. Armağanı sınırını sınayarak öğrenmek, gölgesi hesabı sonraya bırakmak olabilir. Hangi vaadini bir kez daha tartman iyi olur?',
+        'Kendine ve gelecek planlarına birkaç gün daha güvenle bakabilirsin; destek istemek kolaylaşabilir. Armağanı açılan küçük bir kapıyı görmek, gölgesi işlerin kendiliğinden yürüyeceğini sanmak olabilir. Kimden yardım istemek sana artık daha kolay geliyor?'
+      ],
+      Saturn: [
+        'Sorumlulukların birkaç gün daha görünür olabilir; senden beklenen şey netleşebilir. Armağanı ciddiye alınan bir duruş, gölgesi kendine fazla sert davranmak olabilir. Hangi yükümlülük gerçekten senin, hangisini alışkanlıkla taşıyorsun?',
+        'Üstündeki yük birkaç gün ağır gelebilir; bir yetkiliden ya da kendi içinden onay alamıyormuş gibi hissedebilirsin. Armağanı eksik olanı sabırla tamamlamak, gölgesi hevesini bütünüyle yitirmek olabilir. Bugün işi hafifletecek en küçük adım ne?',
+        'Birkaç gün düzen kurmak kolaylaşabilir; sabır isteyen bir iş sağlam biçimde ilerleyebilir. Armağanı güvenilir bir emek, gölgesi yalnız görev yapıp kendini unutmak olabilir. Hangi dağınık konuyu bu hafta düzene sokabilirsin?'
+      ],
+      Uranus: [
+        'Değişim isteğin birkaç gün aniden yükselebilir; alışılmış düzen sana dar gelebilir. Armağanı taze bir bakış, gölgesi yalnız farklı olmak için bir şeyi bozmak olabilir. Hayatının hangi köşesinde biraz daha serbestlik istiyorsun?',
+        'Birkaç gün planların beklenmedik biçimde bozulabilir; sana karışılmasına tahammülün azalabilir. Armağanı sıkıştığın yeri fark etmek, gölgesi sabırsızlıkla köprü atmak olabilir. Hangi kuralı değiştirmek, hangisini yalnız ertelemek istiyorsun?',
+        'Yeni bir şeyi denemek birkaç gün daha kolay gelebilir; beklenmedik bir tanışıklık önünü açabilir. Armağanı rahatça yenilenmek, gölgesi her yeni şeyin peşine düşmek olabilir. Uzun süredir merak ettiğin neyi deneyebilirsin?'
+      ],
+      Neptune: [
+        'Hayallerin birkaç gün ağır basabilir; sınırlar yumuşayabilir, sezgin keskinleşirken ayrıntılar kaçabilir. Armağanı ilham ve şefkat, gölgesi görmek istediğini gerçek sanmak olabilir. Dinlenmek ile kaçmak arasındaki farkı nerede görüyorsun?',
+        'Birkaç gün neyi neden yaptığın bulanıklaşabilir; bir söz ya da vaat sonradan farklı çıkabilir. Armağanı acele karardan kaçınmak, gölgesi belirsizliği suskunlukla büyütmek olabilir. Hangi konuda yazılı ve açık bir teyit istemek iyi olur?',
+        'Hayal gücün birkaç gün sana yardımcı olabilir; müzik, sanat ya da sessizlik iyi gelebilir. Armağanı yumuşak bir ilham, gölgesi güzel fikri yalnız düşte bırakmak olabilir. Aklına gelen hangi görüntüyü bir yere not etmek istersin?'
+      ],
+      Pluto: [
+        'Birkaç gün bir konuyu derinlemesine kurcalamak isteyebilirsin; yüzeydeki cevaplar yetmeyebilir. Armağanı asıl meseleyi görmek, gölgesi her şeyi denetimde tutmaya çalışmak olabilir. Kendine bile söylemekten çekindiğin hangi istek var?',
+        'Bir güç çekişmesi birkaç gün seni içine alabilir; geri adım atmak zor gelebilir. Armağanı sınırını net çizmek, gölgesi karşındakini köşeye sıkıştırmak olabilir. Bu tartışmada asıl korumak istediğin şey ne?',
+        'Değiştirmek istediğin bir alışkanlığa birkaç gün sakince eğilebilirsin; kararlılığın sessizce artabilir. Armağanı sade bir güçlenme, gölgesi süreci kimseyle paylaşmamak olabilir. Hayatından neyi çıkarsan yerine ferahlık gelir?'
+      ],
+      ASC: [
+        'Birkaç gün daha çok fark edilebilirsin; duruşun ve görünüşün dikkat çekebilir. Armağanı kendini rahatça ortaya koymak, gölgesi bütün bakışları üstünde sanmak olabilir. İnsanların seni ilk anda nasıl tanımasını istersin?',
+        'Kendini göstermek istediğin biçim birkaç gün yanlış anlaşılabilir; yakınındakiler farklı bir beklentiyle gelebilir. Armağanı dışarıdan nasıl göründüğünü duymak, gölgesi her geri bildirimi saldırı saymak olabilir. Bugün hangi tepkini biraz bekletebilirsin?',
+        'İnsanlar seni birkaç gün daha sıcak karşılayabilir; tanışmak ve kendini anlatmak kolaylaşabilir. Armağanı doğal bir güven, gölgesi ilginin hep süreceğini sanmak olabilir. Görüşmek isteyip ertelediğin kişi kim?'
+      ],
+      MC: [
+        'İş hayatın birkaç gün öne çıkabilir; yaptığın şey üstlerin ya da çevren tarafından görülebilir. Armağanı emeğine sahip çıkmak, gölgesi yalnız takdir için çalışmak olabilir. Hangi işinle anılmak istiyorsun?',
+        'İşte beklentiler birkaç gün seni sıkıştırabilir; ev ile iş arasında denge kurmak zorlaşabilir. Armağanı önceliğini seçmek, gölgesi her isteği tek başına karşılamaya çalışmak olabilir. Bu hafta neye açıkça hayır diyebilirsin?',
+        'Birkaç gün mesleki bir adım kolayca ilerleyebilir; görünür olmak için uygun bir fırsat doğabilir. Armağanı sakin bir özgüven, gölgesi fırsatı hazırlık yetmez diye geçirmek olabilir. Kime bir çalışmanı göstermek istersin?'
+      ],
+      NorthNode: [
+        'Gitmek istediğin yön birkaç gün daha belirgin olabilir; bir karşılaşma sana yolunu hatırlatabilir. Armağanı merakının peşine düşmek, gölgesi tek bir işarete fazla anlam yüklemek olabilir. Son günlerde seni en çok hangi konu çekti?',
+        'Alışık olduğun yol ile yeni yön birkaç gün çatışabilir; neyi seçtiğini sorgulayabilirsin. Armağanı eski kalıbı fark etmek, gölgesi rahat olana hemen dönmek olabilir. Hangi alışkanlık seni olduğun yerde tutuyor?',
+        'Yeni yönüne birkaç gün daha rahat adım atabilirsin; doğru kişilerle yol kesişmesi kolaylaşabilir. Armağanı yön duygusu, gölgesi adımı hep bir sonraki güne bırakmak olabilir. Bu hafta o yöne doğru ne yapabilirsin?'
+      ],
+      Fortune: [
+        'İşler birkaç gün senden yana akabilir; bedenin ve koşulların daha uyumlu hissedilebilir. Armağanı uygun anı fark etmek, gölgesi her kolaylığı hak edilmiş saymak olabilir. Şu sıralar ne zorlamadan yolunda gidiyor?',
+        'Birkaç gün küçük aksilikler üst üste gelebilir; rahatın biraz bozulabilir. Armağanı koşullarını yeniden düzenlemek, gölgesi tek bir aksaklıktan bütün günü silmek olabilir. Hangi düzenlemeyi yapsan günün kolaylaşır?',
+        'Günlük işlerin birkaç gün kolayca yoluna girebilir; küçük bir şans sana alan açabilir. Armağanı rahatlığın tadını çıkarmak, gölgesi bu aralığı kullanmadan geçirmek olabilir. Hangi işi şimdi yapsan daha az yorulursun?'
+      ],
+      Spirit: [
+        'Neyi amaçladığın birkaç gün daha açık görünebilir; irade göstermek kolay gelebilir. Armağanı kendi hedefini sahiplenmek, gölgesi başkasının alkışını amaç sanmak olabilir. Bugün seçtiğin şey kime ait bir istek?',
+        'Hedefin birkaç gün uzaklaşmış gibi görünebilir; dikkatini başka talepler bölebilir. Armağanı neyin gerçekten önemli olduğunu ayıklamak, gölgesi vazgeçmeye erken karar vermek olabilir. Seni en çok ne oyalıyor?',
+        'Hedefine doğru birkaç gün daha istekli yürüyebilirsin; küçük bir ilerleme seni yüreklendirebilir. Armağanı tutarlı bir irade, gölgesi tek başına yetmeye çalışmak olabilir. Bu hafta hangi adım hedefini görünür biçimde yaklaştırır?'
+      ]
+    },
+    Mercury: {
+      Sun: [
+        'Kendinle ilgili bir konuyu birkaç gün konuşmak ya da yazmak isteyebilirsin. Armağanı ne istediğini söze dökmek, gölgesi her sohbeti kendi hikâyene getirmek olabilir. Kendini anlatırken hangi cümleyi sık kuruyorsun?',
+        'Fikrin birkaç gün sorgulanabilir; bir yorum güvenine dokunabilir. Armağanı düşünceni sağlamlaştırmak, gölgesi her itirazı kişisel almak olabilir. Hangi soruya henüz hazır bir cevabın yok?',
+        'Söyleyeceklerin birkaç gün yerini kolay bulabilir; görüşme ve başvuru işleri sana güven verebilir. Armağanı kendini açıkça anlatmak, gölgesi sözün yeterli olacağını sanmak olabilir. Hangi görüşmeyi bu hafta isteyebilirsin?'
+      ],
+      Moon: [
+        'Hislerin birkaç gün söze gelmek isteyebilir; eski bir anı ya da konuşma aklına takılabilir. Armağanı duyguna ad vermek, gölgesi hissetmek yerine yalnız açıklamak olabilir. Şu an içinde dolaşan duyguyu tek kelimeyle nasıl söylersin?',
+        'Aklın bir şey derken için başka bir şey söyleyebilir; küçük bir mesaj gereğinden fazla dokunabilir. Armağanı tepki vermeden beklemek, gölgesi satır aralarında kötü niyet aramak olabilir. Hangi mesajı yarın yeniden okumak istersin?',
+        'Duygunu anlatmak birkaç gün daha kolay olabilir; evde yarım kalan bir konuşma tamamlanabilir. Armağanı anlaşılma rahatlığı, gölgesi derin konuyu hafif sohbetle geçiştirmek olabilir. Kiminle konuşunca için hafifliyor?'
+      ],
+      Mercury: [
+        'Kafan birkaç gün hızlı ve dolu çalışabilir; yeni notlar, fikirler ve planlar birikebilir. Armağanı taze bir zihin, gölgesi hepsine birden başlamak olabilir. Aklındaki fikirlerden hangisi bir sayfayı hak ediyor?',
+        'Düşüncelerin birkaç gün dağılabilir; tarihler, ekler ve ayrıntılar kaçabilir. Armağanı yavaşlayıp kontrol etmek, gölgesi yorgun zihinle karar vermek olabilir. Hangi işi bir listeye döksen rahatlarsın?',
+        'Birkaç gün anlamak ve anlatmak kolaylaşabilir; öğrenme ve yazı işleri akıcı ilerleyebilir. Armağanı toparlanmış bir zihin, gölgesi yüzeyde kalmakla yetinmek olabilir. Ertelediğin hangi metni şimdi bitirebilirsin?'
+      ],
+      Venus: [
+        'Sevdiğin şeyleri ve insanları birkaç gün konuşmak isteyebilirsin; tatlı bir söz kolay çıkabilir. Armağanı sevgiyi dile getirmek, gölgesi güzel sözle yetinmek olabilir. Kime uzun süredir bir teşekkür borçlusun?',
+        'Bir sözün ilişkide birkaç gün yanlış yere gidebilir; para ya da plan konuşması gerilim taşıyabilir. Armağanı beklentini açıkça söylemek, gölgesi ima ederek anlaşılmayı beklemek olabilir. Hangi konuyu yüz yüze konuşmak daha iyi olur?',
+        'Birkaç gün uzlaşmak daha kolay olabilir; nazik bir mesaj bir ilişkiyi yumuşatabilir. Armağanı ince bir anlatım, gölgesi tatsız gerçeği hep atlamak olabilir. Barışmak istediğin biriyle ilk cümlen ne olurdu?'
+      ],
+      Mars: [
+        'Sözün birkaç gün keskinleşebilir; fikrini hemen ve güçlü biçimde söylemek isteyebilirsin. Armağanı lafı dolandırmamak, gölgesi tartışmayı gereksiz yere büyütmek olabilir. Hangi konuda artık net bir karar bekliyorsun?',
+        'Tartışmalar birkaç gün çabuk alevlenebilir; aceleyle yazılan bir yanıt hevesini de kırabilir. Armağanı göndermeden önce durmak, gölgesi iğneli sözle haklı çıkmaya çalışmak olabilir. Öfkeliyken yazdığın neyi sonra değiştirirdin?',
+        'Düşündüğünü eyleme çevirmek birkaç gün kolaylaşabilir; pazarlık ve ikna işleri canlı ilerleyebilir. Armağanı açık ve cesur konuşmak, gölgesi karşındakine söz payı bırakmamak olabilir. Hangi talebini bu hafta dile getirebilirsin?'
+      ],
+      Jupiter: [
+        'Büyük fikirler birkaç gün aklını meşgul edebilir; eğitim, yolculuk ya da yayın planı canlanabilir. Armağanı geniş düşünmek, gölgesi ayrıntıları küçümsemek olabilir. Hangi planın ilk somut adımı hâlâ yazılmadı?',
+        'Birkaç gün söz ile gerçek arasındaki mesafe açılabilir; abartılı bir haber ya da teklif kafanı çelebilir. Armağanı kaynağı sorgulamak, gölgesi duymak istediğine inanmak olabilir. Hangi bilgiyi ikinci bir yerden doğrulaman gerekiyor?',
+        'Öğrenmek ve anlatmak birkaç gün keyifli gelebilir; umut veren bir haber alabilirsin. Armağanı iyimser ama anlaşılır bir dil, gölgesi planı konuşmakla yapılmış saymak olabilir. Öğrendiğin neyi biriyle paylaşmak istersin?'
+      ],
+      Saturn: [
+        'Ciddi bir konu birkaç gün gündemine girebilir; sözleşme, takvim ya da sorumluluk konuşulabilir. Armağanı sağlam düşünmek, gölgesi en kötü olasılığa takılmak olabilir. Hangi sözü yazıya dökmek seni rahatlatır?',
+        'İşler birkaç gün üstüne yığılabilir; bir ret ya da gecikme zihnini ağırlaştırabilir. Armağanı eksikleri tek tek kapatmak, gölgesi kendi aklından şüphe etmek olabilir. Bugün yalnız hangi tek işi bitirmen yeter?',
+        'Odaklanmak birkaç gün daha kolay olabilir; zor bir metin, hesap ya da plan düzene girebilir. Armağanı sabırlı bir dikkat, gölgesi kusursuz olana kadar bekletmek olabilir. Hangi karmaşık dosyayı şimdi sadeleştirebilirsin?'
+      ],
+      Uranus: [
+        'Aklına birkaç gün ani fikirler gelebilir; beklenmedik bir haber yönünü değiştirebilir. Armağanı özgün bir çözüm, gölgesi her yeni fikri hemen duyurmak olabilir. Aniden gelen hangi fikri bir gece bekletmek istersin?',
+        'Haberler ve planlar birkaç gün sık değişebilir; sabrın zorlanabilir, sözün beklenenden sert çıkabilir. Armağanı yedek bir plan kurmak, gölgesi her şeyi bir anda iptal etmek olabilir. Hangi planda esnek kalmak sana yarar?',
+        'Yeni bir yöntem ya da araç birkaç gün işini kolaylaştırabilir. Armağanı meraklı bir zihin, gölgesi denemeyi yarıda bırakıp başkasına geçmek olabilir. Her gün yaptığın hangi işin daha kısa bir yolu olabilir?'
+      ],
+      Neptune: [
+        'Düşüncelerin birkaç gün imgelerle dolabilir; yazmak ve hayal kurmak kolay, hesap tutmak zor gelebilir. Armağanı şiirsel bir sezgi, gölgesi duyduğunu yanlış hatırlamak olabilir. Aklından geçen hangi görüntü sana bir şey anlatıyor?',
+        'Birkaç gün söylenen ile anlaşılan ayrışabilir; belge, saat ve adres gibi ayrıntılar karışabilir. Armağanı soru sormaktan çekinmemek, gölgesi boşlukları tahminle doldurmak olabilir. Hangi konuda anladığını karşındakine tekrar etmelisin?',
+        'Sezdiğini anlatmak birkaç gün daha kolay olabilir; yaratıcı bir metin kendiliğinden akabilir. Armağanı yumuşak ve etkili bir dil, gölgesi gerçeği süsleyip bulandırmak olabilir. Hangi duyguyu bir hikâyeyle daha iyi anlatırsın?'
+      ],
+      Pluto: [
+        'Birkaç gün bir sorunun dibine inmek isteyebilirsin; gizli kalan bir bilgi dikkatini çekebilir. Armağanı keskin bir kavrayış, gölgesi aynı düşünceyi durmadan çevirmek olabilir. Hangi sorunun cevabını gerçekten bilmek istiyorsun?',
+        'Bir konuşma birkaç gün güç mücadelesine dönebilir; aklın bir ihtimale kilitlenebilir. Armağanı söylenmeyeni fark etmek, gölgesi ısrarla itiraf beklemek olabilir. Hangi konuyu bir süre bırakman sana iyi gelir?',
+        'Zor bir konuyu birkaç gün sakince ve derinlemesine konuşabilirsin. Armağanı ikna gücü taşıyan bir dürüstlük, gölgesi öğrendiğini koz olarak saklamak olabilir. Kiminle yarım kalan ciddi bir konuşman var?'
+      ],
+      ASC: [
+        'Birkaç gün daha konuşkan ve meraklı görünebilirsin; insanlar sana soru getirebilir. Armağanı kendini sözle tanıtmak, gölgesi durmadan açıklama yapmak olabilir. Tanıştığın birinin senden aklında ne kalsın istersin?',
+        'Sözlerin birkaç gün niyetinden farklı duyulabilir; yazılı mesajlar soğuk algılanabilir. Armağanı karşındakine ne anladığını sormak, gölgesi yanlış anlaşılınca susup küsmek olabilir. Hangi mesajı sesli konuşmayla değiştirebilirsin?',
+        'Kendini anlatmak birkaç gün kolay gelebilir; görüşmelerde iyi bir izlenim bırakabilirsin. Armağanı rahat bir iletişim, gölgesi hoş sohbetle asıl konuyu unutmak olabilir. Tanışmak istediğin kime ilk mesajı yazabilirsin?'
+      ],
+      MC: [
+        'İşte yazışmalar ve toplantılar birkaç gün öne çıkabilir; fikrin sorulabilir. Armağanı mesleki sözünü duyurmak, gölgesi hazırlıksız iddialı konuşmak olabilir. Toplantıda tek bir şey söyleyecek olsan ne derdin?',
+        'İşte bir yanlış anlama ya da takvim çakışması birkaç gün seni yorabilir. Armağanı kimin neyi üstlendiğini yazmak, gölgesi hatayı sessizce tek başına kapatmaya çalışmak olabilir. Hangi işi yeniden teyit etmen gerekiyor?',
+        'İşle ilgili bir teklif ya da sunum birkaç gün rahatça ilerleyebilir. Armağanı derli toplu bir anlatım, gölgesi sonucu takip etmeyi unutmak olabilir. Cevap bekleyen hangi işi bir kez daha hatırlatabilirsin?'
+      ],
+      NorthNode: [
+        'Gideceğin yöne dair bir söz ya da bilgi birkaç gün dikkatini çekebilir. Armağanı doğru soruyu sormak, gölgesi tek bir öneriyi yol haritası saymak olabilir. Son duyduğun hangi cümle aklından çıkmıyor?',
+        'Birkaç gün öğütler birbirini tutmayabilir; yönünü yeniden sorgulayabilirsin. Armağanı kendi sesini ayırt etmek, gölgesi herkese sorup hiç karar vermemek olabilir. Bu konuda en çok kimin sözü seni karıştırıyor?',
+        'Yönünü netleştiren bir konuşma birkaç gün kolayca gerçekleşebilir. Armağanı yol gösteren bir bağlantı, gölgesi not alıp bir kenara bırakmak olabilir. Deneyimini sormak istediğin kişi kim?'
+      ],
+      Fortune: [
+        'Doğru zamanda gelen bir haber ya da mesaj birkaç gün sana alan açabilir. Armağanı fırsatı duyduğunda yanıtlamak, gölgesi her küçük habere fazla umut bağlamak olabilir. Yanıtsız bıraktığın hangi mesaj var?',
+        'Ufak iletişim aksaklıkları birkaç gün rahatını bozabilir; bir yanıt gecikebilir. Armağanı sabırla yeniden sormak, gölgesi sessizliği olumsuz cevap saymak olabilir. Beklerken hangi işi ilerletebilirsin?',
+        'Konuşarak ya da yazarak işlerin birkaç gün kolayca açılabilir. Armağanı yerinde bir soru, gölgesi kolay gelen yanıtla yetinmek olabilir. Küçük bir ricayla hangi kapıyı yoklayabilirsin?'
+      ],
+      Spirit: [
+        'Hedefini birkaç gün daha çok düşünebilirsin; planı yeniden yazmak isteyebilirsin. Armağanı amacını açık cümleye dökmek, gölgesi plan yapmayı ilerlemek sanmak olabilir. Hedefini bir cümleyle nasıl anlatırsın?',
+        'Hedefin birkaç gün bulanıklaşabilir; çok seçenek kararını geciktirebilir. Armağanı gereksiz bilgiyi elemek, gölgesi sürekli yön değiştirmek olabilir. Hangi seçeneği bugün listeden çıkarabilirsin?',
+        'Planın birkaç gün netleşebilir; bir konuşma sonraki adımı gösterebilir. Armağanı düşünce ile isteğin buluşması, gölgesi adımı bir türlü takvime koymamak olabilir. Bir sonraki adımın tarihi ne?'
+      ]
+    },
+    Venus: {
+      Sun: [
+        'Birkaç gün kendini daha hoş ve sevilebilir hissedebilirsin; görünüşüne ve keyfine zaman ayırmak isteyebilirsin. Armağanı kendinle barışık olmak, gölgesi yalnız beğenildiğinde iyi hissetmek olabilir. Kendin için en son ne yaptın?',
+        'Beğenilme isteği ile kendi tavrın birkaç gün çatışabilir; bir ilgisizlik güvenine dokunabilir. Armağanı değerini onaydan ayırmak, gölgesi gönül almak için kendinden fazla ödün vermek olabilir. Kimin fikri sana olması gerekenden ağır geliyor?',
+        'İlişkiler birkaç gün sana güç verebilir; içten bir iltifat güvenini toparlayabilir. Armağanı sıcaklığı rahatça kabul etmek, gölgesi hep aynı yakın çevreyle yetinmek olabilir. Aldığın hangi güzel sözü sık sık küçümsüyorsun?'
+      ],
+      Moon: [
+        'Sevgi ve rahatlık ihtiyacın birkaç gün yüzeye çıkabilir; evde güzel bir şeyler yapmak isteyebilirsin. Armağanı yumuşak bir yakınlık, gölgesi boşluğu alışverişle ya da tatlıyla doldurmak olabilir. Seni evinde gibi hissettiren ne?',
+        'Duygusal beklentin birkaç gün karşılık bulmayabilir; küçük bir ihmal seni karıştırabilir. Armağanı neye ihtiyacın olduğunu söylemek, gölgesi anlaşılmayı sessizce beklemek olabilir. Hangi ihtiyacını açıkça istemekte zorlanıyorsun?',
+        'Birkaç gün için yatışabilir; sevdiklerinle sade bir vakit iyi gelebilir. Armağanı içten bir huzur, gölgesi rahat bozulmasın diye her şeye uymak olabilir. Bu hafta kiminle acele etmeden oturmak istersin?'
+      ],
+      Mercury: [
+        'Aklın birkaç gün güzel şeylerle ve ilişkilerle meşgul olabilir; birine yazmak isteyebilirsin. Armağanı zarif bir anlatım, gölgesi konuşmayı hep hoş tarafta tutmak olabilir. Yazmayı düşündüğün o kişiye ne söylemek istiyorsun?',
+        'Kafan birkaç gün keyif ile görev arasında dağılabilir; bir ilişki konusu işine karışabilir. Armağanı gönül meselesini ayrı bir saate almak, gölgesi tatsız kararı süsleyerek ertelemek olabilir. Dikkatini en çok hangi mesaj bölüyor?',
+        'Fikirlerini birkaç gün daha yumuşak ve ikna edici anlatabilirsin. Armağanı uzlaştıran bir dil, gölgesi kimseyi kırmamak için görüşünü yumuşatmak olabilir. Hangi zor ricayı şimdi nazikçe iletebilirsin?'
+      ],
+      Venus: [
+        'Sevdiğin şeyler birkaç gün daha parlak görünebilir; ilişkilerin ısınabilir. Armağanı zevkini ve değerini yeniden tanımak, gölgesi harcamada ölçüyü kaçırmak olabilir. Bu yıl ilişkilerinden en çok ne istiyorsun?',
+        'Yakın bir ilişkide birkaç gün gerginlik hissedilebilir; verdiğin ile aldığın dengesiz görünebilir. Armağanı karşılıklılığı konuşmak, gölgesi soğuk durarak ceza vermek olabilir. Hangi ilişkide hep sen toparlıyorsun?',
+        'İlişkiler birkaç gün yoluna girebilir; davet, buluşma ve küçük sürprizler keyif verebilir. Armağanı kolay bir uyum, gölgesi derin konuyu hoşluğa feda etmek olabilir. Aranı tazelemek istediğin kim?'
+      ],
+      Mars: [
+        'Çekim ve istek birkaç gün artabilir; beğendiğin şeye doğru adım atmak isteyebilirsin. Armağanı sıcak bir cesaret, gölgesi hemen karşılık beklemek olabilir. Neyi istediğini göstermekten seni ne alıkoyuyor?',
+        'İstek ile nezaket birkaç gün çekişebilir; kıskançlık ya da sabırsızlık hevesini kırabilir. Armağanı ne istediğini dürüstçe söylemek, gölgesi küçük bir şeyi kavgaya çevirmek olabilir. Seni en çabuk hangi davranış kızdırıyor?',
+        'Hevesin birkaç gün tatlı bir yöne akabilir; ortak bir iş ya da buluşma seni canlandırabilir. Armağanı istek ile inceliğin birleşmesi, gölgesi yalnız eğlenceli olanı seçmek olabilir. Kiminle yeni bir şey başlatmak istersin?'
+      ],
+      Jupiter: [
+        'Keyif ve cömertlik birkaç gün büyüyebilir; kutlamak ve paylaşmak isteyebilirsin. Armağanı geniş bir gönül, gölgesi fazla harcamak ya da fazla söz vermek olabilir. Neye gerçekten şükretmek istiyorsun?',
+        'Hoşuna giden şeylerde birkaç gün ölçü kaçabilir; umutlu bir teklif gerçeğinden büyük görünebilir. Armağanı sınırını fark etmek, gölgesi sonra düşünürüm diyerek yüklenmek olabilir. Hangi harcamayı bir gün bekletebilirsin?',
+        'İyi niyet birkaç gün karşılık bulabilir; destek veren insanlar yakınında olabilir. Armağanı umudu paylaşmak, gölgesi rahatlığa yaslanıp emeği bırakmak olabilir. Sana inanan kişiye hangi haberi vermek istersin?'
+      ],
+      Saturn: [
+        'Bir ilişki ya da harcama konusu birkaç gün ciddiyet isteyebilir; sorumluluk daha görünür olabilir. Armağanı kalıcı olanı seçmek, gölgesi sevgiyi görev gibi tartmak olabilir. Hangi bağ için düzenli emek vermeye hazırsın?',
+        'Yük birkaç gün keyfinin önüne geçebilir; mesafe ya da soğukluk hissedebilirsin. Armağanı ihtiyacını sade biçimde istemek, gölgesi sevilmediğine hemen karar vermek olabilir. Yalnız hissettiğinde ilk neyi yapıyorsun?',
+        'Söz verdiğin şeyleri birkaç gün daha rahat yürütebilirsin; sakin bir bağlılık güven verebilir. Armağanı sade ve sadık bir ilgi, gölgesi her şeyi ölçülü tutup coşkuyu unutmak olabilir. Uzun süredir yanında olan kime zaman ayırabilirsin?'
+      ],
+      Uranus: [
+        'Birkaç gün alışılmadık bir kişiye ya da zevke çekilebilirsin; yenilik isteği artabilir. Armağanı taze bir heyecan, gölgesi anlık hevesle söz vermek olabilir. İlişkilerinde hangi alışkanlık artık tazelenmek istiyor?',
+        'Yakınlık ile özgürlük isteği birkaç gün çatışabilir; planlar aniden değişebilir. Armağanı ne kadar alana ihtiyacın olduğunu söylemek, gölgesi haber vermeden uzaklaşmak olabilir. Hangi ilişkide daralmış hissediyorsun?',
+        'Beklenmedik bir buluşma ya da güzel bir değişiklik birkaç gün sana yeni bir kapı açabilir. Armağanı rahatça yenilenmek, gölgesi eskiyi küçümsemek olabilir. Denemekten keyif alacağın yeni bir şey ne?'
+      ],
+      Neptune: [
+        'Romantik ve yumuşak bir hava birkaç gün ağır basabilir; birini olduğundan güzel görebilirsin. Armağanı şefkat ve estetik ilham, gölgesi hayale âşık olmak olabilir. Karşındakinin hangi yanını görmemeyi seçiyorsun?',
+        'Birkaç gün beklenti ile gerçek ayrışabilir; para ya da gönül işinde bulanıklık yaşanabilir. Armağanı açık söz istemek, gölgesi hayal kırıklığını önlemek için soru sormamak olabilir. Hangi vaadi netleştirmen gerekiyor?',
+        'Sanat, müzik ve sessiz yakınlık birkaç gün sana ilham verebilir. Armağanı ince bir sezgi, gölgesi gündelik işleri unutacak kadar dalmak olabilir. Seni en son hangi güzellik duygulandırdı?'
+      ],
+      Pluto: [
+        'Duyguların bir ilişkide birkaç gün derinleşebilir; yüzeysel olan seni doyurmayabilir. Armağanı sahici bir bağlılık, gölgesi sahiplenme isteği olabilir. Kimi kaybetmekten korktuğunu kendine söyleyebiliyor musun?',
+        'Kıskançlık ya da denetim isteği birkaç gün bastırması zor hâle gelebilir. Armağanı korkunun altındaki ihtiyacı görmek, gölgesi karşındakini sınamaya kalkmak olabilir. Güven duyman için gerçekten neye ihtiyacın var?',
+        'Birkaç gün bir ilişkide sessiz ama derin bir yakınlaşma olabilir. Armağanı saklamadan konuşabilmek, gölgesi yoğunluğu her gün aynı ölçüde beklemek olabilir. Kiminle daha dürüst olmaya hazırsın?'
+      ],
+      ASC: [
+        'Birkaç gün daha çekici ve rahat görünebilirsin; insanlar sana yaklaşmak isteyebilir. Armağanı kendine özen göstermek, gölgesi herkesi memnun etmeye çalışmak olabilir. Kendini en çok hangi hâlinle beğeniyorsun?',
+        'Verdiğin izlenim birkaç gün isteğinle uyuşmayabilir; nezaketin mesafe sanılabilir. Armağanı olduğun gibi görünmek, gölgesi beğenilmek için rol yapmak olabilir. Kimin yanında kendini süslemek zorunda hissediyorsun?',
+        'Sıcak tavrın birkaç gün iyi karşılanabilir; tanışmalar kolay ilerleyebilir. Armağanı doğal bir zarafet, gölgesi ilgiyi hafife almak olabilir. Bu hafta hangi buluşmaya evet diyebilirsin?'
+      ],
+      MC: [
+        'İşte birkaç gün daha sıcak karşılanabilirsin; söylediğin şey daha kolay kabul görebilir. Armağanı iyi niyet toplamak, gölgesi hoş görünmek için asıl isteğini ertelemek olabilir. Bu hafta işte hangi ricayı rahatça dile getirebilirsin?',
+        'İşte ilişkiler birkaç gün seni yorabilir; beğenilme beklentisi ile işin gereği çatışabilir. Armağanı nazik ama net kalmak, gölgesi gerginlik çıkmasın diye yükü üstlenmek olabilir. Hangi işi yalnız hatır için yapıyorsun?',
+        'İşte uyum birkaç gün artabilir; bir takdir ya da yararlı bir tanışıklık seni rahatlatabilir. Armağanı bağlar kurmak, gölgesi hoş havayla yetinip teklif sunmamak olabilir. Kiminle bir kahve içmek işine iyi gelir?'
+      ],
+      NorthNode: [
+        'Yolunla ilgili biri birkaç gün hayatında belirginleşebilir; bir ortaklık fikri doğabilir. Armağanı seni büyüten bir ilişki, gölgesi her hoş tanışmayı yön işareti saymak olabilir. Kimin yanında olmak seni ileri çekiyor?',
+        'Alıştığın ilişki biçimi ile gitmek istediğin yön birkaç gün çatışabilir. Armağanı neyi sürdürmek istemediğini görmek, gölgesi rahatlık için yolundan vazgeçmek olabilir. Hangi bağ seni geriye çekiyor?',
+        'Destek veren bir ilişki birkaç gün yönünü netleştirebilir. Armağanı birlikte yürümek, gölgesi kararı bütünüyle karşındakine bırakmak olabilir. Hedefini kime anlatırsan sana yol açılır?'
+      ],
+      Fortune: [
+        'Keyif ve küçük armağanlar birkaç gün artabilir; hoş bir fırsat önüne gelebilir. Armağanı almayı bilmek, gölgesi bolluk duygusuyla savurmak olabilir. Sana iyi gelen hangi şeyi çoğu zaman erteliyorsun?',
+        'Rahatın birkaç gün biraz zayıflayabilir; beklenen bir keyif ertelenebilir. Armağanı sade olanla yetinmeyi denemek, gölgesi hevesi harcamayla telafi etmek olabilir. Para harcamadan seni ne neşelendirir?',
+        'Küçük işler birkaç gün tatlılıkla çözülebilir; insanlar yardıma istekli olabilir. Armağanı kolaylığı paylaşmak, gölgesi hep başkasının inceliğine yaslanmak olabilir. Aldığın bir iyiliği kime aktarabilirsin?'
+      ],
+      Spirit: [
+        'Sevdiğin şey ile amacın birkaç gün aynı noktada belirginleşebilir. Armağanı işine zevk katmak, gölgesi yalnız hoşa giden hedefi seçmek olabilir. Yaparken zamanı unuttuğun şey hedefinde yer alıyor mu?',
+        'Keyif ile hedef birkaç gün ayrışabilir; dikkat dağıtan hoşluklar amacını uzaklaştırabilir. Armağanı neyi neden istediğini hatırlamak, gölgesi kendine hiç mola tanımamak olabilir. Bugün hangi cazip şeyi sonraya bırakabilirsin?',
+        'Hedefin birkaç gün daha çekici görünebilir; destek ve takdir isteğini netleştirebilir. Armağanı sevdiğin yoldan ilerlemek, gölgesi beğeni gelmeyince yavaşlamak olabilir. Seni bu yolda en çok kim yüreklendiriyor?'
+      ]
+    },
+    Mars: {
+      Sun: [
+        'Birkaç gün kendini göstermek ve bir işi öne sürmek isteyebilirsin; için kıpır kıpır olabilir. Armağanı cesur bir başlangıç, gölgesi her şeyi yarışa çevirmek olabilir. Bu gücü en çok hangi işte kullanmak istiyorsun?',
+        'Özgüvenin birkaç gün sınanabilir; biri sana meydan okuyormuş gibi hissedebilirsin. Armağanı gerçekten savunmaya değeni seçmek, gölgesi gururla gereksiz kavgaya girmek olabilir. Hangi söz seni hemen savunmaya geçiriyor?',
+        'Kararlılığın birkaç gün toparlanabilir; uzayan bir işi bitirecek gücü bulabilirsin. Armağanı kendine güvenle hareket etmek, gölgesi dinlenmeyi unutmak olabilir. Bitirince sana en çok ferahlık verecek iş hangisi?'
+      ],
+      Moon: [
+        'Duyguların birkaç gün hızlı ve güçlü yüzeye çıkabilir; evde bir şeyleri değiştirmek isteyebilirsin. Armağanı hissini saklamadan davranmak, gölgesi yakınına parlamak olabilir. Öfkenin altında çoğu zaman hangi duygu duruyor?',
+        'Birkaç gün sinirlerin gergin olabilir; küçük bir söz seni beklediğinden çok karıştırabilir. Armağanı sınırını sakin saatte konuşmak, gölgesi biriken kızgınlığı evdekine boşaltmak olabilir. Gerildiğinde seni ne yatıştırıyor?',
+        'İsteğin ile ihtiyacın birkaç gün aynı yöne akabilir; evle ilgili bir iş kolayca yapılabilir. Armağanı sevdiklerin için harekete geçmek, gölgesi yardımı sorulmadan üstlenmek olabilir. Evde uzun süredir bekleyen hangi iş var?'
+      ],
+      Mercury: [
+        'Kafan birkaç gün hızlanabilir; kararları çabuk vermek ve sözünü esirgememek isteyebilirsin. Armağanı keskin bir odak, gölgesi karşındakinin sözünü kesmek olabilir. Hızlı karar vermen gerçekten gereken konu hangisi?',
+        'Zihnin birkaç gün gergin ve dağınık olabilir; yazışmalar tartışmaya dönebilir. Armağanı yanıtı bir saat bekletmek, gölgesi kazanmak için sivri cümle kurmak olabilir. Hangi tartışma gerçekten süreni hak ediyor?',
+        'Düşünmek ile yapmak arasındaki yol birkaç gün kısalabilir; zor bir konuşmayı toparlayabilirsin. Armağanı net ve işe dönük konuşmak, gölgesi herkesin aynı hızda olmasını beklemek olabilir. Masaya koymak istediğin öneri ne?'
+      ],
+      Venus: [
+        'Birkaç gün çekim ve tutku artabilir; beğendiğin kişi ya da şey için adım atmak isteyebilirsin. Armağanı canlı bir yakınlık, gölgesi sabırsızca bastırmak olabilir. İstediğini sorarken karşılığında hayır duymaya hazır mısın?',
+        'İlişkilerde birkaç gün sürtüşme çıkabilir; küçük bir ihmal sert bir tepkiye dönebilir. Armağanı saklanan isteği konuşmak, gölgesi kıskançlıkla iğnelemek olabilir. Bu gerginliğin altında hangi beklenti yatıyor?',
+        'Yakınlık birkaç gün hareketlenebilir; ortak bir etkinlik ilişkiyi canlandırabilir. Armağanı sevgiyi eylemle göstermek, gölgesi yalnız heyecanın peşinden gitmek olabilir. Sevdiğin biri için ne yapabilirsin?'
+      ],
+      Mars: [
+        'Gücün ve isteğin birkaç gün artabilir; yeni bir dönem başlatmak isteyebilirsin. Armağanı taze bir girişim, gölgesi hazırlıksız atılmak olabilir. Önümüzdeki iki yıl için hangi işe kalkışmak istiyorsun?',
+        'Sabrın birkaç gün incelebilir; engel ya da rakip gibi görünen şeyler seni kızdırabilir. Armağanı gücü tek hedefe toplamak, gölgesi birkaç cephede birden kavga etmek olabilir. Hangi kavgadan çekilmek sana güç kazandırır?',
+        'Hevesin birkaç gün düzenli biçimde canlanabilir; bedensel ve yoğun işler kolay ilerleyebilir. Armağanı ritmini bulmak, gölgesi yapabildiğin için fazlasını yüklenmek olabilir. Hangi alışkanlığa şimdi başlarsan sürer?'
+      ],
+      Jupiter: [
+        'Büyük bir adım atma isteği birkaç gün kabarabilir; cesaretin ve umudun birlikte yükselebilir. Armağanı fırsata zamanında davranmak, gölgesi riski küçük görmek olabilir. Bu adım tutmazsa kaybın ne olur?',
+        'Birkaç gün iddia ve harcama büyüyebilir; haklılık duygusu seni abartıya götürebilir. Armağanı ölçüyü baştan koymak, gölgesi meydan okumak için yüklenmek olabilir. Kime neyi kanıtlamaya çalışıyorsun?',
+        'Girişimlerin birkaç gün destek bulabilir; istediğin şeyi savunmak kolaylaşabilir. Armağanı cesaret ile iyimserliğin birleşmesi, gölgesi rüzgâr var diye plansız ilerlemek olabilir. Hangi başvuruyu şimdi yapabilirsin?'
+      ],
+      Saturn: [
+        'Üstündeki görev birkaç gün artabilir; hız yapmak isterken frene basılmış gibi hissedebilirsin. Armağanı disiplinli bir güç, gölgesi sinirle zorlayıp yorulmak olabilir. Ağır ama gerekli hangi işi parçalara bölebilirsin?',
+        'Engeller birkaç gün seni zorlayabilir; bir kural ya da yetkili sabrını sınayabilir. Armağanı stratejiyle beklemek, gölgesi kapıyı zorlayıp ilişkiyi yıpratmak olabilir. Şu an değiştiremeyeceğin şey ne?',
+        'Sabır ile gücün birkaç gün birlikte çalışabilir; uzun bir iş yerine oturabilir. Armağanı dayanıklı bir emek, gölgesi yalnız görevle yaşamak olabilir. Yarım kalan hangi yapıyı tamamlayabilirsin?'
+      ],
+      Uranus: [
+        'Ani bir hareket isteği birkaç gün yükselebilir; seni sıkan şeyi hemen bırakmak isteyebilirsin. Armağanı cesur bir yenilik, gölgesi düşünmeden kopmak olabilir. Bu isteğin arkasında uzun süredir biriken ne var?',
+        'Birkaç gün sabırsızlık sert olabilir; beklenmedik bir engel ani tepki doğurabilir. Armağanı yavaşlayıp çevreni gözlemek, gölgesi aceleyle kırıcı bir söz savurmak olabilir. Dikkatin dağıldığında kendini nasıl yavaşlatıyorsun?',
+        'Yeni bir yol denemek birkaç gün heyecan verebilir; tıkanan bir iş farklı yöntemle açılabilir. Armağanı çevik bir girişim, gölgesi çalışan düzeni de değiştirmek olabilir. Hangi işte farklı bir yol deneyebilirsin?'
+      ],
+      Neptune: [
+        'Bir hayalin peşinden gitme isteği birkaç gün ağır basabilir; gücün dalgalı olabilir. Armağanı inandığın şey için emek vermek, gölgesi hedefi belirsiz bir çabayla yorulmak olabilir. Bu çabanın kime iyi gelmesini istiyorsun?',
+        'Birkaç gün hevesin sebepsizce sönebilir; net olmayan bir durum seni dolaylı davranışa itebilir. Armağanı dinlenmeye izin vermek, gölgesi kızgınlığı kaçarak ya da gizleyerek yaşamak olabilir. Yapmak istemediğin neyi açıkça söylemiyorsun?',
+        'Sezgin birkaç gün hareketine yön verebilir; yaratıcı bir iş akıcı ilerleyebilir. Armağanı yumuşak ama kararlı çaba, gölgesi ölçülebilir bir adım atmamak olabilir. Hayalindeki işi bugün yirmi dakika deneyebilir misin?'
+      ],
+      Pluto: [
+        'İraden birkaç gün çok yoğunlaşabilir; bir hedefe kilitlenip bırakmak istemeyebilirsin. Armağanı büyük bir dayanıklılık, gölgesi istediğini zorla almaya çalışmak olabilir. Bu hedef uğruna neyi feda etmeyeceksin?',
+        'Güç çekişmesi birkaç gün bastırılması zor bir öfke doğurabilir. Armağanı geri çekilip asıl yarayı görmek, gölgesi son sözü söylemek için köprü yakmak olabilir. Bu kavgada kazanırsan elinde ne kalır?',
+        'Zor bir işi birkaç gün sakin bir kararlılıkla yürütebilirsin. Armağanı kökten temizlik yapacak güç, gölgesi herkesten aynı yoğunluğu beklemek olabilir. Hangi eski yükü şimdi sonlandırabilirsin?'
+      ],
+      ASC: [
+        'Birkaç gün daha atak ve dikkat çekici görünebilirsin; hareket etmek isteği artabilir. Armağanı kendin için öne çıkmak, gölgesi sert ve aceleci bir izlenim bırakmak olabilir. İnsanlar hızına yetişebiliyor mu?',
+        'Tavrın birkaç gün olduğundan sert algılanabilir; küçük karşılaşmalar sürtüşmeye dönebilir. Armağanı tepkinden önce nefes almak, gölgesi herkesi karşında sanmak olabilir. Bedenin gerildiğini ilk nerede fark ediyorsun?',
+        'Girişken tavrın birkaç gün iyi karşılanabilir; ilk adımı atman beklenebilir. Armağanı canlı bir cesaret, gölgesi başkasına sıra bırakmamak olabilir. Hangi ortamda söze ilk sen başlayabilirsin?'
+      ],
+      MC: [
+        'İşte birkaç gün hız ve görünürlük artabilir; bir girişimi öne sürmek isteyebilirsin. Armağanı sorumluluk almaya cesaret, gölgesi acele edip ekibi geride bırakmak olabilir. Hangi işe gönüllü olmak istiyorsun?',
+        'İşte bir çekişme birkaç gün seni yorabilir; yetkiyle sürtüşme çıkabilir. Armağanı talebini ölçülü ve belgeli anlatmak, gölgesi öfkeyle ani karar vermek olabilir. Bugün göndermemen gereken bir mesaj var mı?',
+        'Mesleki bir adım birkaç gün kolayca ilerleyebilir; ağırdan giden iş canlanıp rahatlayabilir. Armağanı kararlı hareket, gölgesi başarıyı tek başına üstlenmek olabilir. Bu hafta işte hangi sonucu görmek istersin?'
+      ],
+      NorthNode: [
+        'Yeni yönüne atılma isteği birkaç gün belirginleşebilir; biri ya da bir olay seni harekete itebilir. Armağanı cesaretle başlamak, gölgesi baskıyla seçmek olabilir. Seni harekete geçiren istek mi, yetişme kaygısı mı?',
+        'Yön seçimin birkaç gün tartışma konusu olabilir;karşı çıkanlar hevesini sınayabilir. Armağanı neden istediğini netleştirmek, gölgesi inatla yön seçmek olabilir. Hangi itiraz seni gerçekten düşündürüyor?',
+        'Gitmek istediğin yöne birkaç gün daha kararlı adımlar atabilirsin; önün netleşebilir.Armağanı fırsatı beklemeden hazırlamak, gölgesi hızlı sonuç beklemek olabilir. İlk somut hamlen ne olabilir?'
+      ],
+      Fortune: [
+        'Harekete geçtiğinde işler birkaç gün açılabilir; küçük bir girişim karşılık bulabilir. Armağanı uygun anda atılmak, gölgesi şansı zorlamak olabilir. Denemezsen neyi merak etmeye devam edeceksin?',
+        'Aceleden doğan aksilikler birkaç gün rahatını azaltabilir. Armağanı işi bir tur daha kontrol etmek, gölgesi engeli görünce daha sert yüklenmek olabilir. Hangi işte yavaşlamak sana zaman kazandırır?',
+        'Emeğin birkaç gün çabuk sonuç verebilir; fiziksel ya da pratik işler yüzüne gülebilir. Armağanı kolay anı değerlendirmek, gölgesi her işi aynı hızda beklemek olabilir. Bugün hangi işi bitirirsen keyfin yerine gelir?'
+      ],
+      Spirit: [
+        'Hedefin için harekete geçme isteği birkaç gün belirginleşebilir. Armağanı ilk adımı geciktirmemek, gölgesi hepsini bir günde yapmaya çalışmak olabilir. Amacın için bugün neyi göze alabilirsin?',
+        'Küçük engeller birkaç gün hedefini uzakta gösterebilir; hırsın çabuk yorulabilir. Armağanı hızını ayarlayıp sürdürmek, gölgesi kızıp bırakmak olabilir. Hedefinde kalman için en az hangi adım yeter?',
+        'İraden birkaç gün canlanabilir; hedefine yaklaştıran işleri daha istekli yapabilirsin. Armağanı gücünü anlamlı bir yöne vermek, gölgesi başka her şeyi ihmal etmek olabilir. Bu hafta hedefine hangi saati ayıracaksın?'
+      ]
+    }
+  };
   const PAIR_CONJ = {
     Pluto: {
       Sun: 'Kimliğin ve iraden tek bir yoğun noktada buluşur: kim olduğunu yeniden tanımlamak ağır ama sahici gelebilir. Armağanı kendi gücünü sahiplenmek, gölgesi her şeyi tek başına dönüştürmeye çalışmaktır.',
@@ -978,7 +1289,9 @@
         const useAlt = e.body === 'Jupiter' ? (k === 'hard') : (k === 'soft');
         const alt = useAlt && PAIR_ALT[e.body] && PAIR_ALT[e.body][e.target];
         const conjTx = k === 'conj' && PAIR_CONJ[e.body] && PAIR_CONJ[e.body][e.target];
-        const pair = conjTx || alt || pairBase;
+        const fast = FAST[e.body] && FAST[e.body][e.target];
+        const fastTx = fast && fast[{ conj: 0, hard: 1, soft: 2 }[k]];
+        const pair = fastTx || conjTx || alt || pairBase;
         let lead;
         if (e.body === 'NorthNode') {
           lead = e.asp === 'conj'
@@ -986,7 +1299,7 @@
             : `Transit Güney Düğüm natal ${DAT[e.target]} kavuşur; Kuzey Düğüm karşısındadır.`;
         } else if (pair) lead = pair;
         else lead = `${cap(P[e.target].target)} bu dönemde ${GEN[e.body]} etkisine açılır.`;
-        const tone = e.body === 'NorthNode' ? TONE.NorthNode[e.asp === 'conj' ? 'conj' : 'hard'] : TONE[e.body][k];
+        const tone = fastTx ? '' : e.body === 'NorthNode' ? TONE.NorthNode[e.asp === 'conj' ? 'conj' : 'hard'] : TONE[e.body][k];
         const pass = e.pass === 0 ? PASS.near : e.passes <= 1 ? PASS.single : e.pass === 1 ? PASS.first : e.pass === e.passes ? PASS.last : PASS.middle;
         out.text = [lead, tone, (e.fast || e.nopass) ? '' : pass].filter(Boolean).join(' ');
         notes.push(natalContext(n, e.target));
