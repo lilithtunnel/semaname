@@ -2407,24 +2407,179 @@
   const HR_ARENA = [null, 'kendi kimliğin ve bedenin üzerinden', 'paran ve değer duygun üzerinden', 'konuşma, yazı ve yakın çevre üzerinden', 'ev, aile ve kökler üzerinden',
     'yaratıcılık, aşk ve oyun üzerinden', 'günlük işler ve sağlık rutini üzerinden', 'ilişkiler ve karşındaki insanlar üzerinden', 'ortak kaynaklar ve derin dönüşümler üzerinden',
     'öğrenme, inanç ve yolculuk üzerinden', 'kariyer ve görünür başarı üzerinden', 'arkadaşlar ve topluluklar üzerinden', 'iç dünya, yalnızlık ve geri plan üzerinden'];
-  const HR_REL = [
-    'Konu kendi zemininde durur: doğrudan, odaklı ve kolay tanınır; kendi içine kapanma eğilimi dengelenmelidir.',
-    'Konu bir sonraki hayat alanına doğal biçimde taşar: önce ince bir eğilim olarak belirir, sonra somutlaşır.',
-    'İki alan arasında destekleyici ve kolay bir köprü var: çaba gösterirsen verimli bir bağ kurulur.',
-    'İki alan arasında sürtünme var: konu seni harekete zorlar, ertelenen bir yüzleşme çözülmek ister.',
-    'İki alan arasında uyumlu bir akış var: işler kolay ilerler, ama kolaylık fark edilmeden geçip gidebilir.',
-    'İki alan birbirini doğrudan anlamaz: ince ayar ve esneklik gerekir; küçük uyarlamalar büyük fark yaratır.',
-    'Karşı kutup bir aynadır: konu çoğu zaman bir başkasından ya da karşı taraftan yansır, denge kurman istenir.',
-    'İki alan birbirini doğrudan anlamaz ve ince ayar ister; konu geriye bakıp yaşananı yeniden düzenledikçe olgunlaşır.',
-    'İki alan arasında uyumlu bir akış var: geçmişte kurulan bir temel burada karşılığını verir.',
-    'İki alan arasında sürtünme var: yük ağırlaşır, ama baskı seni olgunlaştırır; ertelenen bir sorumluluk çözülmek ister.',
-    'İki alan arasında destekleyici bir köprü var: geçmişte atılan küçük adımlar burada işe yarar.',
-    'Bir önceki alandan gelen birikim burada karşılık bulur: geçmişte atılan adımın sonucu burada görünür olur.'
+  // Ev yöneticisi: [yönetilen ev][yöneticinin evi]. Her bileşim ayrı yazıldı; aynı haritada cümle tekrarlanmaz.
+  const HR_MAIN = [null,
+    [ // 1: kimlik ve beden
+      'Kendini en çok kendi başına karar alırken tanıyor olabilirsin; duruşun niyetini açıkça gösterebilir. Armağanı tutarlı bir kimlik, gölgesi başka bakışlara yer açmamak olabilir. Kendin hakkında hangi fikri yeniden sınamak istersin?',
+      'Kim olduğunu emeğinle ürettiğin şeyler üzerinden hissediyor olabilirsin. Armağanı ayakları yere basan bir özgüven, gölgesi değerini kazancınla ölçmek olabilir. Hiçbir şey üretmediğin bir günde kendine nasıl bakıyorsun?',
+      'Kendini konuşarak, yazarak ve sorarak kuruyor olabilirsin. Armağanı çevik bir ifade, gölgesi anlattığın kişiyle yaşadığın kişinin ayrışması olabilir. Kendinden söz ederken en sık hangi cümleyi kuruyorsun?',
+      'Kimliğin evinden ve ailenden güçlü izler taşıyor olabilir. Armağanı köklü bir duruş, gölgesi eski rolü her yerde sürdürmek olabilir. Ailende sana verilen hangi sıfat artık sana uymuyor?',
+      'Kendin olduğunu en çok yaratırken, oynarken ya da severken duyuyor olabilirsin. Armağanı canlı bir ifade, gölgesi alkış gelmeyince sönmek olabilir. Kimse bakmasa da neyi yapmayı sürdürürdün?',
+      'Kendini işlerini yoluna koyarak ve işe yarayarak tanımlıyor olabilirsin. Armağanı güvenilir bir disiplin, gölgesi kendini hiç bitmeyen bir yapılacaklar listesi gibi görmek olabilir. Dinlenirken de kendin gibi hissedebiliyor musun?',
+      'Kim olduğunu karşındaki insanlarda gördüğün yansımadan öğreniyor olabilirsin. Armağanı ilişki içinde olgunlaşmak, gölgesi karşındakine göre biçim değiştirmek olabilir. Yalnızken hangi tercihin değişmiyor?',
+      'Hayatındaki sarsıcı eşikler seni her seferinde biraz yeniden kuruyor olabilir. Armağanı derin bir dayanıklılık, gölgesi sürekli tetikte yaşamak olabilir. Hangi eski hâlini geride bıraktığını fark ediyorsun?',
+      'Kendini öğrendikçe, yol aldıkça ve bir anlam aradıkça buluyor olabilirsin. Armağanı geniş bir bakış, gölgesi bulunduğun yeri hep küçük görmek olabilir. Bugünkü hayatında merakını en çok ne uyandırıyor?',
+      'Kimliğin yaptığın işle ve taşıdığın unvanla iç içe geçmiş olabilir. Armağanı güçlü bir yön duygusu, gölgesi başarı durunca boşluğa düşmek olabilir. İşin dışında seni sen yapan ne?',
+      'Kim olduğunu dostlarının ve ait olduğun toplulukların içinde keşfediyor olabilirsin. Armağanı ortak bir amaca katılmak, gölgesi grubun sesini kendi sesin sanmak olabilir. Hangi ortamda en rahat kendin oluyorsun?',
+      'Kendinin büyük bir bölümünü sessizlikte ve perde arkasında yaşıyor olabilirsin. Armağanı zengin bir iç dünya, gölgesi görünmez kalmayı güvenli saymak olabilir. Kimin seni gerçekten tanımasını isterdin?'
+    ],
+    [ // 2: para ve öz değer
+      'Kazancın doğrudan kendi çabana, görünüşüne ve girişimine bağlı gibi hissedilebilir. Armağanı kendi ayakları üzerinde durmak, gölgesi her geliri tek başına sırtlamak olabilir. Hangi becerinin bedelini istemekte zorlanıyorsun?',
+      'Para konusunda kendi düzenini kurmak sana iyi geliyor olabilir. Armağanı sağlam bir kaynak duygusu, gölgesi güvenlik uğruna hiçbir şeyi riske etmemek olabilir. Ne kadarının sana yeteceğini biliyor musun?',
+      'Gelirin sözünle, yazınla ya da yakın çevrenle kurduğun bağlardan besleniyor olabilir. Armağanı fikri kazanca çevirmek, gölgesi dağınık küçük işlerde tükenmek olabilir. Bildiğin neyi karşılığını alarak anlatabilirsin?',
+      'Güven duygun evin, ailen ve birikimin arasında sıkıca bağlı olabilir. Armağanı kalıcı bir temel kurmak, gölgesi ailenin para korkusunu devralmak olabilir. Para hakkında evde duyduğun hangi söz hâlâ seninle?',
+      'Parayı keyif aldığın, ürettiğin ya da sevdiğin şeylerle ilişkilendiriyor olabilirsin. Armağanı yeteneğini değere çevirmek, gölgesi hevesle ölçüsüz harcamak olabilir. Sana en çok sevinç veren harcama hangisi?',
+      'Kazancın düzenli emeğine ve ince işçiliğine bağlı ilerliyor olabilir. Armağanı adım adım biriken güven, gölgesi değerini yalnız yorulunca hak edilmiş saymak olabilir. Yaptığın hangi işe karşılık biçmeyi unutuyorsun?',
+      'Para ve değer meseleleri ortaklıklar üzerinden şekilleniyor olabilir. Armağanı birlikte büyütmek, gölgesi kendi değerini karşındakinin onayına bırakmak olabilir. Paylaşırken hangi sınırı baştan konuşmak sana yarar?',
+      'Kendi kaynağın ile başkalarıyla ortak olan birbirine karışabiliyor olabilir. Armağanı krizde bile kaynak bulabilmek, gölgesi borç ve güven konularını konuşmadan taşımak olabilir. Hangi hesabı açık açık görmek istiyorsun?',
+      'Değer duygun bildiklerin, inandıkların ve uzakla kurduğun bağlarla büyüyor olabilir. Armağanı bilgiyi geçime katmak, gölgesi şans döner diye plansız kalmak olabilir. Öğrendiğin hangi şey sana yeni bir kapı açabilir?',
+      'Kazancın mesleğindeki yerine ve itibarına yakından bağlı olabilir. Armağanı emeğini görünür bir değere dönüştürmek, gölgesi kendini maaşın ya da unvanın kadar saymak olabilir. İşinde neyin karşılığını henüz istemedin?',
+      'Gelirin ve güven duygun çevren, ekibin ve ortak projelerle genişliyor olabilir. Armağanı dayanışmadan doğan fırsatlar, gölgesi gruba ayak uydurmak için fazla harcamak olabilir. Kimlerle çalışmak sana bereketli geliyor?',
+      'Parayla ilişkinin bir bölümü kimsenin görmediği kaygılarda yaşanıyor olabilir. Armağanı sade yaşayabilme gücü, gölgesi hesaplara bakmaktan kaçınmak olabilir. Bakmayı ertelediğin hangi rakam var?'
+    ],
+    [ // 3: iletişim ve yakın çevre
+      'Zihnin ve dilin kişiliğinin en görünür parçalarından biri olabilir. Armağanı kendini açıkça anlatmak, gölgesi her konuda ilk sözü almak istemek olabilir. En son ne zaman yalnızca dinledin?',
+      'Konuşma ve yazı becerin geçiminle bağlantılı bir kaynak olabilir. Armağanı somut ve işe yarar bir anlatım, gölgesi yalnız karşılığı olan şeyi öğrenmek olabilir. Karşılıksız merak ettiğin ne kaldı?',
+      'Yakın çevrende haberi taşıyan, bağlantıyı kuran kişi sen olabilirsin. Armağanı canlı bir merak, gölgesi her şeyden biraz bilip derine inmemek olabilir. Hangi konuyu sonuna kadar okumak isterdin?',
+      'Düşünme biçimin evde öğrendiğin konuşma ve susma alışkanlıklarından izler taşıyabilir. Armağanı sıcak ve hafızası güçlü bir dil, gölgesi aile içi tartışmaları dışarıda yinelemek olabilir. Evinizde hangi konu hiç açılmazdı?',
+      'Fikirlerini oyunla, hikâyeyle ve yaratıcı işlerle paylaşmayı seviyor olabilirsin. Armağanı eğlendirerek anlatmak, gölgesi etkileyici olsun diye süslemek olabilir. Anlatmaktan en çok keyif aldığın hikâye hangisi?',
+      'Zihnin işleri sıralamak, düzeltmek ve takip etmekle sürekli meşgul olabilir. Armağanı pratik çözümler, gölgesi küçük ayrıntılara takılıp yorulmak olabilir. Aklında dönen hangi işi kâğıda bırakabilirsin?',
+      'En iyi düşüncelerin birisiyle karşılıklı konuşurken çıkıyor olabilir. Armağanı uzlaştıran bir dil, gölgesi fikrini karşındakine göre değiştirmek olabilir. Hangi konuda kendi görüşünü henüz söylemedin?',
+      'Sohbetlerde yüzeyin altını merak ediyor, söylenmeyeni duyuyor olabilirsin. Armağanı derin bir kavrayış, gölgesi her sözde gizli niyet aramak olabilir. Hangi kuşkunu doğrudan sorarak giderebilirsin?',
+      'Gündelik merakın büyük sorulara ve uzak dünyalara açılıyor olabilir. Armağanı öğrendiğini aktaran bir dil, gölgesi her sohbeti derse çevirmek olabilir. Kimden öğrenmek istediğin bir şey var?',
+      'Sözün ve kalemin mesleğinde öne çıkan bir araç olabilir. Armağanı fikirlerinle tanınmak, gölgesi her cümleyi itibar hesabıyla kurmak olabilir. İşinde açıkça savunmak istediğin görüş ne?',
+      'Haberleşme ağın dostluklar ve topluluklar içinde genişliyor olabilir. Armağanı insanları birbirine bağlamak, gölgesi çok yazışıp az görüşmek olabilir. Hangi arkadaşını arayıp sesini duymak istersin?',
+      'Söylemek istediklerinin bir kısmı içinde ya da defterlerinde kalıyor olabilir. Armağanı sezgisel bir yazı gücü, gölgesi anlaşılmayacağını varsayıp susmak olabilir. Söylenmemiş hangi cümleyi önce kendine yazabilirsin?'
+    ],
+    [ // 4: ev, aile ve kökler
+      'Ailenden aldığın izler duruşunda ve davranışında hemen görünüyor olabilir. Armağanı içten bir sağlamlık, gölgesi evdeki yükü kendi kimliğin sanmak olabilir. Hangi tavrın sana, hangisi ailene ait?',
+      'Ev ve güven ihtiyacın para ve birikim konularıyla yakından bağlı olabilir. Armağanı sığınacağın bir temel kurmak, gölgesi huzuru yalnız mülkle ölçmek olabilir. Evini sana ev yapan ne?',
+      'Aile bağların konuşmalar, ziyaretler ve yakın çevre üzerinden canlı kalıyor olabilir. Armağanı hatıraları söze dökmek, gölgesi derin konuları havadan sudan sohbetle örtmek olabilir. Büyüklerine sormak istediğin soru ne?',
+      'Kendi köşene çekilmek sana güç toplatıyor olabilir. Armağanı sarsılmaz bir iç yuva, gölgesi tanıdık olanın dışına çıkmak istememek olabilir. Evden uzaklaşınca en çok neyi özlüyorsun?',
+      'Ev senin için oyun, yaratma ve sevgi alanı olabilir. Armağanı neşeli bir yuva kurmak, gölgesi sevdiklerinden hep aynı coşkuyu beklemek olabilir. Evinde neyi birlikte yapmak istersin?',
+      'Ev hayatı bakım, düzen ve gündelik sorumluluklarla örülü olabilir. Armağanı sevdiklerine somut destek, gölgesi evde hiç dinlenememek olabilir. Hangi ev işini paylaşmayı isteyebilirsin?',
+      'Yuva duygusunu bir eşin ya da yakın bir ortağın yanında kuruyor olabilirsin. Armağanı ilişkide kök salmak, gölgesi aile kalıplarını partnerine yansıtmak olabilir. Karşındakinden hangi eski ihtiyacı karşılamasını bekliyorsun?',
+      'Aile konuları miras, sır ya da büyük değişimlerle derinleşmiş olabilir. Armağanı zorluktan güçlenerek çıkmak, gölgesi eski kırgınlığı sessizce taşımak olabilir. Aileden gelen hangi yükü artık bırakmak istersin?',
+      'Köklerinden uzaklaşmak ya da başka bir kültürde yuva kurmak sana anlamlı gelebilir. Armağanı geniş bir aidiyet, gölgesi hiçbir yere tam yerleşememek olabilir. Kendini nerede evinde hissediyorsun?',
+      'Ailenin beklentileri meslek seçimine ve toplumdaki yerine karışıyor olabilir. Armağanı köklerinden güç alarak yükselmek, gölgesi başkasının hayalini gerçekleştirmek olabilir. Bu hedef en çok kimi sevindiriyor?',
+      'Dostların zamanla seçtiğin bir aileye dönüşmüş olabilir. Armağanı geniş bir yuva duygusu, gölgesi kendi ailenle konuşulmayanları grupta unutmak olabilir. Zor bir gecede ilk kimi arardın?',
+      'Ailene dair bazı duygular ancak yalnız kaldığında yüzeye çıkıyor olabilir. Armağanı sessizce onaran bir şefkat, gölgesi aile hikâyesini içine gömmek olabilir. Geçmişten hangi sahne hâlâ aklına geliyor?'
+    ],
+    [ // 5: yaratıcılık, aşk ve keyif
+      'Neşen ve yaratıcılığın doğrudan kişiliğinden taşıyor olabilir. Armağanı bulunduğun yeri canlandırmak, gölgesi her anda ilgi merkezi olmayı beklemek olabilir. Kimseyi eğlendirmek zorunda olmadığında ne yaparsın?',
+      'Zevklerin ve yeteneklerin kazanca dönüşme potansiyeli taşıyor olabilir. Armağanı sevdiğin işten değer üretmek, gölgesi her hobiyi gelir hesabına sokmak olabilir. Yalnız keyif için ayırdığın ne var?',
+      'Yaratıcılığın söz, yazı ve küçük gündelik oyunlarla akıyor olabilir. Armağanı esprili bir anlatım, gölgesi duyguyu şakayla geçiştirmek olabilir. Ciddiye alınmasını istediğin hangi duygunu güldürerek söylüyorsun?',
+      'En çok evde, tanıdık insanların arasında yaratıp rahatlıyor olabilirsin. Armağanı içten ve sıcak üretim, gölgesi yaptıklarını dışarıya hiç göstermemek olabilir. Hangi çalışmanı artık paylaşabilirsin?',
+      'Yaratmak ve sevmek hayatında kendi başına bir merkez olabilir. Armağanı cömert bir yaşama sevinci, gölgesi heyecan azalınca ilgiyi yitirmek olabilir. Sıkıldığın hâlde sürdürmek istediğin şey ne?',
+      'Yaratıcılığın düzenli çalışma ve ustalaşma isteğiyle birleşiyor olabilir. Armağanı yeteneği emekle geliştirmek, gölgesi oyunu göreve çevirmek olabilir. En son ne zaman kötü yapmaya izin vererek denedin?',
+      'Neşen ve ilhamın biriyle paylaşıldığında artıyor olabilir. Armağanı birlikte üretmek, gölgesi keyfini karşındakinin havasına bağlamak olabilir. Tek başına da seni sevindiren ne?',
+      'Aşk ve yaratım sende yoğun, her şeyi içine alan bir hâl alabilir. Armağanı derinden dönüştüren üretim, gölgesi tutkuyu denetim isteğine çevirmek olabilir. Hangi duygunu bir esere dökebilirsin?',
+      'Seni neşelendiren şeyler yolculuk, öğrenme ve yeni kültürler olabilir. Armağanı merakla beslenen yaratıcılık, gölgesi heyecanı hep uzakta aramak olabilir. Yakınında keşfetmediğin ne var?',
+      'Yaratıcılığın mesleğinde görünür olmak isteyebilir. Armağanı imzanla tanınmak, gölgesi beğenilmeyen işi kişisel yenilgi saymak olabilir. Adının hangi çalışmayla anılmasını istersin?',
+      'En keyifli anların arkadaş topluluklarında ve ortak etkinliklerde doğuyor olabilir. Armağanı neşeyi çoğaltmak, gölgesi kalabalıkta yakın bir bağı ihmal etmek olabilir. Hangi grupta gerçekten oynayabiliyorsun?',
+      'Yaratıcı tarafın gözden uzakta, sessiz saatlerde açılıyor olabilir. Armağanı derin bir hayal gücü, gölgesi sevgini ve işini saklı tutmak olabilir. Kimseye göstermediğin hangi şey gün ışığını hak ediyor?'
+    ],
+    [ // 6: günlük düzen, iş ve sağlık
+      'Gündelik düzenin ve bedenine verdiğin özen kimliğinin parçası olabilir. Armağanı kendini toparlayabilen bir disiplin, gölgesi aksayan her günde kendini suçlamak olabilir. Düzenin bozulunca ilk neyi bırakıyorsun?',
+      'Çalışma alışkanlıkların gelirini ve güven duygunu doğrudan etkiliyor olabilir. Armağanı istikrarlı emek, gölgesi para kaygısıyla molaları silmek olabilir. Hangi işin harcadığın zamana değmiyor?',
+      'İş günün yazışmalar, kısa yollar ve çok sayıda küçük görevle dolu olabilir. Armağanı çevik bir organizasyon, gölgesi aynı anda her şeyi yapmaya çalışmak olabilir. Hangi bildirimi kapatmak gününü rahatlatır?',
+      'Gündelik işlerin evle iç içe geçiyor olabilir. Armağanı huzurlu bir ritim kurmak, gölgesi iş ile dinlenmenin sınırını yitirmek olabilir. Evde yalnız dinlenmeye ayrılmış bir köşen var mı?',
+      'Rutinine oyun ve yaratıcılık kattığında daha iyi çalışıyor olabilirsin. Armağanı sıradan işi keyifli kılmak, gölgesi sıkıcı görevleri son ana bırakmak olabilir. Ertelediğin işi nasıl daha eğlenceli kurarsın?',
+      'İşini iyi yapmak ve düzeni korumak sana derinden önemli gelebilir. Armağanı ustalık, gölgesi kusur ararken iyi yapılanı görmemek olabilir. Bugün neyi yeterince iyi sayabilirsin?',
+      'İş düzenin birlikte çalıştığın insanlarla belirleniyor olabilir. Armağanı karşılıklı destekle verim, gölgesi herkesin açığını kapatan kişi olmak olabilir. Kimden yardım istemeyi hiç düşünmüyorsun?',
+      'Çalışma hayatın yoğun dönemler ve köklü düzen değişiklikleriyle ilerliyor olabilir. Armağanı krizde serinkanlı kalmak, gölgesi sakin zamanda bile acil durum aramak olabilir. Hangi alışkanlığı baştan kurmak istiyorsun?',
+      'Gündelik işine bir anlam bulduğunda emeğin kolaylaşıyor olabilir. Armağanı öğrenerek gelişen bir düzen, gölgesi büyük fikir uğruna küçük işi küçümsemek olabilir. Yaptığın sıradan iş neye hizmet ediyor?',
+      'Günlük emeğin mesleki itibarına doğrudan yansıyor olabilir. Armağanı ayrıntıda güvenilir olmak, gölgesi kendini işe feda etmek olabilir. Takvimine kendin için ne zaman yer açacaksın?',
+      'İş düzeninde ekip, dostlar ve ortak hedefler belirleyici olabilir. Armağanı paylaşılan emek, gölgesi topluluk işleri yüzünden kendi görevini sıkıştırmak olabilir. Hangi gönüllü yükü yeniden tartman gerekiyor?',
+      'Çalışırken yalnızlığa ve geri planda kalmaya ihtiyaç duyuyor olabilirsin. Armağanı sessizce yürütülen sağlam iş, gölgesi yorgunluğunu fark edilmeden biriktirmek olabilir. Günün hangi saati yalnız sana ait?'
+    ],
+    [ // 7: ilişkiler ve ortaklıklar
+      'İlişkilerinde yönü çoğu zaman senin tavrın belirliyor olabilir. Armağanı ne istediğini açıkça ortaya koymak, gölgesi ortaklığı kendi uzantın gibi görmek olabilir. Karşındakine seçim payını nerede bırakıyorsun?',
+      'İlişkilerde güven, para ve değer görme konuları ağırlık taşıyor olabilir. Armağanı somut bir sadakat, gölgesi sevgiyi verilen ve alınan üzerinden saymak olabilir. Değer gördüğünü en çok nereden anlıyorsun?',
+      'Bir ilişkinin canlı kalması sana konuşabilmekle mümkün gibi gelebilir. Armağanı arkadaşlık gibi akan bir bağ, gölgesi duyguyu tartışmaya çevirmek olabilir. Karşındakine en son neyi merakla sordun?',
+      'Yakın ortaklıklar senin için bir aile kurma isteği taşıyor olabilir. Armağanı sığınılacak bir bağ, gölgesi karşındakinden ebeveyn gibi davranmasını beklemek olabilir. İlişkide evin sana ne ifade ediyor?',
+      'İlişkide neşe, ilgi ve canlılık arıyor olabilirsin. Armağanı sevgiyi oyunla taze tutmak, gölgesi heyecan düşünce bağı sorgulamak olabilir. Sakin bir akşamı birlikte nasıl güzelleştirirsin?',
+      'Sevgini yardım ederek ve gündelik işleri paylaşarak gösteriyor olabilirsin. Armağanı hizmet eden bir bağlılık, gölgesi karşındakini düzeltilecek bir iş gibi görmek olabilir. Yardım etmeden de yanında durabiliyor musun?',
+      'Ortaklık hayatının kendi başına büyük bir öğretmeni olabilir. Armağanı eşitliği ciddiye almak, gölgesi tek başınayken eksik hissetmek olabilir. İlişki dışında hangi yanını beslemek istiyorsun?',
+      'İlişkilerin seni derinden değiştiren, yoğun bağlar olabilir. Armağanı saklısız bir yakınlık, gölgesi kaybetme korkusuyla denetlemek olabilir. Güvenmek için neyin konuşulması gerekiyor?',
+      'Sana yeni bir bakış açan, farklı bir dünyadan gelen insanlara çekilebilirsin. Armağanı birlikte büyümek, gölgesi karşındakini bir fikir ya da kaçış gibi idealleştirmek olabilir. Bu bağ sana ne öğretiyor?',
+      'Ortaklıkların mesleğin ve toplumdaki yerinle iç içe olabilir. Armağanı birlikte yükselmek, gölgesi ilişkiyi vitrin gibi yönetmek olabilir. Kimse görmediğinde bu bağ nasıl görünüyor?',
+      'İlişkilerin dostluktan doğuyor ya da dostluk gibi yaşanıyor olabilir. Armağanı özgür bırakan bir yoldaşlık, gölgesi yakınlığı mesafede tutmak olabilir. Hangi duyguyu arkadaşça tavrın örtüyor?',
+      'Bazı bağların sessiz, gizli ya da tam adı konmamış bir yanı olabilir. Armağanı sözsüz bir anlayış, gölgesi belirsizliği fedakârlıkla taşımak olabilir. Hangi ilişkide durumun adını koymak istiyorsun?'
+    ],
+    [ // 8: ortak kaynaklar, kriz ve dönüşüm
+      'Büyük değişimleri bedeninde ve görünüşünde taşıyor olabilirsin. Armağanı küllerinden toparlanma gücü, gölgesi herkese karşı zırh giymek olabilir. Zırhını kimin yanında indirebiliyorsun?',
+      'Ortak para, borç ya da miras konuları kendi kaynağınla yakından bağlı olabilir. Armağanı zor zamanda bile hesap tutabilmek, gölgesi bağımlı kalmamak için her desteği reddetmek olabilir. Hangi desteği kabul etmek sana güç katar?',
+      'Zor konuları konuşarak, okuyarak ve araştırarak sindiriyor olabilirsin. Armağanı karanlık meseleye kelime bulmak, gölgesi hissetmek yerine bilgi toplamak olabilir. Hangi konuyu biliyor ama henüz hissetmiyorsun?',
+      'En derin dönüşümlerin aile ve ev konularından başlıyor olabilir. Armağanı kuşaktan gelen yarayı fark etmek, gölgesi evin sırlarını bekçi gibi saklamak olabilir. Hangi aile hikâyesi yeniden anlatılmayı bekliyor?',
+      'Yoğunluğunu yaratıcılığa ve aşka akıtıyor olabilirsin. Armağanı kaybı bile üretime çevirmek, gölgesi sakin sevgiyi sığ bulmak olabilir. Dram olmadan da sevildiğine inanabiliyor musun?',
+      'Büyük meselelerle düzenli işe ve küçük alışkanlıklara tutunarak baş ediyor olabilirsin. Armağanı adım adım onarım, gölgesi kaygıyı meşguliyetle bastırmak olabilir. Durduğunda aklına ilk ne geliyor?',
+      'Güven, paylaşım ve güç konuları yakın ilişkilerinde sınanıyor olabilir. Armağanı birlikte dönüşmek, gölgesi ortak kaynakta sessiz hesap tutmak olabilir. Hangi para ya da güven konuşması gecikti?',
+      'Hayatın görünmeyen akışlarını sezmekte güçlü olabilirsin. Armağanı kriz anında soğukkanlılık, gölgesi sürekli en derine inip hafifliği unutmak olabilir. Seni en kolay ne güldürüyor?',
+      'Sarsıcı deneyimler inançlarını ve hayata bakışını yeniliyor olabilir. Armağanı yaşanandan anlam çıkarmak, gölgesi acıyı hemen bir derse bağlamak olabilir. Henüz açıklayamadığın hangi olayı açık bırakabilirsin?',
+      'Dönüşüm ve ortak kaynak meseleleri mesleğine karışıyor olabilir. Armağanı zor işleri yönetebilmek, gölgesi gücü elden bırakamamak olabilir. İşinde hangi yetkiyi devretmek seni rahatlatır?',
+      'Arkadaşlıklar ve topluluklar seni beklenmedik biçimde değiştirebilir. Armağanı birlikte zorluk aşmak, gölgesi güven sarsılınca bütün çevreden çekilmek olabilir. Hangi dostluk seni sahiden dönüştürdü?',
+      'En köklü değişimlerin kimse fark etmeden, içeride yaşanıyor olabilir. Armağanı sessiz bir yenilenme, gölgesi ağır yükü yalnız taşımayı güç saymak olabilir. Bunu güvendiğin kime anlatabilirsin?'
+    ],
+    [ // 9: inanç, eğitim ve uzak ufuklar
+      'Dünya görüşün kişiliğinde ve tavrında açıkça okunuyor olabilir. Armağanı ilham veren bir inanç, gölgesi herkesi aynı yola çağırmak olabilir. Fikrini değiştiren son deneyim neydi?',
+      'Öğrendiklerin ve uzak bağlantıların geçimine kaynak olabilir. Armağanı bilgiden değer üretmek, gölgesi inandığın şeyi kazanca göre eğmek olabilir. Hangi eğitime yatırım yapmak içine siniyor?',
+      'Büyük fikirleri sade bir dille yakınındakilere taşıyor olabilirsin. Armağanı köprü kuran bir öğreticilik, gölgesi okuduğunu yaşamış gibi anlatmak olabilir. Hangi bildiğini kendin denemek istersin?',
+      'İnançların aile ocağında şekillenmiş ya da evde sınanmış olabilir. Armağanı kökü olan bir anlam duygusu, gölgesi ailenin doğrularını sorgusuz sürdürmek olabilir. Hangi değer gerçekten senin seçimin?',
+      'Öğrenmek sana oyun gibi, yaratmak da keşif gibi gelebilir. Armağanı coşkulu bir arayış, gölgesi heyecanı geçen konuyu yarım bırakmak olabilir. Hangi yarım merakına dönmek istersin?',
+      'Büyük hedeflerini gündelik çalışmaya indirdiğinde ilerliyor olabilirsin. Armağanı bilgiyi uygulamaya dökmek, gölgesi ufku yapılacak işlerin altında yitirmek olabilir. Hayalin için bu haftaki yarım saat nerede?',
+      'Anlam arayışın ilişkiler ve karşılaşmalar yoluyla genişliyor olabilir. Armağanı başkasının dünyasından öğrenmek, gölgesi yol gösterecek birini hep beklemek olabilir. Kimin fikrine katılmadan da değer veriyorsun?',
+      'İnançların zor eşiklerden geçerek derinleşiyor olabilir. Armağanı sınanmış bir anlam, gölgesi her umuda kuşkuyla bakmak olabilir. Neye hâlâ güvenebildiğini fark ediyor musun?',
+      'Keşfetmek ve anlamak hayatının sürekli yenilenen bir damarı olabilir. Armağanı ufuk açan bir merak, gölgesi bir sonraki yolculuk için bugünü atlamak olabilir. Öğrendiklerini nerede yaşıyorsun?',
+      'Bilgin ve görüşün mesleğinde öne çıkmanı sağlayabilir. Armağanı yol gösteren bir uzmanlık, gölgesi bilmiyorum demeyi itibarsızlık saymak olabilir. İşinde hâlâ öğrenci olduğun alan hangisi?',
+      'Aynı ideali paylaşan topluluklar ufkunu büyütüyor olabilir. Armağanı ortak bir vizyon, gölgesi farklı düşüneni dışarıda bırakmak olabilir. Çevrende sana karşı çıkabilen kim var?',
+      'İnancını ve arayışını sessizce, kendi içinde yaşıyor olabilirsin. Armağanı gösterişsiz bir bilgelik, gölgesi hiç sınanmayan bir iç dünyaya sığınmak olabilir. Bu düşüncelerini kiminle tartmak istersin?'
+    ],
+    [ // 10: kariyer ve toplumsal yer
+      'Mesleğin kişiliğinden ayrı düşünülemeyecek kadar sana ait olabilir. Armağanı kendi adınla bir yol açmak, gölgesi işteki eleştiriyi kimliğine saymak olabilir. Unvanın olmasa kendini nasıl tanıtırdın?',
+      'Kariyer hedeflerin gelir ve güvenlik ihtiyacıyla birlikte yürüyor olabilir. Armağanı ölçülü ve sağlam yükseliş, gölgesi sevmediğin işte güvence için kalmak olabilir. Para dışında işinden ne bekliyorsun?',
+      'Mesleki yolun iletişim, yazı, ticaret ya da yakın bağlantılarla açılıyor olabilir. Armağanı doğru kişiye doğru sözü iletmek, gölgesi çok işe bölünüp yönünü yitirmek olabilir. Hangi tek alanda söz sahibi olmak istersin?',
+      'Kariyerin aile, ev ya da köklerinle ilgili bir temele dayanıyor olabilir. Armağanı içten gelen bir meslek seçimi, gölgesi evin onayı için çalışmak olabilir. Başarını ilk kime göstermek istiyorsun?',
+      'Yaratıcılığın ve sevdiğin şeyler mesleğe dönüşmek isteyebilir. Armağanı neşeyle yapılan görünür iş, gölgesi alkış azalınca yönü sorgulamak olabilir. İşinde sana en çok keyif veren an hangisi?',
+      'Toplumdaki yerin gündelik emeğin ve işe yararlığınla kuruluyor olabilir. Armağanı sessizce biriken itibar, gölgesi görünmek için hep daha çok çalışmak olabilir. Yaptığın hangi işi artık anlatmalısın?',
+      'Kariyerin ortaklar, müşteriler ya da eşin etkisiyle yön buluyor olabilir. Armağanı birlikte güçlenen bir meslek, gölgesi kendi hedefini karşındakine bırakmak olabilir. Bu yolda hangi karar yalnız senin?',
+      'Mesleğin kriz, araştırma, ortak kaynak ya da dönüşüm gerektiren alanlara değebilir. Armağanı baskı altında yön vermek, gölgesi güç oyunlarına fazla gömülmek olabilir. İşinde neye ortak olmak istemiyorsun?',
+      'Kariyer yolun öğrenme, öğretme ya da uzak coğrafyalarla genişliyor olabilir. Armağanı vizyonla ilerlemek, gölgesi hazırlığı bitmeyen bir eğitime çevirmek olabilir. Bildiklerinle bugün neye başlayabilirsin?',
+      'İşin ve toplumdaki sorumluluğun hayatında büyük yer tutabilir. Armağanı kalıcı bir eser bırakmak, gölgesi yakınlarını takvimde sona atmak olabilir. Zirveye vardığında yanında kim olsun istersin?',
+      'Meslekte ilerlemen çevren, ekibin ve ortak hedeflerle hızlanıyor olabilir. Armağanı birlikte etki yaratmak, gölgesi popüler olanın peşinde yön değiştirmek olabilir. Hangi topluluk için çalışmak seni heyecanlandırır?',
+      'Mesleğinde perde arkası, yalnız çalışma ya da görünmeyen emek ağır basabilir. Armağanı gösterişsiz derinlik, gölgesi katkını başkasının üstlenmesine ses çıkarmamak olabilir. Emeğinin hangi kısmı bilinsin istiyorsun?'
+    ],
+    [ // 11: arkadaşlar, topluluk ve umutlar
+      'Arkadaş ortamlarında öne çıkan, hevesi başlatan kişi sen olabilirsin. Armağanı çevreni harekete geçirmek, gölgesi grubu kendi planına çekmek olabilir. Umutlarından hangisi yalnız sana ait?',
+      'Dostlukların ve hedeflerin gelirinle ilişkili fırsatlar taşıyor olabilir. Armağanı ortak emekten kazanç, gölgesi arkadaşlığı yarar hesabıyla tartmak olabilir. Hiçbir çıkar olmadan kimi arıyorsun?',
+      'Çevren sık yazışmalar, haberler ve kısa buluşmalarla canlı kalıyor olabilir. Armağanı geniş bir bağlantı ağı, gölgesi tanıdık çok, sırdaş az kalması olabilir. İçini dökebildiğin kaç kişi var?',
+      'Dostlarını evine almak, onları aileden saymak sana doğal gelebilir. Armağanı sıcak ve sadık bir çevre, gölgesi yeni insanlara kapıyı kapalı tutmak olabilir. Kime yer açmaya hazırsın?',
+      'Umutların yaratıcılığın ve sevdiğin işlerle canlanıyor olabilir. Armağanı çevrene neşe ve ilham vermek, gölgesi grupta beğeni yarışına girmek olabilir. Hayalini kime süslemeden anlatabilirsin?',
+      'Arkadaşlıkların iş yeri, ortak görevler ya da birine yardım etme üzerinden kurulabilir. Armağanı emekle pekişen dostluk, gölgesi çevrenin yapılacaklarını üstlenmek olabilir. Yalnız vakit geçirmek için kiminle buluşuyorsun?',
+      'Yakın ilişkilerin ile arkadaş çevren birbirine karışıyor olabilir. Armağanı ortak bir sosyal hayat, gölgesi eşin ya da ortağın çevresinde erimek olabilir. Kendi dostluklarına ne kadar zaman ayırıyorsun?',
+      'Bir topluluğa girdiğinde yüzeyde kalamıyor, derin bağ arıyor olabilirsin. Armağanı zor günde yanda duran dostluk, gölgesi sadakati sınavlarla ölçmek olabilir. Güvenini kim emekle kazandı?',
+      'Seni heyecanlandıran çevreler fikir, eğitim ya da farklı kültür etrafında toplanabilir. Armağanı geleceğe dair canlı bir umut, gölgesi insanları fikirlerine göre elemek olabilir. Hangi yeni çevreyi tanımak istersin?',
+      'Dostlukların ve hayallerin mesleki hedeflerine hizmet ediyor olabilir. Armağanı doğru insanlarla büyümek, gölgesi her tanışmayı kariyer fırsatı gibi görmek olabilir. Kim seni başarından bağımsız seviyor?',
+      'Ait olduğun topluluklar geleceğe bakışını belirgin biçimde besleyebilir. Armağanı paylaşılan bir amaç, gölgesi grubun hayali yavaşlayınca kendi umudunu da askıya almak olabilir. Tek başına da sürdüreceğin dilek hangisi?',
+      'Umutlarını uluorta söylemek yerine içinde büyütüyor olabilirsin. Armağanı sessiz ve inatçı bir hayal, gölgesi kalabalıkta yalnız hissetmek olabilir. Bir dileğini kime fısıldayabilirsin?'
+    ],
+    [ // 12: iç dünya, yalnızlık ve görünmeyen olan
+      'İç dünyan yüzünden ve tavrından sezilebiliyor olabilir. Armağanı ince bir duyarlılık, gölgesi başkalarının havasını kendi ruh hâlin sanmak olabilir. Üzerindeki duygu bugün gerçekten kime ait?',
+      'Görünmeyen kaygıların para ve değer konularında kendini gösterebilir. Armağanı sezgiyle kaynak bulmak, gölgesi hesapları belirsiz bırakıp rahatlamaya çalışmak olabilir. Neyin karşılığını sessizce veriyorsun?',
+      'İçinde konuşulanlar zamanla söze ve yazıya dökülmek isteyebilir. Armağanı derinden gelen bir anlatım, gölgesi düşüncelerin gece boyunca dönüp durması olabilir. Zihnini boşaltmak için neyi yazabilirsin?',
+      'Huzurun için evde kapıyı kapatıp yalnız kalmaya ihtiyaç duyabilirsin. Armağanı kendini onaran bir sessizlik, gölgesi sevdiklerinden habersizce uzaklaşmak olabilir. Yalnızlık ihtiyacını evdekilere nasıl anlatırsın?',
+      'Gizli duyguların yaratıcı işlere ve gönül meselelerine sızıyor olabilir. Armağanı düşsel bir üretkenlik, gölgesi ulaşılamayanı sevmeyi güvenli bulmak olabilir. Hangi duygun karşılık beklemeden de yaratıma dönüşebilir?',
+      'İç yorgunluğun gündelik düzenine ve çalışma temposuna yansıyabilir. Armağanı sessiz hizmet ve şefkat, gölgesi tükendiğini ancak iş aksayınca fark etmek olabilir. Dinlenmeye ihtiyacın olduğunu nereden anlıyorsun?',
+      'Kendinde görmediğin yanlar yakın ilişkilerde karşına çıkabilir. Armağanı ayna tutan bağlardan öğrenmek, gölgesi kurtarıcı ya da kurtarılan rolüne girmek olabilir. Karşında seni en çok ne rahatsız ediyor?',
+      'Sezgilerin gizli ve derin konularda güçlü çalışabilir. Armağanı başkasının acısını sözsüz anlamak, gölgesi korkuları kimseye açmadan büyütmek olabilir. Hangi korkun konuşulunca küçülebilir?',
+      'İç huzurunu inanç, öğrenme ya da uzaklara çekilme ile buluyor olabilirsin. Armağanı sessizlikten doğan anlam, gölgesi zorluktan yüksek fikirlerle kaçmak olabilir. Hangi gerçek mesele seni burada bekliyor?',
+      'Perde arkasında olgunlaşan şeyler zamanla mesleğinde görünür olabilir. Armağanı derinliği işe taşımak, gölgesi görünür olunca açığa düşmüş hissetmek olabilir. Hangi saklı yeteneğine iş hayatında yer açabilirsin?',
+      'Sessiz yanın güvendiğin dostların arasında açılabiliyor olabilir. Armağanı şefkatli bir arkadaşlık, gölgesi herkesin derdini dinleyip kendininkini saklamak olabilir. Seni kim soru sorarak dinliyor?',
+      'Yalnız kaldığında kendine döndüğün zengin bir alan olabilir. Armağanı dışarıya ihtiyaç duymayan bir dinginlik, gölgesi dünyayla temasın giderek seyrelmesi olabilir. Sessizlikten sonra ilk kime dönmek istiyorsun?'
+    ]
   ];
   const HOUSE_RULER = {};
-  for (let f = 1; f <= 12; f++) for (let t = 1; t <= 12; t++) {
-    HOUSE_RULER[f + '>' + t] = `${cap(HR_ISSUE[f])} konuları ${HR_ARENA[t]} yürür. ${HR_REL[(t - f + 12) % 12]}`;
-  }
+  for (let f = 1; f <= 12; f++) for (let t = 1; t <= 12; t++) HOUSE_RULER[f + '>' + t] = HR_MAIN[f][t - 1];
   // 1. ev yöneticisi 7. evde: "ev yöneticisi" = evin tepe noktasındaki burcun yöneticisi gezegen
   function houseRulers(n) {
     const out = [];
@@ -2439,91 +2594,86 @@
 
   // ------------------------------------------------------------------ ev yöneticisine gelen açılar: ev × ev × gezegen × açı
   const HR_PLANET = {
-  "Sun": [
-    "Güneş’in kavuşumu {I} konularına kimlik ve irade katar: bu alan hayatının merkezî bir meselesi olur, görünürlük kazanır.",
-    "Güneş’in sert açısı {I} konularında benlik ile ihtiyaçlar arasında bir sınav getirir: kendini kanıtlama baskısı ve gurur sürtüşmesi öne çıkabilir.",
-    "Güneş’in destekleyici açısı {I} konularına canlılık ve özgüven verir: kendini bu alanda rahat ve görünür biçimde ortaya koyarsın.",
-    "Güneş’in kuinkunks açısı {I} konularında kimlik ile ihtiyaçların birbirine tam oturmadığını gösterir: kendini bu alanda ifade etmek için sürekli küçük ayarlamalar gerekir."
-  ],
-  "Moon": [
-    "Ay’ın kavuşumu {I} konularını duygusal olarak hassaslaştırır: bu alanda ihtiyaçlar, tepkiler ve ruh hâli olayların pusulası olur.",
-    "Ay’ın sert açısı {I} konularında duygusal dalgalanma ve huzursuzluk getirir: alışkanlıklar ve güvenlik ihtiyacı sınanır.",
-    "Ay’ın destekleyici açısı {I} konularında duygusal rahatlık ve sezgisel bir güven sağlar: bu alan seni besler.",
-    "Ay’ın kuinkunks açısı {I} konularında duygu ile alışkanlıkların uyuşmadığı bir huzursuzluk getirir: ihtiyaçlarını nazikçe yeniden düzenlemek rahatlatır."
-  ],
-  "Mercury": [
-    "Merkür’ün kavuşumu {I} konularını zihne ve söze taşır: bu alan çok düşünülür, konuşulur, yazılır ve planlanır.",
-    "Merkür’ün sert açısı {I} konularında zihinsel gerilim ve yanlış anlaşılma getirir: kararlar sürekli yeniden tartılır.",
-    "Merkür’ün destekleyici açısı {I} konularını kolay anlatır ve çözer: görüşmeler, yazışmalar ve öğrenme verimli ilerler.",
-    "Merkür’ün kuinkunks açısı {I} konularında düşünce ile söz arasında uyumsuzluk getirir: ne demek istediğini ayarlayarak anlatman gerekir."
-  ],
-  "Venus": [
-    "Venüs’ün kavuşumu {I} konularına uyum, çekim ve keyif katar: bu alanda yumuşaklık ve ilişki kurma kolaylığı olur.",
-    "Venüs’ün sert açısı {I} konularında değer ve ilişki sorularını gündeme getirir: aşırı uzlaşma ya da hoşnutsuzluk görülür, neyi hak ettiğin sınanır.",
-    "Venüs’ün destekleyici açısı {I} konularına zarafet ve kolaylık getirir: insanlar bu alanda sana sıcak yaklaşır.",
-    "Venüs’ün kuinkunks açısı {I} konularında ilişki ve değer dengesini sürekli ayarlamayı gerektirir: ne verdiğin ile ne aldığın tam örtüşmez."
-  ],
-  "Mars": [
-    "Mars’ın kavuşumu {I} konularına canlılık ve atılganlık katar: bu alanda harekete geçme isteği yüksektir, sabırsızlık da olabilir.",
-    "Mars’ın sert açısı {I} konularında çatışma ve gerilim getirir: öfke ve rekabet yükselir, gücü bilinçle yönlendirmek gerekir.",
-    "Mars’ın destekleyici açısı {I} konularında cesaret ve verimli bir eylem gücü verir: girişim ve karar kolaylaşır.",
-    "Mars’ın kuinkunks açısı {I} konularında çaba ile hedefin birbirine oturmadığı bir his verir: eylem biçimini küçük adımlarla uyarlamak gerekir."
-  ],
-  "Jupiter": [
-    "Jüpiter’in kavuşumu {I} konularını genişletir: bu alanda şans, cömertlik ve büyüme potansiyeli yüksektir; aşırılığa dikkat.",
-    "Jüpiter’in sert açısı {I} konularında abartı ve fazla vaat riski taşır: büyüme isteği ölçüyü aşabilir.",
-    "Jüpiter’in destekleyici açısı {I} konularına koruma, destek ve iyimserlik getirir: fırsatlar kolay açılır.",
-    "Jüpiter’in kuinkunks açısı {I} konularında büyüme isteği ile gerçek koşulların örtüşmediğini gösterir: ölçüyü ayarlamak fırsatı verimli kılar."
-  ],
-  "Saturn": [
-    "Satürn’ün kavuşumu {I} konularına ciddiyet, sorumluluk ve sınır getirir: bu alanda emek ve sabır gerekir, ödül kalıcıdır.",
-    "Satürn’ün sert açısı {I} konularında gecikme, kısıtlanma ve yük getirir: bu alan seni olgunlaştıran bir sınav olur.",
-    "Satürn’ün destekleyici açısı {I} konularına istikrar ve dayanıklılık verir: emekle kurulan yapılar sağlam kalır.",
-    "Satürn’ün kuinkunks açısı {I} konularında sorumluluk ile ihtiyaçların sürekli ayar gerektirdiği bir baskı getirir: yapı esnetilmeden sağlam kalmaz."
-  ],
-  "Uranus": [
-    "Uranüs’ün kavuşumu {I} konularına özgürlük ve ani değişim katar: bu alanda sıra dışı bir yol ve beklenmedik gelişmeler olur.",
-    "Uranüs’ün sert açısı {I} konularında ani kopuş ve istikrarsızlık getirir: kalıplar sarsılır, esneklik gerekir.",
-    "Uranüs’ün destekleyici açısı {I} konularına yenilik ve özgürleşme getirir: farklı bir yaklaşım denemek kolaylaşır.",
-    "Uranüs’ün kuinkunks açısı {I} konularında değişim ihtiyacı ile mevcut düzen arasında huzursuz bir uyumsuzluk getirir: yenilik ince ayarla yerleşir."
-  ],
-  "Neptune": [
-    "Neptün’ün kavuşumu {I} konularını hayal ve ilhamla sarar: bu alan idealize edilir, sınırlar belirsizleşir.",
-    "Neptün’ün sert açısı {I} konularında belirsizlik, yanılsama ve hayal kırıklığı riski taşır: gerçeği doğrulamak önemlidir.",
-    "Neptün’ün destekleyici açısı {I} konularına sezgi, şefkat ve yaratıcı ilham verir: bu alan ruhsal olarak besler.",
-    "Neptün’ün kuinkunks açısı {I} konularında hayal ile gerçek arasında bulanık bir aralık açar: neyi gerçekten istediğini netleştirmek gerekir."
-  ],
-  "Pluto": [
-    "Plüton’un kavuşumu {I} konularını yoğunlaştırır ve dönüştürür: bu alan hayatın derin, belirleyici bir meselesi olur.",
-    "Plüton’un sert açısı {I} konularında güç mücadelesi, kontrol ve zorunlu değişim getirir: bastırılan şey yüzeye çıkar.",
-    "Plüton’un destekleyici açısı {I} konularında derin bir güçlenme ve dönüşüm fırsatı sunar: kaynaklar sessizce toplanır.",
-    "Plüton’un kuinkunks açısı {I} konularında derin bir dönüşüm ihtiyacını sürekli ertelenen bir ince ayar gibi hissettirir: küçük ama kararlı değişimler yoğunluğu çözer."
-  ],
-  "Chiron": [
-    "Kiron’un kavuşumu {I} konularındaki hassas noktaya dokunur: bu alanda eski bir yara hem acır hem iyileşme fırsatı taşır.",
-    "Kiron’un sert açısı {I} konularındaki yarayı tetikler: yetersizlik ya da eksiklik hissi gündeme gelir, şefkatle ele alınmalıdır.",
-    "Kiron’un destekleyici açısı {I} konularındaki hassasiyeti nazikçe şifaya çevirir: deneyimin başkalarına da dokunur.",
-    "Kiron’un kuinkunks açısı {I} konularındaki hassas noktanın tam anlaşılmadığı bir his verir: kendine şefkatle uyum sağlamak iyileştirir."
-  ],
-  "NorthNode": [
-    "Kuzey Düğüm’ün kavuşumu {I} konularını büyüme yönünle birleştirir: bu alan hayatının anlamlı bir yolu olur.",
-    "Kuzey Düğüm’ün sert açısı {I} konularında geçmişe tutunma ile büyüme yönü arasında bir gerilim getirir.",
-    "Kuzey Düğüm’ün destekleyici açısı {I} konularında anlamlı karşılaşmalar ve doğru yön hissi verir.",
-    "Kuzey Düğüm’ün kuinkunks açısı {I} konularında büyüme yönü ile mevcut alışkanlıklar arasında ayar gerektiren bir sapma gösterir."
-  ]
-};
+    Sun: [
+      'Güneş’in kavuşumu {I} konularını hayatının merkezine yaklaştırabilir ve görünür kılabilir.',
+      'Güneş’in sert açısı {I} konularında kendini kanıtlama baskısı ya da gurur sürtüşmesi doğurabilir.',
+      'Güneş’in destekleyici açısı {I} konularında canlılık ve rahat bir özgüven verebilir.',
+      'Güneş’le ince ayar isteyen temas {I} konularında kendini ifade etmek için küçük düzeltmeler gerektirebilir.'
+    ],
+    Moon: [
+      'Ay’ın kavuşumu {I} konularını hassaslaştırabilir; ruh hâlin burada yönü belirleyebilir.',
+      'Ay’ın sert açısı {I} konularında duygusal dalgalanma ve huzursuzluk yaratabilir.',
+      'Ay’ın destekleyici açısı {I} konularında sezgisel bir rahatlık sağlayabilir; bu alan seni besleyebilir.',
+      'Ay’la ince ayar isteyen temas {I} konularında ihtiyaçların ile alışkanlıkların arasında bir boşluk bırakabilir.'
+    ],
+    Mercury: [
+      'Merkür’ün kavuşumu {I} konularını zihnine taşıyabilir; bu alanı çok düşünüp konuşabilirsin.',
+      'Merkür’ün sert açısı {I} konularında yanlış anlaşılma ve tekrar tekrar tartılan kararlar getirebilir.',
+      'Merkür’ün destekleyici açısı {I} konularında anlatmayı, öğrenmeyi ve çözüm bulmayı kolaylaştırabilir.',
+      'Merkür’le ince ayar isteyen temas {I} konularında niyetin ile sözün arasında küçük kaymalara yol açabilir.'
+    ],
+    Venus: [
+      'Venüs’ün kavuşumu {I} konularına yumuşaklık, çekim ve keyif katabilir.',
+      'Venüs’ün sert açısı {I} konularında fazla uzlaşma ya da hoşnutsuzlukla değer sorusunu açabilir.',
+      'Venüs’ün destekleyici açısı {I} konularında incelik getirebilir; insanlar sana sıcak yaklaşabilir.',
+      'Venüs’le ince ayar isteyen temas {I} konularında verdiğin ile aldığının tam örtüşmediğini hissettirebilir.'
+    ],
+    Mars: [
+      'Mars’ın kavuşumu {I} konularında atılganlığı artırabilir; sabırsızlık da yanında gelebilir.',
+      'Mars’ın sert açısı {I} konularında çatışma ve öfke doğurabilir; gücü bir hedefe vermek yardımcı olabilir.',
+      'Mars’ın destekleyici açısı {I} konularında cesaretle karar vermeyi ve girişmeyi kolaylaştırabilir.',
+      'Mars’la ince ayar isteyen temas {I} konularında çabanın hedefe tam oturmadığı hissini verebilir.'
+    ],
+    Jupiter: [
+      'Jüpiter’in kavuşumu {I} konularını genişletebilir; cömertlikle birlikte aşırılık da artabilir.',
+      'Jüpiter’in sert açısı {I} konularında abartıya ve tutulması zor vaatlere yol açabilir.',
+      'Jüpiter’in destekleyici açısı {I} konularında destek, iyimserlik ve yeni fırsatlar getirebilir.',
+      'Jüpiter’le ince ayar isteyen temas {I} konularında büyüme isteği ile koşulların uyuşmadığını gösterebilir.'
+    ],
+    Saturn: [
+      'Satürn’ün kavuşumu {I} konularına ciddiyet ve sınır getirebilir; emek zamanla kalıcılaşabilir.',
+      'Satürn’ün sert açısı {I} konularında gecikme ve yük hissettirebilir; sabır burada olgunlaşabilir.',
+      'Satürn’ün destekleyici açısı {I} konularında istikrar ve dayanıklılık sağlayabilir.',
+      'Satürn’le ince ayar isteyen temas {I} konularında sorumluluk ile ihtiyaç arasında sürekli bir baskı yaratabilir.'
+    ],
+    Uranus: [
+      'Uranüs’ün kavuşumu {I} konularında alışılmadık bir yol ve ani değişim isteği uyandırabilir.',
+      'Uranüs’ün sert açısı {I} konularında beklenmedik kopuşlar ve istikrarsızlık hissi doğurabilir.',
+      'Uranüs’ün destekleyici açısı {I} konularında yeniliği denemeyi ve özgürleşmeyi kolaylaştırabilir.',
+      'Uranüs’le ince ayar isteyen temas {I} konularında değişim isteği ile düzen arasında huzursuzluk bırakabilir.'
+    ],
+    Neptune: [
+      'Neptün’ün kavuşumu {I} konularını hayalle sarabilir; sınırlar burada bulanıklaşabilir.',
+      'Neptün’ün sert açısı {I} konularında yanılsama ve hayal kırıklığı yaratabilir; doğrulamak işe yarayabilir.',
+      'Neptün’ün destekleyici açısı {I} konularında sezgi, şefkat ve yaratıcı ilham verebilir.',
+      'Neptün’le ince ayar isteyen temas {I} konularında ne istediğini belirsiz bırakan bir sis yaratabilir.'
+    ],
+    Pluto: [
+      'Plüton’un kavuşumu {I} konularını yoğunlaştırabilir ve derinden dönüştürebilir.',
+      'Plüton’un sert açısı {I} konularında güç mücadelesi ve denetim isteği ortaya çıkarabilir.',
+      'Plüton’un destekleyici açısı {I} konularında sessizce güçlenme ve yenilenme imkânı sunabilir.',
+      'Plüton’la ince ayar isteyen temas {I} konularında ertelenen bir değişimi tekrar tekrar hatırlatabilir.'
+    ],
+    Chiron: [
+      'Kiron’un kavuşumu {I} konularında eski bir kırılganlığa dokunabilir ve onarma fırsatı açabilir.',
+      'Kiron’un sert açısı {I} konularında yetersizlik hissini tetikleyebilir; kendine şefkat iyi gelebilir.',
+      'Kiron’un destekleyici açısı {I} konularındaki hassasiyeti başkalarına da yarayan bir anlayışa çevirebilir.',
+      'Kiron’la ince ayar isteyen temas {I} konularında tam anlaşılmadığın duygusunu uyandırabilir.'
+    ],
+    NorthNode: [
+      'Kuzey Düğüm’ün kavuşumu {I} konularını büyüme yönünle birleştirebilir.',
+      'Kuzey Düğüm’ün sert açısı {I} konularında alışkanlık ile yeni yön arasında gerilim doğurabilir.',
+      'Kuzey Düğüm’ün destekleyici açısı {I} konularında anlamlı karşılaşmalara ve yön duygusuna kapı açabilir.',
+      'Kuzey Düğüm’le ince ayar isteyen temas {I} konularında yönünden küçük sapmaları fark ettirebilir.'
+    ]
+  };
   const HR_KIND = { conj: 0, hard: 1, soft: 2, adj: 3 };
-  // gelen gezegenin kendi evi: "kariyer ve toplumsal yer alanından" gibi
-  const HR_FROM = [null, 'kimlik ve beden alanından', 'para ve değer alanından', 'iletişim ve yakın çevreden', 'ev, aile ve köklerden', 'yaratıcılık, aşk ve keyif alanından',
-    'günlük düzen, iş ve sağlık alanından', 'ilişkiler ve ortaklıklardan', 'ortak kaynaklar ve dönüşüm alanından', 'inanç, eğitim ve uzak ufuklardan', 'kariyer ve toplumsal yer alanından',
-    'arkadaşlar ve topluluklardan', 'iç dünya ve geri plandan'];
   // elle yazılmış özel yorumlar: anahtar "yönetilen ev>yöneticinin evi|gezegen|açı|gezegenin evi"
   const HR_SPECIFIC = {};
   function houseRulerAspectCore(h, planet, asp, z, inHouse) {
     const key = h + '>' + inHouse + '|' + planet + '|' + asp + '|' + z;
     if (inHouse && z && HR_SPECIFIC[key]) return HR_SPECIFIC[key];
-    const pl = z ? ` ${NAME[planet]} ${z}. evde olduğu için bu etki ${HR_FROM[z]} gelir.` : '';
-    return `${HR_PLANET[planet][HR_KIND[kindOf(asp)]].replace('{I}', HR_ISSUE[h])}${pl} ${ASPECT[asp].tone}`;
+    return HR_PLANET[planet][HR_KIND[kindOf(asp)]].replace('{I}', HR_ISSUE[h]);
   }
   function houseRulerAspectText(h, inHouse, planet, asp, z) {
     if (z && HR_SPECIFIC[h + '>' + inHouse + '|' + planet + '|' + asp + '|' + z]) return houseRulerAspectCore(h, planet, asp, z, inHouse);
