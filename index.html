@@ -2413,16 +2413,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 <h3 class="sec-h" style="font-size:25px;margin-top:14px">Sayfa nasıl hesaplar ve yorumlar</h3>
         <p>Sayfa üç katmandan oluşur. Hesap katmanı konumları ve zaman lordlarını bulur. Yorum katmanı her tetikleyiciyi gezegenin doğası, açının niteliği, natal noktanın anlamı, o noktanın evi ve yönettiği evler, burç gücü ve sekt (gündüz/gece) üzerinden haritana göre kurar; aynı veri her zaman aynı metni üretir. Derin sentez katmanı ise hesaplanan verileri Claude’a göndererek bir ay, bir yıl ya da bir tarih için bütünlüklü bir yorum yazdırır; her seferinde biraz farklı çıkar.</p>
         <p>Metinler eğilim dilindedir, hüküm değildir. İsabet ölçümü Doğrulama bölümündedir: öngörü günlüğü önceden kaydedilen öngörülerin sonucunu, olay testi ise geçmiş dönüm noktalarının rastgele tarihlerle karşılaştırmasını tutar.</p>
+        <p>Her tekniğin hangi varsayımlarla hesaplandığı aşağıda. Başka bir programla karşılaştırırken sonuçların ayrıştığı yer çoğunlukla buradaki seçimlerdir.</p>
+        <h3 class="sec-h" style="font-size:25px;margin-top:14px">Tekniklerin hesap kuralları</h3>
         <p><b>Hesap doğruluğu.</b> Konumlar tarayıcıda astronomy-engine ile hesaplanır (görünür geosentrik konum, gerçek ekinoks). 1900–2100 arasından seçilen 41 rastgele an ve yerde Swiss Ephemeris 2.10 ile karşılaştırıldı: gezegenlerde en büyük fark 0,33′, Ay’da 1,2′, düğümlerde 0,46′, Yükselen, MC, Placidus ve Koch başlangıçlarında 0,05′, Lilith’te 7′.</p>
-        <p><b>Tekniklerin hesap kuralları.</b> Her tekniğin hangi varsayımlarla hesaplandığı aşağıda. Başka bir programla karşılaştırırken sonuçların ayrıştığı yer çoğunlukla buradaki seçimlerdir.</p>
-        <ul>
-          <li><b>Profeksiyon:</b> burç evleriyle; yıl doğum gününden doğum gününe, aylık profeksiyon yılın eşit on ikide biri.</li>
-          <li><b>Zodyakal salınım:</b> Ruh ve Talih noktalarından; Valens yılları (Oğlak 27, Kova 30), 360 günlük yıl, L2 30 gün, L3 2,5 gün, L4 5 saat birimi; bağın çözülmesi ve Talih’e göre köşeler işaretli.</li>
-          <li><b>Firdar:</b> Ebu Ma’şer sırası, düğümler sonda; gezegen dönemleri yedi eşit alt döneme bölünür (Keldani sırası); 365,2425 günlük yıl.</li>
-          <li><b>Transitler:</b> Jüpiter, Satürn, Uranüs, Neptün, Plüton ve Mars’ın natal gezegenlere ve açılara Ptolemaik açıları; düğüm için kavuşum ve karşıt; Talih ve Ruh için kavuşum. Retro döngüsündeki geçişler tek seri olarak numaralanır.</li>
-          <li><b>İkincil progresyon:</b> bir gün bir tropikal yıl; ilerletilmiş MC güneş arkıyla, ilerletilmiş Yükselen doğum enleminde ondan türetilir. <b>Güneş arkı:</b> ilerletilmiş Güneş ile natal Güneş arasındaki fark tüm noktalara eklenir.</li>
-          <li><b>Konverjans:</b> her olay ilgili evlere (hedefin evi, hedefin ve transit gezegenin yönettiği evler, profeksiyon ve salınım burçlarının evleri) ağırlıkla dağıtılır; her ev için teknik başına en güçlü katkı alınıp toplanır.</li>
-        </ul>
+        <p><b>Profeksiyon.</b> Burç evleriyle; yıl doğum gününden doğum gününe, aylık profeksiyon yılın eşit on ikide biri.</p>
+        <p><b>Zodyakal salınım.</b> Ruh ve Talih noktalarından; Valens yılları (Oğlak 27, Kova 30), 360 günlük yıl, L2 30 gün, L3 2,5 gün, L4 5 saat birimi; bağın çözülmesi ve Talih’e göre köşeler işaretli.</p>
+        <p><b>Firdar.</b> Ebu Ma’şer sırası, düğümler sonda; gezegen dönemleri yedi eşit alt döneme bölünür (Keldani sırası); 365,2425 günlük yıl.</p>
+        <p><b>Transitler.</b> Jüpiter, Satürn, Uranüs, Neptün, Plüton ve Mars’ın natal gezegenlere ve açılara Ptolemaik açıları; düğüm için kavuşum ve karşıt; Talih ve Ruh için kavuşum. Retro döngüsündeki geçişler tek seri olarak numaralanır.</p>
+        <p><b>İkincil progresyon.</b> Bir gün bir tropikal yıl; ilerletilmiş MC güneş arkıyla, ilerletilmiş Yükselen doğum enleminde ondan türetilir.</p>
+        <p><b>Güneş arkı.</b> İlerletilmiş Güneş ile natal Güneş arasındaki fark tüm noktalara eklenir.</p>
+        <p><b>Konverjans.</b> Her olay ilgili evlere (hedefin evi, hedefin ve transit gezegenin yönettiği evler, profeksiyon ve salınım burçlarının evleri) ağırlıkla dağıtılır; her ev için teknik başına en güçlü katkı alınıp toplanır.</p>
 
         <h3 class="sec-h" style="font-size:25px;margin-top:14px">Dürüst bir not</h3>
         <p>Gezegen konumları kesindir: sayfa Swiss Ephemeris ile karşılaştırılarak doğrulanmıştır. Ama bu konumların olayları öngördüğüne dair kontrollü çalışmalarda güçlü bir kanıt bulunmamıştır. Bu haritanın sahibinin hayatındaki dokuz tarihi belli dönüm noktası üzerinde yaptığımız testte de hiçbir teknik rastlantıdan ayrışmadı. Bu yüzden sayfadaki her öngörü kanıtlanmış bir bilgi değil, test edilmeyi bekleyen bir hipotezdir. Doğrulama bölümündeki öngörü günlüğü ve olay testi bu sınamayı kayıt altında tutar.</p>
@@ -2435,19 +2435,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=231"></script>
-<script defer src="engine.js?v=231"></script>
-<script defer src="yorum.js?v=231"></script>
-<script defer src="sabian.js?v=231"></script>
-<script defer src="rapor.js?v=231"></script>
-<script defer src="lab.js?v=231"></script>
-<script defer src="cities.js?v=231"></script>
-<script defer src="satranc.js?v=231"></script>
-<script defer src="satranc-motor.js?v=231"></script>
-<script defer src="satranc-oyun.js?v=231"></script>
-<script defer src="veri-metin.js?v=231"></script>
-<script defer src="harita-veri.js?v=231"></script>
-<script defer src="app.js?v=231"></script>
-<script defer src="ux.js?v=231"></script>
+<script defer src="lib/astronomy.browser.min.js?v=232"></script>
+<script defer src="engine.js?v=232"></script>
+<script defer src="yorum.js?v=232"></script>
+<script defer src="sabian.js?v=232"></script>
+<script defer src="rapor.js?v=232"></script>
+<script defer src="lab.js?v=232"></script>
+<script defer src="cities.js?v=232"></script>
+<script defer src="satranc.js?v=232"></script>
+<script defer src="satranc-motor.js?v=232"></script>
+<script defer src="satranc-oyun.js?v=232"></script>
+<script defer src="veri-metin.js?v=232"></script>
+<script defer src="harita-veri.js?v=232"></script>
+<script defer src="app.js?v=232"></script>
+<script defer src="ux.js?v=232"></script>
 </body>
 </html>
