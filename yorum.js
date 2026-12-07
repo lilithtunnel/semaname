@@ -41,48 +41,48 @@
     Sun: {
       core: 'Güneş haritanın merkezidir: neyi “kendim” diye yaşadığın, hangi işte “ben buradayım” dediğin, nerede parlayıp nerede gölgede kaldığın. Gelenekte hayatın yönünü, babayı, otoriteyi ve itibarı gösterir; psikolojik düzeyde bilinçli benliğin, iradenin ve kendini gerçekleştirme isteğinin simgesidir. Güneş’in burcu çoğu zaman ne olduğunu değil, ne olmaya çalıştığını anlatır.',
       target: 'kimliğin, iraden ve görünürlüğün',
-      lord: 'Güneş’in yönettiği dönemlerde “kimim ve neyi temsil ediyorum” sorusu öne çıkar: görünürlük, onay, yön ve otoriteyle ilişki. Emeğinin görülüp görülmediği, kimin önünde durduğun bu dönemde daha belirgin hissedilebilir.',
+      lord: 'Güneş’in yönettiği dönemlerde “kimim ve neyi temsil ediyorum” sorusu öne çıkabilir: görünürlük, onay, yön ve otoriteyle ilişki. Emeğinin görülüp görülmediği, kimin önünde durduğun bu dönemde daha belirgin hissedilebilir.',
       prog: 'İlerletilmiş Güneş, kimliğinin yıllar boyunca yavaşça yön değiştiren yanını gösterir: bugün “ben” dediğin şeyin, yıllar önceki “ben”den nasıl ayrıştığını.',
       ask: 'Hangi işte ya da hangi anda “tam olarak kendim”i yaşıyorsun, ve hayatının ne kadarı bu ana benziyor?'
     },
     Moon: {
       core: 'Ay haritanın gündelik, bedensel ve duygusal tabanıdır: güvende hissetmek için neye ihtiyaç duyduğun, yorulunca nereye çekildiğin, kimin yanında rahatladığın. Gelenekte anneyi, evi, halkı ve değişken koşulları; psikolojik düzeyde duygusal hafızayı ve çocukluktan kalan alışkanlıkları gösterir. Ay çoğunlukla düşünmeden verdiğin tepkide kendini belli eder.',
       target: 'duygusal güvenliğin, beden ritmin ve aidiyet ihtiyacın',
-      lord: 'Ay’ın yönettiği dönemlerde duygusal iklim, beden, ev ve yakın ilişkiler öne çıkar. Koşullar daha hızlı değişir; ruh hâli olayları anlamak için bir pusula işlevi görür.',
+      lord: 'Ay’ın yönettiği dönemlerde duygusal iklim, beden, ev ve yakın ilişkiler öne çıkabilir. Koşullar daha hızlı değişebilir; ruh hâlin olayları anlamak için pusula olabilir.',
       prog: 'İlerletilmiş Ay, birkaç yıllık duygusal odağını gösterir: bu aralıkta neye ihtiyaç duyduğunu ve ilginin nereye aktığını.',
       ask: 'Yorulduğunda ya da incindiğinde ilk neye sarılıyorsun, ve bu seni gerçekten besliyor mu?'
     },
     Mercury: {
       core: 'Merkür zihnin çalışma biçimidir: neyi nasıl fark ettiğin, nasıl öğrendiğin, nasıl söze ve yazıya döktüğün, nasıl pazarlık ettiğin. Gelenekte kardeşleri, belgeleri, ticareti ve gençleri; psikolojik düzeyde algı biçimini ve bağlantı kurma tarzını temsil eder. Merkür’ün burcu “ne düşündüğünden” çok “nasıl düşündüğünü” anlatır.',
       target: 'düşünme biçimin, sözün, yazışmaların ve belgelerin',
-      lord: 'Merkür’ün yönettiği dönemlerde yazı, sözleşme, sınav, eğitim, yol ve haberleşme yoğunlaşır. Zihin meşguldür; karar vermeden önce bilgi toplama ve ayrıntıları ayıklama zamanıdır.',
+      lord: 'Merkür’ün yönettiği dönemlerde yazı, sözleşme, sınav, eğitim, yol ve haberleşme yoğunlaşabilir. Zihnin meşgul olabilir; karar vermeden önce bilgi toplamak ve ayrıntıları ayıklamak iyi gelebilir.',
       prog: 'İlerletilmiş Merkür, düşünme ve konuşma biçimindeki yavaş değişimi gösterir: ilgi alanlarının ve ifade tarzının yıllar içinde nasıl evrildiğini.',
       ask: 'Zihnin boşta kaldığında nereye gidiyor, ve bunu söze dökerken ne kadar kendin oluyorsun?'
     },
     Venus: {
       core: 'Venüs neyi çekici, değerli ve güzel bulduğunun haritasıdır: kime yaklaştığın, neye sahip çıktığın, yakınlığı hangi koşulda “iyi” saydığın. Gelenekte aşkı, evliliği, sanatı, uyumu ve kazancı; psikolojik düzeyde sevme ve sevilmeyi kabul etme kapasitesini gösterir.',
       target: 'ilişkilerin, sevgi ve değer duygun, zevkin ve kazancın',
-      lord: 'Venüs’ün yönettiği dönemlerde ilişkiler, uzlaşma, estetik ve keyif alanları; bazen de para ve kazanç öne çıkar. İnsanlar ve bağlar olayların akışını belirler.',
+      lord: 'Venüs’ün yönettiği dönemlerde ilişkiler, uzlaşma, estetik ve keyif alanları; bazen de para ve kazanç öne çıkabilir. İnsanlar ve bağlar olayların akışını belirleyebilir.',
       prog: 'İlerletilmiş Venüs, sevgi ve değer anlayışının yıllar içinde olgunlaşan yönünü gösterir: neyi seçtiğini ve neye artık “hayır” dediğini.',
       ask: 'Sevgiyi ya da değeri hak etmek için bir şey yapman gerektiğine inandığın bir yer var mı?'
     },
     Mars: {
       core: 'Mars harekete geçme biçimindir: neyi nasıl istediğin, nasıl mücadele ettiğin, öfkeyi nasıl taşıdığın, ne zaman “yeter” dediğin. Gelenekte çatışmayı, rekabeti, ateşi ve kazayı; psikolojik düzeyde iradenin dışa dönük gücünü ve sınır çizme yeteneğini gösterir. Bastırıldığında öfkeye, sahiplenildiğinde cesarete yaklaşır.',
       target: 'eyleme geçme gücün, cesaretin ve öfkeyle ilişkin',
-      lord: 'Mars’ın yönettiği dönemlerde hız, rekabet, çatışma ve cesaret isteyen kararlar öne çıkar. Hareket alanı geniştir; aceleciliğe ve sürtüşmeye de açıktır.',
+      lord: 'Mars’ın yönettiği dönemlerde hız, rekabet, çatışma ve cesaret isteyen kararlar öne çıkabilir. Hareket alanın genişleyebilir; acele ve sürtüşme de artabilir.',
       prog: 'İlerletilmiş Mars, arzunun ve mücadele tarzının yavaşça yön değiştirmesini gösterir: neyin hâlâ savaşmaya değer olduğunu.',
       ask: 'Öfkelendiğinde ya da bir şeyi çok istediğinde bunu bedeninde ilk nerede hissediyorsun, ve o hissi nereye yönlendiriyorsun?'
     },
     Jupiter: {
       core: 'Jüpiter anlamın ve genişlemenin gezegenidir: nerede güvenle büyüdüğün, neye inandığın, kimden destek gördüğün. Gelenekte bolluğu, hukuku, yüksek öğrenimi, yolculuğu ve koruyucuları; psikolojik düzeyde güveni, iyimserliği ve anlam arayışını gösterir. Armağanı cömertliktir, bedeli ölçüyü kaçırmaktır.',
       target: 'inançların, büyüme alanın ve seni koruyan yapılar',
-      lord: 'Jüpiter’in yönettiği dönemlerde genişleme, öğrenme, yolculuk, hukuki ve kurumsal destek, akıl hocaları ve anlam arayışı öne çıkar; iyi şansın yanında “fazlaya kaçma” riski de bulunur.',
+      lord: 'Jüpiter’in yönettiği dönemlerde genişleme, öğrenme, yolculuk, hukuki ve kurumsal destek, akıl hocaları ve anlam arayışı öne çıkabilir; iyi fırsatların yanında “fazlaya kaçma” riski de olabilir.',
       ask: 'Hayatında seni gerçekten büyüten ve güven veren şey ne, ve ona ne kadar sahip çıkıyorsun?'
     },
     Saturn: {
       core: 'Satürn zamanın, sınırın ve yapının gezegenidir: neyin kalıcı olduğu, neyi taşıyabildiğin, nerede yük ve sorumluluk hissettiğin. Gelenekte gecikmeyi, kaybı, yaşlıları, otoriteyi ve disiplini; psikolojik düzeyde korkuyu, olgunlaşmayı ve ustalığı gösterir. Satürn’ün baskı kurduğu alan, yıllar içinde emeğin ve ustalığın biriktiği alana dönüşebilir.',
       target: 'sorumlulukların, sınırların ve uzun vadeli yapıların',
-      lord: 'Satürn’ün yönettiği dönemlerde ciddiyet, sorumluluk, kurumsal yapı, sınav ve uzun soluklu emek öne çıkar; ödül gecikebilir ama kalıcı olma eğilimindedir.',
+      lord: 'Satürn’ün yönettiği dönemlerde ciddiyet, sorumluluk, kurumsal yapı, sınav ve uzun soluklu emek öne çıkabilir; ödül gecikebilir ama kalıcı olma eğilimindedir.',
       ask: 'Hangi sorumluluğu taşırken hem yoruluyor hem de kendini sağlam hissediyorsun?'
     },
     Uranus: {
@@ -291,51 +291,51 @@
   const HOUSE = [null,
     { short: 'beden ve kimlik', topic: 'beden, kimlik ve yön',
       long: '1. ev bedenin, mizacın ve dünyaya ilk görünüşündür: insanlar seni nasıl karşılar, sen kendini nasıl ortaya koyarsın, bir işe ilk adımı nasıl atarsın.',
-      year: '1. ev yılı yeni bir on iki yıllık döngünün başlangıcıdır. Odak sensin: beden, görünüş, kimlik ve hayatına vereceğin yön. Bu yıl atılan adımlar sonraki yılların tonunu belirleme eğilimindedir.',
+      year: '1. ev yılı yeni bir on iki yıllık döngünün başlangıcıdır. Odak sende olabilir: beden, görünüş, kimlik ve hayatına vereceğin yön. Bu yıl atılan adımlar sonraki yılların tonunu belirleme eğilimindedir.',
       ask: 'Kendini dünyaya nasıl sunuyorsun, ve bu sunuşun ne kadarı gerçekten sana ait?' },
     { short: 'para ve kaynaklar', topic: 'para, kaynaklar ve geçim',
       long: '2. ev kaynaklarındır: gelirin, birikimin, sahip olduklarının ve bunları nasıl kazandığının evi. Psikolojik düzeyde öz değer duygusunun, “yeterli miyim” sorusunun yeridir.',
-      year: '2. ev yılı para, gelir, birikim ve öz değer konularını öne çıkarır. Neye sahip olduğun ve neye değer verdiğin sorgulanır; kazanç yolları ve harcama alışkanlıkları belirleyici olur.',
+      year: '2. ev yılı para, gelir, birikim ve öz değer konularını öne çıkarabilir. Neye sahip olduğunu ve neye değer verdiğini sorgulayabilirsin; harcama alışkanlıkların belirleyici olabilir.',
       ask: 'Para ve değer konusunda kendine en çok hangi cümleyi söylüyorsun?' },
     { short: 'yakın çevre ve iletişim', topic: 'kardeşler, yakın çevre ve iletişim',
       long: '3. ev yakın çevrendir: kardeşler, komşular, kısa yolculuklar, yazışma ve gündelik öğrenme; gelenekte gündelik inanç ve ritüellerin de yeri. Zihnin hangi kanallardan beslendiğini gösterir.',
-      year: '3. ev yılı iletişim, yazı, kısa yollar, kardeşler ve yakın çevreyle yoğunlaşır. Kurslar, belgeler ve yazışmalar gündeme gelir; zihin her zamankinden hareketlidir.',
+      year: '3. ev yılı iletişim, yazı, kısa yollar, kardeşler ve yakın çevreyle yoğunlaşabilir. Kurslar, belgeler ve yazışmalar gündeme gelebilir; zihnin her zamankinden hareketli olabilir.',
       ask: 'Günlük konuşmalarında hangi konu seni gerçekten canlandırıyor, hangisi seni yoruyor?' },
     { short: 'ev ve aile', topic: 'ev, aile ve kökler',
       long: '4. ev temelindir: ev, aile, kökler, mülk ve gelenekte baba figürü; ayrıca işlerin nasıl sonlandığı. Psikolojik düzeyde iç güvenliğin ve kimseye gösterilmeyen özel alanın yeridir.',
-      year: '4. ev yılı ev, aile, taşınma, mülk ve kökler etrafında döner. Dışarıdan çok içeriye bakılan, temelin sağlamlaştırıldığı ya da sarsıldığı bir yıldır.',
+      year: '4. ev yılı ev, aile, taşınma, mülk ve kökler etrafında dönebilir. Dışarıdan çok içeriye bakılan, temelin sağlamlaştığı ya da sarsıldığı bir yıl olabilir.',
       ask: 'Gerçekten evinde hissettiğin yer neresi, ve orada kendin olabiliyor musun?' },
     { short: 'aşk, çocuklar ve keyif', topic: 'aşk, çocuklar, keyif ve yaratıcılık',
       long: '5. ev keyfin ve yaratıcılığındır: aşk ilişkileri, çocuklar, oyun, sanat, risk alma ve kendini ifade etme; gelenekte iyi talihin evi.',
-      year: '5. ev yılı keyif, aşk, yaratıcılık ve çocuklarla ilgilidir. Oyuna, sanata ve kalbine alan açman istenir; risk alma ve kendini ifade etme isteği artar.',
+      year: '5. ev yılı keyif, aşk, yaratıcılık ve çocuklarla ilgili olabilir. Oyuna, sanata ve kalbine alan açmak isteyebilirsin; risk alma ve kendini ifade etme isteği artabilir.',
       ask: 'En son ne zaman bir şeyi yalnızca keyfi için, sonucunu umursamadan yaptın?' },
     { short: 'iş yükü ve sağlık', topic: 'iş yükü, sağlık ve hizmet',
       long: '6. ev gündelik yükündür: iş rutini, rahatsızlıklar, hizmet ilişkileri ve çalışanlar; gelenekte yorgunluk ve aksaklıkların evi. Bedenin ve alışkanlıkların sürdürülebilirliğini gösterir.',
-      year: '6. ev yılı iş yükünü, rutini, sağlığı ve hizmet ilişkilerini öne çıkarır. Bedenin sinyallerine, çalışma koşullarına ve sürdürülebilir alışkanlıklara dikkat isteyen bir yıldır.',
+      year: '6. ev yılı iş yükünü, rutini, sağlığı ve hizmet ilişkilerini öne çıkarabilir. Çalışma koşulların ve sürdürülebilir alışkanlıklar ilgi isteyebilir.',
       ask: 'Rutinlerinden hangisi seni besliyor, hangisi sessizce tüketiyor?' },
     { short: 'ortaklıklar', topic: 'ortaklık, evlilik ve karşı taraf',
       long: '7. ev ötekidir: evlilik, ortaklık, sözleşme, açık rakipler ve dava karşı tarafları. Psikolojik düzeyde kendinde göremediğini başkasında bulma, yansıtma alanıdır.',
-      year: '7. ev yılı ilişkiler, ortaklıklar, evlilik, sözleşmeler ve karşı taraflarla geçer. Önemli kararlar başkalarıyla birlikte alınır; ilişkiler senin aynan olur.',
+      year: '7. ev yılı ilişkiler, ortaklıklar, evlilik, sözleşmeler ve karşı taraflarla geçebilir. Önemli kararlar başkalarıyla birlikte alınabilir; ilişkiler sana ayna tutabilir.',
       ask: 'Yakın ilişkilerinde seni en çok rahatsız eden özellik, sende henüz kullanılmayan hangi yanı gösteriyor olabilir?' },
     { short: 'ortak para ve kriz', topic: 'ortak para, borç, kriz ve dönüşüm',
       long: '8. ev başkalarının kaynaklarıdır: ortak para, borç, miras, vergi ve sigorta; gelenekte ölüm ve korku. Psikolojik düzeyde kriz, yakınlık, güven ve bırakma alanıdır.',
-      year: '8. ev yılı ortak kaynaklar, borç ve alacak, vergi, miras ve krizlerle sınanır. Bırakma ve yeniden yapılanma temaları güçlüdür; derin ve içe dönük bir yıl olabilir.',
+      year: '8. ev yılı ortak kaynaklar, borç ve alacak, vergi, miras ve krizlerle sınayabilir. Bırakma ve yeniden yapılanma temaları güçlenebilir; derin ve içe dönük bir yıl olabilir.',
       ask: 'Kontrolü bırakıp başkasına güvenmen gereken yer neresi?' },
     { short: 'yolculuk, eğitim ve hukuk', topic: 'yolculuk, eğitim, inanç ve hukuk',
       long: '9. ev uzaktır: yabancı ülkeler, uzun yolculuklar, yüksek öğrenim, yayın, hukuk ve inanç; gelenekte anlamın ve kehanetin evi.',
-      year: '9. ev yılı yolculuk, yabancı bağlantılar, yüksek öğrenim, hukuk, yayın ve inanç konularını getirir. Ufuk genişler; dünya görüşünü sınayan deneyimler yaşanır.',
+      year: '9. ev yılı yolculuk, yabancı bağlantılar, yüksek öğrenim, hukuk, yayın ve inanç konularını getirebilir. Ufkun genişleyebilir; dünya görüşünü sınayan deneyimler yaşanabilir.',
       ask: 'Bugün hangi inanç ya da soru seni yerinden oynatmaya hazır?' },
     { short: 'kariyer', topic: 'kariyer, statü ve itibar',
       long: '10. ev en görünür olduğun yerdir: kariyer, statü, itibar, otorite ve yaptığın işin toplumdaki karşılığı; gelenekte eylemlerin ve başarıların evi.',
-      year: '10. ev yılı kariyeri, statüyü, görünürlüğü ve otoriteyle ilişkiyi öne çıkarır. Emeğin kamusal sonuçları ortaya çıkar; yeni görev, terfi ya da hesap verme anları yaşanabilir.',
+      year: '10. ev yılı kariyeri, statüyü, görünürlüğü ve otoriteyle ilişkiyi öne çıkarabilir. Emeğin kamusal sonuçları görünebilir; yeni görev, terfi ya da hesap verme anları yaşanabilir.',
       ask: 'Yaptığın işte hangi yanının görülmesini istiyorsun, hangisinin görünmeden kalmasını?' },
     { short: 'dostlar ve destekçiler', topic: 'dostlar, destekçiler ve umutlar',
       long: '11. ev umudun ve ait olduğun topluluğundur: dostlar, destekçiler, gruplar, gelecek hayalleri ve emekten gelen kazanç; gelenekte iyi ruhun evi.',
-      year: '11. ev yılı dostlar, destekçiler, gruplar ve gelecek planlarıyla ilgilidir. Bağlantılar kapı açar; hedefler ve ait olunan topluluklar yeniden şekillenir.',
+      year: '11. ev yılı dostlar, destekçiler, gruplar ve gelecek planlarıyla ilgili olabilir. Bağlantılar kapı açabilir; hedeflerin ve ait olduğun topluluklar yeniden şekillenebilir.',
       ask: 'Hangi grup ya da arkadaşlık seni gerçekten büyütüyor, hangisi yalnızca alışkanlık?' },
     { short: 'kapalı alanlar ve iç dünya', topic: 'kapalı alanlar, kurumlar ve iç dünya',
       long: '12. ev görünmeyendir: inziva, hastaneler ve kurumlar, gizli düşmanlar, kayıplar ve kendini sabote etme; aynı zamanda ruhsal iç dünya ve dinlenme.',
-      year: '12. ev yılı bir döngünün kapanışıdır. Geri çekilme, dinlenme, iç hesaplaşma ve perde arkası çalışma öne çıkar; gizli meseleler ve kurumlarla ilgili konular belirginleşir.',
+      year: '12. ev yılı bir döngünün kapanışı olabilir. Geri çekilme, dinlenme, iç hesaplaşma ve perde arkası çalışma öne çıkabilir; gizli meseleler ve kurumlarla ilgili konular belirginleşebilir.',
       ask: 'Kendine bile söylemediğin, yalnız kaldığında yüzeye çıkan ne var?' }
   ];
 
@@ -349,7 +349,7 @@
     qx: { tone: 'Kuinkunks iki alanın birbirini doğrudan anlamadığı bir uyum açısıdır: ortak bir dil yoktur, ince ayar ve esneklik gerekir; küçük uyarlamalar büyük fark yaratır.', verb: 'birbirine yabancıdır; ince ayar ister', rel: 'ince ayar isteyen bir yabancılık var', phrase: 'kuinkunks' }
   };
   // "X natal Y’ye kare açı yapar" / "X natal Y ile kavuşur"
-  const aspSentence = (x, y, asp) => asp === 'conj' ? `${x}, natal ${NAME[y]} ile kavuşur` : `${x}, natal ${DAT[y]} ${ASPECT[asp].phrase} açı yapar`;
+  const aspSentence = (x, y, asp) => asp === 'conj' ? `${x}, doğum haritandaki ${NAME[y]} ile kavuşur` : `${x}, doğum haritandaki ${DAT[y]} ${ASPECT[asp].phrase} açı yapar`;
   const kindOf = asp => asp === 'conj' ? 'conj' : asp === 'qx' ? 'adj' : (asp === 'sq' || asp === 'opp') ? 'hard' : 'soft';
 
   // transit gezegeninin açı türüne göre tonu
@@ -614,12 +614,12 @@
   };
 
   const HOUSE_TRANSIT = {
-    Jupiter: 'Jüpiter yaklaşık bir yıl boyunca {n}. evinden geçer: {t} alanında genişleme, destek ve fırsat dönemi.',
-    Saturn: 'Satürn yaklaşık iki buçuk yıl {n}. evinde kalır: {t} alanında sorumluluk, sınır ve sabırla yapı kurma dönemi.',
-    Uranus: 'Uranüs yıllarca {n}. evinde kalır: {t} alanında beklenmedik değişimler ve özgürleşme.',
-    Neptune: 'Neptün uzun süre {n}. evinde kalır: {t} alanı incelir; ilham ve şefkat de, belirsizlik ve hayal kırıklığı da buradan gelir.',
-    Pluto: 'Plüton uzun süre {n}. evinde kalır: {t} alanında köklü dönüşüm, güç ve kontrol temaları.',
-    NorthNode: 'Kuzey Düğüm yaklaşık bir buçuk yıl {n}. evinde ilerler: {t} alanı büyüme gündemine girer; karşı evdeki Güney Düğüm bırakmayı öğretir.'
+    Jupiter: 'Jüpiter yaklaşık bir yıl boyunca {n}. evinden geçer: {t} alanında genişleme, destek ve fırsat dönemi olabilir.',
+    Saturn: 'Satürn yaklaşık iki buçuk yıl {n}. evinde kalır: {t} alanında sorumluluk, sınır ve sabırla yapı kurma dönemi olabilir.',
+    Uranus: 'Uranüs yıllarca {n}. evinde kalır: {t} alanında beklenmedik değişimler ve özgürleşme gündeme gelebilir.',
+    Neptune: 'Neptün uzun süre {n}. evinde kalır: {t} alanı incelebilir; ilham ve şefkat de, belirsizlik ve hayal kırıklığı da buradan gelebilir.',
+    Pluto: 'Plüton uzun süre {n}. evinde kalır: {t} alanında köklü dönüşüm, güç ve kontrol temaları öne çıkabilir.',
+    NorthNode: 'Kuzey Düğüm yaklaşık bir buçuk yıl {n}. evinde ilerler: {t} alanı büyüme gündemine girebilir; karşı evdeki Güney Düğüm bırakmayı öğretebilir.'
   };
   const PASS = {
     first: 'Bu ilk geçiş: konu gündeme girebilir, ilk işaretler görünebilir.',
@@ -637,9 +637,9 @@
     },
     level: { 1: 'on yıllar süren ana bölüm', 2: 'aylardan yıllara uzanan alt bölüm', 3: 'haftalar süren kısa evre', 4: 'birkaç günlük vurgu' },
     angular: {
-      10: 'Talih’ten 10. burç: zirve dönemi. Eylemler görünür olur; kariyer ve itibar açısından en belirleyici anlar çoğunlukla buraya düşer, yük de en ağır burada olabilir.',
-      1: 'Talih’in kendi burcu: güçlü bir başlangıç ve görünürlük dönemi; beden ve kimlik öne çıkar.',
-      7: 'Talih’ten 7. burç: ilişkiler ve karşı taraflar üzerinden yaşanan bir zirve; ortaklıklar ve anlaşmalar öne çıkar.',
+      10: 'Talih’ten 10. burç: zirve dönemi. Eylemlerin görünür olabilir; kariyer ve itibar açısından belirleyici anlar çoğunlukla buraya düşer, yük de en ağır burada olabilir.',
+      1: 'Talih’in kendi burcu: güçlü bir başlangıç ve görünürlük dönemi olabilir; beden ve kimlik öne çıkabilir.',
+      7: 'Talih’ten 7. burç: ilişkiler ve karşı taraflar üzerinden yaşanabilecek bir zirve; ortaklıklar ve anlaşmalar öne çıkabilir.',
       4: 'Talih’ten 4. burç: içe dönük köşe. Temel, ev ve özel hayat odaklı bir güçlenme; dışa dönük atılımdan çok sağlamlaştırma.'
     },
     succedent: 'Talih’ten {n}. burç: hazırlık ve birikim dönemi; bir sonraki köşeye doğru inşa edilen şeyler.',
@@ -647,32 +647,32 @@
     lb: 'Bağın çözülmesi: alt dönemler karşı burca sıçrar. Gelenekte bu an yön değişiminin, beklenmedik bir kopuşun ya da anlatıda yeni bir sayfanın tipik işaretidir.'
   };
   const FIRDAR = {
-    Sun: 'Güneş dönemi görünürlük, otorite ve kimlik inşası dönemidir; yöneticiler, baba ve itibar meseleleri öne çıkar.',
-    Moon: 'Ay dönemi beden, ev, aile ve duygusal ihtiyaçlar dönemidir; hayatın ritmi ve yakın çevre belirleyicidir.',
-    Mercury: 'Merkür dönemi eğitim, ticaret, yazı ve beceri dönemidir; zihinsel üretkenlik ve iletişim öne çıkar.',
-    Venus: 'Venüs dönemi ilişkiler, evlilik, sanat ve keyif dönemidir; bağlar ve uzlaşma belirleyici olur.',
-    Mars: 'Mars dönemi mücadele, rekabet ve cesaret dönemidir; canlılık yüksektir, sürtüşme de.',
-    Jupiter: 'Jüpiter dönemi büyüme, eğitim, inanç ve destek dönemidir; hamiler ve kurumlar yardımcı olur.',
-    Saturn: 'Satürn dönemi sorumluluk, yapı ve olgunlaşma dönemidir; zorluklar karakteri sağlamlaştırır.',
+    Sun: 'Güneş dönemi görünürlük, otorite ve kimlik inşasıyla anılır; yöneticiler, baba ve itibar meseleleri öne çıkabilir.',
+    Moon: 'Ay dönemi beden, ev, aile ve duygusal ihtiyaçlarla anılır; hayatın ritmi ve yakın çevre belirleyici olabilir.',
+    Mercury: 'Merkür dönemi eğitim, ticaret, yazı ve beceriyle anılır; zihinsel üretkenlik ve iletişim öne çıkabilir.',
+    Venus: 'Venüs dönemi ilişkiler, evlilik, sanat ve keyifle anılır; bağlar ve uzlaşma belirleyici olabilir.',
+    Mars: 'Mars dönemi mücadele, rekabet ve cesaretle anılır; canlılık da sürtüşme de artabilir.',
+    Jupiter: 'Jüpiter dönemi büyüme, eğitim, inanç ve destekle anılır; hamiler ve kurumlar yardımcı olabilir.',
+    Saturn: 'Satürn dönemi sorumluluk, yapı ve olgunlaşmayla anılır; zorluklar karakterini sağlamlaştırabilir.',
     NorthNode: P.NorthNode.lord, SouthNode: P.SouthNode.lord
   };
   const PHASE = {
-    'Yeni Ay': 'İlerletilmiş Yeni Ay yaklaşık otuz yıllık döngünün başlangıcıdır: yeni bir hayat evresinin tohumu atılır. Dışarıdan sakin görünebilir, ama iç yön değişir.',
-    'İlk Dördün': 'İlerletilmiş İlk Dördün yeni döngünün eylem krizidir: kurulan şeyin sınandığı, kararlılık isteyen bir eşik.',
-    'Dolunay': 'İlerletilmiş Dolunay döngünün doruğudur: on beş yıldır büyüyen şeyler görünür olur, ilişkiler ve sonuçlar netleşir.',
-    'Son Dördün': 'İlerletilmiş Son Dördün döngünün değerlendirme evresidir: işe yaramayanı bırakma ve deneyimden anlam süzme zamanı.',
-    'Hilal': 'İlerletilmiş Hilal yeni döngünün filizlenme evresidir: başlangıcın ilk tereddütleri yaşanır, eski alışkanlıkların çekimiyle yeni yön arasında gidip gelinir. Küçük ama kararlı adımlar bu dönemde kalıcı olur.',
-    'Şişkin Ay': 'İlerletilmiş Şişkin Ay döngünün olgunlaşma evresidir: doruğa yaklaşırken ayrıntıya, emeğe ve inceltmeye dönülür. Neyi ortaya koyacağın ve neyi hâlâ eksik bulduğun netleşir.',
-    'Yayılan Ay': 'İlerletilmiş Yayılan Ay döngünün paylaşma evresidir: doruktan sonra öğrendiklerini başkalarına aktarma, anlatma ve yayma isteği öne çıkar. Edindiğin deneyim, çevrene karşılık bulur.',
-    'Balsamik Ay': 'İlerletilmiş Balsamik Ay döngünün kapanış evresidir: arınma, bırakma ve sadeleşme zamanı. Bir sonraki başlangıç için yer açılır; sessizlik ve iç hazırlık bu dönemin işidir.'
+    'Yeni Ay': 'İlerletilmiş Yeni Ay yaklaşık otuz yıllık döngünün başlangıcıdır: yeni bir hayat evresinin tohumu atılabilir. Dışarıdan sakin görünse de iç yönün değişebilir.',
+    'İlk Dördün': 'İlerletilmiş İlk Dördün yeni döngünün eylem eşiğidir: kurduğun şey sınanabilir, kararlılık gerekebilir.',
+    'Dolunay': 'İlerletilmiş Dolunay döngünün doruğudur: on beş yıldır büyüyen şeyler görünür olabilir, ilişkiler ve sonuçlar netleşebilir.',
+    'Son Dördün': 'İlerletilmiş Son Dördün döngünün değerlendirme evresidir: işe yaramayanı bırakmak ve deneyimden anlam süzmek iyi gelebilir.',
+    'Hilal': 'İlerletilmiş Hilal yeni döngünün filizlenme evresidir: ilk tereddütler yaşanabilir, eski alışkanlıkların çekimiyle yeni yön arasında gidip gelebilirsin. Küçük ama kararlı adımlar kalıcı olabilir.',
+    'Şişkin Ay': 'İlerletilmiş Şişkin Ay döngünün olgunlaşma evresidir: doruğa yaklaşırken ayrıntıya, emeğe ve inceltmeye dönmek isteyebilirsin. Neyi ortaya koyacağın ve neyi eksik bulduğun netleşebilir.',
+    'Yayılan Ay': 'İlerletilmiş Yayılan Ay döngünün paylaşma evresidir: doruktan sonra öğrendiklerini başkalarına aktarma, anlatma ve yayma isteği öne çıkabilir. Edindiğin deneyim çevrende karşılık bulabilir.',
+    'Balsamik Ay': 'İlerletilmiş Balsamik Ay döngünün kapanış evresidir: arınma, bırakma ve sadeleşme isteği artabilir. Bir sonraki başlangıç için yer açılabilir; sessizlik iyi gelebilir.'
   };
   const PROG_NAME = { Sun: 'İlerletilmiş Güneş', Moon: 'İlerletilmiş Ay', Mercury: 'İlerletilmiş Merkür', Venus: 'İlerletilmiş Venüs', Mars: 'İlerletilmiş Mars', ASC: 'İlerletilmiş Yükselen', MC: 'İlerletilmiş MC' };
   const STATION = {
-    R: 'Geri istasyon: gezegen durup geri dönerken etkisi yoğunlaşır; ilgili konular gözden geçirme ve içe dönüş evresine girer.',
-    D: 'İleri istasyon: gezegen durup yeniden ilerlerken etkisi yoğunlaşır; bekleyen konular harekete geçer.',
-    MercuryR: 'Merkür geri hareketi yaklaşık üç hafta sürer: belgeler, yolculuklar, cihazlar ve iletişimde gözden geçirme dönemi; yeni imzalardan çok eksikleri tamamlamaya uygun.',
-    VenusR: 'Venüs geri hareketi yaklaşık altı hafta sürer: ilişkiler ve değerler gözden geçirilir, geçmişten insanlar geri dönebilir.',
-    MarsR: 'Mars geri hareketi yaklaşık on hafta sürer: güç içe döner, ertelenen mücadeleler yeniden ele alınır; aceleci girişimler takılabilir.'
+    R: 'Geri istasyon: gezegen durup geri dönerken etkisi yoğunlaşabilir; ilgili konular gözden geçirme evresine girebilir.',
+    D: 'İleri istasyon: gezegen durup yeniden ilerlerken etkisi yoğunlaşabilir; bekleyen konular harekete geçebilir.',
+    MercuryR: 'Merkür geri hareketi yaklaşık üç hafta sürer: belgeler, yolculuklar, cihazlar ve iletişimde gözden geçirme isteyebilir; yeni imzalardan çok eksikleri tamamlamaya uygun olabilir.',
+    VenusR: 'Venüs geri hareketi yaklaşık altı hafta sürer: ilişkiler ve değerler gözden geçirilebilir, geçmişten insanlar geri dönebilir.',
+    MarsR: 'Mars geri hareketi yaklaşık on hafta sürer: güç içe dönebilir, ertelenen mücadeleler yeniden ele alınabilir; aceleci girişimler takılabilir.'
   };
 
   // ------------------------------------------------------------------ natal bağlam yardımcıları
@@ -1295,8 +1295,8 @@
         let lead;
         if (e.body === 'NorthNode') {
           lead = e.asp === 'conj'
-            ? `Transit Kuzey Düğüm natal ${DAT[e.target]} kavuşur.`
-            : `Transit Güney Düğüm natal ${DAT[e.target]} kavuşur; Kuzey Düğüm karşısındadır.`;
+            ? `Kuzey Düğüm doğum haritandaki ${DAT[e.target]} kavuşuyor.`
+            : `Güney Düğüm doğum haritandaki ${DAT[e.target]} kavuşuyor; Kuzey Düğüm karşısında.`;
         } else if (pair) lead = pair;
         else lead = `${cap(P[e.target].target)} bu dönemde ${GEN[e.body]} etkisine açılır.`;
         const tone = fastTx ? '' : e.body === 'NorthNode' ? TONE.NorthNode[e.asp === 'conj' ? 'conj' : 'hard'] : TONE[e.body][k];
@@ -1308,12 +1308,12 @@
       }
       case 'ingress': {
         const ws = ((e.sign - C.signOf(n.houses.asc) + 12) % 12) + 1;
-        out.text = `${NAME[e.body]} ${C.SIGNS[e.sign]} burcuna ${e.retro ? 'geri hareketle döner' : 'girer'}. Senin haritanda ${C.SIGNS[e.sign]} ${ws}. ev (burç evi sistemiyle: ${HOUSE[ws].topic}); ${NAME[e.body]} bu burçta kaldıkça bu alan onun gündeminde olur.`;
+        out.text = `${NAME[e.body]} ${C.SIGNS[e.sign]} burcuna ${e.retro ? 'geri hareketle döner' : 'girer'}. Senin haritanda ${C.SIGNS[e.sign]} ${ws}. ev (burç evi sistemiyle: ${HOUSE[ws].topic}); ${NAME[e.body]} bu burçta kaldıkça bu alan onun gündeminde olabilir.`;
         break;
       }
       case 'house': {
         const tpl = HOUSE_TRANSIT[e.body] || '{n}. eve geçiş: {t}.';
-        out.text = tpl.replace('{n}', e.house).replace('{t}', HOUSE[e.house].topic) + (e.retro ? ' Geri hareketle önceki eve dönüş: konu bir süre daha önceki alanda işlenir.' : '');
+        out.text = tpl.replace('{n}', e.house).replace('{t}', HOUSE[e.house].topic) + (e.retro ? ' Geri hareketle önceki eve dönüş: konu bir süre daha önceki alanda işlenebilir.' : '');
         notes.push(HOUSE[e.house].long);
         break;
       }
@@ -1322,7 +1322,7 @@
         const parts = [`${NAME[e.body]} ${e.dir === 'R' ? 'geri' : 'ileri'} istasyon yapar.`, spec || STATION[e.dir]];
         if (e.contacts.length) {
           const c0 = e.contacts[0];
-          parts.push(`İstasyon natal ${DAT[c0.target]} değdiği için (${C.ASP[c0.asp].name.toLocaleLowerCase('tr-TR')}, ${num(c0.dev)}°) ${P[c0.target].target} bu günlerde belirgin biçimde vurgulanır.`);
+          parts.push(`İstasyon doğum haritandaki ${DAT[c0.target]} değdiği için (${C.ASP[c0.asp].name.toLocaleLowerCase('tr-TR')}, ${num(c0.dev)}°) ${P[c0.target].target} bu günlerde belirgin biçimde öne çıkabilir.`);
           notes.push(natalContext(n, c0.target));
         }
         out.text = parts.join(' ');
@@ -1331,13 +1331,13 @@
       case 'eclipse': {
         const h = e.house;
         const base = e.solar
-          ? `Güneş tutulması bir başlangıç tohumudur: natal ${h}. evinde (${HOUSE[h].topic}) yeni bir sayfa açılır; etkisi aylara yayılır.`
-          : `Ay tutulması bir doruk ve bırakma anıdır: natal ${h}. evinde (${HOUSE[h].topic}) bir konu sonuçlanır ya da duygusal olarak tamamlanır.`;
+          ? `Güneş tutulması bir başlangıç tohumu olabilir: doğum haritanın ${h}. evinde (${HOUSE[h].topic}) yeni bir sayfa açılabilir; etkisi aylara yayılabilir.`
+          : `Ay tutulması bir doruk ve bırakma anı olabilir: doğum haritanın ${h}. evinde (${HOUSE[h].topic}) bir konu sonuçlanabilir ya da duygusal olarak tamamlanabilir.`;
         const parts = [base];
         if (e.kind === 'penumbral') parts.push('Yarıgölge tutulma olduğu için etkisi daha hafif kabul edilir.');
         if (e.contacts.length) {
           const c0 = e.contacts[0];
-          parts.push(`Natal ${DAT[c0.target]} değdiği için ${P[c0.target].target} doğrudan etkilenir.`);
+          parts.push(`Doğum haritandaki ${DAT[c0.target]} değdiği için ${P[c0.target].target} doğrudan etkilenebilir.`);
           notes.push(natalContext(n, c0.target));
         }
         out.text = parts.join(' ');
@@ -1346,24 +1346,24 @@
       case 'prog': {
         const span = e.body === 'Moon' ? 'birkaç hafta' : 'bir iki yıl';
         const meaning = P[e.body].prog ? P[e.body].prog + ' ' : '';
-        out.text = `${meaning}${aspSentence(PROG_NAME[e.body], e.target, e.asp)}: ${P[e.target].target} ${span} boyunca öne çıkar. ${ASPECT[e.asp].tone}`;
+        out.text = `${meaning}${aspSentence(PROG_NAME[e.body], e.target, e.asp)}: ${P[e.target].target} ${span} boyunca öne çıkabilir. ${ASPECT[e.asp].tone}`;
         notes.push(natalContext(n, e.target));
         break;
       }
       case 'progAngle': {
         const what = e.body === 'ASC' ? 'kişisel yönün ve kendini ortaya koyma biçimin' : 'mesleki yönün ve toplumsal rolün';
-        out.text = `${aspSentence(PROG_NAME[e.body], e.target, e.asp)}: ${what}, ${P[e.target].target} ile buluşur; yaklaşık bir yıl hissedilir. ${ASPECT[e.asp].tone}`;
+        out.text = `${aspSentence(PROG_NAME[e.body], e.target, e.asp)}: ${what}, ${P[e.target].target} ile buluşabilir; yaklaşık bir yıl hissedilebilir. ${ASPECT[e.asp].tone}`;
         notes.push(natalContext(n, e.target));
         break;
       }
       case 'progIngress': {
         const ws = ((e.sign - C.signOf(n.houses.asc) + 12) % 12) + 1;
-        if (e.body === 'Moon') out.text = `İlerletilmiş Ay ${C.SIGNS[e.sign]} burcuna geçer ve yaklaşık iki buçuk yıl orada kalır: duygusal ihtiyaçların ${SIGN[e.sign].light} bir tona bürünür. Bu burç senin haritanda ${ws}. ev (${HOUSE[ws].short}).`;
-        else out.text = `${PROG_NAME[e.body]} ${C.SIGNS[e.sign]} burcuna geçer: ${e.body === 'ASC' ? 'kendini ortaya koyma biçimin' : 'mesleki yönün'} uzun bir süre ${SIGN[e.sign].light} bir nitelik kazanır.`;
+        if (e.body === 'Moon') out.text = `İlerletilmiş Ay ${C.SIGNS[e.sign]} burcuna geçer ve yaklaşık iki buçuk yıl orada kalır: duygusal ihtiyaçların ${SIGN[e.sign].light} bir tona bürünebilir. Bu burç senin haritanda ${ws}. ev (${HOUSE[ws].short}).`;
+        else out.text = `${PROG_NAME[e.body]} ${C.SIGNS[e.sign]} burcuna geçer: ${e.body === 'ASC' ? 'kendini ortaya koyma biçimin' : 'mesleki yönün'} uzun bir süre ${SIGN[e.sign].light} bir nitelik kazanabilir.`;
         break;
       }
       case 'progHouse':
-        out.text = `İlerletilmiş Ay natal ${e.house}. evine girer ve yaklaşık iki buçuk yıl orada kalır: ilgin ve duygusal ilgin ${HOUSE[e.house].topic} alanına akar.`;
+        out.text = `İlerletilmiş Ay doğum haritanın ${e.house}. evine girer ve yaklaşık iki buçuk yıl orada kalır: merakın ve duygusal ilgin ${HOUSE[e.house].topic} alanına akabilir.`;
         notes.push(HOUSE[e.house].long);
         break;
       case 'progPhase':
@@ -1371,25 +1371,25 @@
         break;
       case 'sa': {
         const who = e.body === 'ASC' || e.body === 'MC' ? `Güneş arkıyla ilerleyen ${e.body === 'ASC' ? 'Yükselen' : 'MC'}` : `Güneş arkıyla ilerleyen ${NAME[e.body]}`;
-        out.text = `${aspSentence(who, e.target, e.asp)}: ${KEY[e.body]} ile ${KEY[e.target]} buluşur. Güneş arkı yavaş ve kesin işler; tema yaklaşık bir yıl, en çok kesinleşme ayları çevresinde hissedilir. ${ASPECT[e.asp].tone}`;
+        out.text = `${aspSentence(who, e.target, e.asp)}: ${KEY[e.body]} ile ${KEY[e.target]} buluşabilir. Güneş arkı yavaş işler; tema yaklaşık bir yıl, en çok kesinleşme ayları çevresinde hissedilebilir. ${ASPECT[e.asp].tone}`;
         notes.push(natalContext(n, e.target));
         break;
       }
       case 'profYear': {
         out.text = `${HOUSE[e.house].year} Yılın lordu ${NAME[e.lord]}: ${P[e.lord].lord}`;
         notes.push(planetCondition(n, e.lord));
-        notes.push(`Yıl boyunca ${GEN[e.lord]} transitleri ve ona gelen açılar yılın ana tetikleyicileridir.`);
+        notes.push(`Yıl boyunca ${GEN[e.lord]} geçişleri ve ona gelen açılar yılın ana tetikleyicileri olabilir.`);
       if (HOUSE[e.house].ask) notes.push(`Yıl sorusu: ${HOUSE[e.house].ask}`);
         break;
       }
       case 'profMonth':
-        out.text = `Aylık profeksiyon ${C.SIGNS[e.sign]} burcuna, ${e.house}. eve gelir: bu ay ${HOUSE[e.house].topic} konuları ve ay lordu ${NAME[e.lord]} öne çıkar.`;
+        out.text = `Aylık profeksiyon ${C.SIGNS[e.sign]} burcuna, ${e.house}. eve gelir: bu ay ${HOUSE[e.house].topic} konuları ve ay lordu ${NAME[e.lord]} öne çıkabilir.`;
         break;
       case 'firdar': {
         if (e.sub && e.sub !== e.major) {
-          out.text = `Alt dönem lordu ${NAME[e.sub]}, ana dönemin ${NAME[e.major]} temasını kendi rengine boyar: ${KEY[e.sub]} öne çıkar. ${FIRDAR[e.sub]}`;
+          out.text = `Alt dönem lordu ${NAME[e.sub]}, ana dönemin ${NAME[e.major]} temasını kendi rengine boyayabilir: ${KEY[e.sub]} öne çıkabilir. ${FIRDAR[e.sub]}`;
           const r = C.aspectOf(n.pts[e.major].lon, n.pts[e.sub].lon, 1);
-          notes.push(r ? `Natal haritanda ${NAME[e.major]} ile ${NAME[e.sub]} arasında ${C.ASP[r.asp.key].name.toLocaleLowerCase('tr-TR')} var (${num(r.dev)}°): ikisi ${ASPECT[r.asp.key].verb}.` : `Natal haritanda ${NAME[e.major]} ile ${NAME[e.sub]} arasında açı yok: iki tema ayrı kanallardan işler.`);
+          notes.push(r ? `Doğum haritanda ${NAME[e.major]} ile ${NAME[e.sub]} arasında ${C.ASP[r.asp.key].name.toLocaleLowerCase('tr-TR')} var (${num(r.dev)}°): ikisi ${ASPECT[r.asp.key].verb}.` : `Doğum haritanda ${NAME[e.major]} ile ${NAME[e.sub]} arasında açı yok: iki tema ayrı kanallardan işleyebilir.`);
           notes.push(planetCondition(n, e.sub));
         } else {
           out.text = `Firdar ana dönemi ${NAME[e.major]}: ${FIRDAR[e.major]}`;
@@ -1402,7 +1402,7 @@
         break;
       }
     }
-    if (e.lordHit) notes.push(`O tarihte yılın lordu ${NAME[e.yearLord]}: tetikleyici doğrudan yılın lorduna dokunduğu için ağırlığı artar.`);
+    if (e.lordHit) notes.push(`O tarihte yılın lordu ${NAME[e.yearLord]}: tetikleyici doğrudan yılın lorduna dokunduğu için ağırlığı artabilir.`);
     if (['transit', 'eclipse', 'sa', 'station'].includes(e.tech) && !e.fast) { const z = zrContext(n, e.ut); if (z) notes.push(z); }
     out.note = notes.filter(Boolean).join(' ');
     return out;
@@ -1416,7 +1416,7 @@
     if (p.level <= 2 && intro !== false) parts.push(ZR.lot[p.lot]);
     parts.push(`Bu ${ZR.level[p.level]} ${C.SIGNS[p.sign]} burcunda: ${SIGN[p.sign].zr}.`);
     parts.push(`Dönemi ${NAME[p.lord]} yönetir; ${C.SIGNS[p.sign]} senin haritanda ${ws}. ev (${HOUSE[ws].topic}).`);
-    if (natalIn.length) parts.push(`Natal ${joinTr(natalIn.map(k => NAME[k]))} bu burçta; dönem ${natalIn.length > 1 ? 'onların' : 'onun'} temalarını da taşır.`);
+    if (natalIn.length) parts.push(`Doğum haritanda ${joinTr(natalIn.map(k => NAME[k]))} bu burçta; dönem ${natalIn.length > 1 ? 'onların' : 'onun'} temalarını da taşıyabilir.`);
     if (p.peak) parts.push(ZR.angular[p.peak]);
     else parts.push(([2, 5, 8, 11].includes(rel) ? ZR.succedent : ZR.cadent).replace('{n}', rel));
     if (p.lb) parts.push(ZR.lb);
@@ -1438,41 +1438,41 @@
     'yeni arkadaşlıklar, bir gruba katılma, geleceğe dönük hedef koyma',
     'dinlenme, iç gözlem, perde arkasında hazırlık; bir döngüyü sessizce kapatmak'];
   const FULL_HOUSE = [null,
-    'kendinle ilgili bir konu netleşir; beden ve dinçlik sinyallerine dikkat',
-    'para ile ilgili bir sonuç ortaya çıkar; ödeme, kazanç ya da harcama dengesi görünür olur',
-    'bir haber, sözleşme ya da konuşma sonuçlanır; yakın çevreyle açık konuşma zamanı',
-    'ev ve aile meselesi doruğa çıkar; iş ile özel hayat dengesi sorgulanır',
-    'bir ilişki, yaratıcı iş ya da çocuklarla ilgili bir konu görünür olur',
-    'yorgunluk ya da iş yükü zirve yapar; sağlık ve düzen gözden geçirilir',
-    'bir ilişki ya da ortaklıkta netleşme; karşı tarafın tavrı açığa çıkar',
-    'ortak para, borç ya da duygusal yakınlıkta bir hesaplaşma',
-    'bir eğitim, yolculuk ya da hukuki süreçle ilgili sonuç; inançlar sınanır',
-    'kariyerde görünür bir sonuç ortaya çıkar; takdir, değerlendirme ya da hesap verme gündeme gelir',
-    'arkadaşlıklar ve hedefler sınanır; bir grup ilişkisi netleşir',
-    'bastırılmış bir duygu ya da gizli bir mesele yüzeye çıkar; geri çekilme ihtiyacı'];
+    'kendinle ilgili bir konu netleşebilir; yorgunluğunu fark etmek iyi gelebilir',
+    'para ile ilgili bir sonuç ortaya çıkabilir; ödeme, kazanç ya da harcama dengesi görünür olabilir',
+    'bir haber, sözleşme ya da konuşma sonuçlanabilir; yakın çevreyle açık konuşma zamanı',
+    'ev ve aile meselesi doruğa çıkabilir; iş ile özel hayat dengesi sorgulanabilir',
+    'bir ilişki, yaratıcı iş ya da çocuklarla ilgili bir konu görünür olabilir',
+    'yorgunluk ya da iş yükü zirve yapabilir; günlük düzen gözden geçirilebilir',
+    'bir ilişki ya da ortaklıkta netleşme olabilir; karşı tarafın tavrı açığa çıkabilir',
+    'ortak para, borç ya da duygusal yakınlıkta bir hesaplaşma yaşanabilir',
+    'bir eğitim, yolculuk ya da hukuki süreçle ilgili sonuç gelebilir; inançlar sınanabilir',
+    'kariyerde görünür bir sonuç ortaya çıkabilir; takdir, değerlendirme ya da hesap verme gündeme gelebilir',
+    'arkadaşlıklar ve hedefler sınanabilir; bir grup ilişkisi netleşebilir',
+    'bastırılmış bir duygu ya da gizli bir mesele yüzeye çıkabilir; geri çekilme ihtiyacı doğabilir'];
   function lunationText(n, e, ctx) {
     ctx = ctx || {};
     const sg = C.SIGNS[e.sign], h = e.house, h2 = e.oppHouse, ruler = C.RULER[e.sign], rh = n.pts[ruler].house;
     const parts = [];
     if (e.type === 'new') {
-      parts.push(`Yeni Ay ${sg} burcunda, natal ${h}. evinde (${HOUSE[h].topic}). Yeni Ay bir tohum anıdır: önümüzdeki iki hafta, ${NEW_HOUSE[h]} için uygun bir başlangıç penceresidir.`);
-      parts.push(`${sg} burcunda başlayan şeyler ${SIGN[e.sign].light} bir tonda ilerler; gölgede ${SIGN[e.sign].shadow} olabilir. Bu tohumun karşılığı yaklaşık altı ay sonra, aynı burçtaki Dolunay’da görünür olur.`);
+      parts.push(`Yeni Ay ${sg} burcunda, doğum haritanın ${h}. evinde (${HOUSE[h].topic}). Yeni Ay bir tohum anı olabilir: önümüzdeki iki hafta, ${NEW_HOUSE[h]} için uygun bir başlangıç penceresi açabilir.`);
+      parts.push(`${sg} burcunda başlayan şeyler ${SIGN[e.sign].light} bir tonda ilerleyebilir; gölgede ${SIGN[e.sign].shadow} olabilir. Bu tohumun karşılığı yaklaşık altı ay sonra, aynı burçtaki Dolunay’da görünür olabilir.`);
     } else {
-      parts.push(`Dolunay ${sg} burcunda, natal ${h}. evinde (${HOUSE[h].topic}); Güneş karşısında, ${h2}. evde (${HOUSE[h2].short}). Dolunay bir doruk ve görünürlük anıdır: ${FULL_HOUSE[h]}.`);
-      parts.push(`Bu Dolunay iki alanı karşı karşıya getirir: ${HOUSE[h].short} ile ${HOUSE[h2].short}. Birini öbürüne feda etmeden denge kurmak gerekir. ${sg} burcunda duygular ${SIGN[e.sign].light} biçimde yüzeye çıkar; gölgede ${SIGN[e.sign].shadow} olabilir.`);
+      parts.push(`Dolunay ${sg} burcunda, doğum haritanın ${h}. evinde (${HOUSE[h].topic}); Güneş karşısında, ${h2}. evde (${HOUSE[h2].short}). Dolunay bir doruk ve görünürlük anı olabilir: ${FULL_HOUSE[h]}.`);
+      parts.push(`Bu Dolunay iki alanı karşı karşıya getirebilir: ${HOUSE[h].short} ile ${HOUSE[h2].short}. Birini öbürüne feda etmeden denge kurmak iyi gelebilir. ${sg} burcunda duygular ${SIGN[e.sign].light} biçimde yüzeye çıkabilir; gölgede ${SIGN[e.sign].shadow} olabilir.`);
     }
     parts.push(`${sg} burcunu ${NAME[ruler]} yönetir; senin haritanda ${NAME[ruler]} ${rh}. evde (${HOUSE[rh].short}), bu yüzden gelişmeler o alan üzerinden de tetiklenebilir.`);
     if (e.eclipse) {
       const kind = ({ total: 'tam', annular: 'halkalı', partial: 'parçalı', penumbral: 'yarıgölge' })[e.eclipse];
       parts.push(e.type === 'new'
-        ? `Bu Yeni Ay aynı zamanda ${kind} bir Güneş tutulması. Gelenekte tutulmalar sıradan Ay evrelerinden çok daha güçlü sayılır: başlattıkları süreç aylarca, bazen bir yıl boyunca hissedilir ve çoğu zaman kişinin kontrolü dışında gelişir. Tutulma günlerinde büyük kararları birkaç gün ertelemek geleneksel bir öneridir.`
-        : `Bu Dolunay aynı zamanda ${kind} bir Ay tutulması. Gelenekte Ay tutulmaları bir şeyin bitmesi, açığa çıkması ya da bırakılmasıyla ilişkilendirilir; etkisi aylara yayılır.`);
+        ? `Bu Yeni Ay aynı zamanda ${kind} bir Güneş tutulması. Gelenekte tutulmalar sıradan Ay evrelerinden çok daha güçlü sayılır: başlattıkları sürecin aylarca, bazen bir yıl boyunca hissedilebileceği ve planların dışında gelişebileceği düşünülür. Tutulma günlerinde büyük kararları birkaç gün ertelemek geleneksel bir öneridir.`
+        : `Bu Dolunay aynı zamanda ${kind} bir Ay tutulması. Gelenekte Ay tutulmaları bir şeyin bitmesi, açığa çıkması ya da bırakılmasıyla ilişkilendirilir; etkisi aylara yayılabilir.`);
       if (e.eclipse === 'penumbral') parts.push('Yarıgölge tutulma olduğu için etkisi daha hafif kabul edilir.');
     }
-    if (ctx.yearSign === e.sign || ctx.yearLord === ruler) parts.push(`Bu Ay evresi yılın ana konusuna doğrudan değiyor (yılın lordu ${NAME[ctx.yearLord]}); ağırlığı artar.`);
+    if (ctx.yearSign === e.sign || ctx.yearLord === ruler) parts.push(`Bu Ay evresi yılın ana konusuna doğrudan değiyor (yılın lordu ${NAME[ctx.yearLord]}); ağırlığı artabilir.`);
     if (e.contacts.length) {
-      parts.push(e.contacts.slice(0, 3).map(c => `Natal ${DAT[c.target]} ${c.asp === 'conj' ? 'kavuşur' : C.ASP[c.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapar'} (${num(c.dev)}°): ${P[c.target].target} bu dönemde doğrudan etkilenir.`).join(' '));
-    } else parts.push('Natal haritandaki önemli noktalara yakın değil; etkisi genel ve hafif kabul edilir.');
+      parts.push(e.contacts.slice(0, 3).map(c => `Doğum haritandaki ${DAT[c.target]} ${c.asp === 'conj' ? 'kavuşur' : C.ASP[c.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapar'} (${num(c.dev)}°): ${P[c.target].target} bu dönemde doğrudan etkilenebilir.`).join(' '));
+    } else parts.push('Doğum haritandaki önemli noktalara yakın değil; etkisi genel ve hafif kabul edilir.');
     parts.push(e.type === 'new'
       ? `Öneri: bu hafta ${HOUSE[h].short} alanında küçük ama somut bir adım at ve niyetini yaz.`
       : `Öneri: ${HOUSE[h].short} alanında neyin tamamlandığına bak; bırakılması gerekeni bırak.`);
@@ -2842,7 +2842,7 @@
   function srText(n, sr, prof) {
     const out = [];
     const a = sr.houses.asc, as = C.signOf(a), nh = sr.natalHouseOfAsc;
-    out.push(`Dönüş Yükselen’i ${C.SIGNS[as]} burcunda ve natal ${nh}. evine düşüyor: bu yaş yılında ${HOUSE[nh].topic} konuları ön plandadır. ${C.SIGNS[as]} yükselen yıla ${SIGN[as].light} bir tavır verir.`);
+    out.push(`Dönüş Yükselen’i ${C.SIGNS[as]} burcunda ve doğum haritanın ${nh}. evine düşüyor: bu yaş yılında ${HOUSE[nh].topic} konuları ön plandadır. ${C.SIGNS[as]} yükselen yıla ${SIGN[as].light} bir tavır verir.`);
     const sh = sr.pts.Sun.house;
     out.push(`Dönüş Güneş’i dönüş haritasının ${sh}. evinde: yılın gücü ve emeği en çok ${HOUSE[sh].topic} alanına akar. ${[1, 4, 7, 10].includes(sh) ? 'Köşe evde olduğu için yıl dışa dönük ve olaylı geçme eğilimindedir.' : [3, 6, 9, 12].includes(sh) ? 'Düşen evde olduğu için yıl daha çok hazırlık, öğrenme ve iç düzenleme yılıdır.' : 'Ardıl evde olduğu için yıl birikim ve sağlamlaştırma yılıdır.'}`);
     const mh = sr.pts.Moon.house, ms = sr.pts.Moon.sign;
@@ -2866,7 +2866,7 @@
   function lrText(n, lr) {
     const out = [];
     const a = lr.houses.asc, as = C.signOf(a), nh = lr.natalHouseOfAsc;
-    out.push(`Ay dönüşü Yükselen’i ${C.SIGNS[as]} burcunda ve natal ${nh}. evine düşüyor: bu ay ${HOUSE[nh].topic} konuları ön plana çıkabilir. ${C.SIGNS[as]} yükselen aya ${SIGN[as].light} bir ton verir.`);
+    out.push(`Ay dönüşü Yükselen’i ${C.SIGNS[as]} burcunda ve doğum haritanın ${nh}. evine düşüyor: bu ay ${HOUSE[nh].topic} konuları ön plana çıkabilir. ${C.SIGNS[as]} yükselen aya ${SIGN[as].light} bir ton verir.`);
     const mh = lr.pts.Moon.house, ms = lr.pts.Moon.sign;
     out.push(`Dönüş Ay’ı doğum konumunda, yani ${C.SIGNS[ms]} burcunda ve dönüş haritasının ${mh}. evinde: bu ay duygusal ihtiyaçlar ${HOUSE[mh].short} alanında hissedilir. Ay doğum haritandaki yerine döndüğü için kendini tanıdık, “evde” hissedebilir ya da eski kalıplar yeniden canlanabilir.`);
     const sh = lr.pts.Sun.house;
@@ -2945,12 +2945,12 @@
     const yr = kind === 'year', span = yr ? 'yıl' : 'ay', out = [], B = (l, t) => `<b>${l}.</b> ${t}`;
     const as = C.signOf(c.houses.asc), nh = c.natalHouseOfAsc, lord = C.RULER[as], lp = c.pts[lord];
     const frame = [
-      `${C.SIGNS[as]} yükselen ${span === 'yıl' ? 'yıla' : 'aya'} ${SIGN[as].light} bir tavır veriyor ve ${nh}. natal evi (${HOUSE[nh].short}) sahneye çıkarıyor: bu ${span} ${HOUSE[nh].topic} konuları gündemde.`,
-      `Dönüş Yükselen’i ${C.SIGNS[as]} burcunda; haritanın başlangıç noktası natal ${nh}. eve (${HOUSE[nh].short}) düşüyor. Bu ${span} ${HOUSE[nh].topic} konuları ilk sırada karşına çıkabilir ve dünyaya ${SIGN[as].light} bir yüzle çıkarsın.`,
-      `Bu ${span}ın kapısı ${C.SIGNS[as]} yükselenle açılıyor (${SIGN[as].light} bir ton) ve natal ${nh}. evde (${HOUSE[nh].short}) duruyor: ${HOUSE[nh].topic} konuları bu ${span} ilk dikkat çeken alan.`
+      `${C.SIGNS[as]} yükselen ${span === 'yıl' ? 'yıla' : 'aya'} ${SIGN[as].light} bir tavır veriyor ve doğum haritandaki ${nh}. evi (${HOUSE[nh].short}) sahneye çıkarıyor: bu ${span} ${HOUSE[nh].topic} konuları gündemde.`,
+      `Dönüş Yükselen’i ${C.SIGNS[as]} burcunda; haritanın başlangıç noktası doğum haritandaki ${nh}. eve (${HOUSE[nh].short}) düşüyor. Bu ${span} ${HOUSE[nh].topic} konuları ilk sırada karşına çıkabilir ve dünyaya ${SIGN[as].light} bir yüzle çıkarsın.`,
+      `Bu ${span}ın kapısı ${C.SIGNS[as]} yükselenle açılıyor (${SIGN[as].light} bir ton) ve doğum haritandaki ${nh}. evde (${HOUSE[nh].short}) duruyor: ${HOUSE[nh].topic} konuları bu ${span} ilk dikkat çeken alan.`
     ][(as + nh) % 3];
     out.push(B('Çerçeve', frame + (yr ? '' : ' Ay dönüşü kısa vadelidir (yaklaşık 27 gün); yıllık çerçeve Güneş dönüşündedir.')));
-    out.push(B('Yönetici', `Yükselenin yöneticisi ${NAME[lord]}, dönüş haritasında ${lp.house}. evde (${HOUSE[lp.house].short}), natal ${lp.natalHouse}. eve denk geliyor${lp.retro ? ' ve geri harekette; işler gözden geçirme ve gecikmeyle ilerleyebilir' : ''}. ${houseLink(lp.house, lp.natalHouse, span)} ${[1, 4, 7, 10].includes(lp.house) ? 'Köşe evde olduğu için bu ' + span + ' yönü kolay fark edilir.' : ''}`));
+    out.push(B('Yönetici', `Yükselenin yöneticisi ${NAME[lord]}, dönüş haritasında ${lp.house}. evde (${HOUSE[lp.house].short}), doğum haritandaki ${lp.natalHouse}. eve denk geliyor${lp.retro ? ' ve geri harekette; işler gözden geçirme ve gecikmeyle ilerleyebilir' : ''}. ${houseLink(lp.house, lp.natalHouse, span)} ${[1, 4, 7, 10].includes(lp.house) ? 'Köşe evde olduğu için bu ' + span + ' yönü kolay fark edilir.' : ''}`));
     const sun = c.pts.Sun, moon = c.pts.Moon;
     out.push(B('Odak (Güneş)', `Dönüş Güneş’i ${C.SIGNS[sun.sign]} burcunda ve ${sun.house}. evde: bilinçli çaba ve görünürlük ${HOUSE[sun.house].topic} tarafına akıyor, ${SIGN[sun.sign].light} bir üslupla. ${houseLink(sun.house, sun.natalHouse, span)}`));
     out.push(B('Duygu (Ay)', `Dönüş Ay’ı ${C.SIGNS[moon.sign]} burcunda ve ${moon.house}. evde: duygusal ihtiyaçlar ${HOUSE[moon.house].short} alanında hissedilir, ${SIGN[moon.sign].light} bir ruh hâliyle. ${houseLink(moon.house, moon.natalHouse, span)}`));
@@ -3116,7 +3116,7 @@
     if (e.type === 'lp') return `Yaş noktası ${e.house}. evin düşük noktasına gelir (altın oran, 0,618): bu evin dış dünyadaki atılımı yavaşlar, içe dönüş ve yeniden değerlendirme başlar. Bir sonraki ev başlangıcına hazırlık evresidir.`;
     if (e.type === 'bp') return `Yaş noktası ${e.house}. evin denge noktasına gelir (0,382): evin konusu oturur, kazanılan deneyim sağlamlaşır.`;
     if (e.type === 'sign') return `Yaş noktası ${C.SIGNS[e.sign]} burcuna geçer: aynı ev konusu bundan sonra ${SIGN[e.sign].light} bir tonda yaşanır.`;
-    return `Yaş noktası natal ${e.asp === 'conj' ? (NAME[e.target] + ' ile kavuşur') : (DAT[e.target] || NAME[e.target]) + ' ' + AP_ASP_NAME[e.asp] + ' açı yapar'}: ${AP_ASP_TXT[e.asp]}. ${cap(P[e.target] ? P[e.target].target : KEY[e.target])} bu aylarda bilinç düzeyine çıkar.`;
+    return `Yaş noktası doğum haritandaki ${e.asp === 'conj' ? (NAME[e.target] + ' ile kavuşur') : (DAT[e.target] || NAME[e.target]) + ' ' + AP_ASP_NAME[e.asp] + ' açı yapar'}: ${AP_ASP_TXT[e.asp]}. ${cap(P[e.target] ? P[e.target].target : KEY[e.target])} bu aylarda daha görünür hâle gelebilir.`;
   }
 
   // ------------------------------------------------------------------ sinastri ve kompozit
@@ -3383,12 +3383,12 @@
     return `${uraTheme(a, b)} Resmi tamamlayan nokta ${URA[c].n}, bu yüzden konu çoğunlukla ${URA[c].as} kendini gösterebilir.`;
   }
   function uraArcText(e) {
-    if (e.kind === 'f') return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, natal ${URA[e.key].n} üzerine geliyor. ${uraTheme(e.dir, e.key)} Etki doğum haritandaki ${URA[e.key].n} alanına dokunduğu için olay çoğunlukla ${URA[e.key].as} yaşanabilir. Bu tür temaslar genellikle tam isabet tarihinin çevresinde birkaç ay boyunca hissedilir.`;
-    return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, natal ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya geliyor. ${uraTheme(e.a, e.b)} Bu tema şimdi ${URA[e.dir].n} üzerinden harekete geçiyor; yani konu çoğunlukla ${URA[e.dir].as} kendini gösterebilir. Etki genellikle tam isabet tarihinin çevresinde birkaç ay boyunca sürer.`;
+    if (e.kind === 'f') return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.key].n} üzerine geliyor. ${uraTheme(e.dir, e.key)} Etki doğum haritandaki ${URA[e.key].n} alanına dokunduğu için olay çoğunlukla ${URA[e.key].as} yaşanabilir. Bu tür temaslar genellikle tam isabet tarihinin çevresinde birkaç ay boyunca hissedilir.`;
+    return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya geliyor. ${uraTheme(e.a, e.b)} Bu tema şimdi ${URA[e.dir].n} üzerinden harekete geçiyor; yani konu çoğunlukla ${URA[e.dir].as} kendini gösterebilir. Etki genellikle tam isabet tarihinin çevresinde birkaç ay boyunca sürer.`;
   }
   function uraTransitText(e) {
     const tgt = e.kind === 'f' ? uraTheme(e.body, e.key) : uraTheme(e.a, e.b);
-    const where = e.kind === 'f' ? `natal ${URA[e.key].n} noktasının üzerine geliyor` : `natal ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya değiyor`;
+    const where = e.kind === 'f' ? `doğum haritandaki ${URA[e.key].n} noktasının üzerine geliyor` : `doğum haritandaki ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya değiyor`;
     return `Transit ${URA[e.body].n} ${where}. ${tgt} Bu dönemde konu çoğunlukla ${URA[e.body].as} gündeme gelebilir.${e.retro ? ' Gezegen geri harekette olduğu için aynı temaya bir süre sonra yeniden dönülebilir.' : ''}`;
   }
 
