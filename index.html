@@ -1589,6 +1589,72 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   #tab-aciklamalar .glossary { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
   #tab-aciklamalar .aside-note { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 26px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
 }
+
+/* Hanzi radikalleri: 8×8 tahta */
+#tab-hanzi:not([hidden]) #hz-root { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 28px; }
+#hz-root > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#hz-root > .hz-man { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 20px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
+#hz-root > .hz-left { grid-column: 1 / 4; grid-row: 2; min-width: 0; }
+#hz-root > .hz-right { grid-column: 4 / 7; grid-row: 2; min-width: 0; }
+.hz-man .kicker { display: block; margin-bottom: 8px; }
+.hz-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.hz-modes button { font: inherit; font-size: 14px; padding: 3px 11px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+.hz-modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.hz-pg { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.hz-bwrap { display: grid; grid-template-columns: 18px minmax(0, 1fr); grid-template-rows: auto 18px; max-width: 600px; }
+.hz-ranks { display: grid; grid-template-rows: repeat(8, 1fr); font-size: 12px; color: var(--muted); text-align: center; align-items: center; }
+.hz-files { grid-column: 2; display: grid; grid-template-columns: repeat(8, 1fr); font-size: 12px; color: var(--muted); text-align: center; align-items: center; }
+.hz-board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 2px solid var(--ink); container-type: inline-size; }
+.hz-sq { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; font: inherit; }
+.hz-sq.li { background: var(--paper-2); }
+.hz-sq.da { background: color-mix(in srgb, var(--hair) 75%, var(--paper)); }
+.hz-sq:hover { background: var(--rubric-wash); }
+.hz-sq.sel { outline: 3px solid var(--rubric); outline-offset: -3px; background: var(--rubric-wash); z-index: 1; }
+.hz-sq .hz-ch { font-family: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif; font-size: 5.6cqw; line-height: 1; }
+.hz-sq .hz-sqs { width: 62%; height: 62%; }
+.hz-co { position: absolute; left: 3px; top: 1px; font-size: 1.9cqw; color: var(--muted); line-height: 1; }
+.hz-pips { position: absolute; right: 3px; bottom: 3px; display: flex; gap: 2px; }
+.hz-pips i { width: 4px; height: 4px; border-radius: 50%; border: 1px solid var(--muted); }
+.hz-pips i.on { background: var(--rubric); border-color: var(--rubric); }
+.hz-sq[data-l="3"] .hz-ch { color: var(--rubric); }
+.hz-card { border-left: 3px solid var(--rubric); padding: 4px 0 4px 18px; }
+.hz-top { display: flex; align-items: center; gap: 22px; }
+.hz-big { font-family: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif; font-size: 92px; line-height: 1; }
+.hz-draw .hz-svg, .hz-qd .hz-svg { width: 96px; height: 96px; color: var(--rubric); stroke-width: 1.2; }
+.hz-py { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+.hz-tr { margin: 2px 0 8px; font-size: 26px; font-weight: 500; }
+.hz-note { margin: 4px 0; color: var(--ink-2); font-size: 16px; }
+.hz-c { font-family: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif; font-size: 1.15em; }
+.hz-co2 { color: var(--muted); font-size: 14px; }
+.hz-ex { list-style: none; margin: 10px 0; padding: 0; }
+.hz-ex li { display: grid; grid-template-columns: 56px 80px 1fr; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--hair); }
+.hz-ex .hz-c { font-size: 30px; }
+.hz-ep { color: var(--muted); }
+.hz-lv { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.hz-lv .hz-pips { position: static; }
+.hz-qhead { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.hz-qh { font-family: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif; font-size: 84px; line-height: 1.1; }
+.hz-qd { height: 100px; }
+.hz-qt { margin: 6px 0 12px; font-size: 18px; }
+.hz-opts { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hz-opt { font: inherit; border: 1px solid var(--hair); background: var(--card); color: var(--ink); padding: 10px 8px; cursor: pointer; border-radius: 4px; }
+.hz-opt:hover:not(:disabled) { border-color: var(--rubric); }
+.hz-opt .hz-oc { font-family: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif; font-size: 34px; line-height: 1.1; }
+.hz-opt .hz-ot { font-size: 17px; }
+.hz-opt.ok { border-color: #2E7D4F; background: color-mix(in srgb, #2E7D4F 14%, var(--card)); }
+.hz-opt.bad { border-color: var(--rubric); background: var(--rubric-wash); }
+.hz-fb { margin: 12px 0 8px; font-size: 17px; }
+.hz-fb.ok b { color: #2E7D4F; }
+.hz-fb.bad b { color: var(--rubric); }
+.hz-next, .hz-ghost { font: inherit; padding: 6px 16px; border-radius: 4px; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+.hz-ghost { background: transparent; color: var(--ink-2); border-color: var(--hair); }
+@media (max-width: 900px) {
+  #tab-hanzi:not([hidden]) #hz-root { display: block; }
+  #hz-root > .hz-man { margin: 0 0 16px; }
+  #hz-root > .hz-right { margin-top: 18px; }
+  .hz-big { font-size: 72px; }
+  .hz-ex li { grid-template-columns: 44px 70px 1fr; }
+}
 </style>
 </head>
 <body>
@@ -1661,6 +1727,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olay defteri</button>
       <button role="tab" hidden id="t-ayarlar" data-tab="ayarlar" data-group="diger" aria-controls="tab-ayarlar" aria-selected="false">Yedek</button>
+      <button role="tab" hidden id="t-hanzi" data-tab="hanzi" data-group="diger" aria-controls="tab-hanzi" aria-selected="false">Hanzi radikalleri</button>
       <button role="tab" hidden id="t-aciklamalar" data-tab="aciklamalar" data-expert data-group="diger" aria-controls="tab-aciklamalar" aria-selected="false">Teknik açıklamalar</button>
       <button role="tab" hidden id="t-mitoloji" data-tab="mitoloji" data-expert data-group="mitoloji" aria-controls="tab-mitoloji" aria-selected="false">Genel</button>
       <button role="tab" hidden id="t-mitolojikisisel" data-tab="mitolojikisisel" data-expert data-group="mitoloji" aria-controls="tab-mitolojikisisel" aria-selected="false">Kişisel</button>
@@ -2348,6 +2415,10 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 
   <!-- AÇIKLAMALAR -->
+  <section class="panel" id="tab-hanzi" role="tabpanel" aria-labelledby="t-hanzi" hidden>
+    <div id="hz-root"></div>
+  </section>
+
   <section class="panel" id="tab-aciklamalar" role="tabpanel" aria-labelledby="t-aciklamalar" hidden>
     <div class="dn-head"><span class="kicker">Astrolojiyle ilk kez karşılaşanlar için</span><h2 class="sec-h">Teknik açıklamalar</h2><p class="deck">Bu sayfada geçen her terimin sade bir anlatımı. Yukarıdan aşağı okunursa, temelden zamanlama tekniklerine doğru ilerler.</p></div>
     <div class="spread narrow-aside">
@@ -2435,19 +2506,20 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=232"></script>
-<script defer src="engine.js?v=232"></script>
-<script defer src="yorum.js?v=232"></script>
-<script defer src="sabian.js?v=232"></script>
-<script defer src="rapor.js?v=232"></script>
-<script defer src="lab.js?v=232"></script>
-<script defer src="cities.js?v=232"></script>
-<script defer src="satranc.js?v=232"></script>
-<script defer src="satranc-motor.js?v=232"></script>
-<script defer src="satranc-oyun.js?v=232"></script>
-<script defer src="veri-metin.js?v=232"></script>
-<script defer src="harita-veri.js?v=232"></script>
-<script defer src="app.js?v=232"></script>
-<script defer src="ux.js?v=232"></script>
+<script defer src="lib/astronomy.browser.min.js?v=234"></script>
+<script defer src="engine.js?v=234"></script>
+<script defer src="yorum.js?v=234"></script>
+<script defer src="sabian.js?v=234"></script>
+<script defer src="rapor.js?v=234"></script>
+<script defer src="lab.js?v=234"></script>
+<script defer src="cities.js?v=234"></script>
+<script defer src="satranc.js?v=234"></script>
+<script defer src="satranc-motor.js?v=234"></script>
+<script defer src="satranc-oyun.js?v=234"></script>
+<script defer src="veri-metin.js?v=234"></script>
+<script defer src="harita-veri.js?v=234"></script>
+<script defer src="hanzi.js?v=234"></script>
+<script defer src="app.js?v=234"></script>
+<script defer src="ux.js?v=234"></script>
 </body>
 </html>
