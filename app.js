@@ -879,7 +879,7 @@
         fr.push({ row: [`${G(p.lord)}${NM(p.lord)}${isCur ? ' <b class="red">· şu an</b>' : ''}`, `${yrs(p.start - t0).toFixed(0)}–${yrs(p.end - t0).toFixed(0)} yaş`, fd(p.start)], card: zqCard('fird', 'm' + Math.round(p.start), `${G(p.lord)}${NM(p.lord)} dönemi`, `${p.years} yıl · ${fd(p.start)} – ${fd(p.end)}${isCur ? ' · şu an' : p.end < NOW ? ' · geçti' : ''}`, fx.text) });
         if (isCur) for (const sb of p.subs) {
           const sx = Y.explain(N, { tech: 'firdar', major: p.lord, sub: sb.lord, ut: sb.start, w: 3 }), sc = cur.sub && Math.abs(cur.sub.start - sb.start) < 1e-6;
-          fr.push({ row: [`↳ ${G(sb.lord)}${SH(sb.lord)}${sc ? ' <b class="red">· şu an</b>' : ''}`, `${n1(yrs(sb.start - t0))} yaş`, fd(sb.start)], card: zqCard('fird', 's' + Math.round(sb.start), `${NM(p.lord)} / ${NM(sb.lord)} alt dönemi`, `${fd(sb.start)} – ${fd(sb.end)}${sc ? ' · şu an' : sb.end < NOW ? ' · geçti' : ''}`, sx.text + (sx.note ? `\n${sx.note}` : '')) });
+          fr.push({ row: [`<span class="fd-sub">↳ ${G(sb.lord)}${SH(sb.lord)}${sc ? ' <b class="red">· şu an</b>' : ''}</span>`, `${n1(yrs(sb.start - t0))} yaş`, fd(sb.start)], card: zqCard('fird', 's' + Math.round(sb.start), `${NM(p.lord)} / ${NM(sb.lord)} alt dönemi`, `${fd(sb.start)} – ${fd(sb.end)}${sc ? ' · şu an' : sb.end < NOW ? ' · geçti' : ''}`, sx.text + (sx.note ? `\n${sx.note}` : '')) });
         }
       }
       $('#fird-frame').innerHTML = lunSplitHtml('Firdar', 'Pers dönemleri', ['Ana dönem', 'Yaş', 'Başlangıç'], fr, 'Okuma', 'Dönemin okuması'); lunWire($('#fird-frame'));
