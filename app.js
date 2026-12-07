@@ -361,6 +361,34 @@
     if (i < 0) return `${subj} biraz ince ayar isteyebilir`;
     return `${subj} ${v[i][hashS(body + target + asp) % v[i].length]}`;
   }
+  // Aynı konuya hem sert hem akışlı açı geliyorsa iki yönü tek cümlede söyleyen başlık.
+  const MIXED = {
+    Sun: 'Özgüvenin güçlenebilir ama arada sınanabilir',
+    Moon: 'Duyguların yatışabilir ama yer yer dalgalanabilir',
+    Mercury: 'Kafan hızlanabilir ama yer yer dağılabilir',
+    Venus: 'İlişkilerin yumuşayabilir ama yer yer gerilebilir',
+    Mars: 'Hevesin canlanabilir ama sabırsızlığa da dönüşebilir',
+    Jupiter: 'Umutların yeşerebilir ama abartıya da kayabilir',
+    Saturn: 'Sorumlulukların yerine oturabilir ama seni yine zorlayabilir',
+    Uranus: 'Değişim isteğin yol bulabilir ama seni sarsabilir',
+    Neptune: 'Hayallerin ilham verebilir ama bulanık da kalabilir',
+    Pluto: 'İçindeki değişim isteği yol bulabilir ama zorlayabilir',
+    Chiron: 'Hassas yerlerin yatışabilir ama yine sızlayabilir',
+    ASC: 'Dışarıya verdiğin imaj beğenilebilir ama yanlış da anlaşılabilir',
+    MC: 'İş hayatın hareketlenebilir ama seni yorabilir de',
+    NorthNode: 'Gideceğin yön netleşebilir ama yine sorgulanabilir',
+    Fortune: 'Şansın açılabilir ama inişli çıkışlı olabilir',
+    Spirit: 'Hedeflerin yaklaşabilir ama arada bulanıklaşabilir'
+  };
+  // Bir konunun bütün temasları için tek başlık. Liste sıkıdan gevşeğe sıralı gelir: [{ body, target, asp }].
+  function headGroup(list) {
+    const kind = a => (C.ASP[a.asp] || {}).kind;
+    const hard = list.find(a => kind(a) === 'hard'), soft = list.find(a => kind(a) === 'soft');
+    const target = list[0].target;
+    if (hard && soft && MIXED[target]) return { text: MIXED[target], tone: 'yoğun' };
+    const a = hard || soft || list.find(x => kind(x) === 'conj') || list[0];
+    return { text: headTransit(a.body, target, a.asp), tone: hard ? 'zorlayıcı' : soft ? 'destekleyici' : kind(a) === 'conj' ? 'yoğun' : '' };
+  }
   const houseShort = h => (Y.HOUSE[h] || {}).short || `${h}. ev`;
   // "… yeni bir sayfa açılıyor" gibi cümlelerin başına gelen, konuşma dilindeki yer ifadesi
   const HLOC = [null, 'Kendine dair', 'Para konusunda', 'Yakın çevrende ve yazışmalarda', 'Evde ve ailede', 'Aşk ve keyif işlerinde', 'Günlük işlerde ve sağlıkta', 'İlişkilerde ve ortaklıklarda', 'Ortak para ve borç konularında', 'Eğitim, yolculuk ve hukukta', 'İş hayatında', 'Arkadaş çevrende', 'İç dünyanda'];
@@ -1648,7 +1676,7 @@
     }
     // Her desteye soldan tıklanabilir tablo: kartlar tablo satırı olur, satır tıklanınca deste o karta gider
     const TD_SKIP = '.lun-split, .dk-nolist, .nat-grid, #tab-buay .bg-grid, #tab-genel .bg-grid, .dw-pyr, .zoom-ov, .td-blk, #tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk';
-    function tdMark(d) { const t = d.side || d.host._tbl; if (t) t.querySelectorAll('tr.asp-go').forEach((r, i) => r.classList.toggle('cur', i === d.cur)); }
+    function tdMark(d) { const t = d.side || d.host._tbl; if (t) t.querySelectorAll('tr.asp-go').forEach((r, i) => { const at = r.dataset.n ? +r.dataset.i : i, n = +r.dataset.n || 1; r.classList.toggle('cur', d.cur >= at && d.cur < at + n); }); }
     function tdBuild(d) {
       if (!d.side) return;
       const us = d.units.map(u => u[0]); if (!us.length) { d.side.innerHTML = ''; return; }
@@ -2907,10 +2935,29 @@
     const SLOWB = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'], yl = sn.profection && sn.profection.lord;
     const trAll = sn.transitAspects.filter(x => x.body !== 'Moon');
     const trPick = trAll.find(x => x.dev <= 2 && (SLOWB.includes(x.body) || x.body === yl || x.target === yl)) || trAll[0];
-    TODAY_TR = [trPick].filter(Boolean).map(x => ({ prio: x.dev <= 2 && (SLOWB.includes(x.body) || x.body === yl || x.target === yl), dev: x.dev, ut: now, h: headTransit(x.body, x.target, x.asp), t: `${Y.NAME[x.body]} natal ${Y.DAT[x.target]} ${x.asp === 'conj' ? 'kavuşuyor' : C.ASP[x.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapıyor'} · ${n1(x.dev)}° · ${x.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}` }))[0] || null;
+    TODAY_TR = [trPick].filter(Boolean).map(x => ({ prio: x.dev <= 2 && (SLOWB.includes(x.body) || x.body === yl || x.target === yl), dev: x.dev, ut: now, h: headGroup(trAll.filter(y => y.target === x.target)).text, t: `${Y.NAME[x.body]} natal ${Y.DAT[x.target]} ${x.asp === 'conj' ? 'kavuşuyor' : C.ASP[x.asp].name.toLocaleLowerCase('tr-TR') + ' açı yapıyor'} · ${n1(x.dev)}° · ${x.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}` }))[0] || null;
     { const sk = sn.transit, skEl = $('#bg-sky'), order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']; if (skEl) skEl.innerHTML = order.filter(k => sk[k]).map(k => `<div><span>${G(k)}${NM(k)}${sk[k].retro ? '<span class="r">R</span>' : ''}</span><span class="h">${SG(sk[k].sign)} ${C.SIGNS[sk[k].sign]} ${Math.floor(sk[k].deg)}° · ${sk[k].house}. ev</span></div>`).join(''); }
-    $('#bg-slow').innerHTML = slow.length ? slow.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true })).join('') : '<p class="muted">Şu an orb içinde transit açı yok.</p>';
-    tdSync('#bg-slow', '#bg-tbl', tdHeadsO, tdEntry);
+    // Konuya göre birleştirme: tabloda her konu bir satır; kartlar konu konu, sıkıdan gevşeğe dizilir.
+    const groups = new Map();
+    for (const a of slow) { if (!groups.has(a.e.target)) groups.set(a.e.target, []); groups.get(a.e.target).push(a); }
+    const grouped = [...groups.values()];
+    $('#bg-slow').innerHTML = slow.length ? grouped.flatMap(g => g.map(a => entry(a.e, { when: a.when, nopri: true, nopast: true }))).join('') : '<p class="muted">Şu an orb içinde transit açı yok.</p>';
+    tdSync('#bg-slow', '#bg-tbl', ['Orb ve durum', 'Konu', 'Teknik'], tdEntry);
+    {
+      const rows = $$('#bg-tbl tbody tr');
+      let i = 0;
+      for (const g of grouped) {
+        const row = rows[i], h = headGroup(g.map(a => a.e));
+        if (row) {
+          row.cells[1].textContent = h.text;
+          if (g.length > 1) row.cells[0].textContent += ` · ${g.length} açı`;
+          if (h.tone) row.dataset.tone = h.tone; else row.removeAttribute('data-tone');
+          row.dataset.n = g.length;
+        }
+        for (let j = 1; j < g.length; j++) if (rows[i + j]) rows[i + j].remove();
+        i += g.length;
+      }
+    }
     const p = sn.profection, fr = sn.firdar, ap = C.agePoint(N, now);
     const zrl = lot => (sn.zr[lot] || []).slice(0, 3).map(x => `L${x.level} ${C.SIGNS[x.sign]}${x.peak ? (x.peak === 10 ? ' (zirve)' : ' (köşe)') : ''}${x.lb ? ' (bağın çözülmesi)' : ''}`).join(' · ');
     const lords = [
