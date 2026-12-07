@@ -2033,7 +2033,7 @@
       $('#dw-retro').innerHTML = `<p class="rt-intro">Geri hareket, bir gezegenin Dünya’dan bakınca gökyüzünde geriye gidiyormuş gibi görünmesidir; gerçekte geri gitmez, iki yörüngenin hız farkından doğan bir görünümdür. Gelenekte bu dönem, o gezegenin konularının yavaşladığı ve yeniden ele alındığı zaman olarak okunur.</p>` + (rows || '<p class="rt-none">Şu an geri hareketli gezegen yok.</p>') + (rest.length && cur.length ? `<p class="rt-none">İleri hareketli: ${rest.join(', ')}.</p>` : '');
     }
     $('#dw-cta').innerHTML = HAS ? `<div class="gate mini"><span class="kicker">Kişisel</span><p>Bu gökyüzünün sana nasıl dokunduğu <a href="#bugun">Bugün sen</a> sekmesinde.</p></div>`
-      : `<div class="gate mini"><span class="kicker">Sana nasıl dokunuyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><button class="btn" type="button" data-random>Rastgele</button></div></div>`;
+      : `<div class="gate mini"><span class="kicker">Sana nasıl temas ediyor?</span><p>Doğum bilgilerini girersen aynı gökyüzünün senin haritana etkilerini kişisel sekmelerde görürsün. Hesap bu tarayıcıda yapılır, bilgiler başka yere gitmez.</p><div class="row"><a class="btn solid" href="#hesapla">Hesapla</a><button class="btn" type="button" data-random>Rastgele</button></div></div>`;
   }
   // yıl taraması: burç geçişleri, istasyonlar, dış gezegen açıları
   let DY = null;
