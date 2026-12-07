@@ -1287,8 +1287,8 @@
     const X = R.SX;
     page('Sen', 'Doğduğun andaki gökyüzü', 'Sen kimsin?', `<p class="rp-lead">Üç temel işaret, karakterinin ana hatlarını çizer: özün, duygusal dünyan ve insanların seni ilk gördüğü hâl. Aşağıdakiler birer eğilimdir; seni tanımlamaz, bir yönünü aydınlatır.</p>`
       + card(`Özün · Güneş ${SGN(sSun)}`, `<p>${cap(X[sSun].core)}.</p><p><b>İş ve üretimde:</b> ${X[sSun].work}.</p><p><b>Zorlandığında:</b> ${X[sSun].stress}.</p><p><b>Gelişim yönün:</b> ${X[sSun].grow}.</p>`, 'red')
-      + card(`Duygusal dünyan · Ay ${SGN(sMoon)}`, `<p>İçten içe ${X[sMoon].need} ihtiyaç duyarsın.</p><p><b>Yakın ilişkide:</b> ${X[sMoon].love}.</p><p><b>Yoruldukça:</b> ${X[sMoon].stress}.</p>`)
-      + card(`Dışarıdan görünüşün · Yükselen ${SGN(sAsc)}`, `<p>Dünyaya ${X[sAsc].first} görünürsün; ilk izlenimin budur.</p><p>${cap(X[sAsc].core)}.</p>`), ' data-tease="Güneş, Ay ve yükselen"');
+      + card(`Duygusal dünyan · Ay ${SGN(sMoon)}`, `<p>İçten içe ${X[sMoon].need} ihtiyaç duyabilirsin.</p><p><b>Yakın ilişkide:</b> ${X[sMoon].love}.</p><p><b>Yoruldukça:</b> ${X[sMoon].stress}.</p>`)
+      + card(`Dışarıdan görünüşün · Yükselen ${SGN(sAsc)}`, `<p>Dünyaya ${X[sAsc].first} görünebilirsin; ilk izlenimin bu yönde olabilir.</p><p>${cap(X[sAsc].core)}.</p>`), ' data-tease="Güneş, Ay ve yükselen"');
 
     const ELEMS = [0, 0, 0, 0], MODES = [0, 0, 0];
     for (const k of ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'ASC']) { const s = n.pts[k].sign; ELEMS[s % 4]++; MODES[s % 3]++; }
