@@ -2780,16 +2780,16 @@
     const d = fmtDate(e.ut);
     let t = '';
     switch (e.tech) {
-      case 'transit': t = `Transit ${NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} natal ${NAME[e.target]}${e.passes > 1 ? ` (geçiş ${e.pass}/${e.passes})` : ''}${e.retro ? ', geri' : ''}`; break;
+      case 'transit': t = `Transit ${NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} haritandaki ${NAME[e.target]}${e.passes > 1 ? ` (geçiş ${e.pass}/${e.passes})` : ''}${e.retro ? ', geri' : ''}`; break;
       case 'ingress': t = `${NAME[e.body]} ${C.SIGNS[e.sign]} burcuna girer`; break;
-      case 'house': t = `${NAME[e.body]} natal ${e.house}. eve girer`; break;
-      case 'station': t = `${NAME[e.body]} ${e.dir === 'R' ? 'geri' : 'ileri'} istasyon, ${posTxt(e.lon)}${e.contacts.length ? `, natal ${e.contacts.map(c => NAME[c.target]).join('/')} ile temas` : ''}`; break;
-      case 'eclipse': t = `${({ total: 'Tam', annular: 'Halkalı', partial: 'Parçalı', penumbral: 'Yarıgölge' })[e.kind]} ${e.solar ? 'Güneş' : 'Ay'} tutulması, ${posTxt(e.lon)}, natal ${e.house}. ev${e.contacts.length ? `, natal ${e.contacts.map(c => NAME[c.target]).join('/')} ile temas` : ''}`; break;
-      case 'prog': case 'progAngle': t = `${PROG_NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} natal ${NAME[e.target]}`; break;
+      case 'house': t = `${NAME[e.body]} haritanın ${e.house}. evine girer`; break;
+      case 'station': t = `${NAME[e.body]} ${e.dir === 'R' ? 'geri' : 'ileri'} istasyon, ${posTxt(e.lon)}${e.contacts.length ? `, haritandaki ${e.contacts.map(c => NAME[c.target]).join('/')} ile temas` : ''}`; break;
+      case 'eclipse': t = `${({ total: 'Tam', annular: 'Halkalı', partial: 'Parçalı', penumbral: 'Yarıgölge' })[e.kind]} ${e.solar ? 'Güneş' : 'Ay'} tutulması, ${posTxt(e.lon)}, haritanın ${e.house}. evi${e.contacts.length ? `, haritandaki ${e.contacts.map(c => NAME[c.target]).join('/')} ile temas` : ''}`; break;
+      case 'prog': case 'progAngle': t = `${PROG_NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} haritandaki ${NAME[e.target]}`; break;
       case 'progIngress': t = `${PROG_NAME[e.body]} ${C.SIGNS[e.sign]} burcuna geçer`; break;
-      case 'progHouse': t = `İlerletilmiş Ay natal ${e.house}. eve geçer`; break;
+      case 'progHouse': t = `İlerletilmiş Ay haritanın ${e.house}. evine geçer`; break;
       case 'progPhase': t = `İlerletilmiş ${e.phase}`; break;
-      case 'sa': t = `Güneş arkı ${NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} natal ${NAME[e.target]}`; break;
+      case 'sa': t = `Güneş arkı ${NAME[e.body]} ${C.ASP[e.asp].name.toLocaleLowerCase('tr-TR')} haritandaki ${NAME[e.target]}`; break;
       case 'profYear': t = `Yeni profeksiyon yılı: ${e.house}. ev (${C.SIGNS[e.sign]}), yılın lordu ${NAME[e.lord]}`; break;
       case 'profMonth': t = `Aylık profeksiyon: ${e.house}. ev (${C.SIGNS[e.sign]}), ay lordu ${NAME[e.lord]}`; break;
       case 'firdar': t = `Firdar: ${NAME[e.major]}${e.sub && e.sub !== e.major ? ' / ' + NAME[e.sub] : ''} başlar`; break;
@@ -2821,7 +2821,7 @@
       ev.length ? ev.map(e => eventLine(n, e)).join('\n') : '- bu dönemde öncelikli tetikleyici yok',
       '',
       'ŞU AN ORB İÇİNDEKİ TEMASLAR',
-      (opt.sn.transitAspects || []).filter(a => !['Moon'].includes(a.body)).slice(0, 10).map(a => `- Transit ${NAME[a.body]} ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} natal ${NAME[a.target]} (${num(a.dev)}°)`).join('\n') || '- yok'
+      (opt.sn.transitAspects || []).filter(a => !['Moon'].includes(a.body)).slice(0, 10).map(a => `- Transit ${NAME[a.body]} ${C.ASP[a.asp].name.toLocaleLowerCase('tr-TR')} haritandaki ${NAME[a.target]} (${num(a.dev)}°)`).join('\n') || '- yok'
     ].join('\n');
   }
 

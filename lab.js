@@ -185,7 +185,7 @@
     { key: 'transit', label: 'Yavaş transitlerin Yükselen ve MC’ye tam açıları', tau: 20 },
     { key: 'progMoon', label: 'İlerletilmiş Ay’ın Yükselen ve MC’ye tam açıları', tau: 20 },
     { key: 'sa', label: 'Güneş arkıyla açılar ve gezegenler arası temas', tau: 60 },
-    { key: 'progAsc', label: 'İlerletilmiş Yükselen’in natal gezegenlere temasları', tau: 60 }
+    { key: 'progAsc', label: 'İlerletilmiş Yükselen’in doğum haritasındaki gezegenlere temasları', tau: 60 }
   ];
   // her saat adayı için açıya duyarlı tam temasların tarihleri (olaylardan bağımsız; bir kez hesaplanır)
   async function rectHits(natal, uMin, uMax, opt, onProgress) {
@@ -380,14 +380,14 @@
         let pg = 0;
         for (const k of targetsGood) {
           const r = C.aspectOf(ml, natal.pts[k].lon, 1);
-          if (r && r.dev <= 4 && ['conj', 'tri', 'sext'].includes(r.asp.key) && pg < 2) { pg++; s += 1; plus.push(`Ay natal ${TDAT[k]} ${AN[r.asp.key]}`); }
+          if (r && r.dev <= 4 && ['conj', 'tri', 'sext'].includes(r.asp.key) && pg < 2) { pg++; s += 1; plus.push(`Ay haritandaki ${TDAT[k]} ${AN[r.asp.key]}`); }
         }
         for (const k of targetsBad) {
           const r = C.aspectOf(ml, natal.pts[k].lon, 1);
-          if (r && r.dev <= 4 && ['conj', 'sq', 'opp'].includes(r.asp.key)) { s -= 1; minus.push(`Ay natal ${TDAT[k]} ${AN[r.asp.key]}`); }
+          if (r && r.dev <= 4 && ['conj', 'sq', 'opp'].includes(r.asp.key)) { s -= 1; minus.push(`Ay haritandaki ${TDAT[k]} ${AN[r.asp.key]}`); }
         }
         const nh = C.houseOf(ml, natal.houses.cusps);
-        if (pur.houses.includes(nh)) { s += 1; plus.push(`Ay natal ${nh}. evinde`); }
+        if (pur.houses.includes(nh)) { s += 1; plus.push(`Ay haritanın ${nh}. evinde`); }
         // seçim haritası
         const H = C.houses(u, lat, lon, opt.hsys || 'P');
         const at = (k, ang) => Math.abs(C.sdiff(pl[k].lon, ang)) <= 5;
