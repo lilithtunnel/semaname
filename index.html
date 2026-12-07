@@ -1533,6 +1533,15 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .syn-two > .syn-c { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; }
 .syn-two > .syn-c > .plate { margin-top: 0; margin-bottom: 0; }
 @media (max-width: 960px) { .syn-two { grid-template-rows: none; } .syn-two > .syn-c { display: block; grid-row: auto; } }
+
+/* Güneş ve Ay dönüşü: dönem seçimi sağ üstte, manşet bölgesinde */
+#tab-gdonus:not([hidden]), #tab-adonus:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#tab-gdonus > *, #tab-adonus > * { grid-column: 1 / -1; min-width: 0; }
+#tab-gdonus > .dn-head, #tab-adonus > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#tab-gdonus > .qbar, #tab-adonus > .qbar { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 26px; padding: 10px 0 10px 16px; border-left: 3px solid var(--rubric); }
+#tab-gdonus > .qbar label, #tab-adonus > .qbar label { display: grid; gap: 6px; }
+#tab-gdonus > .qbar select, #tab-adonus > .qbar select { width: 100%; }
+@media (max-width: 900px) { #tab-gdonus:not([hidden]), #tab-adonus:not([hidden]) { display: block; } #tab-gdonus > .qbar, #tab-adonus > .qbar { margin: 14px 0; } }
 </style>
 </head>
 <body>
@@ -2051,7 +2060,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- GÜNEŞ DÖNÜŞÜ -->
   <section class="panel" id="tab-gdonus" role="tabpanel" aria-labelledby="t-gdonus" hidden>
-    <div><span class="kicker">Yıllık harita</span><h2 class="sec-h">Güneş dönüşü</h2><p class="deck">Güneş’in doğum konumuna geri döndüğü an kurulan harita, doğum gününden doğum gününe uzanan yılı anlatır. Harita Bilgilerim’deki dönüş yeri için kurulur; yer değişirse Yükselen ve evler değişir.</p></div>
+    <div class="dn-head"><span class="kicker">Yıllık harita</span><h2 class="sec-h">Güneş dönüşü</h2><p class="deck">Güneş’in doğum konumuna geri döndüğü an kurulan harita, doğum gününden doğum gününe uzanan yılı anlatır. Harita Bilgilerim’deki dönüş yeri için kurulur; yer değişirse Yükselen ve evler değişir.</p></div>
     <div class="qbar"><label for="sd-sel">Yıl<select id="sd-sel"></select></label></div>
     <div class="q-trio">
       <div class="q-l">
@@ -2070,7 +2079,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- AY DÖNÜŞÜ -->
   <section class="panel" id="tab-adonus" role="tabpanel" aria-labelledby="t-adonus" hidden>
-    <div><span class="kicker">Aylık harita</span><h2 class="sec-h">Ay dönüşü</h2><p class="deck">Ay, doğum haritandaki konumuna yaklaşık 27 günde bir döner. O anın haritası bir sonraki dönüşe kadar süren ayın tonunu ve odağını gösterir. Harita Bilgilerim’deki dönüş yeri için kurulur.</p></div>
+    <div class="dn-head"><span class="kicker">Aylık harita</span><h2 class="sec-h">Ay dönüşü</h2><p class="deck">Ay, doğum haritandaki konumuna yaklaşık 27 günde bir döner. O anın haritası bir sonraki dönüşe kadar süren ayın tonunu ve odağını gösterir. Harita Bilgilerim’deki dönüş yeri için kurulur.</p></div>
     <div class="qbar"><label for="ld-sel">Dönüş<select id="ld-sel"></select></label></div>
     <div class="q-trio">
       <div class="q-l">
@@ -2381,19 +2390,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=220"></script>
-<script defer src="engine.js?v=220"></script>
-<script defer src="yorum.js?v=220"></script>
-<script defer src="sabian.js?v=220"></script>
-<script defer src="rapor.js?v=220"></script>
-<script defer src="lab.js?v=220"></script>
-<script defer src="cities.js?v=220"></script>
-<script defer src="satranc.js?v=220"></script>
-<script defer src="satranc-motor.js?v=220"></script>
-<script defer src="satranc-oyun.js?v=220"></script>
-<script defer src="veri-metin.js?v=220"></script>
-<script defer src="harita-veri.js?v=220"></script>
-<script defer src="app.js?v=220"></script>
-<script defer src="ux.js?v=220"></script>
+<script defer src="lib/astronomy.browser.min.js?v=221"></script>
+<script defer src="engine.js?v=221"></script>
+<script defer src="yorum.js?v=221"></script>
+<script defer src="sabian.js?v=221"></script>
+<script defer src="rapor.js?v=221"></script>
+<script defer src="lab.js?v=221"></script>
+<script defer src="cities.js?v=221"></script>
+<script defer src="satranc.js?v=221"></script>
+<script defer src="satranc-motor.js?v=221"></script>
+<script defer src="satranc-oyun.js?v=221"></script>
+<script defer src="veri-metin.js?v=221"></script>
+<script defer src="harita-veri.js?v=221"></script>
+<script defer src="app.js?v=221"></script>
+<script defer src="ux.js?v=221"></script>
 </body>
 </html>
