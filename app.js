@@ -3277,6 +3277,29 @@
     try { const c = localStorage.getItem(evKey); if (c) { const a = JSON.parse(c); if (Array.isArray(a) && a.length) { setTimeout(() => { if (tok !== scheduleEvents._tok) return; EV = a; done(); }, 0); return; } } } catch (err) { /* önbellek yoksa hesapla */ }
     setTimeout(step, 40);
   }
+  // Teknik açıklamalar: her bölüm solda terim listesi, sağda açıklama destesi
+  function buildGlossary() {
+    const root = document.querySelector('#tab-aciklamalar .glossary'); if (!root || root.dataset.built) return;
+    root.dataset.built = '1';
+    const groups = []; let cur = null;
+    for (const n of Array.from(root.children)) {
+      if (n.tagName === 'H3') { cur = { h: n, nodes: [] }; groups.push(cur); } else if (cur) cur.nodes.push(n);
+    }
+    groups.forEach((g, gi) => {
+      const items = [];
+      for (const n of g.nodes) {
+        const b = n.tagName === 'P' && n.firstElementChild && n.firstElementChild.tagName === 'B' ? n.firstElementChild : null;
+        if (b) { const t = b.textContent.replace(/\.\s*$/, ''); const html = n.innerHTML.replace(b.outerHTML, '').trim(); items.push({ t, html }); }
+        else if (items.length) items[items.length - 1].html += '\n' + (n.tagName === 'UL' ? Array.from(n.children).map(li => li.innerHTML).join('\n') : n.innerHTML);
+      }
+      if (items.length < 2) return;
+      const its = items.map((it, i) => { const plain = it.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return { row: [esc(it.t), esc(plain.length > 70 ? plain.slice(0, 68).replace(/\s\S*$/, '') + '…' : plain)], card: zqCard('gl' + gi, i, esc(it.t), '', it.html) }; });
+      const host = document.createElement('div'); host.className = 'gl-split';
+      host.innerHTML = lunSplitHtml('Teknik açıklamalar', g.h.textContent, ['Terim', 'Kısaca'], its, 'Açıklama', 'Terimin anlatımı');
+      for (const n of g.nodes) n.remove();
+      g.h.replaceWith(host); lunWire(host);
+    });
+  }
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
@@ -4195,7 +4218,7 @@
   }
   const SQ_HOW = who => `<p>Tahta iki halkadan oluşur. Dış çerçevedeki 28 kare Ay’ın 28 menzilidir: Ay zodyağı yaklaşık 27,3 günde dolaşır ve hemen her gün bir sonraki menzile geçer. Sayım sol alt köşedeki 1’den saat yönünde gider; yöneticiler hafta günü sırasının (Güneş, Ay, Mars, Merkür, Jüpiter, Venüs, Satürn) dört kez tekrarıdır, bu yüzden dört köşe Güneş’indir.</p>
 <p>İçteki 36 kare dekandır: her burç 10°’lik üç dekana bölünür ve her sütunda iki burç alt alta durur. Yöneticiler klasik Keldani sırasıyla (Mars, Güneş, Venüs, Merkür, Ay, Satürn, Jüpiter) Koç’un ilk dekanından başlayıp kesintisiz akar. Bir gezegen kendi dekanındaysa “yüzünde” sayılır; bu, eski değer cetvelinin en küçük basamağıdır ve dairesi kırmızı halkayla çizilir.</p>
-<p>Taşlar: arka sıra yedi gezegenden kurulur (Merkür iki at olarak iki kez sayılır). Gündüz tarafı Satürn, Merkür, Jüpiter, Güneş; gece tarafı Ay, Venüs, Merkür, Mars. Sekiz piyon Ay’ın sekiz evresidir. ${who}</p>
+${who ? `<p>${who}</p>` : ''}
 <p class="muted">Bu tahta bir konum haritasıdır, yorum değil: satranç oyununu etkilemez ve bir kareye ya da taşa kehanet bağlamaz. Menziller tropik 0° Koç’tan sayılır; menzil yöneticilerinin hafta günü sırasıyla atanması bu şemaya özgüdür, klasik kaynaklarda başka atamalar da vardır.</p>`;
   const SQ_RU = {
     Sun: ['ilgi kendine ve görünür olana dönebilir; yaptığın işin görülmesini daha çok isteyebilirsin', 'netlik ve cesaret', 'başkasının payını gözden kaçırmak', 'Kimin takdirini bekliyorsun, ve o olmadan da yapar mıydın?'],
@@ -4262,7 +4285,6 @@
     $(P + '-board2').innerHTML = SQ.boardChess({ sets, glyph: sqGl(), nm: sqNm(), sel, label: g ? 'Şimdiki gökyüzü, satranç taşlarıyla tahta' : 'Doğum anı ve şimdiki gökyüzü, satranç taşlarıyla tahta' });
     if (focusKey) { const e = $(P + (focusBoard || '-board') + ' [data-sq="' + focusKey + '"]'); if (e) e.focus(); }
     SQ_SETS[which] = sets; sqPopRefresh(which);
-    $(P + '-tbl').innerHTML = sqTable(sets);
     $(P + '-rank').innerHTML = sqRank(isDay, sets.map(s => ({ i: sqPhase(s.lons.Moon, s.lons.Sun), hol: !!s.hol })), city);
     const nowL = sqNowLons(ut), mm = SQ.mansionOf(nowL.Moon), nx = sqMoonNext(ut, SQ.mansionStart(mm % 28 + 1));
     $(P + '-mn-l').innerHTML = SQ_INTRO;
@@ -4474,7 +4496,7 @@
   }
 
   try {
-    compute(); initDataForms(); try { initCityInputs(); } catch (e) { console.error(e); } wire(); applyGate(); showTab(location.hash.slice(1)); renderAll(); initSample(); initDb(); try { initDecks(); } catch (e) { console.error(e); }
+    compute(); initDataForms(); try { initCityInputs(); } catch (e) { console.error(e); } wire(); applyGate(); showTab(location.hash.slice(1)); renderAll(); initSample(); initDb(); try { buildGlossary(); } catch (e) { console.error(e); } try { initDecks(); } catch (e) { console.error(e); }
     (async () => { try { if (window.claude && window.claude.use) DL = await window.claude.use('downloads'); } catch (e) { DL = null; } })();
   } catch (err) {
     console.error(err);
