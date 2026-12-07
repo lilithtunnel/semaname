@@ -1545,6 +1545,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
 /* Çevrimlerin: açıklama tek satır */
 @media (min-width: 901px) { #tab-cevrimkisisel > .dn-head .deck { max-width: none; white-space: nowrap; } }
+
+/* Coğrafi astroloji: yer arama ve katmanlar sağ üstte, manşet bölgesinde */
+#tab-cografya:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#tab-cografya > * { grid-column: 1 / -1; min-width: 0; }
+#tab-cografya > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
+#tab-cografya > .geo-hr { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 26px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
+.geo-hr .qbar { flex-direction: column; align-items: stretch; border: 0; padding: 0 0 8px; }
+.geo-hr .qbar label, .geo-hr .qbar input { width: 100%; box-sizing: border-box; }
+.geo-hr .geo-zoom { display: flex; gap: 8px; }
+@media (max-width: 900px) { #tab-cografya:not([hidden]) { display: block; } #tab-cografya > .geo-hr { margin: 14px 0; } }
 </style>
 </head>
 <body>
@@ -1802,7 +1812,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 
   <section class="panel" id="tab-cografya" role="tabpanel" aria-labelledby="t-cografya" hidden>
-    <div><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Üstteki katmanlarla ana hatların yanında açı hatlarını (gezegenin MC ve Yükselen’e 60°, 90°, 120° yaptığı yerler), iki çizginin kesiştiği noktaları ve parans enlemlerini de açabilirsin. Yorumlar gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
+    <div class="dn-head"><span class="kicker">Yer ve harita</span><h2 class="sec-h">Coğrafi astroloji</h2><p class="deck">Doğum anındaki gökyüzü yeryüzüne yansıtılınca her gezegenin dört çizgisi çıkar: Yükselen, Tepe noktası (MC), Alçalan ve Alt tepe (IC). Bir çizginin yakınında yaşamak ya da orada bulunmak, o gezegenin konusunu öne çıkarır. Haritada bir yere dokun ya da şehir seç: doğum haritan o yere göre yeniden kurulur. Üstteki katmanlarla ana hatların yanında açı hatlarını (gezegenin MC ve Yükselen’e 60°, 90°, 120° yaptığı yerler), iki çizginin kesiştiği noktaları ve parans enlemlerini de açabilirsin. Yorumlar gelenekseldir; kesin hüküm değil, bir okuma çerçevesidir.</p></div>
+    <div class="geo-hr">
     <div class="qbar" id="geo-bar">
       <label for="geo-city" class="sugwrap">Yer<input type="text" id="geo-city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug-geo" aria-autocomplete="list" placeholder="Şehir ya da ilçe yazmaya başla"><ul class="sug" id="sug-geo" role="listbox" hidden></ul></label>
       <button class="btn" type="button" id="geo-birth">Doğum yerim</button>
@@ -1810,6 +1821,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     </div>
     <div id="geo-layers" class="geo-chips" role="group" aria-label="Katmanlar"></div>
     <div class="chips geo-chips" id="geo-chips" role="group" aria-label="Gezegen filtresi"></div>
+    </div>
     <figure class="plate geo-plate"><svg id="geo-map" class="geo-map" role="img" aria-label="Dünya haritası ve gezegen çizgileri" tabindex="0"></svg><figcaption>Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, bir yere dokunarak seç. Düz çizgi: Yükselen (As) ve MC. Kesikli çizgi: Alçalan (Ds) ve IC. Çizgiler gezegenin ekliptik enlemini sıfır sayar; Ay için birkaç derecelik sapma olabilir.</figcaption></figure>
     <div class="spread">
       <div class="col">
@@ -2393,19 +2405,19 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=224"></script>
-<script defer src="engine.js?v=224"></script>
-<script defer src="yorum.js?v=224"></script>
-<script defer src="sabian.js?v=224"></script>
-<script defer src="rapor.js?v=224"></script>
-<script defer src="lab.js?v=224"></script>
-<script defer src="cities.js?v=224"></script>
-<script defer src="satranc.js?v=224"></script>
-<script defer src="satranc-motor.js?v=224"></script>
-<script defer src="satranc-oyun.js?v=224"></script>
-<script defer src="veri-metin.js?v=224"></script>
-<script defer src="harita-veri.js?v=224"></script>
-<script defer src="app.js?v=224"></script>
-<script defer src="ux.js?v=224"></script>
+<script defer src="lib/astronomy.browser.min.js?v=225"></script>
+<script defer src="engine.js?v=225"></script>
+<script defer src="yorum.js?v=225"></script>
+<script defer src="sabian.js?v=225"></script>
+<script defer src="rapor.js?v=225"></script>
+<script defer src="lab.js?v=225"></script>
+<script defer src="cities.js?v=225"></script>
+<script defer src="satranc.js?v=225"></script>
+<script defer src="satranc-motor.js?v=225"></script>
+<script defer src="satranc-oyun.js?v=225"></script>
+<script defer src="veri-metin.js?v=225"></script>
+<script defer src="harita-veri.js?v=225"></script>
+<script defer src="app.js?v=225"></script>
+<script defer src="ux.js?v=225"></script>
 </body>
 </html>
