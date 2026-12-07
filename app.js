@@ -2819,6 +2819,19 @@
     const sel = $('#gs-p'); if (!sel || sel.options.length) return;
     sel.innerHTML = Object.entries(L.PURPOSES).map(([k, p]) => `<option value="${k}">${p.ad}</option>`).join('');
     $('#gs-start').value = todayISO();
+    GS_DONE = false;
+    for (const id of ['gs-start', 'gs-days']) $('#' + id).addEventListener('change', gsBase);
+    gsBase();
+  }
+  // Arama yapılmadan önce de aynı ısı haritası tabanı: boş, nötr kutular
+  let GS_DONE = false;
+  function gsBase() {
+    if (GS_DONE) return;
+    const el = $('#gs-heat'); if (!el) return;
+    const s = $('#gs-start').value || todayISO(), n = +$('#gs-days').value || 60, first = new Date(s + 'T12:00:00'), lead = (first.getDay() + 6) % 7;
+    let h = '<div class="heat">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span class="hd">${x}</span>`).join('') + '<span class="c blank"></span>'.repeat(lead);
+    for (let i = 0; i < n; i++) { const dt = new Date(first.getTime() + i * 864e5); h += `<span class="c" style="background:rgba(21,21,21,.04)" title="${F.dml.format(dt)}: henüz hesaplanmadı">${dt.getDate()}<small>·</small></span>`; }
+    el.innerHTML = h + '</div><div class="legend-h"><span><i style="background:rgba(21,21,21,.75)"></i> uygun</span><span><i style="background:rgba(168,36,26,.7)"></i> kaçınılacak</span><span>çerçeveli: ilk yedi</span></div>';
   }
   async function runElect(ev) {
     ev.preventDefault();
@@ -2850,7 +2863,7 @@
         h += `<span class="c${topSet.has(d.date) ? ' top' : ''}" style="background:${bg};color:${a > 0.45 ? 'var(--paper)' : 'var(--ink)'}" title="${F.dml.format(dt)}: ${sgn(d.score, 1)}">${dt.getDate()}<small>${sgn(Math.round(d.score), 0)}</small></span>`;
       }
       h += '</div><div class="legend-h"><span><i style="background:rgba(21,21,21,.75)"></i> uygun</span><span><i style="background:rgba(168,36,26,.7)"></i> kaçınılacak</span><span>çerçeveli: ilk yedi</span></div>';
-      $('#gs-heat').innerHTML = h;
+      $('#gs-heat').innerHTML = h; GS_DONE = true;
     } catch (e) { console.error(e); msg.textContent = 'Hesap sırasında hata: ' + e.message; }
     finally { BUSY = false; }
   }
