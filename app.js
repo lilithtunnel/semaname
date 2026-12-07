@@ -1416,7 +1416,7 @@
     function fit() {
       if (mode !== 'slide' || !slides.length) return;
       var fs = stage.classList.contains('rd-fs');
-      var aw = (fs ? stage.clientWidth : (stage.parentNode || stage).clientWidth) - (fs ? 24 : 0);
+      var pn = stage.parentNode || stage, pcs = getComputedStyle(pn), aw = (fs ? stage.clientWidth : pn.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0)) - (fs ? 24 : 0);
       var hh = head.offsetHeight + nav.offsetHeight + 28;
       var ah = fs ? stage.clientHeight - hh : Math.max(360, window.innerHeight - off() - hh - 24);
       var sc = Math.min(aw / 560, ah / 792); if (!(sc > 0)) return;
