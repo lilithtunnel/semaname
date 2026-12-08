@@ -3290,106 +3290,31 @@
   };
   // Her çift için kısa açıklama: iki noktanın birleşimi hayatta nasıl bir konuya karşılık gelebilir.
   const URA_PAIR_SRC = {
-    'Sun/Moon': 'Güneş ile Ay, beden ile ruhun, eril ile dişil olanın buluşmasıdır. Bu birleşim çoğunlukla evlilik, ortaklık ve kendi içindeki uyum ya da uyumsuzlukla ilgilidir.',
-    'Sun/MC': 'Güneş ile MC, kendini tanımayı ve hayatta ne yapmak istediğini bilinçli olarak seçmeyi anlatır. Bu birleşim kişinin kim olduğuyla ne istediğinin aynı çizgiye gelmesi ya da ayrışması olarak yaşanabilir.',
-    'Moon/MC': 'Ay ile MC, duyguların hedeflere yön verdiği bir birleşimdir. Ruh hâlinin kararlarını ne kadar belirlediğini fark ettiğin dönemlerde bu tema öne çıkabilir.',
-    'Sun/ASC': 'Güneş ile Yükselen, bedenin ve canlılığının çevreyle nasıl buluştuğunu anlatır. Kendini dışarıya nasıl gösterdiğin ve insanların sana nasıl tepki verdiği bu temanın içindedir.',
-    'Moon/ASC': 'Ay ile Yükselen, duygusal çevreyi anlatır: ev, aile ve kadınlarla gündelik ilişkiler. Yakın çevredeki duygusal hava bu dönemde daha belirgin hissedilebilir.',
-    'MC/ASC': 'MC ile Yükselen, içte olan “ben” ile dışarıya yansıyan “ben” arasındaki bağdır. Kim olduğun ile çevrenin seni nasıl gördüğü arasındaki uyum ya da fark gündeme gelebilir.',
-    'Sun/NorthNode': 'Güneş ile Ay düğümü, kişisel düzeyde kurulan bağları anlatır. Bu birleşim çoğunlukla erkeklerle ilişkiler ve birlikte hareket etmekle ilgili olur.',
-    'Moon/NorthNode': 'Ay ile Ay düğümü, duygusal bağları anlatır. Kadınlarla, aileyle ve yakın çevreyle kurulan ilişkiler bu temanın içine girer.',
-    'MC/NorthNode': 'MC ile Ay düğümü, kimliğinin başkalarıyla kurduğu ilişkiyi anlatır. Kendini başkalarının yanında nasıl konumlandırdığın bu dönemde sorgulanabilir.',
-    'ASC/NorthNode': 'Yükselen ile Ay düğümü, çevredeki ilişkileri ve yerel bağlantıları anlatır. Komşuluk, iş çevresi ve yeni tanışmalar bu temanın alanıdır.',
-    'AriesPoint/MC': 'Koç noktası ile MC, kişinin kendini topluma kabul ettirmesini anlatır. Kamusal bir kimlik kurmak ya da bu kimliğin sınanması bu temayla ilgilidir.',
-    'AriesPoint/ASC': 'Koç noktası ile Yükselen, dünyayla doğrudan temasın nasıl olduğunu anlatır. İnsanların seni kamuoyunda nasıl gördüğü bu temada öne çıkabilir.',
-    'AriesPoint/Sun': 'Koç noktası ile Güneş, kamusal görünürlüğü anlatır. Ün, tanınma ve insanların önünde olma durumu bu birleşimle ilgilidir.',
-    'AriesPoint/Moon': 'Koç noktası ile Ay, halkla ve kitlelerle duygusal bağı anlatır. Kamuoyunun sana gösterdiği ilgi ya da duyarlılık bu temanın içindedir.',
-    'AriesPoint/NorthNode': 'Koç noktası ile Ay düğümü, toplumsal bağlantıları anlatır. Bir topluluğa katılmak, bir ağın parçası olmak ya da kamusal ilişkiler bu temayla ilgilidir.',
-    'Sun/Mercury': 'Güneş ile Merkür, düşünce ve konuşmanın kişiyi nasıl etkilediğini anlatır. Zihinsel canlılık, öğrenme isteği ve söyleyecek bir şeyin olması bu temanın içindedir.',
-    'Sun/Venus': 'Güneş ile Venüs, sevgi duygusunu, güzellik zevkini ve hoşnutluğu anlatır. Bu birleşim çoğunlukla bedensel ve duygusal bir çekim, kendini iyi hissetme hâli olarak yaşanabilir.',
-    'Sun/Mars': 'Güneş ile Mars, canlılığı, bedensel gücü ve girişim cesaretini anlatır. Bir işe girişmek ya da gücünü bir şeye yönlendirmek bu temanın doğal sonucudur.',
-    'Sun/Jupiter': 'Güneş ile Jüpiter, mutluluğu, sağlığı ve başarıyı anlatır. Hayata karşı iyimser, geniş bir bakışın öne çıkabileceği bir birleşimdir.',
-    'Sun/Saturn': 'Güneş ile Satürn, kısıtlanma ve sorumluluk duygusunu anlatır. Bedensel yorgunluk, yalnızlık ya da kendini olgunlaştıran bir sınav bu temayla yaşanabilir.',
-    'Sun/Uranus': 'Güneş ile Uranüs, ani değişiklikleri, heyecanı ve bağımsızlık isteğini anlatır. Hayatın yönünü birden değiştirmek isteyebileceğin bir birleşimdir.',
-    'Sun/Neptune': 'Güneş ile Neptün, duyarlılığı ve sezgiyi anlatır. Aynı birleşim güç kaybı, dağınıklık ya da kendini kaybetme duygusu olarak da yaşanabilir.',
-    'Sun/Pluto': 'Güneş ile Plüton, büyük bir güç isteğini anlatır. Kalıcı bir dönüşümün, bir şeyin bitip yeniden başlamasının izleri bu temada görülebilir.',
-    'Moon/Mercury': 'Ay ile Merkür, duyguların düşünceye ve söze dönüşmesini anlatır. İçinden geleni konuşma ya da yazma ihtiyacı bu temanın içindedir.',
-    'Moon/Venus': 'Ay ile Venüs, şefkati, nezaketi ve sevgi dolu duyguları anlatır. Yumuşak, ilişkiye açık bir duygusal hava bu birleşimin tonudur.',
-    'Moon/Mars': 'Ay ile Mars, duygusal heyecanı ve tepkiselliği anlatır. Bir duygunun hemen harekete dönüştüğü, tutkulu ya da çabuk alevlenen anlar bu temada yaşanabilir.',
-    'Moon/Jupiter': 'Ay ile Jüpiter, duygusal mutluluğu, cömertliği ve iyi niyeti anlatır. İçten gelen bir rahatlama ve insanlara açılma isteği bu temaya eşlik edebilir.',
-    'Moon/Saturn': 'Ay ile Satürn, duygusal yükü, hüznü ya da yalnızlığı anlatır. Aynı zamanda ev ve aile konusunda sorumluluk hissini de gösterebilir.',
-    'Moon/Uranus': 'Ay ile Uranüs, ruh hâlindeki ani değişimleri ve duygusal gerilimi anlatır. Sakin giden bir günün bir anda tersine dönebildiği bir birleşimdir.',
-    'Moon/Neptune': 'Ay ile Neptün, hayal gücünü ve aşırı duyarlılığı anlatır. Duygular net olmayabilir; bu dönemde hissettiğin şeyin kaynağını ayırt etmek zorlaşabilir.',
-    'Moon/Pluto': 'Ay ile Plüton, yoğun duyguları anlatır. Duygusal bir sarsıntı yaşanabilir; ama bu sarsıntı çoğunlukla bir şeyi geride bırakmanın başlangıcı olur.',
-    'MC/Mercury': 'MC ile Merkür, düşünceleri ve planları anlatır. Kendini yazı ve konuşmayla ifade etmek, bir fikri açıklamak bu temanın içindedir.',
-    'MC/Venus': 'MC ile Venüs, sevilme ve beğenilme isteğini, sanat zevkini anlatır. Kendini daha çekici ya da uyumlu göstermek isteyebileceğin bir birleşimdir.',
-    'MC/Mars': 'MC ile Mars, amaca yönelik eylemi anlatır. Bir hedefe ulaşmak için harcanan çaba ve girişim bu temanın içindedir.',
-    'MC/Jupiter': 'MC ile Jüpiter, hedeflere ulaşmanın sevincini ve başarıyı anlatır. İçindeki iyimserlik ve kendine güven artabilir.',
-    'MC/Saturn': 'MC ile Satürn, ağırbaşlılığı ve sorumluluğu anlatır. Kendini kısıtlama ya da yalnız hissetme olabilir; ama aynı birleşim olgunlaşmaya da işaret eder.',
-    'MC/Uranus': 'MC ile Uranüs, bağımsızlık ve özgünlük isteğini anlatır. Hedeflerin ani biçimde değişebilir ya da bir fikir aniden netleşebilir.',
-    'MC/Neptune': 'MC ile Neptün, belirsiz hedefleri ve hayalleri anlatır. Ruhsal bir arayışa da işaret edebilir; ama kendini kandırma riskine de açıktır.',
-    'MC/Pluto': 'MC ile Plüton, güç isteğini ve kendi hayatını yeniden kurmayı anlatır. Eski bir kimliğin bırakılıp yenisine geçildiği dönemlerde bu temayla karşılaşabilirsin.',
-    'ASC/Mercury': 'Yükselen ile Merkür, çevreyle düşünce alışverişini anlatır. Konuşmalar, haberler ve kısa yolculuklar bu temanın içindedir.',
-    'ASC/Venus': 'Yükselen ile Venüs, çevredeki sevgi ve uyumu anlatır. Hoş bir ortam, ilişkilerde yumuşama ve sosyal çevrede sıcaklık bu birleşimin tonudur.',
-    'ASC/Mars': 'Yükselen ile Mars, çevreyle mücadeleyi ya da birlikte çaba göstermeyi anlatır. Yakın ortamda gerginlik de, ortak bir işe girişmek de bu temayla yaşanabilir.',
-    'ASC/Jupiter': 'Yükselen ile Jüpiter, destekleyici bir çevreyi anlatır. Yakın ortamda mutluluk, yardım ve iyi haberler bu birleşimin tonudur.',
-    'ASC/Saturn': 'Yükselen ile Satürn, kısıtlayıcı bir çevreyi anlatır. Çevreden gelen bir yük, soğukluk ya da sorumluluk bu temayla hissedilebilir.',
-    'ASC/Uranus': 'Yükselen ile Uranüs, çevrede ani değişiklikleri anlatır. Beklenmedik karşılaşmalar, taşınma ya da düzenin birdenbire değişmesi bu temayla ilgilidir.',
-    'ASC/Neptune': 'Yükselen ile Neptün, belirsiz ya da hassas bir çevreyi anlatır. Etrafında olanları net görmekte zorlanabilir, yanlış anlaşılmaya açık bir dönem yaşayabilirsin.',
-    'ASC/Pluto': 'Yükselen ile Plüton, çevre üzerinde güç kurmayı ya da çevrenin köklü biçimde değişmesini anlatır. Yakın ortamda yoğun bir dönüşüm bu temayla yaşanabilir.',
-    'Mercury/Venus': 'Merkür ile Venüs, güzel düşünceleri, sanatsal ifadeyi ve nazik bir konuşmayı anlatır. Söz ve zevk bir araya gelir; yazışmalarda ve konuşmalarda tatlı bir hava olabilir.',
-    'Mercury/Mars': 'Merkür ile Mars, keskin düşünceyi, tartışmayı ve karar vermeyi anlatır. Fikirlerini hızlı ve net biçimde savunmak istediğin bir birleşimdir.',
-    'Mercury/Jupiter': 'Merkür ile Jüpiter, iyimser düşünceyi ve başarılı planları anlatır. Eğitim, yayın, sözleşme ve geniş çaplı haberler bu temayla ilgili olabilir.',
-    'Mercury/Saturn': 'Merkür ile Satürn, ciddi ve derin düşünmeyi anlatır. Aynı birleşim kaygıyı, ağır haberleri ya da yazışmalarda gecikmeyi de gündeme getirebilir.',
-    'Mercury/Uranus': 'Merkür ile Uranüs, hızlı kavrayışı ve sezgisel düşünceyi anlatır. Ani haberler, beklenmedik telefonlar ya da bir anda gelen fikirler bu temada yaşanabilir.',
-    'Mercury/Neptune': 'Merkür ile Neptün, hayal gücünü ve sezgiyi anlatır. Yanlış anlama ya da yanıltıcı bir haber de bu birleşimde görülebilir; bu yüzden önemli bilgileri ikinci kez kontrol etmek işe yarar.',
-    'Mercury/Pluto': 'Merkür ile Plüton, ikna gücünü ve derin araştırmayı anlatır. Bir konuyu kökünden kavramak ya da gizli kalan bir bilgiye ulaşmak bu temayla ilgilidir.',
-    'Venus/Mars': 'Venüs ile Mars, aşkı, cinselliği ve tutkuyu anlatır. Arzu ve yaratıcı güç aynı anda öne çıkabilir.',
-    'Venus/Jupiter': 'Venüs ile Jüpiter, mutlu aşkı, keyfi ve bolluğu anlatır. Sanatta ya da ilişkilerde başarı bu birleşimin alanına girer.',
-    'Venus/Saturn': 'Venüs ile Satürn, sınanan sevgiyi anlatır. Sadakat, fedakârlık ya da sevgide mesafe ve ayrılık bu temada yaşanabilir.',
-    'Venus/Uranus': 'Venüs ile Uranüs, ani aşkı ve heyecan arayışını anlatır. Alışılmadık bir ilişki ya da bir ilişkide ansızın gelen değişim bu temayla ilgili olabilir.',
-    'Venus/Neptune': 'Venüs ile Neptün, romantik hayalleri ve sanatsal ilhamı anlatır. Sevgide gerçek ile hayalin birbirine karışması ve hayal kırıklığı riski de bu birleşimin parçasıdır.',
-    'Venus/Pluto': 'Venüs ile Plüton, güçlü ve tutkulu sevgiyi anlatır. Bir ilişkide köklü bir dönüşüm ya da yoğun bir bağlanma bu temayla yaşanabilir.',
-    'Mars/Jupiter': 'Mars ile Jüpiter, başarılı girişimi anlatır. Doğru zamanda doğru eylemde bulunmak ve bunun karşılığını görmek bu birleşimin tonudur.',
-    'Mars/Saturn': 'Mars ile Satürn, engellenen çabayı anlatır. Zor koşullarda direnç göstermek, bir şeyin yarıda kalması ya da bir kayıp bu temayla yaşanabilir.',
-    'Mars/Uranus': 'Mars ile Uranüs, ani eylemi ve sinirsel gerginliği anlatır. Aşırı zorlanma ve kazaya yatkınlık bu birleşimde dikkat gerektirir; aceleyle atılan adımlar sorun çıkarabilir.',
-    'Mars/Neptune': 'Mars ile Neptün, gücün zayıflamasını, hedeflerin bulanıklaşmasını ya da gizli işleri anlatır. Güçlü bir ivme yerine dağınık ve yönsüz bir çaba yaşanabilir.',
-    'Mars/Pluto': 'Mars ile Plüton, aşırı gücü ve hırsı anlatır. Zorlu bir çaba, büyük bir hedef için tüm gücünü toplamak bu temayla yaşanabilir.',
-    'Jupiter/Saturn': 'Jüpiter ile Satürn, genişleme ile sınırlama arasındaki dengeyi anlatır. Talih değişebilir; sabırla gelen bir başarı ya da huzursuzluk bu temada görülebilir.',
-    'Jupiter/Uranus': 'Jüpiter ile Uranüs, beklenmedik şansı ve mutlu sürprizleri anlatır. Hiç hesapta olmayan bir fırsat ortaya çıkabilir.',
-    'Jupiter/Neptune': 'Jüpiter ile Neptün, idealizmi ve maneviyatı anlatır. Hayal edilen bir kazanç bu birleşimde gerçeğe oranla büyük görünebilir.',
-    'Jupiter/Pluto': 'Jüpiter ile Plüton, büyük başarı isteğini anlatır. Güç ve itibar kazanmak, bunun için büyük bir yatırım yapmak bu temayla ilgili olabilir.',
-    'Saturn/Uranus': 'Satürn ile Uranüs, sabır ile özgürlük arasındaki çatışmayı anlatır. Bu gerilim ani bir kopuşa ya da uzun süredir biriken bir değişime yol açabilir.',
-    'Saturn/Neptune': 'Satürn ile Neptün, yorgunluğu, hastalığı ya da kaybı anlatır. Sessiz bir fedakârlık ve kabullenme de bu birleşimin parçası olabilir.',
-    'Saturn/Pluto': 'Satürn ile Plüton, ağır sınavları anlatır. Sert bir disiplin ve dayanıklılık gerektiren bir dönem bu temayla yaşanabilir.',
-    'Uranus/Neptune': 'Uranüs ile Neptün, sezgi ile ilhamın birleşmesini anlatır. Mistik ya da kafa karıştırıcı deneyimler bu temada yaşanabilir.',
-    'Uranus/Pluto': 'Uranüs ile Plüton, devrimci bir dönüşümü anlatır. Ani ve köklü bir yeniden yapılanma bu birleşimin tonudur.',
-    'Neptune/Pluto': 'Neptün ile Plüton, kolektif dönüşümü ve gizemli olana duyulan ilgiyi anlatır. Kişisel olandan çok, çağın büyük akıntılarıyla ilgili olabilir.',
-    'NorthNode/Mercury': 'Ay düğümü ile Merkür, düşünce ortaklığını ve yazışmaları anlatır. Birlikte plan yapmak, bir ekiple haberleşmek bu temanın içindedir.',
-    'NorthNode/Venus': 'Ay düğümü ile Venüs, sevgi bağlarını ve hoş birlikteliklerini anlatır. Yeni bir yakınlık ya da mevcut bir bağın güçlenmesi bu temayla ilgilidir.',
-    'NorthNode/Mars': 'Ay düğümü ile Mars, birlikte çalışmayı ve ortak çabayı anlatır. Bir ekiple harekete geçmek ya da birine karşı birlikte durmak bu temayla yaşanabilir.',
-    'NorthNode/Jupiter': 'Ay düğümü ile Jüpiter, mutlu birlikteliklerini ve destek gören bağları anlatır. Birinin sana el uzatması ya da bir ortaklığın büyümesi bu birleşimin tonudur.',
-    'NorthNode/Saturn': 'Ay düğümü ile Satürn, kısıtlanan ilişkileri anlatır. Mesafe, ayrılık ya da yalnızlık bu temayla yaşanabilir; aynı zamanda sağlamlaşan bir bağa da işaret edebilir.',
-    'NorthNode/Uranus': 'Ay düğümü ile Uranüs, ani tanışmaları ve kopuşları anlatır. Beklenmedik biriyle karşılaşmak ya da bir bağın birdenbire sona ermesi bu temada görülebilir.',
-    'NorthNode/Neptune': 'Ay düğümü ile Neptün, belirsiz ya da hayal kırıklığı yaratan ilişkileri anlatır. Karşındakini olduğundan farklı görmek bu birleşimde sık görülen bir durumdur.',
-    'NorthNode/Pluto': 'Ay düğümü ile Plüton, güçlü ve yoğun bağları anlatır. Bir ilişkinin seni derinden değiştirmesi ya da kopması mümkün olmayan bir bağ kurulması bu temayla ilgilidir.'
+    'Sun/Moon': 'Güneş ile Ay senin haritanda beden ile duygunun, istediğin ile ihtiyaç duyduğunun buluştuğu yer. Evlilik, ortaklık ve kendi içindeki uyum ya da uyumsuzluk bu iki noktanın birlikte göründüğü dönemlerde gündeme gelebilir; ikisinin aynı yöne baktığını mı yoksa birbirini çektiğini mi fark ettiğine bakmak işe yarayabilir.',
+    'Sun/MC': 'Güneş ile MC senin haritanda kim olduğunla ne yapmak istediğinin aynı çizgide olup olmadığını gösteriyor olabilir. Kendini tanıma ve hayatta neyi seçtiğin sorusu bu birleşimin değdiği dönemlerde öne çıkabilir; ikisi örtüştüğünde rahatlık, ayrıştığında içte bir gerginlik hissedebilirsin.',
+    'Moon/MC': 'Ay ile MC senin haritanda duygularının hedeflerine yön verdiği bir bağ kuruyor. Ruh hâlinin kararlarını ne kadar belirlediğini bu temanın öne çıktığı dönemlerde daha net görebilirsin; duygunun armağanı sezgi, gölgesi ise o günkü hâle göre yön değiştirmek olabilir.',
+    'Sun/ASC': 'Güneş ile Yükselen senin haritanda canlılığının ve bedeninin çevreyle nasıl buluştuğunu anlatıyor olabilir. Kendini dışarıya nasıl gösterdiğin ve insanların sana nasıl karşılık verdiği bu dönemlerde daha çok dikkatini çekebilir.',
+    'Moon/ASC': 'Ay ile Yükselen senin haritanda duygusal çevreni, yani ev, aile ve yakınındaki kadınlarla gündelik ilişkileri anlatıyor olabilir. Bu temanın öne çıktığı dönemlerde yakın çevrendeki duygusal havayı daha belirgin hissedebilirsin.',
+    'MC/ASC': 'MC ile Yükselen senin haritanda içte taşıdığın “ben” ile dışarıya yansıyan “ben” arasındaki bağı gösteriyor olabilir. Kim olduğun ile çevrenin seni nasıl gördüğü arasındaki uyum ya da fark bu dönemlerde gündeme gelebilir.',
+    'Sun/NorthNode': 'Güneş ile Ay düğümü senin haritanda kişisel düzeyde kurduğun bağları anlatıyor olabilir. Erkeklerle ilişkiler ve birlikte hareket etmek bu birleşimin değdiği dönemlerde daha çok yer tutabilir.',
+    'Moon/NorthNode': 'Ay ile Ay düğümü senin haritanda duygusal bağlarını anlatıyor olabilir. Kadınlarla, aileyle ve yakın çevreyle kurduğun ilişkiler bu temanın içine girebilir; kimden ne beklediğini bu dönemlerde daha net görebilirsin.',
   };
   const URA_PAIR = {};
   for (const k in URA_PAIR_SRC) URA_PAIR[k.split('/').sort().join('|')] = URA_PAIR_SRC[k];
   // Tabloda olmayan çiftler (özellikle varsayımsal noktalar) için iki noktanın kendi açıklamasından cümle kurulur.
-  const uraTheme = (a, b) => URA_PAIR[[a, b].sort().join('|')] || `${URA[a].n} ile ${URA[b].n} bir araya geldiğinde şu iki konu birbirine bağlanır: “${URA[a].k}” ile “${URA[b].k}”. Bu dönemde ikisi aynı olayın içinde birlikte görünebilir; birinin gündeme gelmesi öbürünü de harekete geçirebilir.`;
+  const uraTheme = (a, b) => URA_PAIR[[a, b].sort().join('|')] || `${URA[a].n} ile ${URA[b].n} senin haritanda iki ayrı konuyu birbirine bağlıyor: “${URA[a].k}” ile “${URA[b].k}”. Bu dönemde ikisini aynı olayın içinde birlikte yaşıyor olabilirsin; biri gündeme geldiğinde öbürü de kendini hatırlatabilir.`;
   const URA_PERS = ['AriesPoint', 'MC', 'ASC', 'Sun', 'Moon', 'NorthNode'];
   function uraPicture(a, b, c) {
-    return `${uraTheme(a, b)} Resmi tamamlayan nokta ${URA[c].n}, bu yüzden konu çoğunlukla ${URA[c].as} kendini gösterebilir.`;
+    return `${uraTheme(a, b)} Resmi tamamlayan nokta ${URA[c].n}; bu yüzden konu senin hayatında çoğunlukla ${URA[c].as} kendini gösteriyor olabilir.`;
   }
   function uraArcText(e) {
-    if (e.kind === 'f') return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.key].n} üzerine geliyor. ${uraTheme(e.dir, e.key)} Etki doğum haritandaki ${URA[e.key].n} alanına dokunduğu için olay çoğunlukla ${URA[e.key].as} yaşanabilir. Bu tür temaslar genellikle tam isabet tarihinin çevresinde birkaç ay boyunca hissedilir.`;
-    return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya geliyor. ${uraTheme(e.a, e.b)} Bu tema şimdi ${URA[e.dir].n} üzerinden harekete geçiyor; yani konu çoğunlukla ${URA[e.dir].as} kendini gösterebilir. Etki genellikle tam isabet tarihinin çevresinde birkaç ay boyunca sürer.`;
+    if (e.kind === 'f') return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.key].n} üzerine geliyor. ${uraTheme(e.dir, e.key)} Etki doğum haritandaki ${URA[e.key].n} alanına dokunduğu için bunu çoğunlukla ${URA[e.key].as} yaşıyor olabilirsin. Bu tür temaslar genellikle tam isabet tarihinin çevresinde birkaç ay boyunca hissedilir.`;
+    return `Güneş arkıyla ilerleyen ${URA[e.dir].n}, doğum haritandaki ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya geliyor. ${uraTheme(e.a, e.b)} Bu tema şimdi ${URA[e.dir].n} üzerinden harekete geçiyor; yani konu senin hayatında çoğunlukla ${URA[e.dir].as} kendini gösterebilir. Etki genellikle tam isabet tarihinin çevresinde birkaç ay boyunca sürer.`;
   }
   function uraTransitText(e) {
     const tgt = e.kind === 'f' ? uraTheme(e.body, e.key) : uraTheme(e.a, e.b);
     const where = e.kind === 'f' ? `doğum haritandaki ${URA[e.key].n} noktasının üzerine geliyor` : `doğum haritandaki ${URA[e.a].n} ile ${URA[e.b].n} arasındaki orta noktaya değiyor`;
-    return `Transit ${URA[e.body].n} ${where}. ${tgt} Bu dönemde konu çoğunlukla ${URA[e.body].as} gündeme gelebilir.${e.retro ? ' Gezegen geri harekette olduğu için aynı temaya bir süre sonra yeniden dönülebilir.' : ''}`;
+    return `Transit ${URA[e.body].n} ${where}. ${tgt} Bu dönemde konu senin hayatında çoğunlukla ${URA[e.body].as} gündeme gelebilir.${e.retro ? ' Gezegen geri harekette olduğu için aynı temaya bir süre sonra yeniden dönülebilir.' : ''}`;
   }
 
   // ---------------------------------------------------------------- harmonik haritalar
