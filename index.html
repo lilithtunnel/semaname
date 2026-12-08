@@ -33,7 +33,7 @@
 @font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/newsreader-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Noto Sans Symbols 2';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/noto-symbols-2-subset.woff2) format('woff2')}
 /* Human Design */
-.hd-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+.hd-svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
 .hd-c { stroke: var(--ink); stroke-width: 1.2; fill: var(--paper); }
 .hd-c.open { fill: var(--paper); }
 .hd-c.def { fill: var(--rubric); fill-opacity: .88; stroke: var(--rubric); }
@@ -2207,9 +2207,11 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   <!-- HUMAN DESIGN -->
   <section class="panel" id="tab-humandesign" role="tabpanel" aria-labelledby="t-humandesign" hidden>
     <div><span class="kicker">Deneysel</span><h2 class="sec-h">Human Design</h2><p class="deck">Doğum anın ve Güneş’in 88° geride olduğu “Tasarım” anı için gezegen konumları 64 kapıya ve 36 kanala çevrilir. Çıkan şema; bir tip, bir strateji, bir karar yolu ve bir profil önerir. Hesap astronomiktir; yorumu bir sembol sistemidir ve sınanarak okunmalıdır.</p></div>
-    <div class="spread narrow-aside">
-      <div class="col" id="hd-main"></div>
-      <div class="col"><figure class="plate"><div id="hd-svg"></div><figcaption id="hd-cap"></figcaption></figure><div class="block"><span class="kicker">Kapılar</span><h3>Doğum ve Tasarım</h3><div class="tbl-wrap" id="hd-tbl"></div></div></div>
+    <div id="hd-main"></div>
+    <div class="ura-trio hd-trio">
+      <div class="ura-l" id="hd-l"></div>
+      <div class="ura-c"><figure class="plate"><div id="hd-svg"></div><figcaption id="hd-cap"></figcaption></figure></div>
+      <div class="ura-r"><div id="hd-r"></div><div class="block"><span class="kicker">Kapılar</span><h3>Doğum ve Tasarım</h3><div class="tbl-wrap" id="hd-tbl"></div></div></div>
     </div>
     <p class="meta" id="hd-note"></p>
   </section>
@@ -2595,23 +2597,23 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=243"></script>
-<script defer src="engine.js?v=243"></script>
-<script defer src="yorum.js?v=243"></script>
-<script defer src="sabian.js?v=243"></script>
-<script defer src="rapor.js?v=243"></script>
-<script defer src="lab.js?v=243"></script>
-<script defer src="cities.js?v=243"></script>
-<script defer src="satranc.js?v=243"></script>
-<script defer src="satranc-motor.js?v=243"></script>
-<script defer src="satranc-oyun.js?v=243"></script>
-<script defer src="veri-metin.js?v=243"></script>
-<script defer src="harita-veri.js?v=243"></script>
-<script defer src="hanzi.js?v=243"></script>
-<script defer src="hd.js?v=243"></script>
-<script defer src="iching.js?v=243"></script>
-<script defer src="hd-metin.js?v=243"></script>
-<script defer src="app.js?v=243"></script>
-<script defer src="ux.js?v=243"></script>
+<script defer src="lib/astronomy.browser.min.js?v=244"></script>
+<script defer src="engine.js?v=244"></script>
+<script defer src="yorum.js?v=244"></script>
+<script defer src="sabian.js?v=244"></script>
+<script defer src="rapor.js?v=244"></script>
+<script defer src="lab.js?v=244"></script>
+<script defer src="cities.js?v=244"></script>
+<script defer src="satranc.js?v=244"></script>
+<script defer src="satranc-motor.js?v=244"></script>
+<script defer src="satranc-oyun.js?v=244"></script>
+<script defer src="veri-metin.js?v=244"></script>
+<script defer src="harita-veri.js?v=244"></script>
+<script defer src="hanzi.js?v=244"></script>
+<script defer src="hd.js?v=244"></script>
+<script defer src="iching.js?v=244"></script>
+<script defer src="hd-metin.js?v=244"></script>
+<script defer src="app.js?v=244"></script>
+<script defer src="ux.js?v=244"></script>
 </body>
 </html>
