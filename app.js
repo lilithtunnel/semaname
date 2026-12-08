@@ -3478,11 +3478,22 @@
       $('#ura-fac').innerHTML = `<ol class="dek-seq">${seq.map((o, i) => `<li data-k="${o.x.key}" tabindex="0" role="button" class="${URA_ST.key === o.x.key ? 'on' : ''}"><div>${uG(o.x.key)}<b>${uN(o.x.key)}</b> ${dialPos(o.x.lon)} <span class="muted">${modName(o.x.lon)}</span><br><span class="muted">${posL(o.x.lon)}</span>${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === seq.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}</div></li>`).join('')}</ol>`; }
     { const fe = $('#ura-fac'); if (!fe._w) { fe._w = 1; const go = ev => { const li = ev.target.closest('li[data-k]'); if (li) uraPick(li.dataset.k); }; fe.addEventListener('click', go); fe.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } }); } }
     // güneş arkı
-    const sa = C.uranianArcEvents(N, F, NOW - 90, NOW + 365, M);
-    $('#ura-sa').innerHTML = sa.length ? sa.map(e => {
+    const sa = C.uranianArcEvents(N, F, NOW - 90, NOW + 1096, M);
+    const saDraw = e => {
       const t = e.kind === 'f' ? `${uG(e.dir)}${uN(e.dir)} → haritandaki ${uG(e.key)}${uN(e.key)}` : `${uG(e.dir)}${uN(e.dir)} → haritandaki ${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
       return `<article class="entry pr-${e.kind === 'f' ? 2 : 1}${e.ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${fdxl(e.ut)}</time></header><p class="entry-p">${Y.uraArcText(e)}</p><p class="entry-n"><span class="sc">Uranyen · güneş arkı</span>${e.ut >= NOW - 1 ? jaddBtn(Object.assign({ tech: 'sa' }, e), plain(t), 'sa') : ''}</p></article>`;
-    }).join('') : '<p class="muted">Bu aralıkta tam temas yok.</p>';
+    };
+    { // 36 ay, her 12 ay bir sayfa
+      const pgOf = e => Math.min(2, Math.max(0, Math.floor((e.ut - NOW) / 365.25)));
+      const cnt = [0, 0, 0]; sa.forEach(e => { cnt[pgOf(e)]++; });
+      URA_ST.pg = URA_ST.pg || {};
+      const cur = URA_ST.pg.sa = Math.min(2, URA_ST.pg.sa || 0);
+      const el = $('#ura-sa'), sl = sa.filter(e => pgOf(e) === cur);
+      const lab = ['İlk 12 ay', '13–24. ay', '25–36. ay'];
+      el.innerHTML = (sl.length ? sl.map(saDraw).join('') : '<p class="muted">Bu on iki ayda tam temas yok.</p>')
+        + `<nav style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="btn" style="flex:1;width:auto" data-op="-1"${cur === 0 ? ' disabled' : ''}>← Önceki 12 ay</button><span class="muted" style="white-space:nowrap">${lab[cur]} · ${cnt[cur]} temas</span><button type="button" class="btn" style="flex:1;width:auto" data-op="1"${cur >= 2 ? ' disabled' : ''}>Sonraki 12 ay →</button></nav>`;
+      for (const bt of el.querySelectorAll('[data-op]')) bt.addEventListener('click', () => { URA_ST.pg.sa = cur + +bt.dataset.op; renderUranyen(); });
+    }
     // transit
     const tr = C.uranianTransits(N, F, NOW, orb, M);
     $('#ura-tr').innerHTML = tr.length ? tr.map(e => {
