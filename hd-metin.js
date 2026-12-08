@@ -7,7 +7,7 @@
   'use strict';
   if (!HD) return null;
 
-  const GATE = { 1: 'Kendini İfade', 2: 'Yön', 3: 'Düzen', 4: 'Formüller', 5: 'Sabit Ritimler', 6: 'Sürtüşme', 7: 'Liderlik Rolü', 8: 'Katkı', 9: 'Odak', 10: 'Kendin Gibi Davranmak', 11: 'Fikirler', 12: 'İhtiyat', 13: 'Dinleyici', 14: 'Güç Becerileri', 15: 'Uçlar', 16: 'Beceri', 17: 'Görüş', 18: 'Düzeltme', 19: 'İstek', 20: 'Şimdi', 21: 'Denetim', 22: 'Zarafet', 23: 'Ayrıştırma', 24: 'Yeniden Düşünme', 25: 'Masumiyet Ruhu', 26: 'Pazarlıkçı', 27: 'Besleme', 28: 'Oyuncu', 29: 'Evet Demek', 30: 'Arzu', 31: 'Etki', 32: 'Süreklilik', 33: 'Geri Çekilme', 34: 'Güç', 35: 'Değişim', 36: 'Kriz', 37: 'Dostluk', 38: 'Direniş', 39: 'Kışkırtma', 40: 'Yalnızlık', 41: 'Daralma', 42: 'Büyüme', 43: 'İçgörü', 44: 'Uyanıklık', 45: 'Toplayıcı', 46: 'Bedenin Sevgisi', 47: 'Kavrayış', 48: 'Derinlik', 49: 'İlkeler', 50: 'Değerler', 51: 'Sarsıntı', 52: 'Hareketsizlik', 53: 'Başlangıçlar', 54: 'Hırs', 55: 'Ruh', 56: 'Uyarılma', 57: 'Sezgisel Berraklık', 58: 'Yaşam Sevinci', 59: 'Yakınlaşma', 60: 'Sınırlama', 61: 'İç Gerçek', 62: 'Ayrıntı', 63: 'Şüphe', 64: 'Karışıklık' };
+  const GATE = { 1: 'Kendini İfade', 2: 'Yön', 3: 'Yenilik', 4: 'Cevaplar', 5: 'Ritim', 6: 'Sürtüşme', 7: 'Liderlik Rolü', 8: 'Katkı', 9: 'Odak', 10: 'Kendin Gibi Davranmak', 11: 'Fikirler', 12: 'İhtiyat', 13: 'Dinleyici', 14: 'Güç Becerileri', 15: 'Uçlar', 16: 'Beceri', 17: 'Görüş', 18: 'Düzeltme', 19: 'İstek', 20: 'Şimdi', 21: 'Denetim', 22: 'Açıklık', 23: 'Özümseme', 24: 'Gerekçelendirme', 25: 'Masumiyet Ruhu', 26: 'Hilekâr', 27: 'Özen', 28: 'Oyuncu', 29: 'Sebat', 30: 'Arzu', 31: 'Önderlik', 32: 'Süreklilik', 33: 'Mahremiyet', 34: 'Güç', 35: 'Değişim', 36: 'Kriz', 37: 'Dostluk', 38: 'Savaşçı', 39: 'Kışkırtma', 40: 'Yalnızlık', 41: 'Daralma', 42: 'Büyüme', 43: 'İçgörü', 44: 'Uyanıklık', 45: 'Toplayıcı', 46: 'Kararlılık', 47: 'Kavrayış', 48: 'Derinlik', 49: 'İlkeler', 50: 'Değerler', 51: 'Sarsıntı', 52: 'Dinginlik', 53: 'Başlangıçlar', 54: 'Hırs', 55: 'Ruh', 56: 'Uyarılma', 57: 'Sezgi', 58: 'Canlılık', 59: 'Cinsellik', 60: 'Kabullenme', 61: 'Gizem', 62: 'Ayrıntı', 63: 'Şüphe', 64: 'Karışıklık' };
 
   const CH = {
     '64-47': ['Soyutlama', 'Geçmiş yaşantıyı anlamlandırma baskısı: dağınık imgeleri bir hikâyeye çevirmeye çalışan zihin.'],
@@ -22,16 +22,16 @@
     '20-34': ['Karizma', 'Anlık güç ve meşguliyetle ifade; yaptığı işte kendini ifade etme eğilimi.'],
     '31-7': ['Alfa', 'Başkalarını yönlendirme ve etkileme eğilimi; liderlik rolünün ses bulması.'],
     '8-1': ['İlham', 'Yaratıcı kendini ifade ve örnek olmak yoluyla katkı sunma eğilimi.'],
-    '33-13': ['Tanık', 'Geçmişi dinleyip kayda alma, deneyimleri paylaşılabilir hikâyeye çevirme eğilimi.'],
+    '33-13': ['Müsrif Evlat', 'Geçmişi dinleyip kayda alma, deneyimleri paylaşılabilir hikâyeye çevirme eğilimi.'],
     '35-36': ['Geçicilik', 'Yeni deneyimlere açlık; krizlerle öğrenme ve değişime meyil.'],
     '12-22': ['Açıklık', 'Duygusal ruh hâline göre konuşma biçimi; doğru anı beklemek önemli olabilir.'],
     '45-21': ['Para', 'Kaynakları kontrol altında tutma ve yönetme isteği.'],
     '25-51': ['Başlatma', 'Rekabetçi ve cesur; kendi yolunu bulmak için sarsıntıya girme eğilimi.'],
-    '10-34': ['Keşif', 'Kendi inancına göre yaşama ve güçle harekete geçme eğilimi.'],
+    '10-34': ['Araştırma', 'Kendi inancına göre yaşama ve güçle harekete geçme eğilimi.'],
     '10-57': ['Mükemmel Biçim', 'Hayatta kalma ve uyum için sezgisel bir davranış biçimi.'],
     '15-5': ['Ritim', 'Doğal ritimlere uyum; düzenli akışlar ve rutinlerle işleyen bir yapı.'],
     '2-14': ['Vuruş', 'Yön duygusu ile güç becerisinin birleşmesi; kaynak ve yön bulma eğilimi.'],
-    '46-29': ['Keşif ve Bağlılık', 'Bir deneyime bütün bedeniyle girip onu sonuna kadar götürme eğilimi.'],
+    '46-29': ['Keşif', 'Bir deneyime bütün bedeniyle girip onu sonuna kadar götürme eğilimi.'],
     '26-44': ['Teslimiyet', 'Geçmiş deneyime dayalı iletişim ve pazarlık kabiliyeti; “biliyorum” duygusu.'],
     '40-37': ['Topluluk', 'Karşılıklı destek ve söz verme; emek ile dinlenme arasında dengeli ilişkiler.'],
     '50-27': ['Koruma', 'Değerleri ve aileyi besleme ve koruma sorumluluğu.'],
