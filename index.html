@@ -56,6 +56,44 @@
 #tab-humandesign table .pd { color: var(--rubric); }
 #tab-humandesign .hd-key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); justify-content: center; margin-top: 6px; }
 #tab-humandesign .hd-key i { display: inline-block; width: 18px; height: 4px; vertical-align: middle; margin-right: 5px; }
+.hd-gt circle { fill: var(--hair); }
+.hd-gt.p circle { fill: var(--ink); }
+.hd-gt.d circle { fill: var(--rubric); }
+.hd-gt.b circle { fill: var(--rubric); stroke: var(--ink); stroke-width: 1.6; }
+.hd-gt text { font: 700 6.6px var(--font-body); fill: #fff; pointer-events: none; }
+.hd-gt.off circle:first-child { fill: var(--muted); opacity: .5; }
+.hd-hit { stroke: transparent; stroke-width: 11; fill: transparent; pointer-events: stroke; }
+circle.hd-hit { pointer-events: all; stroke: none; }
+.hd-svg [data-hd] { cursor: help; }
+.hd-svg [data-hd]:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+.hd-svg .hd-chg:hover .hd-ch, .hd-svg .hd-chg:focus .hd-ch { stroke-width: 6; }
+.hd-svg g[data-hd^="center"]:hover .hd-c { stroke-width: 2.4; }
+[data-hd].hd-ref { border-bottom: 1px dotted var(--muted); cursor: help; }
+#hd-tip { position: fixed; z-index: 60; max-width: 320px; padding: 11px 13px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); box-shadow: 0 6px 22px rgba(0,0,0,.16); font-size: 14px; line-height: 1.45; pointer-events: none; }
+#hd-tip b { font: 600 15px var(--font-serif); display: block; margin-bottom: 4px; }
+#hd-tip p { margin: 5px 0 0; }
+#hd-tip .s { color: var(--muted); font-size: 13px; }
+#hd-tip .k { font-weight: 600; }
+#hd-tip .pd, #tab-humandesign .k.pd { color: var(--rubric); }
+.ic-fig rect { fill: var(--ink); }
+.ic-fig rect.mv { fill: var(--rubric); }
+.ic-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 8px 0 16px; }
+.ic-grid button { display: grid; justify-items: center; gap: 3px; padding: 7px 2px 5px; background: none; border: 1px solid var(--hair); color: var(--ink); font: 500 12px var(--font-body); cursor: pointer; min-width: 0; }
+.ic-grid button:hover, .ic-grid button[aria-pressed="true"] { border-color: var(--rubric); }
+.ic-grid button[aria-pressed="true"] { background: color-mix(in srgb, var(--rubric) 8%, transparent); }
+.ic-grid .ic-fig { width: 70%; height: auto; }
+.ic-detail { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+.ic-detail .ic-fig { width: 70px; height: auto; }
+.ic-detail h4 { margin: 0; font: 500 20px var(--font-serif); }
+.ic-detail p { margin: 4px 0 0; }
+.ic-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); align-items: center; }
+.ic-row:first-child { border-top: 0; }
+.ic-row .ic-fig { width: 38px; height: auto; }
+.ic-row b { font-weight: 600; }
+.ic-row small { display: block; color: var(--muted); }
+.ic-cast .ic-pair { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 8px; }
+.ic-cast .ic-fig { width: 56px; height: auto; }
+@media (max-width: 760px) { .ic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
 <style>
 :root {
@@ -1732,7 +1770,6 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun vade</button>
       <button role="tab" hidden id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
       <button role="tab" hidden id="t-cevrimkisisel" data-tab="cevrimkisisel" data-group="kisisel" aria-controls="tab-cevrimkisisel" aria-selected="false">Çevrimlerin</button>
-      <button role="tab" hidden id="t-humandesign" data-tab="humandesign" data-group="kisisel" aria-controls="tab-humandesign" aria-selected="false">Human Design</button>
       <button role="tab" hidden id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" hidden id="t-gunsec" data-tab="gunsec" data-group="sec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" hidden id="t-an" data-tab="an" data-group="sec" aria-controls="tab-an" aria-selected="false">An seç</button>
@@ -1745,6 +1782,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-persona" data-tab="persona" data-expert data-sub="deneysel" data-group="deneysel" aria-controls="tab-persona" aria-selected="false">Persona</button>
       <button role="tab" hidden id="t-sentez" data-tab="sentez" data-expert data-group="deneysel" aria-controls="tab-sentez" aria-selected="false">Sentez</button>
       <button role="tab" hidden id="t-cografya" data-tab="cografya" data-expert data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
+      <button role="tab" hidden id="t-humandesign" data-tab="humandesign" data-expert data-group="deneysel" aria-controls="tab-humandesign" aria-selected="false">Human Design</button>
+      <button role="tab" hidden id="t-iching" data-tab="iching" data-expert data-group="deneysel" aria-controls="tab-iching" aria-selected="false">I Ching</button>
       
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
@@ -2167,12 +2206,27 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 
   <!-- HUMAN DESIGN -->
   <section class="panel" id="tab-humandesign" role="tabpanel" aria-labelledby="t-humandesign" hidden>
-    <div><span class="kicker">Doğum anın, ikinci bir bakışla</span><h2 class="sec-h">Human Design</h2><p class="deck">Doğum anın ve Güneş’in 88° geride olduğu “Tasarım” anı için gezegen konumları 64 kapıya ve 36 kanala çevrilir. Çıkan şema; bir tip, bir strateji, bir karar yolu ve bir profil önerir. Hesap astronomiktir; yorumu bir sembol sistemidir ve sınanarak okunmalıdır.</p></div>
+    <div><span class="kicker">Deneysel</span><h2 class="sec-h">Human Design</h2><p class="deck">Doğum anın ve Güneş’in 88° geride olduğu “Tasarım” anı için gezegen konumları 64 kapıya ve 36 kanala çevrilir. Çıkan şema; bir tip, bir strateji, bir karar yolu ve bir profil önerir. Hesap astronomiktir; yorumu bir sembol sistemidir ve sınanarak okunmalıdır.</p></div>
     <div class="spread narrow-aside">
       <div class="col" id="hd-main"></div>
       <div class="col"><figure class="plate"><div id="hd-svg"></div><figcaption id="hd-cap"></figcaption></figure><div class="block"><span class="kicker">Kapılar</span><h3>Doğum ve Tasarım</h3><div class="tbl-wrap" id="hd-tbl"></div></div></div>
     </div>
     <p class="meta" id="hd-note"></p>
+  </section>
+
+  <!-- I CHING -->
+  <section class="panel" id="tab-iching" role="tabpanel" aria-labelledby="t-iching" hidden>
+    <div><span class="kicker">Deneysel</span><h2 class="sec-h">I Ching</h2><p class="deck">Değişimler Kitabı’nın 64 hekzagramı: altı çizgiden oluşan figürler. Burada üç şey var: Güneş ve Ay’ın o anki hekzagramı, doğum anındaki hekzagramların ve üç madeni parayla soru atışı. Gökyüzü ile hekzagram eşlemesi Human Design çarkından gelir; geleneksel I Ching’de böyle bir eşleme yoktur. Metinler tanım ve gözlem sorusu olarak okunmalıdır.</p></div>
+    <div class="spread narrow-aside">
+      <div class="col">
+        <div class="block"><span class="kicker">Şimdi</span><h3>Bugünün hekzagramları</h3><div id="ic-today"></div></div>
+        <div class="block" id="ic-birth-b"><span class="kicker">Doğum</span><h3>Doğum hekzagramların</h3><div id="ic-birth"></div></div>
+        <div class="block"><span class="kicker">Atış</span><h3>Soru sor</h3><p class="muted">Bir soruyu içinden netleştir ve “Para at”a bas. Her çizgi için üç madeni para atılır; çizgiler alttan üste dizilir. Değişen çizgi varsa ikinci bir hekzagram da çıkar.</p><p><button type="button" id="ic-cast" class="btn">Para at</button></p><div id="ic-cast-out" aria-live="polite"></div></div>
+      </div>
+      <div class="col">
+        <div class="block"><span class="kicker">Sözlük</span><h3>64 hekzagram</h3><div id="ic-grid" class="ic-grid"></div><div id="ic-detail" class="ic-detail"></div></div>
+      </div>
+    </div>
   </section>
 
   <!-- MİTOLOJİ -->
@@ -2541,21 +2595,23 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=242"></script>
-<script defer src="engine.js?v=242"></script>
-<script defer src="yorum.js?v=242"></script>
-<script defer src="sabian.js?v=242"></script>
-<script defer src="rapor.js?v=242"></script>
-<script defer src="lab.js?v=242"></script>
-<script defer src="cities.js?v=242"></script>
-<script defer src="satranc.js?v=242"></script>
-<script defer src="satranc-motor.js?v=242"></script>
-<script defer src="satranc-oyun.js?v=242"></script>
-<script defer src="veri-metin.js?v=242"></script>
-<script defer src="harita-veri.js?v=242"></script>
-<script defer src="hanzi.js?v=242"></script>
-<script defer src="hd.js?v=242"></script>
-<script defer src="app.js?v=242"></script>
-<script defer src="ux.js?v=242"></script>
+<script defer src="lib/astronomy.browser.min.js?v=243"></script>
+<script defer src="engine.js?v=243"></script>
+<script defer src="yorum.js?v=243"></script>
+<script defer src="sabian.js?v=243"></script>
+<script defer src="rapor.js?v=243"></script>
+<script defer src="lab.js?v=243"></script>
+<script defer src="cities.js?v=243"></script>
+<script defer src="satranc.js?v=243"></script>
+<script defer src="satranc-motor.js?v=243"></script>
+<script defer src="satranc-oyun.js?v=243"></script>
+<script defer src="veri-metin.js?v=243"></script>
+<script defer src="harita-veri.js?v=243"></script>
+<script defer src="hanzi.js?v=243"></script>
+<script defer src="hd.js?v=243"></script>
+<script defer src="iching.js?v=243"></script>
+<script defer src="hd-metin.js?v=243"></script>
+<script defer src="app.js?v=243"></script>
+<script defer src="ux.js?v=243"></script>
 </body>
 </html>

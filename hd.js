@@ -196,35 +196,43 @@
     else d = `M${x + R} ${y}L${x - R * 0.7} ${y - R}V${y + R}z`;
     return `<path class="hd-c ${cls}" d="${d}"/>`;
   }
-  // Kapıların merkez içindeki sabit yerleri değil, kanalın iki ucu kullanılır; aynı çift arasındaki kanallar yan yana dizilir.
+  // Kapılar, kanalın iki ucunda nokta olarak gösterilir; aynı çift arasındaki kanallar yan yana dizilir.
+  // data-hd: üzerine gelince açılan açıklama için (center:… | ch:a-b | gate:n)
   function bodygraph(h) {
     const defC = new Set(h.defCenters), pset = new Set(h.pg), dset = new Set(h.dg);
     const pairs = {};
     for (const c of CHANNELS) { const key = [CENTER_OF[c[0]], CENTER_OF[c[1]]].sort().join('|'); (pairs[key] = pairs[key] || []).push(c); }
     const on = new Set(h.defined.map(c => c.a + '-' + c.b));
-    let ch = '';
+    let ch = '', dots = '', dotsOn = '';
     for (const key in pairs) {
       const list = pairs[key], [k1, k2] = key.split('|'), A = LAY[k1], B = LAY[k2];
-      const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, gap = 9;
+      const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux, gap = 14;
+      const dd = len > 110 ? 40 : len * 0.34;
       list.forEach((c, i) => {
         const o = (i - (list.length - 1) / 2) * gap;
-        // c[0] hangi uçta?
         const first = CENTER_OF[c[0]] === k1 ? c[0] : c[1], second = first === c[0] ? c[1] : c[0];
         const px = A.x + nx * o, py = A.y + ny * o, qx = B.x + nx * o, qy = B.y + ny * o, mx = (px + qx) / 2, my = (py + qy) / 2;
-        const isOn = on.has(c[0] + '-' + c[1]);
+        const isOn = on.has(c[0] + '-' + c[1]), id = c[0] + '-' + c[1];
         const half = (g, x1, y1, x2, y2) => {
           const p = pset.has(g), d = dset.has(g);
           const cls = p && d ? 'hd-b' : p ? 'hd-p' : d ? 'hd-d' : 'hd-o';
           return `<line class="hd-ch ${cls}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
         };
-        ch += `<g class="hd-chg${isOn ? ' on' : ''}">${half(first, px, py, mx, my)}${half(second, mx, my, qx, qy)}</g>`;
+        ch += `<g class="hd-chg${isOn ? ' on' : ''}" data-hd="ch:${id}">${half(first, px, py, mx, my)}${half(second, mx, my, qx, qy)}<line class="hd-hit" x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}"/></g>`;
+        const dot = (g, x, y) => {
+          const p = pset.has(g), d = dset.has(g);
+          if (!p && !d) return `<g class="hd-gt off" data-hd="gate:${g}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/><circle class="hd-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/></g>`;
+          const cls = p && d ? 'b' : p ? 'p' : 'd';
+          return `<g class="hd-gt ${cls}" data-hd="gate:${g}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.2"/><text x="${x.toFixed(1)}" y="${(y + 2.2).toFixed(1)}" text-anchor="middle">${g}</text></g>`;
+        };
+        for (const d of [dot(first, px + ux * dd, py + uy * dd), dot(second, qx - ux * dd, qy - uy * dd)]) { if (d.includes('hd-gt off')) dots += d; else dotsOn += d; }
       });
     }
     let cs = '';
-    for (const k in LAY) cs += shape(k, '', defC.has(k) ? 'def c-' + k : 'open');
+    for (const k in LAY) cs += `<g data-hd="center:${k}" tabindex="0" role="button" aria-label="${CENTERS[k].n} merkezi, ${defC.has(k) ? 'tanımlı' : 'açık'}">${shape(k, '', defC.has(k) ? 'def c-' + k : 'open')}</g>`;
     let lb = '';
     for (const k in LAY) lb += `<text class="hd-lb${defC.has(k) ? ' def' : ''}" x="${LAY[k].x}" y="${LAY[k].y + 4}" text-anchor="middle">${CENTERS[k].n === 'Duygusal merkez' ? 'Duygu' : CENTERS[k].n}</text>`;
-    return `<svg class="hd-svg" viewBox="0 0 320 470" role="img" aria-label="Human Design bodygraph: ${h.defCenters.length} tanımlı merkez, ${h.defined.length} tanımlı kanal">${ch}${cs}${lb}</svg>`;
+    return `<svg class="hd-svg" viewBox="0 0 320 470" role="group" aria-label="Human Design bodygraph: ${h.defCenters.length} tanımlı merkez, ${h.defined.length} tanımlı kanal">${ch}${cs}${lb}${dots}${dotsOn}</svg>`;
   }
 
   return { WHEEL, CENTERS, CENTER_OF, CHANNELS, BODIES, BODY_TR, gateOf, designUt, compute, TYPE, AUTH, LINE, profileText, DEFN, CENT_T, NOTE, bodygraph };

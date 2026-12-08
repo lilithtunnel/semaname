@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3132,8 +3132,8 @@
     const sum = [['Tip', T.n, T.tr + ' · nüfusun ' + T.pct], ['Strateji', T.strat, ''], ['Otorite', A.n, ''], ['Profil', h.prof.join('/'), H.LINE[h.prof[0]] + ' / ' + H.LINE[h.prof[1]]], ['Tanım', DF[0], h.defCenters.length + ' merkez, ' + h.defined.length + ' kanal']]
       .map(([k, v, s]) => `<div><span class="k">${k}</span><span class="v">${esc(v)}${s ? `<small>${esc(s)}</small>` : ''}</span></div>`).join('');
     const defN = Object.keys(H.CENTERS).filter(k => h.defCenters.includes(k)), openN = Object.keys(H.CENTERS).filter(k => !h.defCenters.includes(k));
-    const list = (ks, defd) => ks.length ? `<ul class="plain">${ks.map(k => `<li><b>${H.CENTERS[k].n}</b>: ${esc(defd ? H.CENT_T[k][0] : H.CENT_T[k][1])}</li>`).join('')}</ul>` : '<p class="muted">Yok.</p>';
-    const chs = h.defined.length ? h.defined.map(c => `${c.a}–${c.b}`).join(', ') : 'Tanımlı kanal yok';
+    const list = (ks, defd) => ks.length ? `<ul class="plain">${ks.map(k => `<li data-hd="center:${k}" class="hd-ref"><b>${H.CENTERS[k].n}</b>: ${esc(defd ? H.CENT_T[k][0] : H.CENT_T[k][1])}</li>`).join('')}</ul>` : '<p class="muted">Yok.</p>';
+    const chs = h.defined.length ? h.defined.map(c => `<span data-hd="ch:${c.a}-${c.b}" class="hd-ref">${c.a}–${c.b}${H.CH && H.CH[c.a + '-' + c.b] ? ' ' + esc(H.CH[c.a + '-' + c.b][0]) : ''}</span>`).join(', ') : 'Tanımlı kanal yok';
     const cross = h.cross.join(' · ');
     box.innerHTML = `<div class="hd-sum">${sum}</div>`
       + (noT ? '<p class="note">Doğum saatini bilmediğin için bu sayfadaki sonuçlar güvenilir değil: Ay günde yaklaşık iki kapı, Tasarım anı ve çizgiler saat içinde değişir. Saati öğrenince yeniden bak.</p>' : '')
@@ -3141,13 +3141,90 @@
       + `<div class="block"><span class="kicker">Karar</span><h3>${esc(A.n)}</h3><div class="prose"><p>${esc(A.t)}</p></div></div>`
       + `<div class="block"><span class="kicker">Profil</span><h3>${h.prof.join('/')} · ${esc(H.LINE[h.prof[0]])} / ${esc(H.LINE[h.prof[1]])}</h3><div class="prose"><p>${esc(H.profileText(h.prof))}</p><p>${esc(DF[1])}</p></div></div>`
       + `<div class="block"><span class="kicker">Merkezler</span><h3>${h.defCenters.length} tanımlı, ${openN.length} açık</h3><div class="prose"><p><b>Tanımlı:</b> bu alanlar sabit çalışır; güvenilir ama değişmesi zor bir yanı olabilir.</p>${list(defN, true)}<p><b>Açık:</b> bu alanlar çevreden etkilenmeye açıktır; öğrenme alanı olabilir ve ortama göre kayabilir.</p>${list(openN, false)}</div></div>`
-      + `<div class="block"><span class="kicker">Kanallar</span><h3>${h.defined.length} tanımlı kanal</h3><div class="prose"><p>${esc(chs)}</p><p>Enkarnasyon haçının dört kapısı (Bilinçli Güneş, Dünya, Tasarım Güneş, Dünya): ${esc(cross)}.</p></div></div>`;
+      + `<div class="block"><span class="kicker">Kanallar</span><h3>${h.defined.length} tanımlı kanal</h3><div class="prose"><p>${chs}</p><p>Enkarnasyon haçının dört kapısı (Bilinçli Güneş, Dünya, Tasarım Güneş, Dünya): ${esc(cross)}.</p></div></div>`;
     $('#hd-svg').innerHTML = H.bodygraph(h) + '<div class="hd-key"><span><i style="background:var(--ink)"></i>Doğum</span><span><i style="background:var(--rubric)"></i>Tasarım</span><span><i style="background:repeating-linear-gradient(90deg,var(--rubric) 0 3px,transparent 3px 6px)"></i>İkisi birden</span></div>';
     $('#hd-cap').textContent = `Tasarım anı: ${fdl(h.designUt)} (Güneş doğumdan 88° geride).`;
     let t = '<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Tasarım</th></tr></thead><tbody>';
-    for (const b of H.BODIES) t += `<tr><td>${esc(H.BODY_TR[b])}</td><td class="r">${gl(h.pers[b])}</td><td class="r pd">${gl(h.des[b])}</td></tr>`;
+    for (const b of H.BODIES) t += `<tr><td>${esc(H.BODY_TR[b])}</td><td class="r"><span class="hd-ref" data-hd="gate:${h.pers[b].gate}">${gl(h.pers[b])}</span></td><td class="r pd"><span class="hd-ref" data-hd="gate:${h.des[b].gate}">${gl(h.des[b])}</span></td></tr>`;
     $('#hd-tbl').innerHTML = t + '</tbody></table>';
     $('#hd-note').textContent = H.NOTE;
+  }
+
+  // ------------------------------------------------------------ ipucu (Human Design: merkez, kanal, kapı)
+  (function hdTip() {
+    const tip = document.createElement('div'); tip.id = 'hd-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+    let cur = null;
+    const place = (x, y) => {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let l = x + 14, t = y + 18;
+      if (l + w > innerWidth - 8) l = Math.max(8, x - w - 14);
+      if (t + h > innerHeight - 8) t = Math.max(8, y - h - 14);
+      tip.style.left = l + 'px'; tip.style.top = t + 'px';
+    };
+    const show = (el, x, y) => {
+      if (!window.HD || !HD.tip || !HD_R) return;
+      const [k, id] = el.dataset.hd.split(':'), html = HD.tip(k, id, HD_R);
+      if (!html) return;
+      cur = el; tip.innerHTML = html; tip.hidden = false; place(x, y);
+    };
+    const hide = () => { cur = null; tip.hidden = true; };
+    const tgt = ev => ev.target.closest && ev.target.closest('#tab-humandesign [data-hd]');
+    document.addEventListener('pointerover', ev => { if (ev.pointerType === 'touch') return; const el = tgt(ev); if (el && el !== cur) show(el, ev.clientX, ev.clientY); });
+    document.addEventListener('pointermove', ev => { if (cur && !tip.hidden && ev.pointerType !== 'touch') place(ev.clientX, ev.clientY); });
+    document.addEventListener('pointerout', ev => { if (ev.pointerType === 'touch') return; const el = tgt(ev); if (el && el === cur && !(ev.relatedTarget && el.contains(ev.relatedTarget))) hide(); });
+    document.addEventListener('click', ev => {
+      const el = tgt(ev);
+      if (el && ev.pointerType !== 'mouse' && (ev.pointerType === 'touch' || ev.pointerType === 'pen' || ev.detail === 0)) { if (cur === el) hide(); else show(el, ev.clientX || el.getBoundingClientRect().left, ev.clientY || el.getBoundingClientRect().bottom); }
+      else if (!el) hide();
+    });
+    document.addEventListener('focusin', ev => { const el = tgt(ev); if (el) { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom - 6); } });
+    document.addEventListener('focusout', ev => { if (tgt(ev)) hide(); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') hide(); });
+    window.addEventListener('scroll', hide, { passive: true });
+  })();
+
+  // ------------------------------------------------------------ i ching
+  let IC_SEL = 0;
+  function renderIChing() {
+    const IC = window.IChing, H = window.HD; if (!IC || !H || $('#tab-iching').hidden) return;
+    const hx = n => IC.HEX[n - 1];
+    const row = (g, lab, sub) => { const x = hx(g.gate); return `<div class="ic-row">${IC.figure(x)}<div><b>${lab}</b>: ${x.n}. ${esc(x.ad)} <span class="muted">· ${x.zh} · ${g.line}. çizgi</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`; };
+    // şimdi
+    const now = C.utFromDate(new Date()), sunG = H.gateOf(C.bodyLon('Sun', now)), moonG = H.gateOf(C.bodyLon('Moon', now));
+    $('#ic-today').innerHTML = row(sunG, 'Güneş', hx(sunG.gate).txt) + row(moonG, 'Ay', 'Ay yaklaşık günde bir hekzagram değiştirir; Güneş yaklaşık altı günde.');
+    // doğum
+    const bb = $('#ic-birth-b');
+    if (!HAS) bb.hidden = true;
+    else {
+      bb.hidden = false;
+      const sig = chartSig(); if (!HD_R || HD_SIG !== sig) { HD_R = H.compute(C, N.ut); HD_SIG = sig; }
+      const h = HD_R;
+      $('#ic-birth').innerHTML = row(h.pers.Sun, 'Güneş (doğum)', hx(h.pers.Sun.gate).txt) + row(h.pers.Earth, 'Dünya (doğum)') + row(h.des.Sun, 'Güneş (Tasarım)') + row(h.des.Earth, 'Dünya (Tasarım)') + row(h.pers.Moon, 'Ay (doğum)')
+        + (S.noTime === '1' ? '<p class="note">Doğum saatini bilmediğin için Ay ve Tasarım hekzagramları güvenilir değil.</p>' : '');
+    }
+    // ızgara
+    const grid = $('#ic-grid');
+    if (!grid.dataset.on) {
+      grid.dataset.on = '1'; IC_SEL = sunG.gate;
+      grid.innerHTML = IC.HEX.map(x => `<button type="button" data-ic="${x.n}" aria-pressed="false" title="${x.n}. ${esc(x.ad)}" aria-label="${x.n}. ${esc(x.ad)}">${IC.figure(x)}<span>${x.n}</span></button>`).join('');
+      grid.addEventListener('click', ev => { const b = ev.target.closest('[data-ic]'); if (b) { IC_SEL = +b.dataset.ic; icDetail(); } });
+      $('#ic-cast').addEventListener('click', icCast);
+    }
+    icDetail();
+  }
+  function icDetail() {
+    const IC = window.IChing, H = window.HD, x = IC.HEX[IC_SEL - 1]; if (!x) return;
+    for (const b of $$('#ic-grid [data-ic]')) b.setAttribute('aria-pressed', String(+b.dataset.ic === IC_SEL));
+    const gate = H && H.GATE ? `Human Design’da bu hekzagram ${x.n}. kapıdır: ${esc(H.GATE[x.n])} (${esc(H.CENTERS[H.CENTER_OF[x.n]].n)} merkezi).` : '';
+    $('#ic-detail').innerHTML = `${IC.figure(x)}<div><h4>${x.n}. ${esc(x.ad)} <span class="muted">${x.zh} · ${esc(x.py)}</span></h4><p class="muted">Üst: ${esc(x.upN)} · Alt: ${esc(x.loN)}</p><p>${esc(x.txt)}</p><p class="muted">${gate}</p></div>`;
+  }
+  function icCast() {
+    const IC = window.IChing, buf = new Uint32Array(1), rnd = () => { crypto.getRandomValues(buf); return buf[0] / 4294967296; };
+    const r = IC.cast(rnd), P = r.prim, Rl = r.rel;
+    const card = (x, mv, lab) => `<div>${IC.figure(x, { moving: mv })}<p><b>${lab}</b><br>${x.n}. ${esc(x.ad)} <span class="muted">${x.zh}</span></p></div>`;
+    const mv = r.moving.length ? `Değişen çizgiler (alttan sayılır): ${r.moving.map(i => i + 1).join(', ')}.` : 'Değişen çizgi yok.';
+    $('#ic-cast-out').innerHTML = `<div class="ic-cast"><div class="ic-pair">${card(P, r.moving, 'Ana hekzagram')}${Rl ? card(Rl, [], 'Değişim sonrası') : ''}</div><p>${esc(P.txt)}</p>${Rl ? `<p class="muted">Değişen çizgiler ikinci bir hekzagrama işaret eder: ${esc(Rl.ad)}. ${esc(Rl.txt)}</p>` : ''}<p class="muted">${mv} Çizgi çizgi yorum bu sayfada yok; ana ve değişim sonrası hekzagram birlikte okunur. Atış rastgeledir; sonuç, soruyu düşünmek için bir ayna olarak ele alınır.</p></div>`;
+    IC_SEL = P.n; icDetail();
   }
 
   // ------------------------------------------------------------ sentez
@@ -3384,7 +3461,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4429,7 +4506,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4459,6 +4536,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
       if (id === 'humandesign') renderHD();
+      if (id === 'iching') renderIChing();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();
