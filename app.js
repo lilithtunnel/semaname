@@ -3121,6 +3121,35 @@
     $('#per-tbl').innerHTML = h + '</tbody></table>';
   }
 
+  // ------------------------------------------------------------ human design
+  let HD_SIG = '', HD_R = null;
+  function renderHD() {
+    const box = $('#hd-main'); if (!box || !HAS || !window.HD || $('#tab-humandesign').hidden) return;
+    const H = window.HD, sig = chartSig();
+    if (!HD_R || HD_SIG !== sig) { HD_R = H.compute(C, N.ut); HD_SIG = sig; }
+    const h = HD_R, T = H.TYPE[h.type], A = H.AUTH[h.auth], DF = H.DEFN[h.defn], noT = S.noTime === '1';
+    const gl = g => `${g.gate}.${g.line}`;
+    const sum = [['Tip', T.n, T.tr + ' · nüfusun ' + T.pct], ['Strateji', T.strat, ''], ['Otorite', A.n, ''], ['Profil', h.prof.join('/'), H.LINE[h.prof[0]] + ' / ' + H.LINE[h.prof[1]]], ['Tanım', DF[0], h.defCenters.length + ' merkez, ' + h.defined.length + ' kanal']]
+      .map(([k, v, s]) => `<div><span class="k">${k}</span><span class="v">${esc(v)}${s ? `<small>${esc(s)}</small>` : ''}</span></div>`).join('');
+    const defN = Object.keys(H.CENTERS).filter(k => h.defCenters.includes(k)), openN = Object.keys(H.CENTERS).filter(k => !h.defCenters.includes(k));
+    const list = (ks, defd) => ks.length ? `<ul class="plain">${ks.map(k => `<li><b>${H.CENTERS[k].n}</b>: ${esc(defd ? H.CENT_T[k][0] : H.CENT_T[k][1])}</li>`).join('')}</ul>` : '<p class="muted">Yok.</p>';
+    const chs = h.defined.length ? h.defined.map(c => `${c.a}–${c.b}`).join(', ') : 'Tanımlı kanal yok';
+    const cross = h.cross.join(' · ');
+    box.innerHTML = `<div class="hd-sum">${sum}</div>`
+      + (noT ? '<p class="note">Doğum saatini bilmediğin için bu sayfadaki sonuçlar güvenilir değil: Ay günde yaklaşık iki kapı, Tasarım anı ve çizgiler saat içinde değişir. Saati öğrenince yeniden bak.</p>' : '')
+      + `<div class="block"><span class="kicker">Tip</span><h3>${esc(T.n)} (${esc(T.tr)})</h3><div class="prose"><p>${esc(T.txt)}</p><p><b>Strateji:</b> ${esc(T.strat)}. <b>Sistemin “yanlış yol” işareti:</b> ${esc(T.notself.toLowerCase())}; <b>doğru yolda olduğunun işareti:</b> ${esc(T.sig.toLowerCase())}.</p><p class="hd-q">${esc(T.q)}</p></div></div>`
+      + `<div class="block"><span class="kicker">Karar</span><h3>${esc(A.n)}</h3><div class="prose"><p>${esc(A.t)}</p></div></div>`
+      + `<div class="block"><span class="kicker">Profil</span><h3>${h.prof.join('/')} · ${esc(H.LINE[h.prof[0]])} / ${esc(H.LINE[h.prof[1]])}</h3><div class="prose"><p>${esc(H.profileText(h.prof))}</p><p>${esc(DF[1])}</p></div></div>`
+      + `<div class="block"><span class="kicker">Merkezler</span><h3>${h.defCenters.length} tanımlı, ${openN.length} açık</h3><div class="prose"><p><b>Tanımlı:</b> bu alanlar sabit çalışır; güvenilir ama değişmesi zor bir yanı olabilir.</p>${list(defN, true)}<p><b>Açık:</b> bu alanlar çevreden etkilenmeye açıktır; öğrenme alanı olabilir ve ortama göre kayabilir.</p>${list(openN, false)}</div></div>`
+      + `<div class="block"><span class="kicker">Kanallar</span><h3>${h.defined.length} tanımlı kanal</h3><div class="prose"><p>${esc(chs)}</p><p>Enkarnasyon haçının dört kapısı (Bilinçli Güneş, Dünya, Tasarım Güneş, Dünya): ${esc(cross)}.</p></div></div>`;
+    $('#hd-svg').innerHTML = H.bodygraph(h) + '<div class="hd-key"><span><i style="background:var(--ink)"></i>Doğum</span><span><i style="background:var(--rubric)"></i>Tasarım</span><span><i style="background:repeating-linear-gradient(90deg,var(--rubric) 0 3px,transparent 3px 6px)"></i>İkisi birden</span></div>';
+    $('#hd-cap').textContent = `Tasarım anı: ${fdl(h.designUt)} (Güneş doğumdan 88° geride).`;
+    let t = '<table><thead><tr><th>Nokta</th><th class="r">Doğum</th><th class="r">Tasarım</th></tr></thead><tbody>';
+    for (const b of H.BODIES) t += `<tr><td>${esc(H.BODY_TR[b])}</td><td class="r">${gl(h.pers[b])}</td><td class="r pd">${gl(h.des[b])}</td></tr>`;
+    $('#hd-tbl').innerHTML = t + '</tbody></table>';
+    $('#hd-note').textContent = H.NOTE;
+  }
+
   // ------------------------------------------------------------ sentez
   function renderSentez() {
     const el = $('#stz-plain'); if (!el || !HAS) return;
@@ -3355,7 +3384,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4400,7 +4429,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4429,6 +4458,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'an') renderAn();
       if (id === 'ay') renderGenelAy();
       if (id === 'cografya') renderCografya();
+      if (id === 'humandesign') renderHD();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

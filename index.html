@@ -32,6 +32,30 @@
 @font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/newsreader-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/newsreader-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Noto Sans Symbols 2';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/noto-symbols-2-subset.woff2) format('woff2')}
+/* Human Design */
+.hd-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+.hd-c { stroke: var(--ink); stroke-width: 1.2; fill: var(--paper); }
+.hd-c.open { fill: var(--paper); }
+.hd-c.def { fill: var(--rubric); fill-opacity: .88; stroke: var(--rubric); }
+.hd-c.c-sacral, .hd-c.c-root, .hd-c.c-solar, .hd-c.c-heart { fill-opacity: 1; }
+.hd-lb { font: 600 9px var(--font-body); fill: var(--muted); pointer-events: none; }
+.hd-lb.def { fill: #fff; }
+.hd-ch { stroke-width: 4; stroke-linecap: butt; }
+.hd-chg:not(.on) .hd-ch { stroke-width: 1.4; opacity: .5; }
+.hd-o { stroke: var(--hair); stroke-width: 2.5; }
+.hd-p { stroke: var(--ink); }
+.hd-d { stroke: var(--rubric); }
+.hd-b { stroke: var(--rubric); stroke-dasharray: 3 3; }
+.hd-b-wrap { stroke: var(--ink); }
+.hd-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 4px 0 22px; padding: 14px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.hd-sum div { min-width: 0; }
+.hd-sum .k { display: block; font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.hd-sum .v { display: block; font: 500 20px/1.2 var(--font-serif); margin-top: 2px; }
+.hd-sum .v small { display: block; font: 400 13px var(--font-body); color: var(--muted); margin-top: 2px; }
+#tab-humandesign .hd-q { color: var(--muted); }
+#tab-humandesign table .pd { color: var(--rubric); }
+#tab-humandesign .hd-key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); justify-content: center; margin-top: 6px; }
+#tab-humandesign .hd-key i { display: inline-block; width: 18px; height: 4px; vertical-align: middle; margin-right: 5px; }
 </style>
 <style>
 :root {
@@ -1708,6 +1732,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-donemler" data-tab="donemler" data-group="kisisel" aria-controls="tab-donemler" aria-selected="false">Uzun vade</button>
       <button role="tab" hidden id="t-aykisisel" data-tab="aykisisel" data-group="kisisel" aria-controls="tab-aykisisel" aria-selected="false">Ay döngün</button>
       <button role="tab" hidden id="t-cevrimkisisel" data-tab="cevrimkisisel" data-group="kisisel" aria-controls="tab-cevrimkisisel" aria-selected="false">Çevrimlerin</button>
+      <button role="tab" hidden id="t-humandesign" data-tab="humandesign" data-group="kisisel" aria-controls="tab-humandesign" aria-selected="false">Human Design</button>
       <button role="tab" hidden id="t-hesapla" data-tab="hesapla" data-group="kisisel" aria-controls="tab-hesapla" aria-selected="false">Hesapla</button>
       <button role="tab" hidden id="t-gunsec" data-tab="gunsec" data-group="sec" aria-controls="tab-gunsec" aria-selected="false">Gün seç</button>
       <button role="tab" hidden id="t-an" data-tab="an" data-group="sec" aria-controls="tab-an" aria-selected="false">An seç</button>
@@ -2140,6 +2165,16 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <p class="meta" id="per-note"></p>
   </section>
 
+  <!-- HUMAN DESIGN -->
+  <section class="panel" id="tab-humandesign" role="tabpanel" aria-labelledby="t-humandesign" hidden>
+    <div><span class="kicker">Doğum anın, ikinci bir bakışla</span><h2 class="sec-h">Human Design</h2><p class="deck">Doğum anın ve Güneş’in 88° geride olduğu “Tasarım” anı için gezegen konumları 64 kapıya ve 36 kanala çevrilir. Çıkan şema; bir tip, bir strateji, bir karar yolu ve bir profil önerir. Hesap astronomiktir; yorumu bir sembol sistemidir ve sınanarak okunmalıdır.</p></div>
+    <div class="spread narrow-aside">
+      <div class="col" id="hd-main"></div>
+      <div class="col"><figure class="plate"><div id="hd-svg"></div><figcaption id="hd-cap"></figcaption></figure><div class="block"><span class="kicker">Kapılar</span><h3>Doğum ve Tasarım</h3><div class="tbl-wrap" id="hd-tbl"></div></div></div>
+    </div>
+    <p class="meta" id="hd-note"></p>
+  </section>
+
   <!-- MİTOLOJİ -->
   <section class="panel" id="tab-mitoloji" role="tabpanel" aria-labelledby="t-mitoloji" hidden>
     <div><span class="kicker">Mitoloji · Genel · gökyüzünde şimdi</span><h2 class="sec-h">Mitin toplumsallaşması</h2><p class="deck">Ay, Mars ve Venüs’ün Güneş’le ilişkisi her günün tonunu bir figürle anlatır. Aşağıda şu an hangi hikâyenin oynandığını, kahramanın yolculuğunu ve haritadaki rolleri kart kart oku. Hepsi sembolik bir okumadır.</p></div>
@@ -2506,20 +2541,21 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=241"></script>
-<script defer src="engine.js?v=241"></script>
-<script defer src="yorum.js?v=241"></script>
-<script defer src="sabian.js?v=241"></script>
-<script defer src="rapor.js?v=241"></script>
-<script defer src="lab.js?v=241"></script>
-<script defer src="cities.js?v=241"></script>
-<script defer src="satranc.js?v=241"></script>
-<script defer src="satranc-motor.js?v=241"></script>
-<script defer src="satranc-oyun.js?v=241"></script>
-<script defer src="veri-metin.js?v=241"></script>
-<script defer src="harita-veri.js?v=241"></script>
-<script defer src="hanzi.js?v=241"></script>
-<script defer src="app.js?v=241"></script>
-<script defer src="ux.js?v=241"></script>
+<script defer src="lib/astronomy.browser.min.js?v=242"></script>
+<script defer src="engine.js?v=242"></script>
+<script defer src="yorum.js?v=242"></script>
+<script defer src="sabian.js?v=242"></script>
+<script defer src="rapor.js?v=242"></script>
+<script defer src="lab.js?v=242"></script>
+<script defer src="cities.js?v=242"></script>
+<script defer src="satranc.js?v=242"></script>
+<script defer src="satranc-motor.js?v=242"></script>
+<script defer src="satranc-oyun.js?v=242"></script>
+<script defer src="veri-metin.js?v=242"></script>
+<script defer src="harita-veri.js?v=242"></script>
+<script defer src="hanzi.js?v=242"></script>
+<script defer src="hd.js?v=242"></script>
+<script defer src="app.js?v=242"></script>
+<script defer src="ux.js?v=242"></script>
 </body>
 </html>
