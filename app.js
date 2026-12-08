@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3260,6 +3260,62 @@
     $('#gk-detail').innerHTML = `<div class="gk-ladder"><div class="gk-sh"><span class="k">Gölge</span><span class="v">${esc(x.shadow)}</span></div><div class="gk-gf"><span class="k">Hediye</span><span class="v">${esc(x.gift)}</span></div><div class="gk-si"><span class="k">Siddhi</span><span class="v">${esc(x.siddhi)}</span></div></div><p>${esc(x.txt)}</p><p class="muted">Aynı numara: Human Design ${x.n}. kapı${H && H.GATE ? ' (' + esc(H.GATE[x.n]) + ')' : ''}${hx ? ', I Ching ' + x.n + '. hekzagram (' + esc(hx.ad) + ')' : ''}.</p><p class="hd-q">Bu hafta hangi basamakta davrandığını fark ettiğin bir an var mı? Gölgeden hediyeye geçişte seni ne yavaşlattı ya da hızlandırdı?</p>`;
   }
 
+  // ------------------------------------------------------------ numeroloji
+  const NKEY = 'semaname-num';
+  function numInputs() {
+    const sv = store.get(NKEY) || {};
+    const nm = sv.name != null ? sv.name : (HAS && S.name && S.name !== 'Anlık harita' ? S.name : '');
+    return { name: nm, date: sv.date || (HAS ? S.date : ''), sys: sv.sys || 'pisagor' };
+  }
+  function renderNum(fromForm) {
+    const NU = window.Numeroloji; if (!NU || $('#tab-numeroloji').hidden) return;
+    const f = $('#nm-form');
+    if (!f.dataset.on) {
+      f.dataset.on = '1';
+      f.addEventListener('submit', ev => { ev.preventDefault(); store.set(NKEY, { name: $('#nm-name').value.trim(), date: $('#nm-date').value, sys: $('#nm-sys').value }); renderNum(true); });
+      const v = numInputs(); $('#nm-name').value = v.name; $('#nm-date').value = v.date; $('#nm-sys').value = v.sys;
+    }
+    const v = { name: $('#nm-name').value.trim(), date: $('#nm-date').value, sys: $('#nm-sys').value };
+    const L = $('#nm-l'), Cn = $('#nm-c'), R = $('#nm-r');
+    const r = NU.compute(v.date, v.name, v.sys, new Date());
+    if (!r) { L.innerHTML = '<p class="muted">Doğum tarihini girip “Hesapla”ya bas; ad eklersen ifade, ruh dürtüsü ve kişilik sayıları da çıkar.</p>'; Cn.innerHTML = ''; R.innerHTML = ''; return; }
+    const lab = x => NU.MASTER.includes(x) ? `${x}/${NU.red(x, false).v}` : String(x);
+    const chain = x => x.chain.length > 1 ? `<small>${x.chain.join(' → ')}</small>` : '';
+    const kt = x => x && x.karmic ? `<span class="nm-k">Karmik borç ${NU.KARMIC_T[x.karmic][0]}</span>` : '';
+    const card = (title, x, txt, extra) => `<div class="nm-card"><div class="nm-n">${lab(x.v)}${chain(x)}</div><div><h4>${title}</h4><b class="t">${esc(NU.CORE[x.v][0])}</b><p>${esc(txt)}</p>${extra || ''}${kt(x)}</div></div>`;
+    const noName = t => `<div class="nm-card"><div class="nm-n">–</div><div><h4>${t}</h4><p class="muted">Ad girilmedi; doğum adını yazınca bu sayı da hesaplanır.</p></div></div>`;
+    let h = '<div class="block"><span class="kicker">Çekirdek</span><h3>Çekirdek sayılar</h3>';
+    h += card('Yaşam yolu', r.lp, NU.LP[r.lp.v], `<p class="muted">Gün, ay ve yıl ayrı ayrı indirgenip toplanır.</p>`);
+    h += card('Doğum günü', r.bday, NU.BDAY[r.bday.v], `<p class="muted">Ayın ${r.d}. günü.</p>`);
+    h += r.exp ? card('İfade', r.exp, NU.EXP[r.exp.v], `<p class="muted">Adın tüm harfleri (${r.nn.tot}).</p>`) : noName('İfade');
+    h += r.soul ? card('Ruh dürtüsü', r.soul, NU.SOUL[r.soul.v], `<p class="muted">Sesli harfler (${r.nn.vow}).</p>`) : noName('Ruh dürtüsü');
+    h += r.pers ? card('Kişilik', r.pers, NU.PERS[r.pers.v], `<p class="muted">Ünsüz harfler (${r.nn.con}).</p>`) : noName('Kişilik');
+    if (r.mat) h += card('Olgunluk', r.mat, NU.MAT[r.mat.v], `<p class="muted">Yaşam yolu ile ifade sayısının toplamı; yaklaşık 35–40 yaştan sonra belirginleşir.</p>`);
+    L.innerHTML = h + '</div>';
+    // pisagor karesi
+    const cells = [3, 6, 9, 2, 5, 8, 1, 4, 7].map(n => `<div class="${r.grid[n] ? '' : 'z'}"><i>${n}</i>${r.grid[n] ? String(n).repeat(r.grid[n]) : ''}</div>`).join('');
+    const arr = r.lines.filter(l => l.state !== 'kısmi').map(l => { const d = NU.LINES.find(x => x.id === l.id); return `<li class="${l.state}"><b>${d.ad}</b> <span>(${l.d.join('-')})</span> <span class="st">${l.state === 'var' ? 'dolu' : 'boş'}</span><br>${esc(l.state === 'var' ? d.pres : d.miss)}</li>`; }).join('');
+    Cn.innerHTML = `<div class="block"><span class="kicker">Pisagor karesi</span><h3>Doğum tarihindeki rakamlar</h3><div class="nm-sq" role="img" aria-label="Pisagor karesi">${cells}</div><p class="muted" style="text-align:center">${String(r.d).padStart(2, '0')}.${String(r.m).padStart(2, '0')}.${r.y}: her rakam kendi karesinde sayısı kadar yazılır; sıfır sayılmaz.</p><ul class="nm-arr">${arr || '<li class="muted">Tam dolu ya da tam boş bir ok yok; kareler kısmen dolu.</li>'}</ul></div>`;
+    // sağ
+    const yrNow = r.years[0];
+    let q = `<div class="block"><span class="kicker">Zamanlama</span><h3>Kişisel yıl, ay ve gün</h3><div class="nm-cyc"><div><span class="k">Yıl ${yrNow.y}</span><span class="v">${r.py}</span></div><div><span class="k">Bu ay</span><span class="v">${r.pm}</span></div><div><span class="k">Bugün</span><span class="v">${r.pd}</span></div><div><span class="k">Evrensel gün</span><span class="v">${r.uni}</span></div></div><p>${esc(NU.YEAR[r.py])}</p><p class="muted">Bu ay ${esc(NU.MONTH[r.pm])} bir ay olarak okunur. Sonraki yıllar: ${r.years.slice(1).map(y => `${y.y} → ${y.n}`).join(', ')}.</p></div>`;
+    q += `<div class="block"><span class="kicker">Dönemler</span><h3>Dört zirve ve meydan okuma</h3><div class="tbl-wrap nm-pin"><table><thead><tr><th>Dönem</th><th>Yaş</th><th class="r">Zirve</th><th class="r">Meydan okuma</th></tr></thead><tbody>`
+      + r.pin.map((p, i) => `<tr class="${i === r.curIdx ? 'cur' : ''}"><td>${i + 1}.</td><td>${p.from}–${p.to == null ? '…' : p.to}</td><td class="r">${lab(p.n)}</td><td class="r">${r.chal[i].n}</td></tr>`).join('')
+      + `</tbody></table></div>`;
+    if (r.curIdx >= 0) { const p = r.pin[r.curIdx], c = r.chal[r.curIdx], pv = NU.red(p.n, false).v; q += `<p><b>Şimdi (${r.age} yaşında) ${r.curIdx + 1}. dönem:</b> ${esc(NU.PIN[pv])}${NU.MASTER.includes(p.n) ? ' Usta sayı bu dönemde daha yüksek bir çağrı olarak okunur.' : ''}</p><p class="muted">Meydan okuma ${c.n}: ${esc(NU.CHALL[c.n])}</p>`; }
+    q += '</div>';
+    if (r.has) {
+      q += `<div class="block"><span class="kicker">Ad</span><h3>Eksik sayılar ve tutku</h3>`
+        + (r.passion.length ? `<p><b>Tutku sayısı ${r.passion.join(', ')}:</b> adında en çok yinelenen değer; ${esc(NU.CORE[r.passion[0]][1])} alanı belirgin olabilir.</p>` : '')
+        + (r.missing.length ? `<p><b>Adında olmayan sayılar:</b> ${r.missing.join(', ')}. Bu alanlar bilinçle geliştirilen dersler olarak okunur.</p><ul class="plain">${r.missing.map(k => `<li><b>${k}:</b> ${esc(NU.MISS[k])}</li>`).join('')}</ul>` : '<p>Adında 1–9 arası bütün değerler var.</p>')
+        + `<details><summary class="muted">Harf dökümü (${v.sys === 'kaldani' ? 'Kaldani' : 'Pisagor'})</summary><p class="nm-letters">${r.nn.letters.map(l => `<span class="${l.vowel ? 'v' : ''}">${l.c}${l.v}</span>`).join('')}</p><p class="muted">Kırmızı çerçeveliler sesli harf sayılır. Y, yanında sesli harf yoksa sesli kabul edilir.</p></details></div>`;
+    }
+    q += `<div class="block"><span class="kicker">Ders</span><h3>Karmik borç sayıları</h3>`
+      + (r.kar.length ? r.kar.map(k => `<p><b>${k.lab}: ${NU.KARMIC_T[k.n][0]}.</b> ${esc(NU.KARMIC_T[k.n][1])}</p>`).join('') : '<p class="muted">Çekirdek sayıların indirgeme zincirinde 13, 14, 16 ya da 19 yok.</p>')
+      + '</div>';
+    R.innerHTML = q;
+  }
+
   // ------------------------------------------------------------ sentez
   function renderSentez() {
     const el = $('#stz-plain'); if (!el || !HAS) return;
@@ -3494,7 +3550,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4539,7 +4595,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4571,6 +4627,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'humandesign') renderHD();
       if (id === 'iching') renderIChing();
       if (id === 'genekeys') renderGK();
+      if (id === 'numeroloji') renderNum();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

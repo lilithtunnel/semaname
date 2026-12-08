@@ -111,6 +111,39 @@ circle.hd-hit { pointer-events: all; stroke: none; }
 .gk-sp button { background: none; border: 0; padding: 0; color: var(--rubric); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .gk-sp small { display: block; color: var(--muted); }
 @media (max-width: 760px) { .gk-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.nm-form { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 16px 0 6px; }
+.nm-form label { display: grid; gap: 4px; font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.nm-form input, .nm-form select { font: 400 16px var(--font-body); padding: 7px 9px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); min-width: 170px; }
+.nm-hint { font-size: 14px; margin: 0 0 14px; }
+.nm-card { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--hair); align-items: start; }
+.nm-card:first-of-type { border-top: 0; }
+.nm-n { font: 500 38px/1 var(--font-serif); color: var(--rubric); text-align: center; }
+.nm-n small { display: block; font: 400 11px var(--font-body); color: var(--muted); margin-top: 3px; letter-spacing: 0; }
+.nm-card h4 { margin: 0; font: 600 13px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.nm-card b.t { display: block; font: 500 18px var(--font-serif); margin: 2px 0; }
+.nm-card p { margin: 4px 0 0; }
+.nm-k { display: inline-block; margin-top: 6px; padding: 1px 7px; border: 1px solid var(--rubric); color: var(--rubric); font-size: 12px; }
+.nm-sq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: 260px; margin: 6px auto 8px; border: 1px solid var(--ink); }
+.nm-sq div { position: relative; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--hair); font: 500 24px var(--font-serif); letter-spacing: .08em; color: var(--ink); }
+.nm-sq div i { position: absolute; top: 3px; left: 5px; font: 400 11px var(--font-body); color: var(--muted); font-style: normal; letter-spacing: 0; }
+.nm-sq div.z { color: var(--hair); }
+.nm-arr { list-style: none; margin: 8px 0 0; padding: 0; }
+.nm-arr li { padding: 8px 0; border-top: 1px solid var(--hair); font-size: 15px; }
+.nm-arr li:first-child { border-top: 0; }
+.nm-arr b { font-weight: 600; }
+.nm-arr .st { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.nm-arr li.var .st { color: var(--rubric); }
+.nm-arr li.yok .st { color: var(--muted); }
+.nm-arr li.kısmi { display: none; }
+.nm-arr li.kısmi.show { display: block; }
+.nm-cyc { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.nm-cyc div { padding: 8px 0; border-top: 2px solid var(--ink); }
+.nm-cyc .k { display: block; font: 600 11px var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.nm-cyc .v { display: block; font: 500 28px/1.1 var(--font-serif); color: var(--rubric); }
+.nm-pin tr.cur td { background: color-mix(in srgb, var(--rubric) 7%, transparent); font-weight: 600; }
+.nm-letters { font-size: 13px; color: var(--muted); }
+.nm-letters span { display: inline-block; margin: 0 6px 6px 0; padding: 1px 5px; border: 1px solid var(--hair); }
+.nm-letters span.v { border-color: var(--rubric); color: var(--rubric); }
 </style>
 <style>
 :root {
@@ -1802,6 +1835,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-humandesign" data-tab="humandesign" data-expert data-group="deneysel" aria-controls="tab-humandesign" aria-selected="false">Human Design</button>
       <button role="tab" hidden id="t-iching" data-tab="iching" data-expert data-group="deneysel" aria-controls="tab-iching" aria-selected="false">I Ching</button>
       <button role="tab" hidden id="t-genekeys" data-tab="genekeys" data-expert data-group="deneysel" aria-controls="tab-genekeys" aria-selected="false">Gene Keys</button>
+      <button role="tab" hidden id="t-numeroloji" data-tab="numeroloji" data-expert data-group="deneysel" aria-controls="tab-numeroloji" aria-selected="false">Numeroloji</button>
       
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
@@ -2260,6 +2294,23 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     <p class="meta">Gölge, Hediye ve Siddhi adları Richard Rudd’un Gene Keys çalışmasındaki çerçeveye dayanır; açıklama cümleleri bu sitenin kendi yazımıdır.</p>
   </section>
 
+  <!-- NUMEROLOJİ -->
+  <section class="panel" id="tab-numeroloji" role="tabpanel" aria-labelledby="t-numeroloji" hidden>
+    <div><span class="kicker">Deneysel</span><h2 class="sec-h">Numeroloji</h2><p class="deck">Doğum tarihinden ve doğum adından türeyen sayıların okuması: yaşam yolu, ifade, ruh dürtüsü, kişilik, Pisagor karesi, kişisel yıl, dört zirve ve meydan okuma. Hesap yalnızca tarih ve harf toplamıdır; yorumu bir sembol sistemidir ve sınanarak okunmalıdır. Girdiğin ad ve tarih yalnız bu tarayıcıda kalır.</p></div>
+    <form id="nm-form" class="nm-form" autocomplete="off">
+      <label>Doğum adı (tam ad)<input type="text" id="nm-name" placeholder="Örn. Ayşe Yılmaz" maxlength="80"></label>
+      <label>Doğum tarihi<input type="date" id="nm-date"></label>
+      <label>Harf sistemi<select id="nm-sys"><option value="pisagor">Pisagor</option><option value="kaldani">Kaldani</option></select></label>
+      <button type="submit" class="btn">Hesapla</button>
+    </form>
+    <p class="muted nm-hint">Doğum belgesindeki tam adı yaz (ikinci adlar ve soyad dahil). Takma ad ya da evlilik sonrası soyadı ayrı bir okuma verir. Türkçe harfler Latin karşılığıyla sayılır.</p>
+    <div class="ura-trio">
+      <div class="ura-l" id="nm-l"></div>
+      <div class="ura-c" id="nm-c"></div>
+      <div class="ura-r" id="nm-r"></div>
+    </div>
+  </section>
+
   <!-- MİTOLOJİ -->
   <section class="panel" id="tab-mitoloji" role="tabpanel" aria-labelledby="t-mitoloji" hidden>
     <div><span class="kicker">Mitoloji · Genel · gökyüzünde şimdi</span><h2 class="sec-h">Mitin toplumsallaşması</h2><p class="deck">Ay, Mars ve Venüs’ün Güneş’le ilişkisi her günün tonunu bir figürle anlatır. Aşağıda şu an hangi hikâyenin oynandığını, kahramanın yolculuğunu ve haritadaki rolleri kart kart oku. Hepsi sembolik bir okumadır.</p></div>
@@ -2626,24 +2677,25 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=245"></script>
-<script defer src="engine.js?v=245"></script>
-<script defer src="yorum.js?v=245"></script>
-<script defer src="sabian.js?v=245"></script>
-<script defer src="rapor.js?v=245"></script>
-<script defer src="lab.js?v=245"></script>
-<script defer src="cities.js?v=245"></script>
-<script defer src="satranc.js?v=245"></script>
-<script defer src="satranc-motor.js?v=245"></script>
-<script defer src="satranc-oyun.js?v=245"></script>
-<script defer src="veri-metin.js?v=245"></script>
-<script defer src="harita-veri.js?v=245"></script>
-<script defer src="hanzi.js?v=245"></script>
-<script defer src="hd.js?v=245"></script>
-<script defer src="iching.js?v=245"></script>
-<script defer src="genekeys.js?v=245"></script>
-<script defer src="hd-metin.js?v=245"></script>
-<script defer src="app.js?v=245"></script>
-<script defer src="ux.js?v=245"></script>
+<script defer src="lib/astronomy.browser.min.js?v=246"></script>
+<script defer src="engine.js?v=246"></script>
+<script defer src="yorum.js?v=246"></script>
+<script defer src="sabian.js?v=246"></script>
+<script defer src="rapor.js?v=246"></script>
+<script defer src="lab.js?v=246"></script>
+<script defer src="cities.js?v=246"></script>
+<script defer src="satranc.js?v=246"></script>
+<script defer src="satranc-motor.js?v=246"></script>
+<script defer src="satranc-oyun.js?v=246"></script>
+<script defer src="veri-metin.js?v=246"></script>
+<script defer src="harita-veri.js?v=246"></script>
+<script defer src="hanzi.js?v=246"></script>
+<script defer src="hd.js?v=246"></script>
+<script defer src="iching.js?v=246"></script>
+<script defer src="genekeys.js?v=246"></script>
+<script defer src="numeroloji.js?v=246"></script>
+<script defer src="hd-metin.js?v=246"></script>
+<script defer src="app.js?v=246"></script>
+<script defer src="ux.js?v=246"></script>
 </body>
 </html>
