@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3227,6 +3227,39 @@
     IC_SEL = P.n; icDetail();
   }
 
+  // ------------------------------------------------------------ gene keys
+  let GK_SEL = 0;
+  function renderGK() {
+    const GK = window.GeneKeys, H = window.HD; if (!GK || !H || $('#tab-genekeys').hidden) return;
+    const k = n => GK.KEYS[n - 1];
+    const ladder = x => `<div class="gk-ladder"><div class="gk-sh"><span class="k">Gölge</span><span class="v">${esc(x.shadow)}</span></div><div class="gk-gf"><span class="k">Hediye</span><span class="v">${esc(x.gift)}</span></div><div class="gk-si"><span class="k">Siddhi</span><span class="v">${esc(x.siddhi)}</span></div></div>`;
+    const now = C.utFromDate(new Date()), sg = H.gateOf(C.bodyLon('Sun', now));
+    $('#gk-today').innerHTML = `<p><b>${sg.gate}. anahtar</b> <span class="muted">· Güneş şu an burada</span></p>${ladder(k(sg.gate))}<p>${esc(k(sg.gate).txt)}</p>`;
+    const bb = $('#gk-birth-b'), mine = new Set();
+    if (!HAS) bb.hidden = true;
+    else {
+      bb.hidden = false;
+      const sig = chartSig(); if (!HD_R || HD_SIG !== sig) { HD_R = H.compute(C, N.ut); HD_SIG = sig; }
+      $('#gk-birth').innerHTML = GK.SPHERES.map(([id, nm, set, body, tx]) => { const g = HD_R[set][body].gate, x = k(g); mine.add(g); return `<div class="gk-sp"><b>${nm}</b>: <button type="button" data-gk="${g}">${g}. anahtar</button> · ${esc(x.shadow)} → ${esc(x.gift)} → ${esc(x.siddhi)}<small>${esc(tx)}</small></div>`; }).join('')
+        + (S.noTime === '1' ? '<p class="note">Doğum saatini bilmediğin için Tasarım küreleri (Işıma ve Amaç) güvenilir değil.</p>' : '');
+    }
+    const grid = $('#gk-grid');
+    if (!grid.dataset.on) {
+      grid.dataset.on = '1'; GK_SEL = sg.gate;
+      grid.innerHTML = GK.KEYS.map(x => `<button type="button" data-gk="${x.n}" aria-pressed="false" title="${x.n}. ${esc(x.shadow)} → ${esc(x.gift)} → ${esc(x.siddhi)}">${x.n}</button>`).join('');
+      $('#tab-genekeys').addEventListener('click', ev => { const b = ev.target.closest('[data-gk]'); if (b) { GK_SEL = +b.dataset.gk; gkDetail(); } });
+    }
+    for (const b of $$('#gk-grid [data-gk]')) b.classList.toggle('mine', mine.has(+b.dataset.gk));
+    gkDetail();
+  }
+  function gkDetail() {
+    const GK = window.GeneKeys, H = window.HD, IC = window.IChing, x = GK.KEYS[GK_SEL - 1]; if (!x) return;
+    for (const b of $$('#gk-grid [data-gk]')) b.setAttribute('aria-pressed', String(+b.dataset.gk === GK_SEL));
+    $('#gk-h').textContent = `${x.n}. anahtar`;
+    const hx = IC && IC.HEX[x.n - 1];
+    $('#gk-detail').innerHTML = `<div class="gk-ladder"><div class="gk-sh"><span class="k">Gölge</span><span class="v">${esc(x.shadow)}</span></div><div class="gk-gf"><span class="k">Hediye</span><span class="v">${esc(x.gift)}</span></div><div class="gk-si"><span class="k">Siddhi</span><span class="v">${esc(x.siddhi)}</span></div></div><p>${esc(x.txt)}</p><p class="muted">Aynı numara: Human Design ${x.n}. kapı${H && H.GATE ? ' (' + esc(H.GATE[x.n]) + ')' : ''}${hx ? ', I Ching ' + x.n + '. hekzagram (' + esc(hx.ad) + ')' : ''}.</p><p class="hd-q">Bu hafta hangi basamakta davrandığını fark ettiğin bir an var mı? Gölgeden hediyeye geçişte seni ne yavaşlattı ya da hızlandırdı?</p>`;
+  }
+
   // ------------------------------------------------------------ sentez
   function renderSentez() {
     const el = $('#stz-plain'); if (!el || !HAS) return;
@@ -3461,7 +3494,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4506,7 +4539,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4537,6 +4570,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'cografya') renderCografya();
       if (id === 'humandesign') renderHD();
       if (id === 'iching') renderIChing();
+      if (id === 'genekeys') renderGK();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

@@ -94,6 +94,23 @@ circle.hd-hit { pointer-events: all; stroke: none; }
 .ic-cast .ic-pair { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 8px; }
 .ic-cast .ic-fig { width: 56px; height: auto; }
 @media (max-width: 760px) { .ic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gk-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.gk-grid button { padding: 7px 0; background: none; border: 1px solid var(--hair); color: var(--ink); font: 500 13px var(--font-body); cursor: pointer; font-variant-numeric: tabular-nums; }
+.gk-grid button:hover, .gk-grid button[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); }
+.gk-grid button[aria-pressed="true"] { background: color-mix(in srgb, var(--rubric) 8%, transparent); }
+.gk-grid button.mine { border-color: var(--ink); }
+.gk-ladder { display: grid; gap: 0; margin: 4px 0 12px; }
+.gk-ladder div { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--hair); align-items: baseline; }
+.gk-ladder div:first-child { border-top: 0; }
+.gk-ladder .k { font: 600 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.gk-ladder .v { font: 500 18px var(--font-serif); }
+.gk-sh .v { color: var(--muted); } .gk-gf .v { color: var(--ink); } .gk-si .v { color: var(--rubric); }
+.gk-sp { padding: 10px 0; border-top: 1px solid var(--hair); }
+.gk-sp:first-child { border-top: 0; }
+.gk-sp b { font-weight: 600; }
+.gk-sp button { background: none; border: 0; padding: 0; color: var(--rubric); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.gk-sp small { display: block; color: var(--muted); }
+@media (max-width: 760px) { .gk-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 </style>
 <style>
 :root {
@@ -1784,6 +1801,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button role="tab" hidden id="t-cografya" data-tab="cografya" data-expert data-group="deneysel" aria-controls="tab-cografya" aria-selected="false">Coğrafi</button>
       <button role="tab" hidden id="t-humandesign" data-tab="humandesign" data-expert data-group="deneysel" aria-controls="tab-humandesign" aria-selected="false">Human Design</button>
       <button role="tab" hidden id="t-iching" data-tab="iching" data-expert data-group="deneysel" aria-controls="tab-iching" aria-selected="false">I Ching</button>
+      <button role="tab" hidden id="t-genekeys" data-tab="genekeys" data-expert data-group="deneysel" aria-controls="tab-genekeys" aria-selected="false">Gene Keys</button>
       
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
@@ -2231,6 +2249,17 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
     </div>
   </section>
 
+  <!-- GENE KEYS -->
+  <section class="panel" id="tab-genekeys" role="tabpanel" aria-labelledby="t-genekeys" hidden>
+    <div><span class="kicker">Deneysel</span><h2 class="sec-h">64 Gene Keys</h2><p class="deck">Her anahtar üç basamaklı bir merdivendir: tepkisel kalıp (Gölge), onu bilinçle yaşamak (Hediye) ve en yüksek hâl (Siddhi). Anahtar numaraları Human Design kapılarıyla ve I Ching hekzagramlarıyla aynıdır; doğum anındaki dört küre aynı hesaptan okunur. Bu bir sembol sistemidir; metinler tanım ve gözlem sorusu olarak okunmalıdır.</p></div>
+    <div class="ura-trio">
+      <div class="ura-l"><div class="block"><span class="kicker">Şimdi</span><h3>Bugünün anahtarı</h3><div id="gk-today"></div></div><div class="block" id="gk-birth-b"><span class="kicker">Doğum</span><h3>Dört küren</h3><div id="gk-birth"></div></div></div>
+      <div class="ura-c"><div class="block"><span class="kicker">Sözlük</span><h3>64 anahtar</h3><div id="gk-grid" class="gk-grid"></div></div></div>
+      <div class="ura-r"><div class="block"><span class="kicker">Seçili</span><h3 id="gk-h">Anahtar</h3><div id="gk-detail"></div></div></div>
+    </div>
+    <p class="meta">Gölge, Hediye ve Siddhi adları Richard Rudd’un Gene Keys çalışmasındaki çerçeveye dayanır; açıklama cümleleri bu sitenin kendi yazımıdır.</p>
+  </section>
+
   <!-- MİTOLOJİ -->
   <section class="panel" id="tab-mitoloji" role="tabpanel" aria-labelledby="t-mitoloji" hidden>
     <div><span class="kicker">Mitoloji · Genel · gökyüzünde şimdi</span><h2 class="sec-h">Mitin toplumsallaşması</h2><p class="deck">Ay, Mars ve Venüs’ün Güneş’le ilişkisi her günün tonunu bir figürle anlatır. Aşağıda şu an hangi hikâyenin oynandığını, kahramanın yolculuğunu ve haritadaki rolleri kart kart oku. Hepsi sembolik bir okumadır.</p></div>
@@ -2597,23 +2626,24 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=244"></script>
-<script defer src="engine.js?v=244"></script>
-<script defer src="yorum.js?v=244"></script>
-<script defer src="sabian.js?v=244"></script>
-<script defer src="rapor.js?v=244"></script>
-<script defer src="lab.js?v=244"></script>
-<script defer src="cities.js?v=244"></script>
-<script defer src="satranc.js?v=244"></script>
-<script defer src="satranc-motor.js?v=244"></script>
-<script defer src="satranc-oyun.js?v=244"></script>
-<script defer src="veri-metin.js?v=244"></script>
-<script defer src="harita-veri.js?v=244"></script>
-<script defer src="hanzi.js?v=244"></script>
-<script defer src="hd.js?v=244"></script>
-<script defer src="iching.js?v=244"></script>
-<script defer src="hd-metin.js?v=244"></script>
-<script defer src="app.js?v=244"></script>
-<script defer src="ux.js?v=244"></script>
+<script defer src="lib/astronomy.browser.min.js?v=245"></script>
+<script defer src="engine.js?v=245"></script>
+<script defer src="yorum.js?v=245"></script>
+<script defer src="sabian.js?v=245"></script>
+<script defer src="rapor.js?v=245"></script>
+<script defer src="lab.js?v=245"></script>
+<script defer src="cities.js?v=245"></script>
+<script defer src="satranc.js?v=245"></script>
+<script defer src="satranc-motor.js?v=245"></script>
+<script defer src="satranc-oyun.js?v=245"></script>
+<script defer src="veri-metin.js?v=245"></script>
+<script defer src="harita-veri.js?v=245"></script>
+<script defer src="hanzi.js?v=245"></script>
+<script defer src="hd.js?v=245"></script>
+<script defer src="iching.js?v=245"></script>
+<script defer src="genekeys.js?v=245"></script>
+<script defer src="hd-metin.js?v=245"></script>
+<script defer src="app.js?v=245"></script>
+<script defer src="ux.js?v=245"></script>
 </body>
 </html>
