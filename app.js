@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji', 'sorukutusu'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3267,6 +3267,97 @@
     const nm = sv.name != null ? sv.name : (HAS && S.name && S.name !== 'Anlık harita' ? S.name : '');
     return { name: nm, date: sv.date || (HAS ? S.date : ''), sys: sv.sys || 'pisagor' };
   }
+
+  // ------------------------------------------------------------ Soru Kutusu
+  const SK_KEY = 'semaname.sk';
+  let SK_OPEN = null;
+  const skLoad = () => { try { return JSON.parse(localStorage.getItem(SK_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const skSave = s => { try { localStorage.setItem(SK_KEY, JSON.stringify(s)); } catch (e) {} };
+  function skDeal(S) {
+    const L = window.SoruKutusu.LIST, seen = new Set(S.seen || []);
+    let pool = L.filter(x => !seen.has(x.id));
+    if (pool.length < 12) { S.seen = []; pool = L.slice(); }
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const per = {}, pick = [];
+    for (const x of pool) if (pick.length < 12 && (per[x.c] || 0) < 2) { per[x.c] = (per[x.c] || 0) + 1; pick.push(x.id); }
+    for (const x of pool) if (pick.length < 12 && !pick.includes(x.id)) pick.push(x.id);
+    S.deal = pick; S.opened = []; skSave(S); return S;
+  }
+  // Haritadan kişisel cümle; doğum bilgisi yoksa boş döner
+  function skPers(t) {
+    if (!t || !HAS || !N) return '';
+    const nm = k => Y.NAME[k] || k, sg = i => C.SIGNS[i], where = k => `${sg(N.pts[k].sign)} burcunda, ${N.pts[k].house}. evde`;
+    const first = s => { const m = /^.+?[.!?](?=\s|$)/.exec(s || ''); return m ? m[0] : (s || ''); };
+    try {
+      if (t === 'ASC') return `Senin Yükselenin ${sg(N.pts.ASC.sign)} burcunda; haritanın yöneticisi ${nm(N.chartRuler)}, ${where(N.chartRuler)}.`;
+      if (t === 'MC') return `Senin MC’n ${sg(N.pts.MC.sign)} burcunda; kariyer yönünün yöneticisi ${nm(C.RULER[N.pts.MC.sign])}, ${where(C.RULER[N.pts.MC.sign])}.`;
+      let m = /^H(\d+)$/.exec(t);
+      if (m) {
+        const h = +m[1], cs = C.signOf(N.houses.cusps[h]), rl = C.RULER[cs];
+        const inH = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => N.pts[k] && N.pts[k].house === h).map(nm);
+        return `Senin haritanda ${h}. ev (${Y.HOUSE[h].short}) ${sg(cs)} burcunda başlıyor${inH.length ? `; içinde ${inH.join(', ')} var` : '; içinde gezegen yok'}. Evin yöneticisi ${nm(rl)}, ${where(rl)}; bu alanın hikâyesi büyük ölçüde oradan şekilleniyor olabilir.`;
+      }
+      if (t === 'SR') {
+        const bd = new Date(S.date + 'T12:00:00'), yr = 365.25 * 864e5, age = (Date.now() - bd) / yr;
+        const y1 = new Date(+bd + 29.46 * yr).getFullYear(), y2 = new Date(+bd + 58.9 * yr).getFullYear();
+        const when = age < 28 ? `İlk Satürn dönüşün yaklaşık ${y1} yılında olacak.` : age < 31 ? `İlk Satürn dönüşünün içinde olabilirsin (yaklaşık ${y1}).` : age < 57 ? `İlk Satürn dönüşün yaklaşık ${y1} yılında yaşandı; ikincisi yaklaşık ${y2} yılında.` : `Satürn dönüşlerin yaklaşık ${y1} ve ${y2} yıllarında yaşandı.`;
+        return `${when} Doğum haritanda Satürn ${where('Saturn')}; dönüşün temaları o evin alanında yoğunlaşıyor olabilir.`;
+      }
+      if (t === 'RX') {
+        const tr = SNAP && SNAP.transit && SNAP.transit.Mercury, now = tr ? (tr.retro ? 'Şu an Merkür geri harekette.' : 'Şu an Merkür ileri harekette.') : '';
+        const hs = N.pts.Mercury.house;
+        return `${now} Senin Merkür’ün ${where('Mercury')}; yavaşlamayı en çok ${Y.HOUSE[hs].short} alanında hissediyor olabilirsin.`.trim();
+      }
+      if (N.pts[t]) {
+        const p = N.pts[t], ps = Y.PS && Y.PS[t] && Y.PS[t][p.sign];
+        return `Haritanda ${nm(t)} ${where(t)} (${Y.HOUSE[p.house].short})${p.retro ? ', doğumda geri harekette' : ''}.${ps ? ' ' + first(ps) : ''}`;
+      }
+    } catch (e) { console.error(e); }
+    return '';
+  }
+  function skClose() {
+    const ov = $('#sk-ov'); if (ov.hidden) return;
+    ov.hidden = true; const id = SK_OPEN && SK_OPEN.id; SK_OPEN = null;
+    const b = id != null && $(`#sk-grid [data-id="${id}"]`); if (b) b.focus();
+  }
+  function skShow(stage) {
+    const L = window.SoruKutusu, x = L.LIST[SK_OPEN.id], card = $('#sk-card'), n = SK_OPEN.n;
+    if (stage === 1) card.innerHTML = `<span class="kicker">${esc(L.CAT[x.c])} · Kutu ${n}</span><h3>${esc(x.q)}</h3><p class="muted">Bu sorunun cevabını görmek ister misin?</p><div class="sk-acts"><button type="button" class="btn" data-sk="yes">Evet, cevabı göster</button><button type="button" class="btn" data-sk="no">Şimdi değil</button></div>`;
+    else {
+      const ps = skPers(x.t);
+      card.innerHTML = `<span class="kicker">${esc(L.CAT[x.c])} · Kutu ${n}</span><h3>${esc(x.q)}</h3><p class="sk-a">${esc(x.a)}</p>${ps ? `<p class="sk-pers"><span class="sc">Haritandan</span><br>${esc(ps)}</p>` : `<p class="sk-pers muted">Doğum bilgini girersen buraya haritandan kişisel bir cümle de gelir.</p>`}<div class="sk-acts"><button type="button" class="btn" data-sk="no">Kutulara dön</button></div>`;
+    }
+    const f = card.querySelector('[data-sk]'); if (f) f.focus({ preventScroll: true });
+  }
+  function skOpen(btn) {
+    const r = btn.getBoundingClientRect(), card = $('#sk-card');
+    SK_OPEN = { id: +btn.dataset.id, n: +btn.dataset.i + 1 };
+    card.style.setProperty('--dx', (r.left + r.width / 2 - innerWidth / 2) + 'px'); card.style.setProperty('--dy', (r.top + r.height / 2 - innerHeight / 2) + 'px');
+    $('#sk-ov').hidden = false; skShow(1);
+    card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  }
+  function renderSK() {
+    const SKm = window.SoruKutusu; if (!SKm || $('#tab-sorukutusu').hidden) return;
+    const g = $('#sk-grid');
+    if (!g.dataset.on) {
+      g.dataset.on = '1';
+      g.addEventListener('click', ev => { const b = ev.target.closest('.sk-box'); if (b) skOpen(b); });
+      $('#sk-new').addEventListener('click', () => { skDeal(skLoad()); renderSK(); });
+      $('#sk-ov').addEventListener('click', ev => { if (ev.target === ev.currentTarget) skClose(); });
+      $('#sk-card').addEventListener('click', ev => {
+        const b = ev.target.closest('[data-sk]'); if (!b || !SK_OPEN) return;
+        if (b.dataset.sk === 'no') return skClose();
+        const S = skLoad(), id = SK_OPEN.id;
+        S.opened = [...new Set([...(S.opened || []), id])]; S.seen = [...new Set([...(S.seen || []), id])]; skSave(S);
+        renderSK(); skShow(2);
+      });
+      document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && SK_OPEN) skClose(); });
+    }
+    let S = skLoad(); if (!S.deal || S.deal.length !== 12) S = skDeal(S);
+    const op = new Set(S.opened || []), L = SKm.LIST;
+    g.innerHTML = S.deal.map((id, i) => `<button type="button" class="sk-box${op.has(id) ? ' done' : ''}" data-i="${i}" data-id="${id}" style="--d:${(i * 0.37 % 3.4).toFixed(2)}s" aria-label="Kutu ${i + 1}${op.has(id) ? ', açıldı' : ''}"><span class="sk-lid"></span><span class="sk-body"><b>${i + 1}</b><small>${op.has(id) ? esc(SKm.CAT[L[id].c]) : '?'}</small></span></button>`).join('');
+    $('#sk-count').textContent = `Bu 12 kutuda ${op.size} açıldı · ${L.length} sorudan ${new Set(S.seen || []).size}’si görüldü`;
+  }
   function renderNum(fromForm) {
     const NU = window.Numeroloji; if (!NU || $('#tab-numeroloji').hidden) return;
     const f = $('#nm-form');
@@ -3561,7 +3652,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderSK, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4606,7 +4697,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji', 'sorukutusu'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4639,6 +4730,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'iching') renderIChing();
       if (id === 'genekeys') renderGK();
       if (id === 'numeroloji') renderNum();
+      if (id === 'sorukutusu') renderSK();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

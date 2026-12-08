@@ -1767,6 +1767,33 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   .hz-big { font-size: 72px; }
   .hz-ex li { grid-template-columns: 44px 70px 1fr; }
 }
+
+/* Soru Kutusu */
+.sk-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:14px auto 0}
+.sk-bar .btn{width:auto}
+.sk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:760px;margin:14px auto 18px}
+.sk-box{position:relative;aspect-ratio:1/.9;border:1px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;font-family:var(--font-serif);animation:sk-w 3.4s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 90%}
+.sk-box:hover,.sk-box:focus-visible{animation-play-state:paused;border-color:var(--rubric)}
+.sk-lid{position:absolute;left:-1px;right:-1px;top:-1px;height:30%;background:var(--paper);border:1px solid var(--rubric);transition:transform .25s;transform-origin:0 100%}
+.sk-lid::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--rubric);opacity:.55}
+.sk-box:hover .sk-lid,.sk-box:focus-visible .sk-lid{transform:rotate(-7deg) translateY(-6px)}
+.sk-body{position:absolute;left:0;right:0;top:34%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sk-body b{font-size:clamp(22px,5vw,36px);font-weight:500;line-height:1}
+.sk-body small{font-family:var(--font-body);font-size:12px;color:var(--muted)}
+.sk-box.done{opacity:.55;animation:none}
+.sk-box.done .sk-lid{transform:rotate(-14deg) translateY(-8px)}
+@keyframes sk-w{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.4deg)}60%{transform:rotate(1.2deg)}}
+.sk-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sk-ov[hidden]{display:none}
+.sk-card{background:var(--paper);color:var(--ink);border:1px solid var(--rubric);max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:26px 24px}
+.sk-card.go{animation:sk-up .5s cubic-bezier(.2,.8,.2,1)}
+.sk-card h3{font-family:var(--font-serif);font-size:clamp(20px,4.5vw,26px);line-height:1.25;margin:6px 0 12px;font-weight:500}
+.sk-card .sk-a{font-size:17px;line-height:1.55;margin:8px 0}
+.sk-card .sk-pers{border-top:1px solid var(--hair);margin-top:14px;padding-top:12px;font-size:16px;line-height:1.5}
+.sk-card .sk-acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.sk-card .sk-acts .btn{width:auto;flex:1}
+@keyframes sk-up{from{transform:translate(var(--dx,0),var(--dy,0)) scale(.12) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sk-box{animation:none}.sk-card.go{animation:none}.sk-lid{transition:none}}
 </style>
 </head>
 <body>
@@ -1801,6 +1828,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button type="button" data-group="sonuc" data-first="takvim" aria-pressed="false">Sonuç</button>
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
+      <button type="button" data-group="kutu" data-first="sorukutusu" aria-pressed="false">Soru Kutusu</button>
       <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
       <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Menziller</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
@@ -1839,6 +1867,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" hidden id="t-sorukutusu" data-tab="sorukutusu" data-group="kutu" aria-controls="tab-sorukutusu" aria-selected="false">Soru Kutusu</button>
       <button role="tab" hidden id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
       <button role="tab" hidden id="t-test" data-tab="test" data-expert data-group="sinama" aria-controls="tab-test" aria-selected="false">Olay defteri</button>
@@ -2310,6 +2339,13 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <div class="ura-r" id="nm-r"></div>
     </div>
   </section>
+  <section class="panel" id="tab-sorukutusu" role="tabpanel" aria-labelledby="t-sorukutusu" hidden>
+    <div><span class="kicker">Oyun</span><h2 class="sec-h">Soru Kutusu</h2><p class="deck">Danışanların en sık sorduğu yüz sorudan on ikisi kutuların içinde. Bir kutu seç; soru kutunun arkasından çıkar, cevabı görmek isteyip istemediğine sen karar verirsin. Cevaplar genel yazıldı. Doğum bilgin kayıtlıysa altına haritandan kişisel bir cümle de eklenir.</p></div>
+    <div class="sk-bar"><span id="sk-count" class="muted"></span><button type="button" class="btn" id="sk-new">Yeni 12 kutu</button></div>
+    <div id="sk-grid" class="sk-grid"></div>
+    <div id="sk-ov" class="sk-ov" hidden><div id="sk-card" class="sk-card" role="dialog" aria-modal="true" aria-live="polite"></div></div>
+    <p class="note">Bu cevaplar genel bilgidir; sağlık, hukuk ve yatırım kararlarında yerine geçmez. Harita bir eğilim gösterir, bir hüküm vermez.</p>
+  </section>
 
   <!-- MİTOLOJİ -->
   <section class="panel" id="tab-mitoloji" role="tabpanel" aria-labelledby="t-mitoloji" hidden>
@@ -2677,25 +2713,26 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
   </section>
 </main>
 
-<script defer src="lib/astronomy.browser.min.js?v=249"></script>
-<script defer src="engine.js?v=249"></script>
-<script defer src="yorum.js?v=249"></script>
-<script defer src="sabian.js?v=249"></script>
-<script defer src="rapor.js?v=249"></script>
-<script defer src="lab.js?v=249"></script>
-<script defer src="cities.js?v=249"></script>
-<script defer src="satranc.js?v=249"></script>
-<script defer src="satranc-motor.js?v=249"></script>
-<script defer src="satranc-oyun.js?v=249"></script>
-<script defer src="veri-metin.js?v=249"></script>
-<script defer src="harita-veri.js?v=249"></script>
-<script defer src="hanzi.js?v=249"></script>
-<script defer src="hd.js?v=249"></script>
-<script defer src="iching.js?v=249"></script>
-<script defer src="genekeys.js?v=249"></script>
-<script defer src="numeroloji.js?v=249"></script>
-<script defer src="hd-metin.js?v=249"></script>
-<script defer src="app.js?v=249"></script>
-<script defer src="ux.js?v=249"></script>
+<script defer src="lib/astronomy.browser.min.js?v=250"></script>
+<script defer src="engine.js?v=250"></script>
+<script defer src="yorum.js?v=250"></script>
+<script defer src="sabian.js?v=250"></script>
+<script defer src="rapor.js?v=250"></script>
+<script defer src="lab.js?v=250"></script>
+<script defer src="cities.js?v=250"></script>
+<script defer src="satranc.js?v=250"></script>
+<script defer src="satranc-motor.js?v=250"></script>
+<script defer src="satranc-oyun.js?v=250"></script>
+<script defer src="veri-metin.js?v=250"></script>
+<script defer src="harita-veri.js?v=250"></script>
+<script defer src="hanzi.js?v=250"></script>
+<script defer src="hd.js?v=250"></script>
+<script defer src="iching.js?v=250"></script>
+<script defer src="genekeys.js?v=250"></script>
+<script defer src="numeroloji.js?v=250"></script>
+<script defer src="sorukutusu.js?v=250"></script>
+<script defer src="hd-metin.js?v=250"></script>
+<script defer src="app.js?v=250"></script>
+<script defer src="ux.js?v=250"></script>
 </body>
 </html>
