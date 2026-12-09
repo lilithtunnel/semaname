@@ -3283,37 +3283,34 @@
     for (const x of pool) if (pick.length < 12 && !pick.includes(x.id)) pick.push(x.id);
     S.deal = pick; S.opened = []; skSave(S); return S;
   }
-  // Haritadan kişisel cümle; doğum bilgisi yoksa boş döner
+  // Haritadan nokta atışı cümle + yalnızca adres (gerekçe açıklanmaz); doğum bilgisi yoksa null
   function skPers(t) {
-    if (!t || !HAS || !N) return '';
-    const nm = k => Y.NAME[k] || k, sg = i => C.SIGNS[i], where = k => `${sg(N.pts[k].sign)} burcunda, ${N.pts[k].house}. evde`;
+    if (!t || !HAS || !N) return null;
+    const nm = k => Y.NAME[k] || k, sg = i => C.SIGNS[i];
     const first = s => { const m = /^.+?[.!?](?=\s|$)/.exec(s || ''); return m ? m[0] : (s || ''); };
+    const at = k => `${nm(k)} · ${sg(N.pts[k].sign)} · ${N.pts[k].house}. ev`;
     try {
-      if (t === 'ASC') return `Senin Yükselenin ${sg(N.pts.ASC.sign)} burcunda; haritanın yöneticisi ${nm(N.chartRuler)}, ${where(N.chartRuler)}.`;
-      if (t === 'MC') return `Senin MC’n ${sg(N.pts.MC.sign)} burcunda; kariyer yönünün yöneticisi ${nm(C.RULER[N.pts.MC.sign])}, ${where(C.RULER[N.pts.MC.sign])}.`;
+      if (t === 'ASC') { const i = N.pts.ASC.sign; return { line: `İlk izlenimin: ${Y.SIGN[i].light}.`, addr: `Yükselen · ${sg(i)}` }; }
+      if (t === 'MC') { const i = N.pts.MC.sign; return { line: `Kariyerde öne çıkan niteliğin: ${Y.SIGN[i].light}.`, addr: `MC · ${sg(i)}` }; }
       let m = /^H(\d+)$/.exec(t);
-      if (m) {
-        const h = +m[1], cs = C.signOf(N.houses.cusps[h]), rl = C.RULER[cs];
-        const inH = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(k => N.pts[k] && N.pts[k].house === h).map(nm);
-        return `Senin haritanda ${h}. ev (${Y.HOUSE[h].short}) ${sg(cs)} burcunda başlıyor${inH.length ? `; içinde ${inH.join(', ')} var` : '; içinde gezegen yok'}. Evin yöneticisi ${nm(rl)}, ${where(rl)}; bu alanın hikâyesi büyük ölçüde oradan şekilleniyor olabilir.`;
-      }
+      if (m) { const h = +m[1], cs = C.signOf(N.houses.cusps[h]); return { line: Y.HOUSE[h].ask, addr: `${h}. ev · ${sg(cs)}` }; }
       if (t === 'SR') {
         const bd = new Date(S.date + 'T12:00:00'), yr = 365.25 * 864e5, age = (Date.now() - bd) / yr;
         const y1 = new Date(+bd + 29.46 * yr).getFullYear(), y2 = new Date(+bd + 58.9 * yr).getFullYear();
-        const when = age < 28 ? `İlk Satürn dönüşün yaklaşık ${y1} yılında olacak.` : age < 31 ? `İlk Satürn dönüşünün içinde olabilirsin (yaklaşık ${y1}).` : age < 57 ? `İlk Satürn dönüşün yaklaşık ${y1} yılında yaşandı; ikincisi yaklaşık ${y2} yılında.` : `Satürn dönüşlerin yaklaşık ${y1} ve ${y2} yıllarında yaşandı.`;
-        return `${when} Doğum haritanda Satürn ${where('Saturn')}; dönüşün temaları o evin alanında yoğunlaşıyor olabilir.`;
+        const line = age < 28 ? `İlk Satürn dönüşün yaklaşık ${y1}.` : age < 31 ? `İlk Satürn dönüşünün içinde olabilirsin (yaklaşık ${y1}).` : age < 57 ? `İlk Satürn dönüşün yaklaşık ${y1}, ikincisi yaklaşık ${y2}.` : `Satürn dönüşlerin yaklaşık ${y1} ve ${y2}.`;
+        return { line, addr: at('Saturn') };
       }
       if (t === 'RX') {
-        const tr = SNAP && SNAP.transit && SNAP.transit.Mercury, now = tr ? (tr.retro ? 'Şu an Merkür geri harekette.' : 'Şu an Merkür ileri harekette.') : '';
-        const hs = N.pts.Mercury.house;
-        return `${now} Senin Merkür’ün ${where('Mercury')}; yavaşlamayı en çok ${Y.HOUSE[hs].short} alanında hissediyor olabilirsin.`.trim();
+        const tr = SNAP && SNAP.transit && SNAP.transit.Mercury;
+        return { line: tr ? (tr.retro ? 'Şu an Merkür geri harekette.' : 'Şu an Merkür ileri harekette.') : '', addr: at('Mercury') };
       }
       if (N.pts[t]) {
         const p = N.pts[t], ps = Y.PS && Y.PS[t] && Y.PS[t][p.sign];
-        return `Haritanda ${nm(t)} ${where(t)} (${Y.HOUSE[p.house].short})${p.retro ? ', doğumda geri harekette' : ''}.${ps ? ' ' + first(ps) : ''}`;
+        const line = ps && !['Uranus', 'Neptune', 'Pluto'].includes(t) ? first(ps) : ['Uranus', 'Neptune', 'Pluto'].includes(t) ? `Bu temanın senin hayatındaki alanı: ${Y.HOUSE[p.house].short}.` : t === 'NorthNode' ? `Büyüme yönün: ${Y.HOUSE[p.house].short}.` : `Hassas alanın: ${Y.HOUSE[p.house].short}.`;
+        return { line, addr: at(t) + (p.retro ? ' · geri' : '') };
       }
     } catch (e) { console.error(e); }
-    return '';
+    return null;
   }
   function skClose() {
     const ov = $('#sk-ov'); if (ov.hidden) return;
@@ -3325,7 +3322,7 @@
     if (stage === 1) card.innerHTML = `<span class="kicker">${esc(L.CAT[x.c])} · Kutu ${n}</span><h3>${esc(x.q)}</h3><p class="muted">Bu sorunun cevabını görmek ister misin?</p><div class="sk-acts"><button type="button" class="btn" data-sk="yes">Evet, cevabı göster</button><button type="button" class="btn" data-sk="no">Şimdi değil</button></div>`;
     else {
       const ps = skPers(x.t);
-      card.innerHTML = `<span class="kicker">${esc(L.CAT[x.c])} · Kutu ${n}</span><h3>${esc(x.q)}</h3><p class="sk-a">${esc(x.a)}</p>${ps ? `<p class="sk-pers"><span class="sc">Haritandan</span><br>${esc(ps)}</p>` : `<p class="sk-pers muted">Doğum bilgini girersen buraya haritandan kişisel bir cümle de gelir.</p>`}<div class="sk-acts"><button type="button" class="btn" data-sk="no">Kutulara dön</button></div>`;
+      card.innerHTML = `<span class="kicker">${esc(L.CAT[x.c])} · Kutu ${n}</span><h3>${esc(x.q)}</h3><p class="sk-a">${esc(x.a)}</p>${ps ? `<p class="sk-pers">${ps.line ? esc(ps.line) + '<br>' : ''}<button type="button" class="sk-addr" data-sk="go">Adres: Doğum haritan › ${esc(ps.addr)}</button></p>` : `<p class="sk-pers muted">Doğum bilgini girersen buraya haritandan bir cümle ve adres gelir.</p>`}<div class="sk-acts"><button type="button" class="btn" data-sk="no">Kutulara dön</button></div>`;
     }
     const f = card.querySelector('[data-sk]'); if (f) f.focus({ preventScroll: true });
   }
@@ -3347,6 +3344,7 @@
       $('#sk-card').addEventListener('click', ev => {
         const b = ev.target.closest('[data-sk]'); if (!b || !SK_OPEN) return;
         if (b.dataset.sk === 'no') return skClose();
+        if (b.dataset.sk === 'go') { skClose(); return showTab('natal'); }
         const S = skLoad(), id = SK_OPEN.id;
         S.opened = [...new Set([...(S.opened || []), id])]; S.seen = [...new Set([...(S.seen || []), id])]; skSave(S);
         renderSK(); skShow(2);
