@@ -4,7 +4,7 @@
  * dönen ziyaretçi için ağa gitmez. Sürümü `node tools/surum.js` artırır (sw.js ve index.html birlikte). */
 const N = 252;
 const VER = 'semaname-v' + N;
-const JS = ['lib/astronomy.browser.min.js', 'engine.js', 'yorum.js', 'sabian.js', 'rapor.js', 'lab.js', 'cities.js', 'satranc.js', 'satranc-motor.js', 'satranc-oyun.js', 'hanzi.js', 'hd.js', 'iching.js', 'genekeys.js', 'numeroloji.js', 'sorukutusu.js', 'hd-metin.js', 'veri-metin.js', 'harita-veri.js', 'app.js', 'ux.js'].map(f => f + '?v=' + N);
+const JS = ['lib/astronomy.browser.min.js', 'engine.js', 'yorum.js', 'sabian.js', 'rapor.js', 'lab.js', 'cities.js', 'satranc.js', 'satranc-motor.js', 'satranc-oyun.js', 'hanzi-veri.js', 'hanzi.js', 'hd.js', 'iching.js', 'genekeys.js', 'numeroloji.js', 'sorukutusu.js', 'hd-metin.js', 'veri-metin.js', 'harita-veri.js', 'app.js', 'ux.js'].map(f => f + '?v=' + N);
 const STATIC = ['fonts/newsreader-latin-400.woff2','fonts/newsreader-latin-500.woff2','fonts/newsreader-latin-ext-400.woff2','fonts/newsreader-latin-ext-500.woff2','fonts/noto-symbols-2-subset.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PAGES = ['./', 'index.html', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll([...PAGES, ...JS, ...STATIC])).then(() => self.skipWaiting())); });

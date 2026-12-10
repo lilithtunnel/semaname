@@ -1,10 +1,11 @@
-/* Hanzi radikalleri: 8×8 tahta (64 radikal), çizimler ve testler.
- * Konu dışı bir köşe; hesap motoruna ve yorumlara dokunmaz. İlerleme yalnız bu tarayıcıda (localStorage). */
+/* Hanzi radikalleri: 214 Kangxi radikali, 4 tahta (64 + 64 + 64 + 22), çizimler, testler ve I Ching adresleri.
+ * Konu dışı bir köşe; hesap motoruna ve yorumlara dokunmaz. İlerleme yalnız bu tarayıcıda (localStorage).
+ * Veri: hanzi-veri.js (Kangxi dizilimi + 154 kayıt); aşağıdaki 60 kayıt ilk sürümden gelir. */
 (function () {
   'use strict';
   const FILES = 'abcdefgh';
-  // [karakter, pinyin, anlam, [örnek1, py, anlam], [örnek2, py, anlam], çizim, {v: yan biçimi olduğu radikal, alt: başka biçim}]
-  const R = [
+  // [karakter, pinyin, anlam, [örnek1], [örnek2], çizim, {alt: başka biçim}]
+  const OLD_RAW = [
     ['人', 'rén', 'insan', ['从', 'cóng', '-den, -dan'], ['众', 'zhòng', 'kalabalık'], '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M12 11l-5 3M12 11l5 3M12 15l-3 6M12 15l3 6"/>'],
     ['大', 'dà', 'büyük', ['天', 'tiān', 'gök'], ['太', 'tài', 'çok, aşırı'], '<circle cx="12" cy="4.5" r="2.5"/><path d="M12 7.5v9M3 10.5h18M12 16.5l-5 4.5M12 16.5l5 4.5"/>'],
     ['口', 'kǒu', 'ağız', ['吃', 'chī', 'yemek'], ['叫', 'jiào', 'çağırmak, bağırmak'], '<path d="M3 12q9-8 18 0q-9 8-18 0zM3 12h18"/>'],
@@ -56,10 +57,6 @@
     ['彳', 'chì', 'adım atmak', ['行', 'xíng', 'gitmek'], ['往', 'wǎng', '-e doğru'], '<path d="M15 3L7 10h8L7 17M11 10v11"/>'],
     ['宀', 'mián', 'çatı', ['家', 'jiā', 'ev, aile'], ['室', 'shì', 'oda'], '<path d="M3 11l9-7 9 7M6 11v3M18 11v3"/>'],
     ['冫', 'bīng', 'buz', ['冷', 'lěng', 'soğuk'], ['冰', 'bīng', 'buz'], '<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>'],
-    ['氵', 'shuǐ', 'su (yan biçim)', ['河', 'hé', 'nehir'], ['海', 'hǎi', 'deniz'], '<path d="M7 3q-3 4 0 5t0-5zM7 10q-3 4 0 5t0-5zM11 16q4-1 6-6"/>', { v: '水' }],
-    ['扌', 'shǒu', 'el (yan biçim)', ['打', 'dǎ', 'vurmak'], ['找', 'zhǎo', 'aramak'], '<path d="M5 12h9M10 3v15q0 3-3 3M13 8l6-2"/>', { v: '手' }],
-    ['忄', 'xīn', 'kalp (yan biçim)', ['快', 'kuài', 'hızlı, neşeli'], ['怕', 'pà', 'korkmak'], '<path d="M6 8l2 3M16 4v15M11 8l-1 11"/><circle cx="19" cy="10" r="1.5"/>', { v: '心' }],
-    ['亻', 'rén', 'insan (yan biçim)', ['你', 'nǐ', 'sen'], ['们', 'men', 'çoğul eki'], '<circle cx="8" cy="5" r="2.2"/><path d="M8 7.5V21M8 12l-4 4M8 12h8M16 6v15"/>', { v: '人' }],
     ['疒', 'nè', 'hastalık', ['病', 'bìng', 'hasta, hastalık'], ['痛', 'tòng', 'ağrı'], '<path d="M3 18h18M3 12v9M21 14v7M3 14h9v4"/><circle cx="7" cy="10.5" r="1.8"/><path d="M17 4v6M14 7h6"/>'],
     ['穴', 'xué', 'mağara, çukur', ['空', 'kōng', 'boş, gök'], ['窗', 'chuāng', 'pencere'], '<path d="M3 20q1-14 9-16 8 2 9 16M7 20q0-7 5-8 5 1 5 8"/>'],
     ['示', 'shì', 'sunak; göstermek', ['神', 'shén', 'tanrı'], ['礼', 'lǐ', 'görgü, hediye'], '<path d="M4 6h16M7 11h10M12 11v10M8 20l3-3M16 20l-3-3"/>', { alt: '礻' }],
@@ -69,12 +66,62 @@
     ['肉', 'ròu', 'et', ['脑', 'nǎo', 'beyin'], ['脸', 'liǎn', 'yüz'], '<path d="M4 9q0-5 8-5 8 0 8 6 0 9-9 10-7 0-7-11z"/><circle cx="14" cy="11" r="2.2"/>', { alt: '月' }],
     ['页', 'yè', 'sayfa; baş', ['题', 'tí', 'konu, soru'], ['顾', 'gù', 'gözetmek'], '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7"/>'],
     ['酉', 'yǒu', 'şarap kabı', ['酒', 'jiǔ', 'içki'], ['醉', 'zuì', 'sarhoş'], '<path d="M8 3h8M8 3q-4 5-4 9 0 8 8 9 8-1 8-9 0-4-4-9M8 11h8"/>']
-  ].map(function (r, i) {
-    const o = r[6] || {};
-    const row = (i / 8) | 0, file = i % 8;
-    return { i: i, ch: r[0], py: r[1], tr: r[2], ex: [r[3], r[4]], svg: r[5], v: o.v || '', alt: o.alt || '', co: FILES[file] + (8 - row), light: ((row + file) % 2) === 0 };
-  });
-  const SV = function (inner, cls) { return '<svg class="' + (cls || 'hz-svg') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+  ];
+  const OLD = {}; OLD_RAW.forEach(function (r) { OLD[r[0]] = r; });
+  const ALT_FIX = { '人': '亻', '水': '氵', '刀': '刂', '火': '灬', '牛': '牜' };
+  const KX = window.HZ_KX, NEWD = window.HZ_NEW, SE = window.HZ_STROKE_END;
+  const root = document.getElementById('hz-root');
+  if (!root || !KX || !NEWD) return;
+
+  const ALL = KX.map(function (ch, k) {
+    const o = OLD[ch], n = NEWD[ch]; let e;
+    if (o) { const op = o[6] || {}; e = { py: o[1], tr: o[2], ex: [o[3], o[4]], svg: o[5], alt: op.alt || ALT_FIX[ch] || '' }; }
+    else if (n) e = { py: n[0], tr: n[1], ex: [n[2], n[3]], svg: n[4], alt: n[5] || '' };
+    else return null;
+    e.ch = ch; e.no = k + 1;
+    let s = 0; while (SE[s] < e.no) s++; e.st = s + 1;
+    const nf = e.py.normalize('NFD');
+    e.key = nf.replace(/[̀-ͯ]/g, '');
+    e.tone = /̄/.test(nf) ? 1 : /́/.test(nf) ? 2 : /̌/.test(nf) ? 3 : /̀/.test(nf) ? 4 : 5;
+    return e;
+  }).filter(Boolean);
+  const byCh = {}; ALL.forEach(function (r) { byCh[r.ch] = r; });
+
+  /* ---- I Ching adresleri: 8 trigram, 64 hexagram (Fu Xi karesi) ---- */
+  const TRI = [['乾', 'qián', 'gök', '111'], ['兌', 'duì', 'göl', '110'], ['離', 'lí', 'ateş', '101'], ['震', 'zhèn', 'gök gürültüsü', '100'], ['巽', 'xùn', 'rüzgâr', '011'], ['坎', 'kǎn', 'su', '010'], ['艮', 'gèn', 'dağ', '001'], ['坤', 'kūn', 'toprak', '000']];
+  const HEX = [[1, 43, 14, 34, 9, 5, 26, 11], [10, 58, 38, 54, 61, 60, 41, 19], [13, 49, 30, 55, 37, 63, 22, 36], [25, 17, 21, 51, 42, 3, 27, 24], [44, 28, 50, 32, 57, 48, 18, 46], [6, 47, 64, 40, 59, 29, 4, 7], [33, 31, 56, 62, 53, 39, 52, 15], [12, 45, 35, 16, 20, 8, 23, 2]];
+  const HN = [['乾', 'Qián', 'Yaratıcı'], ['坤', 'Kūn', 'Alıcı'], ['屯', 'Zhūn', 'Başlangıç güçlüğü'], ['蒙', 'Méng', 'Genç cehalet'], ['需', 'Xū', 'Bekleyiş'], ['訟', 'Sòng', 'Çekişme'], ['師', 'Shī', 'Ordu'], ['比', 'Bǐ', 'Birleşme'], ['小畜', 'Xiǎo Xù', 'Küçük birikim'], ['履', 'Lǚ', 'Basış, yürüyüş'], ['泰', 'Tài', 'Barış'], ['否', 'Pǐ', 'Tıkanıklık'], ['同人', 'Tóng Rén', 'Dostluk'], ['大有', 'Dà Yǒu', 'Büyük sahiplik'], ['謙', 'Qiān', 'Alçakgönüllülük'], ['豫', 'Yù', 'Coşku'], ['隨', 'Suí', 'Peşinden gitme'], ['蠱', 'Gǔ', 'Bozulmayı onarma'], ['臨', 'Lín', 'Yaklaşma'], ['觀', 'Guān', 'Seyretme'], ['噬嗑', 'Shì Kè', 'Isırıp çiğneme'], ['賁', 'Bì', 'Süs, zarafet'], ['剝', 'Bō', 'Soyulma'], ['復', 'Fù', 'Dönüş'], ['无妄', 'Wú Wàng', 'Masumiyet'], ['大畜', 'Dà Xù', 'Büyük birikim'], ['頤', 'Yí', 'Beslenme'], ['大過', 'Dà Guò', 'Büyük aşırılık'], ['坎', 'Kǎn', 'Uçurum, su'], ['離', 'Lí', 'Ateş, bağlılık'], ['咸', 'Xián', 'Karşılıklı etki'], ['恆', 'Héng', 'Süreklilik'], ['遯', 'Dùn', 'Çekilme'], ['大壯', 'Dà Zhuàng', 'Büyük güç'], ['晉', 'Jìn', 'İlerleme'], ['明夷', 'Míng Yí', 'Işığın kararması'], ['家人', 'Jiā Rén', 'Aile'], ['睽', 'Kuí', 'Zıtlaşma'], ['蹇', 'Jiǎn', 'Engel'], ['解', 'Xiè', 'Çözülme, kurtuluş'], ['損', 'Sǔn', 'Eksilme'], ['益', 'Yì', 'Artma'], ['夬', 'Guài', 'Kararlılık'], ['姤', 'Gòu', 'Karşılaşma'], ['萃', 'Cuì', 'Toplanma'], ['升', 'Shēng', 'Yükselme'], ['困', 'Kùn', 'Bunalma'], ['井', 'Jǐng', 'Kuyu'], ['革', 'Gé', 'Devrim'], ['鼎', 'Dǐng', 'Kazan'], ['震', 'Zhèn', 'Gök gürültüsü'], ['艮', 'Gèn', 'Dağ, duruş'], ['漸', 'Jiàn', 'Yavaş ilerleme'], ['歸妹', 'Guī Mèi', 'Gelinin gidişi'], ['豐', 'Fēng', 'Bolluk'], ['旅', 'Lǚ', 'Gezgin'], ['巽', 'Xùn', 'Rüzgâr, nüfuz'], ['兌', 'Duì', 'Neşe, göl'], ['渙', 'Huàn', 'Dağılma'], ['節', 'Jié', 'Sınır, ölçü'], ['中孚', 'Zhōng Fú', 'İç doğruluk'], ['小過', 'Xiǎo Guò', 'Küçük aşırılık'], ['既濟', 'Jì Jì', 'Tamamlanmış'], ['未濟', 'Wèi Jì', 'Tamamlanmamış']];
+  const LINK = { '火': '離 trigramı: ateş', '水': '坎 trigramı: su (兌 gölü de sudur)', '山': '艮 trigramı: dağ', '土': '坤 trigramı: toprak', '雨': '震 trigramı: gök gürültüsü (震 hanzisinin içinde de var)', '木': '巽 trigramı: ağaç, rüzgâr', '风': '巽 trigramı: rüzgâr', '大': '乾 trigramı: gök (天 = 一 + 大)', '艮': 'Hem trigram hem 52. hexagramın adı', '鼎': '50. hexagram Dǐng, kazan', '革': '49. hexagram Gé, devrim', '比': '8. hexagram Bǐ, birleşme', '爻': 'Hexagramı kuran çizgi' };
+
+  function lines(bits, w, h) {
+    const n = bits.length, st = (h - 4) / (n - 1 || 1);
+    let d = '';
+    for (let k = 0; k < n; k++) {
+      const y = (h - 2 - k * st).toFixed(1);
+      d += bits[k] === '1' ? 'M1 ' + y + 'H' + (w - 1) : 'M1 ' + y + 'H' + (w * 0.42).toFixed(1) + 'M' + (w * 0.58).toFixed(1) + ' ' + y + 'H' + (w - 1);
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="butt" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  const hexSvg = function (r) { return lines(TRI[r.row][3] + TRI[r.file][3], 16, 16); };
+  const triSvg = function (k) { return lines(TRI[k][3], 16, 11); };
+
+  /* ---- dizilim ---- */
+  let ORDER = 'py';
+  function layout() {
+    ALL.sort(function (a, b) {
+      if (ORDER === 'kx') return a.no - b.no;
+      return a.key < b.key ? -1 : a.key > b.key ? 1 : (a.tone - b.tone) || (a.no - b.no);
+    });
+    ALL.forEach(function (r, i) {
+      const p = i % 64;
+      r.i = i; r.bd = (i / 64) | 0; r.row = (p / 8) | 0; r.file = p % 8;
+      r.co = FILES[r.file] + (8 - r.row); r.light = ((r.row + r.file) % 2) === 0;
+      r.hx = HEX[r.row][r.file];
+    });
+  }
+  layout();
+  const NB = Math.ceil(ALL.length / 64);
+  const ROMAN = ['I', 'II', 'III', 'IV'];
 
   /* ---- ilerleme ---- */
   const KEY = 'semaname-hanzi';
@@ -83,55 +130,66 @@
   const save = function () { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* özel gezinti */ } };
   const lvl = function (r) { return prog[r.ch] | 0; };
 
-  const root = document.getElementById('hz-root');
-  if (!root) return;
-  const S = { sel: 0, mode: 'ince', face: 'hanzi', q: null, n: 0, score: 0, done: false };
+  const SV = function (inner, cls) { return '<svg class="' + (cls || 'hz-svg') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+  const S = { sel: '人', mode: 'ince', face: 'hanzi', addr: 'sq', board: 0, all: false, q: null, n: 0, score: 0, done: false };
+  S.board = byCh[S.sel].bd;
   const MODES = [['ince', 'İncele'], ['cizim', 'Çizimden'], ['anlam', 'Anlamdan'], ['ornek', 'Örnekten'], ['karma', 'Karışık']];
 
   function pips(r) { const l = lvl(r); return '<span class="hz-pips" aria-hidden="true">' + [1, 2, 3].map(function (k) { return '<i' + (l >= k ? ' on' : '') + '></i>'; }).join('') + '</span>'; }
+  const pool = function () { return S.all ? ALL : ALL.filter(function (r) { return r.bd === S.board; }); };
 
   function boardHtml() {
-    let h = '<div class="hz-bwrap"><div class="hz-ranks" aria-hidden="true">' + [8, 7, 6, 5, 4, 3, 2, 1].map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
-    h += '<div class="hz-board" role="group" aria-label="64 radikal tahtası">';
-    R.forEach(function (r) {
-      h += '<button type="button" class="hz-sq ' + (r.light ? 'li' : 'da') + '" data-i="' + r.i + '" data-l="' + lvl(r) + '" aria-label="' + r.co + ' ' + r.ch + ' ' + r.py + ' ' + r.tr + '">' +
-        '<span class="hz-co" aria-hidden="true">' + r.co + '</span>' +
+    const ic = S.addr === 'ic';
+    const items = ALL.filter(function (r) { return r.bd === S.board; });
+    let ranks = '', files = '';
+    for (let k = 0; k < 8; k++) {
+      ranks += '<span>' + (ic ? triSvg(k) : 8 - k) + '</span>';
+      files += '<span>' + (ic ? triSvg(k) : FILES[k]) + '</span>';
+    }
+    let h = '<div class="hz-bwrap' + (ic ? ' ic' : '') + '"><div class="hz-ranks" aria-hidden="true">' + ranks + '</div><div class="hz-board" role="group" aria-label="Radikal tahtası ' + ROMAN[S.board] + '">';
+    for (let p = 0; p < 64; p++) {
+      const r = items[p];
+      if (!r) { const row = (p / 8) | 0, f = p % 8; h += '<div class="hz-sq empty ' + (((row + f) % 2) === 0 ? 'li' : 'da') + '" aria-hidden="true"></div>'; continue; }
+      h += '<button type="button" class="hz-sq ' + (r.light ? 'li' : 'da') + '" data-ch="' + r.ch + '" data-l="' + lvl(r) + '" aria-label="' + (ic ? 'hexagram ' + r.hx : r.co) + ' ' + r.ch + ' ' + r.py + ' ' + r.tr + '">' +
+        (ic ? '<span class="hz-co hz-hx" aria-hidden="true">' + hexSvg(r) + '</span>' : '<span class="hz-co" aria-hidden="true">' + r.co + '</span>') +
+        (LINK[r.ch] ? '<i class="hz-bag" aria-hidden="true"></i>' : '') +
         (S.face === 'cizim' ? SV(r.svg, 'hz-sqs') : '<span class="hz-ch">' + r.ch + '</span>') + pips(r) + '</button>';
-    });
-    h += '</div><div class="hz-files" aria-hidden="true">' + FILES.split('').map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div></div>';
+    }
+    h += '</div><div class="hz-files" aria-hidden="true">' + files + '</div></div>';
     return h;
   }
 
   function detailHtml(r) {
-    const base = r.v ? R.filter(function (x) { return x.ch === r.v; })[0] : null;
     let note = '';
-    if (r.v) note += '<p class="hz-note">«' + r.v + '» radikalinin sözcüğün solunda kullanılan yan biçimi' + (base ? ' (' + base.co + ' karesinde).' : '.') + '</p>';
     if (r.alt) note += '<p class="hz-note">Başka biçimi: <span class="hz-c">' + r.alt + '</span></p>';
+    const hn = HN[r.hx - 1], lo = TRI[r.row], up = TRI[r.file];
+    const addr = '<div class="hz-addr"><span class="hz-hxl">' + hexSvg(r) + '</span><span><b>' + r.hx + '. hexagram</b> <span class="hz-c">' + hn[0] + '</span> ' + hn[1] + ' · ' + hn[2] + '<br><span class="hz-co2">alt ' + lo[0] + ' ' + lo[2] + ' · üst ' + up[0] + ' ' + up[2] + ' · ' + ROMAN[r.bd] + '. tahta ' + r.co + '</span></span></div>';
+    const bag = LINK[r.ch] ? '<p class="hz-bagn"><i class="hz-bag" aria-hidden="true"></i> Anlam bağı: ' + LINK[r.ch] + '.</p>' : '<p class="hz-note hz-co2">Bu hexagram yalnızca bir adrestir; radikalle anlam bağı yok.</p>';
     return '<div class="hz-card"><div class="hz-top"><div class="hz-big">' + r.ch + '</div><div class="hz-draw">' + SV(r.svg, 'hz-svg') + '</div></div>' +
-      '<p class="hz-py">' + r.py + ' · <span class="hz-co2">' + r.co + '</span></p><h3 class="hz-tr">' + r.tr + '</h3>' + note +
+      '<p class="hz-py">' + r.py + ' · <span class="hz-co2">Kangxi ' + r.no + ' · ' + r.st + ' vuruş</span></p><h3 class="hz-tr">' + r.tr + '</h3>' + note +
       '<ul class="hz-ex">' + r.ex.map(function (e) { return '<li><span class="hz-c">' + e[0] + '</span><span class="hz-ep">' + e[1] + '</span><span class="hz-et">' + e[2] + '</span></li>'; }).join('') + '</ul>' +
-      '<p class="hz-lv">Ustalık ' + pips(r) + '</p></div>';
+      addr + bag + '<p class="hz-lv">Ustalık ' + pips(r) + '</p></div>';
   }
 
   /* ---- test ---- */
-  function pick(n, ex) {
-    const pool = R.filter(function (r) { return ex(r); });
+  function pick(n, list, ex) {
+    const pl = list.filter(function (r) { return ex(r); });
     const out = [];
-    while (out.length < n && pool.length) out.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+    while (out.length < n && pl.length) out.push(pl.splice((Math.random() * pl.length) | 0, 1)[0]);
     return out;
   }
-  function weighted() {
-    const w = R.map(function (r) { return 4 - lvl(r); });
+  function weighted(list) {
+    const w = list.map(function (r) { return 4 - lvl(r); });
     const tot = w.reduce(function (a, b) { return a + b; }, 0);
     let x = Math.random() * tot;
-    for (let i = 0; i < R.length; i++) { x -= w[i]; if (x <= 0) return R[i]; }
-    return R[0];
+    for (let i = 0; i < list.length; i++) { x -= w[i]; if (x <= 0) return list[i]; }
+    return list[0];
   }
-  function related(a, b) { return a.ch === b.ch || a.v === b.ch || b.v === a.ch || (a.v && a.v === b.v) || a.tr === b.tr; }
+  function related(a, b) { return a.ch === b.ch || a.alt === b.ch || b.alt === a.ch || a.tr === b.tr; }
   function newQ() {
     const kind = S.mode === 'karma' ? ['cizim', 'anlam', 'ornek'][(Math.random() * 3) | 0] : S.mode;
-    const r = weighted();
-    const wr = pick(3, function (x) { return !related(x, r); });
+    const list = pool(), r = weighted(list);
+    const wr = pick(3, list, function (x) { return !related(x, r); });
     const opts = wr.concat([r]).sort(function () { return Math.random() - 0.5; });
     S.q = { kind: kind, r: r, opts: opts, ex: r.ex[(Math.random() * 2) | 0], ans: -1 };
   }
@@ -142,67 +200,81 @@
     else if (q.kind === 'anlam') { stem = '<div class="hz-qh">' + r.ch + '</div><p class="hz-qt">Bu radikalin anlamı nedir?</p>'; lab = function (o) { return '<span class="hz-ot">' + o.tr + '</span>'; }; }
     else stem = '<div class="hz-qh">' + q.ex[0] + '</div><p class="hz-qt"><b>' + q.ex[1] + '</b> · ' + q.ex[2] + '<br>Bu hanzinin radikali hangisi?</p>';
     const done = q.ans >= 0;
-    let h = '<div class="hz-qhead"><span>Soru ' + (S.n + 1) + ' / 10</span><span>Puan ' + S.score + '</span></div>' + stem + '<div class="hz-opts ' + (q.kind === 'anlam' ? 'txt' : 'chr') + '">';
+    let h = '<div class="hz-qhead"><span>Soru ' + (S.n + 1) + ' / 10 · ' + (S.all ? 'tüm tahtalar' : ROMAN[S.board] + '. tahta') + '</span><span>Puan ' + S.score + '</span></div>' + stem + '<div class="hz-opts ' + (q.kind === 'anlam' ? 'txt' : 'chr') + '">';
     q.opts.forEach(function (o, k) {
       const cl = done ? (o === r ? ' ok' : (k === q.ans ? ' bad' : '')) : '';
       h += '<button type="button" class="hz-opt' + cl + '" data-k="' + k + '"' + (done ? ' disabled' : '') + '>' + lab(o) + '</button>';
     });
     h += '</div>';
-    if (done) h += '<p class="hz-fb ' + (q.opts[q.ans] === r ? 'ok' : 'bad') + '"><b>' + (q.opts[q.ans] === r ? 'Doğru.' : 'Olmadı.') + '</b> <span class="hz-c">' + r.ch + '</span> ' + r.py + ' · ' + r.tr + ' <span class="hz-co2">' + r.co + '</span></p><button type="button" class="hz-next" data-next>' + (S.n >= 9 ? 'Sonucu gör' : 'Sonraki') + '</button>';
+    if (done) h += '<p class="hz-fb ' + (q.opts[q.ans] === r ? 'ok' : 'bad') + '"><b>' + (q.opts[q.ans] === r ? 'Doğru.' : 'Olmadı.') + '</b> <span class="hz-c">' + r.ch + '</span> ' + r.py + ' · ' + r.tr + ' <span class="hz-co2">' + ROMAN[r.bd] + '. tahta ' + r.co + '</span></p><button type="button" class="hz-next" data-next>' + (S.n >= 9 ? 'Sonucu gör' : 'Sonraki') + '</button>';
     return '<div class="hz-card hz-quiz">' + h + '</div>';
   }
   function endHtml() {
-    const learned = R.filter(function (r) { return lvl(r) >= 3; }).length;
-    return '<div class="hz-card hz-quiz"><p class="hz-py">Tur bitti</p><h3 class="hz-tr">' + S.score + ' / 10</h3><p class="hz-note">Tahtada ' + learned + ' / 64 radikal tam öğrenildi sayılıyor (üç doğru üst üste).</p>' +
+    const learned = ALL.filter(function (r) { return lvl(r) >= 3; }).length;
+    return '<div class="hz-card hz-quiz"><p class="hz-py">Tur bitti</p><h3 class="hz-tr">' + S.score + ' / 10</h3><p class="hz-note">Toplam ' + learned + ' / ' + ALL.length + ' radikal tam öğrenildi sayılıyor (üç doğru üst üste).</p>' +
       '<button type="button" class="hz-next" data-again>Yeni tur</button> <button type="button" class="hz-ghost" data-reset>İlerlemeyi sıfırla</button></div>';
   }
-
   function progHtml() {
-    const l1 = R.filter(function (r) { return lvl(r) >= 1; }).length, l3 = R.filter(function (r) { return lvl(r) >= 3; }).length;
-    return '<span class="hz-prog">Görülen ' + l1 + ' / 64 · Öğrenilen ' + l3 + ' / 64</span>';
+    const l1 = ALL.filter(function (r) { return lvl(r) >= 1; }).length, l3 = ALL.filter(function (r) { return lvl(r) >= 3; }).length;
+    return 'Görülen ' + l1 + ' / ' + ALL.length + ' · Öğrenilen ' + l3 + ' / ' + ALL.length;
+  }
+  function grp(label, attr, items, cur) {
+    return '<div class="hz-row"><span class="hz-rl">' + label + '</span><div class="hz-modes" role="group" aria-label="' + label + '">' +
+      items.map(function (m) { return '<button type="button" data-' + attr + '="' + m[0] + '" aria-pressed="' + (String(cur) === String(m[0])) + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
   }
   function manHtml() {
-    return '<div class="hz-man"><span class="kicker">Radikal tahtası</span><div class="hz-modes" role="group" aria-label="Çalışma biçimi">' +
-      MODES.map(function (m) { return '<button type="button" data-mode="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') +
-      '</div><div class="hz-modes hz-face" role="group" aria-label="Karelerde görünen">' +
-      [['hanzi', 'Hanzi'], ['cizim', 'Çizim']].map(function (m) { return '<button type="button" data-face="' + m[0] + '" aria-pressed="' + (S.face === m[0]) + '">' + m[1] + '</button>'; }).join('') +
-      '</div><p class="hz-pg">' + progHtml() + '</p></div>';
+    const bs = []; for (let k = 0; k < NB; k++) bs.push([k, ROMAN[k]]);
+    return '<div class="hz-man"><span class="kicker">Radikal tahtası</span>' +
+      grp('Çalışma', 'mode', MODES, S.mode) +
+      grp('Kareler', 'face', [['hanzi', 'Hanzi'], ['cizim', 'Çizim']], S.face) +
+      grp('Dizilim', 'order', [['py', 'Pinyin'], ['kx', 'Kangxi no']], ORDER) +
+      grp('Adres', 'addr', [['sq', 'Satranç'], ['ic', 'I Ching']], S.addr) +
+      grp('Tahta', 'board', bs, S.board) +
+      grp('Test', 'pool', [['0', 'Bu tahta'], ['1', 'Hepsi']], S.all ? 1 : 0) +
+      '<p class="hz-pg">' + progHtml() + '</p></div>';
   }
 
+  function sideHtml() { return S.mode === 'ince' ? detailHtml(byCh[S.sel]) : (S.done ? endHtml() : qHtml()); }
   function paint(whole) {
-    const side = S.mode === 'ince' ? detailHtml(R[S.sel]) : (S.done ? endHtml() : qHtml());
     if (whole) {
-      root.innerHTML = '<div class="dn-head"><span class="kicker">Konu dışı · hanzi</span><h2 class="sec-h">Hanzi radikalleri</h2><p class="deck">Çince yazının yapı taşı olan 64 radikal, satranç tahtası kadar bir alanda: her karede bir radikal, bir çizim, iki örnek hanzi. Karelere dokun, sonra test et.</p></div>' +
-        manHtml() + '<div class="hz-left">' + boardHtml() + '</div><div class="hz-right" aria-live="polite">' + side + '</div>';
+      root.innerHTML = '<div class="dn-head"><span class="kicker">Konu dışı · hanzi</span><h2 class="sec-h">Hanzi radikalleri</h2><p class="deck">Çince yazının 214 Kangxi radikali, dört satranç tahtasına (64 + 64 + 64 + 22) dizili. Her karede bir radikal, bir çizim, iki örnek hanzi ve bir I Ching adresi var. Karelere dokun, sonra test et.</p></div>' +
+        manHtml() + '<div class="hz-left">' + boardHtml() + '</div><div class="hz-right" aria-live="polite">' + sideHtml() + '</div>';
     } else {
-      root.querySelector('.hz-right').innerHTML = side;
+      root.querySelector('.hz-right').innerHTML = sideHtml();
       root.querySelector('.hz-pg').innerHTML = progHtml();
     }
-    root.querySelectorAll('.hz-sq').forEach(function (b) {
-      const r = R[+b.dataset.i];
+    root.querySelectorAll('.hz-sq[data-ch]').forEach(function (b) {
+      const r = byCh[b.dataset.ch];
       b.dataset.l = lvl(r);
-      b.classList.toggle('sel', S.mode === 'ince' ? r.i === S.sel : !!(S.q && S.q.ans >= 0 && !S.done && S.q.r.i === r.i));
+      b.classList.toggle('sel', S.mode === 'ince' ? r.ch === S.sel : !!(S.q && S.q.ans >= 0 && !S.done && S.q.r === r));
       b.querySelector('.hz-pips').outerHTML = pips(r);
     });
   }
   function start() { S.n = 0; S.score = 0; S.done = false; newQ(); }
+  function setPressed(attr, val) { root.querySelectorAll('[data-' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset[attr]) === String(val)); }); }
 
   root.addEventListener('click', function (e) {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode !== 'ince') start(); root.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === S.mode); }); paint(false); return; }
-    if (t.dataset.face) { S.face = t.dataset.face; paint(true); return; }
-    if (t.classList.contains('hz-sq')) { S.sel = +t.dataset.i; if (S.mode !== 'ince') { S.mode = 'ince'; paint(true); } else paint(false); return; }
+    const d = t.dataset;
+    if (d.mode) { S.mode = d.mode; if (S.mode !== 'ince') start(); setPressed('mode', S.mode); paint(false); return; }
+    if (d.face) { S.face = d.face; paint(true); return; }
+    if (d.addr) { S.addr = d.addr; paint(true); return; }
+    if (d.order) { ORDER = d.order; layout(); S.board = byCh[S.sel].bd; if (S.mode !== 'ince') start(); paint(true); return; }
+    if (d.board !== undefined) { S.board = +d.board; if (S.mode !== 'ince') start(); paint(true); return; }
+    if (d.pool !== undefined) { S.all = d.pool === '1'; if (S.mode !== 'ince') start(); setPressed('pool', d.pool); paint(false); return; }
+    if (t.classList.contains('hz-sq')) { S.sel = d.ch; if (S.mode !== 'ince') { S.mode = 'ince'; paint(true); } else paint(false); return; }
     if (t.classList.contains('hz-opt') && S.q && S.q.ans < 0) {
-      const q = S.q, k = +t.dataset.k; q.ans = k;
+      const q = S.q, k = +d.k; q.ans = k;
       const ok = q.opts[k] === q.r;
       if (ok) S.score++;
       prog[q.r.ch] = ok ? Math.min(3, lvl(q.r) + 1) : 0; save();
-      paint(false); return;
+      if (S.all && q.r.bd !== S.board) { S.board = q.r.bd; paint(true); } else paint(false);
+      return;
     }
     if (t.hasAttribute('data-next')) { S.n++; if (S.n >= 10) S.done = true; else newQ(); paint(false); return; }
     if (t.hasAttribute('data-again')) { start(); paint(false); return; }
     if (t.hasAttribute('data-reset')) { prog = {}; save(); start(); paint(false); }
   });
   paint(true);
-  window.SemHanzi = { radikal: R, test: function () { return R.length; } };
+  window.SemHanzi = { radikal: ALL, hex: HEX, test: function () { return ALL.length; } };
 })();

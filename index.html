@@ -1705,12 +1705,12 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 /* Hanzi radikalleri: 8×8 tahta */
 #tab-hanzi:not([hidden]) #hz-root { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 28px; }
 #hz-root > .dn-head { grid-column: 1 / 5; grid-row: 1; padding-right: 26px; }
-#hz-root > .hz-man { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 20px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
+#hz-root > .hz-man { grid-column: 5 / 7; grid-row: 1; align-self: start; margin: 4px 0 14px; padding: 6px 0 6px 16px; border-left: 3px solid var(--rubric); }
 #hz-root > .hz-left { grid-column: 1 / 4; grid-row: 2; min-width: 0; }
 #hz-root > .hz-right { grid-column: 4 / 7; grid-row: 2; min-width: 0; }
-.hz-man .kicker { display: block; margin-bottom: 8px; }
-.hz-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.hz-modes button { font: inherit; font-size: 14px; padding: 3px 11px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+.hz-man .kicker { display: block; margin-bottom: 6px; }
+.hz-modes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.hz-modes button { font: inherit; font-size: 13px; padding: 1px 9px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); border-radius: 999px; cursor: pointer; }
 .hz-modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .hz-pg { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
 .hz-bwrap { display: grid; grid-template-columns: 18px minmax(0, 1fr); grid-template-rows: auto 18px; max-width: 600px; }
@@ -1795,6 +1795,18 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .sk-card .sk-acts .btn{width:auto;flex:1}
 @keyframes sk-up{from{transform:translate(var(--dx,0),var(--dy,0)) scale(.12) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.sk-box{animation:none}.sk-card.go{animation:none}.sk-lid{transition:none}}
+.hz-row { display: flex; align-items: baseline; gap: 10px; }
+.hz-rl { flex: 0 0 58px; font-size: 13px; color: var(--muted); }
+.hz-bag { position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; background: var(--rubric); transform: rotate(45deg); }
+.hz-bagn { margin: 4px 0; font-size: 16px; color: var(--ink-2); }
+.hz-bagn .hz-bag { position: static; display: inline-block; margin-right: 6px; }
+.hz-sq.empty { cursor: default; }
+.hz-hx { display: block; }
+.hz-hx svg { width: 3.2cqw; height: 3.2cqw; display: block; }
+.hz-ranks svg, .hz-files svg { width: 12px; height: 9px; color: var(--muted); display: inline-block; vertical-align: middle; }
+.hz-addr { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid var(--hair); font-size: 16px; }
+.hz-hxl svg { width: 34px; height: 34px; color: var(--ink); display: block; }
+.hz-sq .hz-co.hz-hx { left: 3px; top: 3px; }
 </style>
 </head>
 <body>
@@ -2726,6 +2738,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 <script defer src="satranc-oyun.js?v=252"></script>
 <script defer src="veri-metin.js?v=252"></script>
 <script defer src="harita-veri.js?v=252"></script>
+<script defer src="hanzi-veri.js?v=252"></script>
 <script defer src="hanzi.js?v=252"></script>
 <script defer src="hd.js?v=252"></script>
 <script defer src="iching.js?v=252"></script>
