@@ -3548,9 +3548,11 @@
       el.querySelectorAll('.lun-pg').forEach(x => { x.dataset.unit = 'n'; });
       lunWire(el);
     };
-    const nextHit = (keys) => { const hs = sa.filter(e => keys.includes(e.key) || (e.kind !== 'f' && (keys.includes(e.a) || keys.includes(e.b)))); const up = hs.filter(e => e.ut >= NOW - 1).sort((x, y) => x.ut - y.ut)[0]; return up || hs.sort((x, y) => y.ut - x.ut)[0] || null; };
+    const pickHit = hs => { const up = hs.filter(e => e.ut >= NOW - 1).sort((x, y) => x.ut - y.ut)[0]; return up || hs.slice().sort((x, y) => y.ut - x.ut)[0] || null; };
+    // Önce resmin kendi orta noktasına (a/b) gelen güneş arkı teması; yoksa resmi tamamlayan noktaya gelen temas
+    const nextHit = (p, keys) => pickHit(sa.filter(e => e.kind !== 'f' && ((e.a === p.a && e.b === p.b) || (e.a === p.b && e.b === p.a)))) || pickHit(sa.filter(e => keys.includes(e.key) || (e.kind !== 'f' && (keys.includes(e.a) || keys.includes(e.b)))));
     const picItem = (p, layer, idx, keys) => {
-      const hit = nextHit(keys), nm = `${uN(p.a)}/${uN(p.b)} = ${uN(p.c)}`, dts = hit ? fdxl(hit.ut) : '—', past = hit && hit.ut < NOW - 1;
+      const hit = nextHit(p, keys), nm = `${uN(p.a)}/${uN(p.b)} = ${uN(p.c)}`, dts = hit ? fdxl(hit.ut) : '—', past = hit && hit.ut < NOW - 1;
       return { row: [devTxt(p.dev), `${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}`, past ? `<span class="muted">${dts}</span>` : dts],
         card: zqCard(layer, idx, nm, `Orb ${devTxt(p.dev)} · ${uN(p.c)} resimleri${hit ? ' · ' + (past ? 'son temas ' : 'sonraki temas ') + dts : ''}`, Y.uraPicture(p.a, p.b, p.c)) };
     };
