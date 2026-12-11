@@ -1542,7 +1542,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #bap-list, #ban-list, #ovp-list, #ovn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-pers, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-list, #har-nat, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #bap-list, #ban-list, #ovp-list, #ovn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-list, #har-nat, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -3537,13 +3537,24 @@
     const rows = tree.direct.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.key)}${uN(x.key)}${URA_ST.key ? ` <span class="muted">(${ASP8(C.sdiff(fk(x.key).lon, fk(URA_ST.key).lon))})</span>` : ''}</span></div>`)
       .concat(tree.mids.map(x => `<div class="row"><span class="dv">${devTxt(x.dev)}</span><span>= ${uG(x.a)}${uN(x.a)}/${uG(x.b)}${uN(x.b)}<br><span class="muted" style="font-size:15px">${esc(Y.uraTheme(x.a, x.b))}</span></span></div>`));
     if (rows.length) pager($('#ura-tree'), rows, 5, sl => `<div class="tree">${sl.join('')}</div>`, 'tree'); else $('#ura-tree').innerHTML = '<p class="muted">Bu noktada orb içinde başka etken ya da orta nokta yok.</p>';
+    const sa = C.uranianArcEvents(N, F, NOW - 1096, NOW + 1096, M);
     // kişisel resimler
     const pics = C.uranianPictures(F, orb, M);
     const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
     const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p><p class="entry-n"><span class="sc">${uN(p.c)} resimleri</span></p></article>`;
     const persEl = $('#ura-pers');
-    persEl.classList.add('entries');
-    persEl.innerHTML = pers.length ? pers.map(g => g.list.map(pic).join('')).join('') : '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
+    { // Orb · Olay · Tarih: solda tıklanabilir liste, sağda resmin yorumu
+      const nextHit = c => { const hs = sa.filter(e => e.key === c || (e.kind !== 'f' && (e.a === c || e.b === c))); const up = hs.filter(e => e.ut >= NOW - 1).sort((x, y) => x.ut - y.ut)[0]; return up || hs.sort((x, y) => y.ut - x.ut)[0] || null; };
+      const items = [];
+      pers.forEach(g => { const hit = nextHit(g.c); g.list.forEach(p => {
+        const nm = `${uN(p.a)}/${uN(p.b)} = ${uN(p.c)}`;
+        const dts = hit ? fdxl(hit.ut) : '—';
+        items.push({ row: [devTxt(p.dev), `${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}`, hit && hit.ut < NOW - 1 ? `<span class="muted">${dts}</span>` : dts],
+          card: zqCard('ura', items.length, nm, `Orb ${devTxt(p.dev)} · ${uN(p.c)} resimleri${hit ? ' · ' + (hit.ut < NOW - 1 ? 'son temas ' : 'sonraki temas ') + dts : ''}`, Y.uraPicture(p.a, p.b, p.c)) }); }); });
+      persEl.innerHTML = items.length ? lunSplitHtml('Kişisel noktalar', 'Gezegen resimleri ve yorumları', ['Orb', 'Olay', 'Tarih'], items, 'Okuma', 'Resmin yorumu', 10, 0) : '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
+      persEl.querySelectorAll('.lun-pg').forEach(x => { x.dataset.unit = 'n'; });
+      lunWire(persEl);
+    }
     // diğer resimler
     const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
     // Sayfalı liste: öğeleri n'şerli sayfalara böler, altta önceki/sonraki koyar
@@ -3567,7 +3578,6 @@
       $('#ura-fac').innerHTML = `<ol class="dek-seq">${seq.map((o, i) => `<li data-k="${o.x.key}" tabindex="0" role="button" class="${URA_ST.key === o.x.key ? 'on' : ''}"><div>${uG(o.x.key)}<b>${uN(o.x.key)}</b> ${dialPos(o.x.lon)} <span class="muted">${modName(o.x.lon)}</span><br><span class="muted">${posL(o.x.lon)}</span>${i === 0 ? '<br><b class="red">döngüyü açan</b>' : i === seq.length - 1 ? '<br><b class="red">döngüyü kapatan</b>' : ''}</div></li>`).join('')}</ol>`; }
     { const fe = $('#ura-fac'); if (!fe._w) { fe._w = 1; const go = ev => { const li = ev.target.closest('li[data-k]'); if (li) uraPick(li.dataset.k); }; fe.addEventListener('click', go); fe.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(ev); } }); } }
     // güneş arkı
-    const sa = C.uranianArcEvents(N, F, NOW - 1096, NOW + 1096, M);
     const saDraw = e => {
       const t = e.kind === 'f' ? `${uG(e.dir)}${uN(e.dir)} → haritandaki ${uG(e.key)}${uN(e.key)}` : `${uG(e.dir)}${uN(e.dir)} → haritandaki ${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
       return `<article class="entry pr-${e.kind === 'f' ? 2 : 1}${e.ut < NOW - 1 ? ' past' : ''}"><header class="entry-h"><span class="entry-t">${t}</span><span class="leader" aria-hidden="true"></span><time>${fdxl(e.ut)}</time></header><p class="entry-p">${Y.uraArcText(e)}</p><p class="entry-n"><span class="sc">Uranyen · güneş arkı</span>${e.ut >= NOW - 1 ? jaddBtn(Object.assign({ tech: 'sa' }, e), plain(t), 'sa') : ''}</p></article>`;
@@ -4262,7 +4272,7 @@
     return `<div class="lun-split td-wide"><div class="block lun-l"><span class="kicker">${kick}</span><h3>${h3}</h3><div class="tbl-wrap"><table class="asp-list lun-t"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>${per ? `<div class="lun-pg" data-per="${per}" data-p="${pg0}" data-n="${items.length}"><button type="button" data-pg="-1">‹ Önceki ${per}</button><span></span><button type="button" data-pg="1">Sonraki ${per} ›</button></div>` : ''}</div><div class="block lun-r"><span class="kicker">${rkick}</span><h3>${rh3}</h3><div class="zq-deck">${items.map(it => it.card).join('')}</div></div></div>`;
   };
   // sayfalı liste: ‹ › düğmeleri satırları per’lik gruplar hâlinde gösterir
-  const lunPage = (pg, d) => { const per = +pg.dataset.per, n = +pg.dataset.n, last = Math.ceil(n / per) - 1; let p = Math.max(0, Math.min(last, +pg.dataset.p + (d || 0))); pg.dataset.p = p; const sp = pg.closest('.lun-split'); for (const tr of sp.querySelectorAll('tr.asp-go')) tr.hidden = Math.floor(+tr.dataset.i / per) !== p; pg.querySelector('span').textContent = `${p * per}–${Math.min(n - 1, p * per + per - 1)}. yaş`; pg.querySelector('[data-pg="-1"]').disabled = p === 0; pg.querySelector('[data-pg="1"]').disabled = p === last; };
+  const lunPage = (pg, d) => { const per = +pg.dataset.per, n = +pg.dataset.n, last = Math.ceil(n / per) - 1; let p = Math.max(0, Math.min(last, +pg.dataset.p + (d || 0))); pg.dataset.p = p; const sp = pg.closest('.lun-split'); for (const tr of sp.querySelectorAll('tr.asp-go')) tr.hidden = Math.floor(+tr.dataset.i / per) !== p; pg.querySelector('span').textContent = pg.dataset.unit === 'n' ? `${p * per + 1}–${Math.min(n, p * per + per)} / ${n}` : `${p * per}–${Math.min(n - 1, p * per + per - 1)}. yaş`; pg.querySelector('[data-pg="-1"]').disabled = p === 0; pg.querySelector('[data-pg="1"]').disabled = p === last; };
   // <p><span class="sc red">Başlık.</span> metin</p> biçimindeki paragrafı {t, x} olarak ayırır
   const paraSplit = (p, dflt) => { const m = /^<p[^>]*>(?:<span class="sc red">(.*?)\.?<\/span>\s*)?([\s\S]*?)<\/p>$/.exec(p); return m ? { t: m[1] || dflt, x: m[2] } : { t: dflt, x: p.replace(/<\/?p[^>]*>/g, '') }; };
   const frameItems = (layer, paras, dflt) => paras.map((p, i) => { const q = paraSplit(p, dflt); const plain = q.x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return { row: [q.t, esc(plain.length > 70 ? plain.slice(0, 68).replace(/\s\S*$/, '') + '…' : plain)], card: zqCard(layer, i, q.t, '', q.x) }; });
