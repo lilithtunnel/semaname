@@ -1542,7 +1542,7 @@
   // Tek genel ayar (künyedeki "Kart" düğmesi); rapordaki slayt/scroll ile ortaktır. Okunan kartlar hatırlanır, deste ilk okunmamış karttan açılır.
   function initDecks() {
     const KEY = 'semaname.okuma', SEEN = 'semaname.okunan', EVT = 'semaname-okuma';
-    const HOSTS = '#bgp-list, #bgn-list, #bap-list, #ban-list, #ovp-list, #ovn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-all, #ura-sa, #ura-tr, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-list, #har-nat, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
+    const HOSTS = '#bgp-list, #bgn-list, #bap-list, #ban-list, #ovp-list, #ovn-list, #nat-hdeck, #nat-adeck, #nat-ddeck, #nat-tdeck, #nat-lots, #zod-h .prose, #zod-s .prose, #zod-t .prose, #dr-read, #dw-read, #dy-read, #ba-read, #ba-list, #ov-year, #ov-up, #bg-slow, #bg-today, #bg-next, .hr-grid, #zr-texts, #fird-text, #ap-now, #nat-planets, #ura-dials, #ura-sa, #ap-ev, #dy-list, #gs-bad, #gs-top, #ov-active, #q-prog, #q-tr, #tab-sorgu .prose, #tab-sinastri .prose, #har-list, #har-nat, #stz-plain, #cv-deck-g, #cv-deck-k, .zq-deck';
     const SKIP = '#tab-hesapla, #tab-ayarlar, #tab-test, #tab-gunluk, .synth';
     const MIN = 3;
     const mode = 'card'; // Düz liste (scroll) seçeneği yok: site kart kart, kaydırarak okunur.
@@ -3542,19 +3542,20 @@
     const pics = C.uranianPictures(F, orb, M);
     const pers = ['MC', 'Sun', 'Moon', 'ASC', 'NorthNode', 'AriesPoint'].map(c => ({ c, list: pics.filter(p => p.c === c) })).filter(g => g.list.length);
     const pic = p => `<article class="entry pr-${Math.abs(p.dev) <= 0.25 ? 3 : Math.abs(p.dev) <= 0.6 ? 2 : 1}"><header class="entry-h"><span class="entry-t">${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(p.dev)}</time></header><p class="entry-p">${Y.uraPicture(p.a, p.b, p.c)}</p><p class="entry-n"><span class="sc">${uN(p.c)} resimleri</span></p></article>`;
-    const persEl = $('#ura-pers');
-    { // Orb · Olay · Tarih: solda tıklanabilir liste, sağda resmin yorumu
-      const nextHit = c => { const hs = sa.filter(e => e.key === c || (e.kind !== 'f' && (e.a === c || e.b === c))); const up = hs.filter(e => e.ut >= NOW - 1).sort((x, y) => x.ut - y.ut)[0]; return up || hs.sort((x, y) => y.ut - x.ut)[0] || null; };
-      const items = [];
-      pers.forEach(g => { const hit = nextHit(g.c); g.list.forEach(p => {
-        const nm = `${uN(p.a)}/${uN(p.b)} = ${uN(p.c)}`;
-        const dts = hit ? fdxl(hit.ut) : '—';
-        items.push({ row: [devTxt(p.dev), `${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}`, hit && hit.ut < NOW - 1 ? `<span class="muted">${dts}</span>` : dts],
-          card: zqCard('ura', items.length, nm, `Orb ${devTxt(p.dev)} · ${uN(p.c)} resimleri${hit ? ' · ' + (hit.ut < NOW - 1 ? 'son temas ' : 'sonraki temas ') + dts : ''}`, Y.uraPicture(p.a, p.b, p.c)) }); }); });
-      persEl.innerHTML = items.length ? lunSplitHtml('Kişisel noktalar', 'Gezegen resimleri ve yorumları', ['Orb', 'Olay', 'Tarih'], items, 'Okuma', 'Resmin yorumu', 10, 0) : '<p class="muted">Orb içinde kişisel noktaya değen resim yok.</p>';
-      persEl.querySelectorAll('.lun-pg').forEach(x => { x.dataset.unit = 'n'; });
-      lunWire(persEl);
-    }
+    // Orb · Olay · Tarih: solda tıklanabilir liste, sağda yorum (kişisel, kişisel olmayan ve transit listeleri)
+    const uraSplit = (el, kick, h3, items, rh3, empty) => {
+      el.innerHTML = items.length ? lunSplitHtml(kick, h3, ['Orb', 'Olay', 'Tarih'], items, 'Okuma', rh3, 10, 0) : `<p class="muted">${empty}</p>`;
+      el.querySelectorAll('.lun-pg').forEach(x => { x.dataset.unit = 'n'; });
+      lunWire(el);
+    };
+    const nextHit = (keys) => { const hs = sa.filter(e => keys.includes(e.key) || (e.kind !== 'f' && (keys.includes(e.a) || keys.includes(e.b)))); const up = hs.filter(e => e.ut >= NOW - 1).sort((x, y) => x.ut - y.ut)[0]; return up || hs.sort((x, y) => y.ut - x.ut)[0] || null; };
+    const picItem = (p, layer, idx, keys) => {
+      const hit = nextHit(keys), nm = `${uN(p.a)}/${uN(p.b)} = ${uN(p.c)}`, dts = hit ? fdxl(hit.ut) : '—', past = hit && hit.ut < NOW - 1;
+      return { row: [devTxt(p.dev), `${uG(p.a)}${uN(p.a)}/${uG(p.b)}${uN(p.b)} = ${uN(p.c)}`, past ? `<span class="muted">${dts}</span>` : dts],
+        card: zqCard(layer, idx, nm, `Orb ${devTxt(p.dev)} · ${uN(p.c)} resimleri${hit ? ' · ' + (past ? 'son temas ' : 'sonraki temas ') + dts : ''}`, Y.uraPicture(p.a, p.b, p.c)) };
+    };
+    { const items = []; pers.forEach(g => g.list.forEach(p => items.push(picItem(p, 'ura', items.length, [p.c]))));
+      uraSplit($('#ura-pers'), 'Kişisel noktalar', 'Gezegen resimleri ve yorumları', items, 'Resmin yorumu', 'Orb içinde kişisel noktaya değen resim yok.'); }
     // diğer resimler
     const others = pics.filter(p => !C.URA_PERSONAL.includes(p.c));
     // Sayfalı liste: öğeleri n'şerli sayfalara böler, altta önceki/sonraki koyar
@@ -3569,7 +3570,8 @@
       };
       go();
     }
-    { const ao = $('#ura-all'); ao.classList.add('entries'); ao.innerHTML = others.length ? others.slice().sort((x, y) => Math.abs(x.dev) - Math.abs(y.dev)).slice(0, 60).map(pic).join('') : '<p class="muted">Orb içinde başka resim yok.</p>'; }
+    { const items = []; others.slice().sort((x, y) => Math.abs(x.dev) - Math.abs(y.dev)).slice(0, 60).forEach(p => items.push(picItem(p, 'uraall', items.length, [p.a, p.b, p.c])));
+      uraSplit($('#ura-all'), 'Diğer resimler', 'Kişisel olmayan gezegen resimleri', items, 'Resmin yorumu', 'Orb içinde başka resim yok.'); }
     // etkenler
     { const seq0 = F.map(x => ({ x, d: C.norm(x.lon) % URA_ST.dial })).sort((p, q) => p.d - q.d);
       // döngüyü açan: Koç noktası dışındaki ilk nokta; yalnız açan ve kapatan gösterilir
@@ -3595,10 +3597,18 @@
     }
     // transit
     const tr = C.uranianTransits(N, F, NOW, orb, M);
-    $('#ura-tr').innerHTML = tr.length ? tr.map(e => {
-      const tgt = e.kind === 'f' ? `${uG(e.key)}${uN(e.key)}` : `${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
-      return `<article class="entry pr-${e.kind === 'f' ? 2 : 1}"><header class="entry-h"><span class="entry-t">${G(e.body)}${SH(e.body)} → haritandaki ${tgt}</span><span class="leader" aria-hidden="true"></span><time>${devTxt(e.dev)} · ${e.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}</time></header><p class="entry-p">${Y.uraTransitText(e)}</p></article>`;
-    }).join('') : '<p class="muted">Şu an orb içinde temas yok.</p>';
+    { const items = tr.map((e, ix) => {
+        const tgt = e.kind === 'f' ? `${uG(e.key)}${uN(e.key)}` : `${uG(e.a)}${uN(e.a)}/${uG(e.b)}${uN(e.b)}`;
+        const tgn = e.kind === 'f' ? uN(e.key) : `${uN(e.a)}/${uN(e.b)}`;
+        // kesin temas: dev = 0 olduğu an; Newton adımlarıyla (yaklaşıyorsa ileri, uzaklaşıyorsa geri)
+        let ut = NOW, ok = true;
+        for (let s = 0; s < 12 && ok; s++) { const sp = C.bodySpeed(e.body, ut); if (Math.abs(sp) < 1e-3) { ok = false; break; } const d = C.dmod(C.bodyLon(e.body, ut), e.lon, M); ut -= Math.max(-40, Math.min(40, d / sp)); if (Math.abs(ut - NOW) > 400) ok = false; }
+        if (ok && Math.abs(C.dmod(C.bodyLon(e.body, ut), e.lon, M)) > 0.01) ok = false;
+        const dts = ok ? fdxl(ut) : '—', past = ok && ut < NOW - 1;
+        return { row: [devTxt(e.dev), `${G(e.body)}${SH(e.body)} → ${tgt}`, past ? `<span class="muted">${dts}</span>` : dts],
+          card: zqCard('uratr', ix, `${NM(e.body)} → ${tgn}`, `Orb ${devTxt(e.dev)} · ${e.applying ? 'yaklaşıyor' : 'uzaklaşıyor'}${ok ? ' · ' + (past ? 'kesin temas ' : 'kesin temas ') + dts : ''}`, Y.uraTransitText(e)) };
+      });
+      uraSplit($('#ura-tr'), 'Transit', 'Şu an kadranda', items, 'Temasın yorumu', 'Şu an orb içinde temas yok.'); }
   }
   function uraPick(k) {
     const F = URA_ST.F || C.uranianFactors(N, URA_ST.tnp), x = F.find(f => f.key === k);
