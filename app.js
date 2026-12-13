@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski','kartuyum'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3481,6 +3481,45 @@
     h += '</div>'; out.innerHTML = h;
   }
 
+  function renderKU() {
+    const K = KC(); if (!K || $('#tab-kartuyum').hidden) return;
+    const f = $('#ku-form'), id = $('#ku-date');
+    if (!f.dataset.on) {
+      f.dataset.on = '1'; id.value = kst().u || (HAS && S.date) || '';
+      const re = () => { ksave({ u: id.value }); renderKU(); };
+      f.addEventListener('submit', ev => { ev.preventDefault(); re(); }); id.addEventListener('change', re);
+    }
+    const p = kParse(id.value), out = $('#ku-out');
+    if (!p) { out.innerHTML = '<p class="muted">Doğum tarihini seç.</p>'; return; }
+    const a = K.birth(p.m, p.d);
+    if (a === 'JK') { out.innerHTML = '<p>Joker’in gezegen dizisi yoktur; uyum Joker’in tek başına kendi anlamı üzerinden okunur.</p>'; return; }
+    const P = K.PLANETS, up = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const G = { good: [], live: [], lesson: [] }, goodP = [1, 3], liveP = [0, 2, 5];
+    for (const b of K.MUND) {
+      if (b === a) continue;
+      const r = K.relation(a, b), ps = [r.ab, r.ba].filter(x => x >= 0);
+      if (!ps.length) continue;
+      const g = ps.some(x => goodP.includes(x)) ? 'good' : ps.some(x => liveP.includes(x)) ? 'live' : 'lesson';
+      G[g].push({ b, r, both: ps.length === 2, sc: ps.reduce((t, x) => t + (goodP.includes(x) ? 3 : liveP.includes(x) ? 1 : 0), 0) });
+    }
+    for (const k in G) G[k].sort((x, y) => y.sc - x.sc || (y.both - x.both));
+    const dt = b => K.datesOf(b).map(([m, d]) => d + ' ' + K.AYLAR[m - 1]).join(' · ');
+    const item = o => {
+      const L = [];
+      if (o.r.ab >= 0) L.push(`Onun kartı senin dizinde ${P[o.r.ab].ad} konumunda; ${K.REL_TXT[o.r.ab]}`);
+      if (o.r.ba >= 0) L.push(`Senin kartın onun dizisinde ${P[o.r.ba].ad} konumunda; ${K.REL_TXT[o.r.ba]}`);
+      return `<div class="ku-item">${kCard(o.b, 'sm')}<div><h4>${K.nameLong(o.b)}${o.both ? ' · iki yönlü' : ''}</h4>${L.map(l => `<p>${esc(up(l))}</p>`).join('')}<div class="ku-d">${esc(dt(o.b))}</div></div></div>`;
+    };
+    const sec = (t, d, arr) => arr.length ? `<div class="ku-grp"><h3>${t}</h3><p>${d}</p><div class="ku-list">${arr.map(item).join('')}</div></div>` : '';
+    const sa = K.suit(a), ass = { H: 'C', C: 'H', D: 'S', S: 'D' }[sa];
+    let h = `<div class="block"><span class="kicker">Doğum kartın</span><div class="kd-rel">${kCard(a, 'lg')}<h3>${K.nameLong(a)} · ${p.d} ${K.AYLAR[p.m - 1]}</h3></div>`;
+    h += sec('En olumlu bağlar', 'Venüs (sevgi, uyum) ya da Jüpiter (destek, karşılıklı fayda) konumunda duran kartlar. Bu doğum günleriyle bağ kolay kurulabilir; yine de bir eğilimdir.', G.good);
+    h += sec('Canlı ve hareketli bağlar', 'Merkür, Mars ya da Uranüs konumunda duranlar: sohbet, kıvılcım ve yenilik getirir; ritim tutarsa verimli olur.', G.live);
+    h += sec('Ders veren bağlar', 'Satürn ya da Neptün konumunda duranlar: sorumluluk ve ideal bir yan taşır; emek, açık konuşma ve sabırla olgunlaşır.', G.lesson);
+    h += `<div class="ku-grp"><h3>Aynı çizgideki takımlar</h3><p>${K.SUIT[sa].ad} ile ${K.SUIT[ass].ad} birbirinin ilişkili takımı sayılır; ${K.SUIT[ass].ad} kartlı doğum günleriyle ${K.SUIT[sa].ister} ve ${K.SUIT[ass].ister} arayışı birbirini tamamlayabilir.</p></div>`;
+    out.innerHTML = h + '</div>';
+  }
+
   function renderNum(fromForm) {
     const NU = window.Numeroloji; if (!NU || $('#tab-numeroloji').hidden) return;
     const f = $('#nm-form');
@@ -3797,7 +3836,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderSK, renderKD, renderKZ, renderKR, renderKI, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderSK, renderKD, renderKZ, renderKR, renderKI, renderKU, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4842,7 +4881,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski','kartuyum'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4880,6 +4919,7 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'kartdizi') renderKZ();
       if (id === 'kartrehber') renderKR();
       if (id === 'kartiliski') renderKI();
+      if (id === 'kartuyum') renderKU();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

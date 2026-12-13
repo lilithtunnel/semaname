@@ -1855,6 +1855,15 @@ button.pc-b { padding: 0; background: none; border: 0; cursor: pointer; display:
 .kd-dates { display: grid; gap: 10px; margin: 8px 0; }
 .kd-dates article { border-top: 1px solid var(--hair); padding-top: 8px; } .kd-dates h4 { margin: 0 0 3px; font: 600 15px var(--font-body); } .kd-dates h4 small { font-weight: 400; color: var(--muted); } .kd-dates p { margin: 0; line-height: 1.5; }
 .kd-dates article.me { border-top: 2px solid var(--rubric); }
+.ku-grp { margin: 18px 0 6px; }
+.ku-grp > p { margin: 2px 0 10px; color: var(--ink-2); }
+.ku-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.ku-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 6px; background: var(--paper, transparent); }
+.ku-item .pc { flex: 0 0 52px; width: 52px; }
+.ku-item > div { min-width: 0; }
+.ku-item h4 { margin: 0 0 2px; font-size: 17px; }
+.ku-item p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.ku-item .ku-d { font-size: 14px; color: var(--muted); }
 .kd-rel { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 </style>
 </head>
@@ -1934,6 +1943,7 @@ button.pc-b { padding: 0; background: none; border: 0; cursor: pointer; display:
       <button role="tab" hidden id="t-kartdizi" data-tab="kartdizi" data-group="kartlar" aria-controls="tab-kartdizi" aria-selected="false">Dizilimler</button>
       <button role="tab" hidden id="t-kartrehber" data-tab="kartrehber" data-group="kartlar" aria-controls="tab-kartrehber" aria-selected="false">Kart rehberi</button>
       <button role="tab" hidden id="t-kartiliski" data-tab="kartiliski" data-group="kartlar" aria-controls="tab-kartiliski" aria-selected="false">İlişki</button>
+      <button role="tab" hidden id="t-kartuyum" data-tab="kartuyum" data-group="kartlar" aria-controls="tab-kartuyum" aria-selected="false">Uyumlu günler</button>
       <button role="tab" hidden id="t-sorukutusu" data-tab="sorukutusu" data-group="kutu" aria-controls="tab-sorukutusu" aria-selected="false">Soru Kutusu</button>
       <button role="tab" hidden id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
@@ -2427,6 +2437,12 @@ button.pc-b { padding: 0; background: none; border: 0; cursor: pointer; display:
     <form id="ki-form" class="kd-form" autocomplete="off"><label>Senin doğum tarihin<input type="date" id="ki-a"></label><label>Karşındaki kişinin doğum tarihi<input type="date" id="ki-b"></label><button type="submit" class="btn">İlişkiyi göster</button></form>
     <div id="ki-out"></div>
   </section>
+  <section class="panel" id="tab-kartuyum" role="tabpanel" aria-labelledby="t-kartuyum" hidden>
+    <div><span class="kicker">Kartlar</span><h2 class="sec-h">Uyumlu doğum günleri</h2><p class="deck">Doğum tarihini gir; hangi doğum günlerinin kartı seninkinin gezegen dizisinde sevgi, destek ya da canlılık getiren yerde duruyor, hangileri daha çok ders veren bir bağ kuruyor, gör. İki yönlü bakılır: onun kartı senin dizinde, senin kartın onun dizisinde.</p></div>
+    <form id="ku-form" class="kd-form" autocomplete="off"><label>Senin doğum tarihin<input type="date" id="ku-date"></label><button type="submit" class="btn">Göster</button></form>
+    <div id="ku-out"></div>
+    <p class="note">Bu bir eğilim okumasıdır; iki insanın ilişkisini tarih belirlemez. Kitabın gezegen anlamları temel alınmıştır.</p>
+  </section>
   <section class="panel" id="tab-sorukutusu" role="tabpanel" aria-labelledby="t-sorukutusu" hidden>
     <div><span class="kicker">Oyun</span><h2 class="sec-h">Soru Kutusu</h2><p class="deck">Danışanların en sık sorduğu yüz sorudan on ikisi kutuların içinde. Bir kutu seç; soru kutunun arkasından çıkar, cevabı görmek isteyip istemediğine sen karar verirsin. Cevaplar genel yazıldı. Doğum bilgin kayıtlıysa altına haritandan nokta atışı bir cümle ve bakman gereken adres eklenir.</p></div>
     <div class="sk-bar"><span id="sk-count" class="muted"></span><button type="button" class="btn" id="sk-new">Yeni 12 kutu</button></div>
@@ -2803,29 +2819,29 @@ button.pc-b { padding: 0; background: none; border: 0; cursor: pointer; display:
 
 <footer class="site-foot"><span class="sc">İletişim</span> <a href="mailto:yeturk13@gmail.com">yeturk13@gmail.com</a></footer>
 
-<script defer src="lib/astronomy.browser.min.js?v=259"></script>
-<script defer src="engine.js?v=259"></script>
-<script defer src="yorum.js?v=259"></script>
-<script defer src="sabian.js?v=259"></script>
-<script defer src="rapor.js?v=259"></script>
-<script defer src="lab.js?v=259"></script>
-<script defer src="cities.js?v=259"></script>
-<script defer src="satranc.js?v=259"></script>
-<script defer src="satranc-motor.js?v=259"></script>
-<script defer src="satranc-oyun.js?v=259"></script>
-<script defer src="veri-metin.js?v=259"></script>
-<script defer src="harita-veri.js?v=259"></script>
-<script defer src="hanzi-veri.js?v=259"></script>
-<script defer src="hanzi.js?v=259"></script>
-<script defer src="hd.js?v=259"></script>
-<script defer src="iching.js?v=259"></script>
-<script defer src="genekeys.js?v=259"></script>
-<script defer src="numeroloji.js?v=259"></script>
-<script defer src="sorukutusu.js?v=259"></script>
-<script defer src="kartlar.js?v=259"></script>
-<script defer src="kartlar-metin.js?v=259"></script>
-<script defer src="hd-metin.js?v=259"></script>
-<script defer src="app.js?v=259"></script>
-<script defer src="ux.js?v=259"></script>
+<script defer src="lib/astronomy.browser.min.js?v=260"></script>
+<script defer src="engine.js?v=260"></script>
+<script defer src="yorum.js?v=260"></script>
+<script defer src="sabian.js?v=260"></script>
+<script defer src="rapor.js?v=260"></script>
+<script defer src="lab.js?v=260"></script>
+<script defer src="cities.js?v=260"></script>
+<script defer src="satranc.js?v=260"></script>
+<script defer src="satranc-motor.js?v=260"></script>
+<script defer src="satranc-oyun.js?v=260"></script>
+<script defer src="veri-metin.js?v=260"></script>
+<script defer src="harita-veri.js?v=260"></script>
+<script defer src="hanzi-veri.js?v=260"></script>
+<script defer src="hanzi.js?v=260"></script>
+<script defer src="hd.js?v=260"></script>
+<script defer src="iching.js?v=260"></script>
+<script defer src="genekeys.js?v=260"></script>
+<script defer src="numeroloji.js?v=260"></script>
+<script defer src="sorukutusu.js?v=260"></script>
+<script defer src="kartlar.js?v=260"></script>
+<script defer src="kartlar-metin.js?v=260"></script>
+<script defer src="hd-metin.js?v=260"></script>
+<script defer src="app.js?v=260"></script>
+<script defer src="ux.js?v=260"></script>
 </body>
 </html>
