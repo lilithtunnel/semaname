@@ -2202,7 +2202,7 @@
     $('#ba-frame').innerHTML = lunSplitHtml('Ayın anlatısı', 'Bu ayın çerçevesi', ['Başlık', 'Özet'], frameItems('ba', paras, 'Bu ay'), 'Okuma', 'Ayın okuması'); lunWire($('#ba-frame'));
   }
   // ------------------------------------------------------------ doğum verisi yokken kişisel sekmeler kapalı
-  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji', 'sorukutusu'];
+  const OPEN_TABS = ['zgenel', 'mitoloji', 'dunya', 'dunyayil', 'ay', 'cevrim', 'satranc', 'hesapla', 'ayarlar', 'aciklamalar', 'hanzi', 'an', 'sinastri', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski'];
   function applyGate() {
     document.body.classList.toggle('nochart', !HAS);
     for (const p of $$('.panel')) {
@@ -3356,6 +3356,131 @@
     g.innerHTML = S.deal.map((id, i) => `<button type="button" class="sk-box${op.has(id) ? ' done' : ''}" data-i="${i}" data-id="${id}" style="--d:${(i * 0.37 % 3.4).toFixed(2)}s" aria-label="Kutu ${i + 1}${op.has(id) ? ', açıldı' : ''}"><span class="sk-lid"></span><span class="sk-body"><b>${i + 1}</b><small>${op.has(id) ? esc(SKm.CAT[L[id].c]) : '?'}</small></span></button>`).join('');
     $('#sk-count').textContent = `Bu 12 kutuda ${op.size} açıldı · ${L.length} sorudan ${new Set(S.seen || []).size}’si görüldü`;
   }
+
+  // ------------------------------------------------------------ Kartlar (doğum günü kartları)
+  const KKEY = 'semaname.kart';
+  const KC = () => window.Kartlar;
+  const kst = () => store.get(KKEY) || {};
+  const ksave = o => store.set(KKEY, Object.assign(kst(), o));
+  const kParse = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; };
+  const kMD = p => String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0');
+  function kCard(id, cls) {
+    const K = KC(); cls = cls || '';
+    if (id === 'JK') return `<span class="pc jk ${cls}"><i class="pc-c">JOKER</i></span>`;
+    const r = K.rank(id), s = K.SUIT[K.suit(id)], court = r === 'J' || r === 'Q' || r === 'K';
+    return `<span class="pc ${s.red ? 'r' : ''} ${court ? 'court' : ''} ${cls}"><i class="pc-tl"><b>${r}</b><s>${s.sym}</s></i><i class="pc-c">${court ? `${r}<s>${s.sym}</s>` : s.sym}</i><i class="pc-br"><b>${r}</b><s>${s.sym}</s></i></span>`;
+  }
+  const kTxt = id => (KC().TXT && KC().TXT[id]) || {};
+  const kWhere = (K, p) => p.crown ? `Taç satırında, ${p.ci + 1}. kart` : `${K.PLANETS[p.line].ad} satırında, ${K.PLANETS[p.col].ad} kartı`;
+  function kDates(id, mark) {
+    const K = KC(), T = kTxt(id), ds = K.datesOf(id);
+    return `<div class="kd-dates">${ds.map(([m, d]) => { const key = String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'), x = (T.dates || {})[key]; return `<article${mark === key ? ' class="me"' : ''}><h4>${d} ${K.AYLAR[m - 1]} <small>· ${K.sign(m, d)}${x && x.ruler ? ' · yönetici: ' + esc(x.ruler) : ''}</small></h4>${x && x.t ? `<p>${esc(x.t)}</p>` : ''}</article>`; }).join('')}</div>`;
+  }
+  function kDetail(id, o) {
+    const K = KC(); o = o || {}; const T = kTxt(id);
+    if (id === 'JK') {
+      return `<div class="block"><span class="kicker">Joker</span><div class="kd-hero">${kCard('JK', 'lg')}<div><h3>Joker</h3><p class="kd-meta">31 Aralık · tek başına bir doğum kartı</p>${T.intro ? `<p>${esc(T.intro)}</p>` : '<p class="muted">Joker, kırk iki kartın üstündeki “gün artığı”dır: 52 haftanın dışında kalan gün.</p>'}</div></div></div>${kDates('JK', o.md)}`;
+    }
+    const su = K.SUIT[K.suit(id)], r = K.rank(id), nm = K.NUM[r], pm = K.pos(id), pn = K.pos(id, 'nat'), dp = K.displaced(id), sq = K.seq(id);
+    const dx = o.md && T.dates ? T.dates[o.md] : null;
+    let h = `<div class="block"><span class="kicker">${su.ad} · ${su.el} · ${su.mevsim}</span><div class="kd-hero">${kCard(id, 'lg')}<div><h3>${K.nameLong(id)}</h3>`;
+    if (o.md) { const [mm, dd] = o.md.split('-').map(Number); h += `<p class="kd-meta">${dd} ${K.AYLAR[mm - 1]} · ${K.sign(mm, dd)}${dx && dx.ruler ? ' · yönetici: ' + esc(dx.ruler) : ''}</p>`; }
+    h += `<div class="kd-chips"><span>${su.ad}: ${su.ister} arar</span><span>${r === 'A' || r === 'J' || r === 'Q' || r === 'K' ? K.RANK_TR[K.RANKS.indexOf(r)] : r}: ${nm[0].toLowerCase()}</span></div>`;
+    h += T.intro ? `<p>${esc(T.intro)}</p>` : `<p class="muted">${esc(su.t)}</p>`;
+    h += `<p class="muted">Olumlu yanı: ${nm[1]}. Gölgesi: ${nm[2]}.</p></div></div></div>`;
+    h += `<div class="block"><span class="kicker">Dizilimdeki yerin</span><p>Dünyevi dizilimde ${kWhere(K, pm)}. Doğal dizilimdeki gerçek yeri ise ${kWhere(K, pn)}; bu yüzden dünyevi dizilimde ${K.nameLong(dp)} kartının yerini almış durumda.</p>${T.natural ? `<p>${esc(T.natural)}</p>` : ''}<div class="kd-rel">${kCard(id, 'hl')}<span aria-hidden="true">yerine geçer →</span>${kCard(dp, 'dp')}</div></div>`;
+    h += `<div class="block"><span class="kicker">Gezegen dizisi</span><h3>Yedi gezegen kartın</h3><p class="meta">Doğum kartından sonra gelen yedi kart sırayla Merkür’den Neptün’e her gezegenin senin hayatındaki tonunu verir.</p><div class="kd-seq">${sq.map((sid, i) => { const p = K.pos(sid), line = p.crown ? 'Taç' : K.PLANETS[p.line].ad, x = (T.seq || [])[i]; return `<div>${kCard(sid, 'sm')}<div><h4>${K.PLANETS[i].ad} kartı: ${K.nameLong(sid)} <small>· ${line} satırı</small></h4><p>${esc(x && x.t ? x.t : K.PLANETS[i].ay)}</p></div></div>`; }).join('')}</div></div>`;
+    if (T.challenge && T.challenge.t) h += `<div class="block"><span class="kicker">Meydan okuma</span><h3>${esc(T.challenge.k || '')}</h3><p>${esc(T.challenge.t)}</p></div>`;
+    if (o.md && dx && dx.t) h += `<div class="block"><span class="kicker">Doğum gününe özel</span><p>${esc(dx.t)}</p></div>`;
+    if (o.all) h += `<div class="block"><span class="kicker">Bu kartın doğum günleri</span><h3>${K.datesOf(id).length} tarih</h3>${kDates(id)}</div>`;
+    if (o.alt) { const sf = K.suit(id); h += `<div class="block"><span class="kicker">Alternatif kartlar</span><p>Aynı takımın saray kartları rol kartı olarak da okunabilir: ${K.nameLong('J' + sf)}, ${K.nameLong('Q' + sf)} (kişilik kartı) ve ${K.nameLong('K' + sf)}. Hangisinin sana daha uyumlu geldiğini kendi gözleminle sına. Takımlar arasında Kupa ile Sinek, Karo ile Maça birbirine yakın kabul edilir.</p></div>`; }
+    return h;
+  }
+  function kDateField(inp) { const v = inp.value; const p = kParse(v); return p; }
+  function renderKD() {
+    const K = KC(); if (!K || $('#tab-kartdogum').hidden) return;
+    const f = $('#kd-form'), inp = $('#kd-date');
+    if (!f.dataset.on) { f.dataset.on = '1'; inp.value = kst().a || (HAS && S.date) || ''; f.addEventListener('submit', ev => { ev.preventDefault(); ksave({ a: inp.value }); renderKD(); }); inp.addEventListener('change', () => { ksave({ a: inp.value }); renderKD(); }); }
+    const p = kParse(inp.value), out = $('#kd-out');
+    if (!p) { out.innerHTML = '<p class="muted">Doğum tarihini seç; kartın hemen açılır.</p>'; return; }
+    const id = K.birth(p.m, p.d); out.innerHTML = kDetail(id, { md: kMD(p), alt: true });
+  }
+  function kSpread(el, spread, card) {
+    const K = KC(), arr = spread === 'nat' ? K.NAT : K.MUND, sq = card ? K.seq(card) : [], dp = card ? K.displaced(card) : null;
+    const planetHead = `<span></span>${K.PLANETS.map(p => `<span class="kd-pg" title="${p.ad}">${p.gly}</span>`).join('')}`;
+    const cell = id => {
+      let c = '', bd = '';
+      if (card) {
+        if (spread === 'mun') { if (id === card) c = 'hl'; else if (sq.includes(id)) { c = 'pl'; bd = `<b class="pc-bd">${K.PLANETS[sq.indexOf(id)].gly}</b>`; } else c = 'dim'; }
+        else { if (id === dp) c = 'dp'; else if (id === card) c = 'hl'; else c = 'dim'; }
+      }
+      return `<span class="kd-sp"><button type="button" class="pc-b" data-c="${id}" data-s="${spread}" aria-label="${K.nameLong(id)}" title="${K.nameLong(id)}">${kCard(id, 'sm ' + c)}${bd}</button></span>`;
+    };
+    let h = planetHead;
+    h += '<span></span>' + [0, 1, 2, 3, 4, 5, 6].map(c => c >= 2 && c <= 4 ? cell(arr[49 + c - 2]) : '<span></span>').join('');
+    for (let r = 0; r < 7; r++) h += `<span class="kd-pg" title="${K.PLANETS[r].ad}">${K.PLANETS[r].gly}</span>` + arr.slice(r * 7, r * 7 + 7).map(cell).join('');
+    el.innerHTML = h;
+  }
+  function kInfo(id, spread, card) {
+    const K = KC(), T = kTxt(id), pm = K.pos(id), pn = K.pos(id, 'nat');
+    let h = `<div class="kd-hero">${kCard(id, 'lg')}<div><h3>${K.nameLong(id)}</h3><p class="kd-meta">Dünyevi dizilim: ${kWhere(K, pm)} · Doğal dizilim: ${kWhere(K, pn)}</p>`;
+    if (card && id !== card) { const i = K.seq(card).indexOf(id); if (i >= 0) h += `<p><b>Senin dizinde:</b> ${K.PLANETS[i].ad} kartı. ${esc(K.REL_TXT[i].charAt(0).toUpperCase() + K.REL_TXT[i].slice(1))}</p>`; if (id === K.displaced(card)) h += `<p><b>Doğum kartının yerine geçtiği kart.</b></p>`; }
+    if (card && id === card) h += `<p><b>Senin doğum kartın.</b></p>`;
+    h += (T.intro ? `<p>${esc(T.intro)}</p>` : '') + `<p><button type="button" class="btn" data-go="${id}" style="width:auto">Kart rehberinde aç</button></p></div></div>`;
+    return h;
+  }
+  function renderKZ() {
+    const K = KC(); if (!K || $('#tab-kartdizi').hidden) return;
+    const f = $('#kz-form'), inp = $('#kz-date');
+    if (!f.dataset.on) {
+      f.dataset.on = '1'; inp.value = kst().a || (HAS && S.date) || '';
+      const re = () => { ksave({ a: inp.value }); renderKZ(); };
+      f.addEventListener('submit', ev => { ev.preventDefault(); re(); }); inp.addEventListener('change', re);
+      const click = ev => { const b = ev.target.closest('.pc-b'); if (b) { const p = kParse($('#kz-date').value); $('#kz-info').innerHTML = kInfo(b.dataset.c, b.dataset.s, p ? K.birth(p.m, p.d) : null); } };
+      $('#tab-kartdizi').addEventListener('click', click);
+      $('#kz-info').addEventListener('click', ev => { const g = ev.target.closest('[data-go]'); if (g) { ksave({ kr: g.dataset.go }); showTab('kartrehber'); } });
+    }
+    const p = kParse(inp.value), card = p ? K.birth(p.m, p.d) : null;
+    if (card === 'JK') { $('#kz-nat').innerHTML = ''; $('#kz-mun').innerHTML = ''; }
+    kSpread($('#kz-nat'), 'nat', card); kSpread($('#kz-mun'), 'mun', card);
+    $('#kz-info').innerHTML = card ? kInfo(card, 'mun', card) : '<p class="muted">Doğum tarihini seç; kartın ve gezegen kartların renklenir. Herhangi bir karta dokunarak bilgisini görebilirsin.</p>';
+  }
+  function renderKR() {
+    const K = KC(); if (!K || $('#tab-kartrehber').hidden) return;
+    const g = $('#kr-grid'), cur = kst().kr || null;
+    if (!g.dataset.on) {
+      g.dataset.on = '1';
+      g.addEventListener('click', ev => { const b = ev.target.closest('.pc-b'); if (!b) return; ksave({ kr: b.dataset.c }); renderKR(); const d = $('#kr-detail'); if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    }
+    const ids = []; for (const s of K.SUITS) for (const r of K.RANKS) ids.push(r + s); ids.push('JK');
+    g.innerHTML = ids.map(id => `<button type="button" class="pc-b" data-c="${id}" aria-pressed="${id === cur}" aria-label="${K.nameLong(id)}" title="${K.nameLong(id)}">${kCard(id, 'sm')}</button>`).join('');
+    $('#kr-detail').innerHTML = cur ? kDetail(cur, { all: true }) : '<p class="muted">Bir karta dokun; yorumu burada açılır.</p>';
+  }
+  function renderKI() {
+    const K = KC(); if (!K || $('#tab-kartiliski').hidden) return;
+    const f = $('#ki-form'), ia = $('#ki-a'), ib = $('#ki-b');
+    if (!f.dataset.on) {
+      f.dataset.on = '1'; ia.value = kst().a || (HAS && S.date) || ''; ib.value = kst().b || '';
+      const re = () => { ksave({ a: ia.value, b: ib.value }); renderKI(); };
+      f.addEventListener('submit', ev => { ev.preventDefault(); re(); }); ia.addEventListener('change', re); ib.addEventListener('change', re);
+    }
+    const pa = kParse(ia.value), pb = kParse(ib.value), out = $('#ki-out');
+    if (!pa || !pb) { out.innerHTML = '<p class="muted">İki doğum tarihini de seç.</p>'; return; }
+    const a = K.birth(pa.m, pa.d), b = K.birth(pb.m, pb.d), rel = K.relation(a, b), up = s => s.charAt(0).toUpperCase() + s.slice(1);
+    let h = `<div class="block"><span class="kicker">İki kart</span><div class="kd-rel">${kCard(a, 'lg')}<span aria-hidden="true">↔</span>${kCard(b, 'lg')}</div><h3>${K.nameLong(a)} ve ${K.nameLong(b)}</h3>`;
+    if (a === 'JK' || b === 'JK') h += '<p>Joker’in gezegen dizisi yoktur; ilişkiyi Joker’in tek başına kendi anlamı üzerinden okumak gerekir.</p>';
+    else if (rel.same) h += '<p>İkiniz de aynı doğum kartını taşıyorsunuz. Aynı güçlü yanları ve aynı sınavları paylaşıyor olabilirsiniz; birbirinizi iyi ya da fazla iyi tanıyor olabilirsiniz.</p>';
+    else {
+      const lines = [];
+      if (rel.ab >= 0) lines.push(`Onun kartı senin dizinde ${K.PLANETS[rel.ab].ad} kartı: ${K.REL_TXT[rel.ab]}`);
+      if (rel.ba >= 0) lines.push(`Senin kartın onun dizisinde ${K.PLANETS[rel.ba].ad} kartı: ${K.REL_TXT[rel.ba]}`);
+      h += lines.length ? lines.map(l => `<p>${esc(up(l))}</p>`).join('') : '<p>Kartlarınız birbirinin gezegen dizisinde yer almıyor; bağ daha çok takım ve tarih üzerinden kurulur, kitabın dilinde daha az doğrudan bir ilişki olarak okunur.</p>';
+      const sa = K.suit(a), sb = K.suit(b), pair = (x, y) => (sa === x && sb === y) || (sa === y && sb === x);
+      h += sa === sb ? `<p>İkiniz de ${K.SUIT[sa].ad} takımındasınız: ${K.SUIT[sa].ister} aramak ortak noktanız olabilir.</p>` : pair('H', 'C') || pair('D', 'S') ? '<p>Takımlarınız birbirine yakın kabul edilen bir çiftte (Kupa ile Sinek ya da Karo ile Maça); bu, anlaşmayı kolaylaştırabilir.</p>' : '<p>Takımlarınız farklı kutuplarda; birbirinizi tamamlayabilir ya da zorlayabilirsiniz.</p>';
+    }
+    h += '</div>'; out.innerHTML = h;
+  }
+
   function renderNum(fromForm) {
     const NU = window.Numeroloji; if (!NU || $('#tab-numeroloji').hidden) return;
     const f = $('#nm-form');
@@ -3672,7 +3797,7 @@
   function renderAll() {
     renderHeader(); renderWelcome(); renderLords(); renderOverview(); renderNatal(); renderPeriods(); renderLunations();
     URA_ST.ptr = null; URA_ST.key = 'MC';
-    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderSK, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
+    for (const f of [renderHuber, renderUranyen, renderHarmonik, renderPersona, renderSentez, renderDraconic, renderHD, renderIChing, renderGK, renderNum, renderSK, renderKD, renderKZ, renderKR, renderKI, renderDonus, renderDataViews, renderBugun, renderDunya, renderBuAy, applyGate]) { try { f(); } catch (err) { console.error(err); } }
     TEST_DIRTY = true; SERIES = null; if (!$('#tab-test').hidden) renderTestPanel();
     if (Q_UT == null) { Q_UT = NOW; setQInputs(NOW); }
     renderQuery(Q_UT); fillForm(); updateSynthUI(); $('#rp-name').value = S.name || '';
@@ -4717,7 +4842,7 @@ ${who ? `<p>${who}</p>` : ''}
       renderSatranc('k');
     });
   }
-  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji', 'sorukutusu'];
+  const TABS = ['mitoloji', 'mitolojikisisel', 'zodyak', 'zgenel', 'zkisisel', 'an', 'cevrim', 'cevrimkisisel', 'dunya', 'dunyayil', 'buay', 'genel', 'bugun', 'takvim', 'ay', 'aykisisel', 'cografya', 'gunsec', 'natal', 'donemler', 'huber', 'uranyen', 'harmonik', 'persona', 'sentez', 'draconic', 'gdonus', 'adonus', 'sorgu', 'sinastri', 'gunluk', 'test', 'rapor', 'hesapla', 'ayarlar', 'satranc', 'satranckisisel', 'aciklamalar', 'hanzi', 'humandesign', 'iching', 'genekeys', 'numeroloji', 'sorukutusu', 'kartdogum', 'kartdizi', 'kartrehber', 'kartiliski'];
   const LAST_IN_GROUP = {};
   let EXPERT = !!store.get('semaname-uzman');
   const ZOLD = { zhelio: 'h', zsidereal: 's', ztropik: 't', draconic: 'd' };
@@ -4751,6 +4876,10 @@ ${who ? `<p>${who}</p>` : ''}
       if (id === 'genekeys') renderGK();
       if (id === 'numeroloji') renderNum();
       if (id === 'sorukutusu') renderSK();
+      if (id === 'kartdogum') renderKD();
+      if (id === 'kartdizi') renderKZ();
+      if (id === 'kartrehber') renderKR();
+      if (id === 'kartiliski') renderKI();
       if (id === 'mitoloji') renderMit(false);
       if (id === 'mitolojikisisel') renderMit(true);
       if (id === 'zodyak') renderZodOv();

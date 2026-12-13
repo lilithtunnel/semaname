@@ -92,7 +92,7 @@
   const ITEMS = [['dunya', 'Genel'], ['kisisel', 'Kişisel'], ['sec', 'Seç'], ['detay', 'Detay'], ['kutu', 'Sorular'], ['more', 'Daha fazla']];
   bn.innerHTML = ITEMS.map(([g, l]) => `<button type="button" data-bg="${g}" aria-pressed="false">${ICON[g]}<span>${l}</span></button>`).join('');
   document.body.appendChild(bn);
-  const MORE = [['deneysel', 'Deneysel'], ['zodyak', 'Zodyak'], ['sonuc', 'Sonuç'], ['sinama', 'Sınama'], ['mitoloji', 'Mitoloji'], ['dekan', 'Dekan'], ['satranc', 'Menzil'], ['diger', 'Diğer']];
+  const MORE = [['kartlar', 'Kartlar'], ['deneysel', 'Deneysel'], ['zodyak', 'Zodyak'], ['sonuc', 'Sonuç'], ['sinama', 'Sınama'], ['mitoloji', 'Mitoloji'], ['dekan', 'Dekan'], ['satranc', 'Menzil'], ['diger', 'Diğer']];
   const mm = document.createElement('div'); mm.className = 'bmore'; mm.hidden = true;
   mm.innerHTML = MORE.map(([g, l]) => `<button type="button" data-mg="${g}">${l}</button>`).join('');
   document.body.appendChild(mm);

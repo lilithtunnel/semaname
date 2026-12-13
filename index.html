@@ -1812,6 +1812,50 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 .site-foot a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .site-foot a:hover { color: var(--rubric); }
 @media (max-width: 900px) { .site-foot { padding-bottom: 96px; } }
+
+/* Kartlar */
+.kd-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 14px 0; }
+.kd-form label { display: grid; gap: 4px; font: 500 14px var(--font-body); color: var(--muted); }
+.kd-form .btn { width: auto; }
+.pc { position: relative; display: inline-block; width: 64px; aspect-ratio: 5 / 7; background: #fffdf8; color: #151515; border: 1px solid #b9b5ab; border-radius: 6px; font-family: var(--font-serif); line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,.12); vertical-align: top; flex: none; }
+.pc.r { color: #b3261e; }
+.pc i { position: absolute; font-style: normal; display: grid; justify-items: center; gap: 1px; }
+.pc .pc-tl { left: 6%; top: 5%; } .pc .pc-br { right: 6%; bottom: 5%; transform: rotate(180deg); }
+.pc .pc-tl b, .pc .pc-br b { font-size: 13px; font-weight: 600; } .pc .pc-tl s, .pc .pc-br s { font-size: 11px; text-decoration: none; }
+.pc .pc-c { inset: 0; display: grid; place-items: center; font-size: 34px; }
+.pc.court .pc-c { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.pc.court .pc-c s { text-decoration: none; display: block; text-align: center; font-size: 18px; margin-top: 3px; }
+.pc.lg { width: 140px; } .pc.lg .pc-tl b, .pc.lg .pc-br b { font-size: 24px; } .pc.lg .pc-tl s, .pc.lg .pc-br s { font-size: 20px; } .pc.lg .pc-c { font-size: 72px; } .pc.lg.court .pc-c { font-size: 62px; } .pc.lg.court .pc-c s { font-size: 36px; }
+.pc.sm { width: 100%; } .pc.sm .pc-tl b, .pc.sm .pc-br b { font-size: clamp(9px, 2.6vw, 14px); } .pc.sm .pc-tl s, .pc.sm .pc-br s { font-size: clamp(8px, 2.3vw, 12px); } .pc.sm .pc-c { font-size: clamp(14px, 4.6vw, 28px); } .pc.sm.court .pc-c { font-size: clamp(14px, 4vw, 24px); } .pc.sm.court .pc-c s { font-size: clamp(10px, 3vw, 18px); }
+.pc.jk .pc-c { font-size: 20px; letter-spacing: .06em; color: #151515; }
+.pc.hl { outline: 3px solid var(--rubric); outline-offset: 1px; z-index: 2; }
+.pc.pl { outline: 2px solid #1f6b3a; outline-offset: 1px; }
+.pc.dp { outline: 2px dashed var(--rubric); outline-offset: 1px; }
+.pc.dim { opacity: .45; }
+.pc .pc-bd { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); min-width: 18px; padding: 1px 4px; background: #1f6b3a; color: #fff; border-radius: 8px; font: 700 11px/14px var(--font-body); text-align: center; z-index: 3; }
+button.pc-b { padding: 0; background: none; border: 0; cursor: pointer; display: block; width: 100%; text-align: center; position: relative; }
+.kd-hero { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 14px; }
+.kd-hero h3 { font: 500 clamp(26px, 6vw, 38px) var(--font-serif); margin: 4px 0 6px; }
+.kd-hero .kd-meta { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+.kd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.kd-chips span { border: 1px solid var(--hair); padding: 3px 9px; font-size: 14px; }
+.kd-seq { display: grid; gap: 12px; margin: 8px 0; }
+.kd-seq > div { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
+.kd-seq h4 { margin: 0 0 3px; font: 600 16px var(--font-body); } .kd-seq h4 small { font-weight: 400; color: var(--muted); }
+.kd-seq p { margin: 0; line-height: 1.5; }
+.kd-twin { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 961px) { .kd-twin { grid-template-columns: 1fr 1fr; } }
+.kd-spread { display: grid; grid-template-columns: 28px repeat(7, minmax(0, 1fr)); gap: 5px; align-items: center; margin-top: 8px; }
+.kd-spread .kd-pg { text-align: center; font-size: 16px; color: var(--muted); }
+.kd-spread .kd-sp { min-width: 0; }
+.kd-info { margin-top: 16px; min-height: 60px; }
+.kd-guide { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; margin: 10px 0 18px; max-width: 900px; }
+.kd-guide .pc-b[aria-pressed="true"] .pc { outline: 3px solid var(--rubric); outline-offset: 1px; }
+@media (max-width: 700px) { .kd-guide { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.kd-dates { display: grid; gap: 10px; margin: 8px 0; }
+.kd-dates article { border-top: 1px solid var(--hair); padding-top: 8px; } .kd-dates h4 { margin: 0 0 3px; font: 600 15px var(--font-body); } .kd-dates h4 small { font-weight: 400; color: var(--muted); } .kd-dates p { margin: 0; line-height: 1.5; }
+.kd-dates article.me { border-top: 2px solid var(--rubric); }
+.kd-rel { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 </style>
 </head>
 <body>
@@ -1847,6 +1891,7 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <button type="button" data-group="sec" data-first="gunsec" aria-pressed="false">Seç</button>
       <button type="button" data-group="sinama" data-first="gunluk" aria-pressed="false">Sınama</button>
       <button type="button" data-group="kutu" data-first="sorukutusu" aria-pressed="false">Soru Kutusu</button>
+      <button type="button" data-group="kartlar" data-first="kartdogum" aria-pressed="false">Kartlar</button>
       <button type="button" data-group="mitoloji" data-first="mitoloji" data-expert aria-pressed="false">Mitoloji</button>
       <button type="button" data-group="satranc" data-first="satranc" data-expert aria-pressed="false">Menziller</button>
       <button type="button" data-group="diger" data-first="ayarlar" aria-pressed="false">Diğer</button>
@@ -1885,6 +1930,10 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       
       <button role="tab" hidden id="t-takvim" data-tab="takvim" data-group="sonuc" aria-controls="tab-takvim" aria-selected="false">Almanak</button>
       <button role="tab" hidden id="t-rapor" data-tab="rapor" data-group="sonuc" aria-controls="tab-rapor" aria-selected="false">Rapor</button>
+      <button role="tab" hidden id="t-kartdogum" data-tab="kartdogum" data-group="kartlar" aria-controls="tab-kartdogum" aria-selected="false">Doğum kartın</button>
+      <button role="tab" hidden id="t-kartdizi" data-tab="kartdizi" data-group="kartlar" aria-controls="tab-kartdizi" aria-selected="false">Dizilimler</button>
+      <button role="tab" hidden id="t-kartrehber" data-tab="kartrehber" data-group="kartlar" aria-controls="tab-kartrehber" aria-selected="false">Kart rehberi</button>
+      <button role="tab" hidden id="t-kartiliski" data-tab="kartiliski" data-group="kartlar" aria-controls="tab-kartiliski" aria-selected="false">İlişki</button>
       <button role="tab" hidden id="t-sorukutusu" data-tab="sorukutusu" data-group="kutu" aria-controls="tab-sorukutusu" aria-selected="false">Soru Kutusu</button>
       <button role="tab" hidden id="t-gunluk" data-tab="gunluk" data-group="sinama" aria-controls="tab-gunluk" aria-selected="false">Öngörü günlüğü</button>
       <button role="tab" hidden id="t-sorgu" data-tab="sorgu" data-expert data-group="sinama" aria-controls="tab-sorgu" aria-selected="false">Tarih sorgula</button>
@@ -2357,6 +2406,27 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
       <div class="ura-r" id="nm-r"></div>
     </div>
   </section>
+  <section class="panel" id="tab-kartdogum" role="tabpanel" aria-labelledby="t-kartdogum" hidden>
+    <div><span class="kicker">Kartlar</span><h2 class="sec-h">Doğum kartın</h2><p class="deck">Doğum günü kartları sistemi her tarihe bir iskambil kartı bağlar. Kart, tarihin kaçıncı sıraya düştüğünden hesaplanır; sonra bu kartın yedi gezegen kartı, dizilimdeki yeri ve doğum gününe özel bir yorum gelir. Yalnızca doğum günü yeter, saat ve yer gerekmez.</p></div>
+    <form id="kd-form" class="kd-form" autocomplete="off"><label>Doğum tarihi<input type="date" id="kd-date"></label><button type="submit" class="btn">Kartımı göster</button></form>
+    <div id="kd-out"></div>
+  </section>
+  <section class="panel" id="tab-kartdizi" role="tabpanel" aria-labelledby="t-kartdizi" hidden>
+    <div><span class="kicker">Kartlar</span><h2 class="sec-h">Dizilimler</h2><p class="deck">İki dizilim yan yana: solda Doğal Dizilim, sağda Dünyevi Dizilim. Doğal dizilim kartları As’tan başlayıp takım takım sıralar; dünyevi dizilim yedi gezegen satırına bölünmüş, karışık bir düzendir. Doğum kartın dünyevi dizilimde bir yere düşer ve doğal dizilimde o yerdeki kartın yerine geçer. Bir karta dokununca altta bilgisi açılır.</p></div>
+    <form id="kz-form" class="kd-form" autocomplete="off"><label>Doğum tarihi<input type="date" id="kz-date"></label><button type="submit" class="btn">Göster</button></form>
+    <div class="kd-twin"><div class="block"><span class="kicker">Doğal Dizilim</span><div id="kz-nat" class="kd-spread"></div></div><div class="block"><span class="kicker">Dünyevi Dizilim</span><div id="kz-mun" class="kd-spread"></div></div></div>
+    <div id="kz-info" class="block kd-info" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="tab-kartrehber" role="tabpanel" aria-labelledby="t-kartrehber" hidden>
+    <div><span class="kicker">Kartlar</span><h2 class="sec-h">Kart rehberi</h2><p class="deck">Elli iki kartın ve Joker’in tam yorumları. Bir karta dokununca genel yorumu, gezegen dizisi, meydan okuması ve o kartın yönettiği tüm doğum günleri açılır.</p></div>
+    <div id="kr-grid" class="kd-guide"></div>
+    <div id="kr-detail"></div>
+  </section>
+  <section class="panel" id="tab-kartiliski" role="tabpanel" aria-labelledby="t-kartiliski" hidden>
+    <div><span class="kicker">Kartlar</span><h2 class="sec-h">Kart ilişkisi</h2><p class="deck">İki doğum tarihi gir; iki kartın dizilimde birbirine nasıl bağlandığını gör. Birinin kartı ötekinin gezegen dizisinde hangi gezegen kartına denk geliyorsa, ilişki o gezegenin tonunu taşır.</p></div>
+    <form id="ki-form" class="kd-form" autocomplete="off"><label>Senin doğum tarihin<input type="date" id="ki-a"></label><label>Karşındaki kişinin doğum tarihi<input type="date" id="ki-b"></label><button type="submit" class="btn">İlişkiyi göster</button></form>
+    <div id="ki-out"></div>
+  </section>
   <section class="panel" id="tab-sorukutusu" role="tabpanel" aria-labelledby="t-sorukutusu" hidden>
     <div><span class="kicker">Oyun</span><h2 class="sec-h">Soru Kutusu</h2><p class="deck">Danışanların en sık sorduğu yüz sorudan on ikisi kutuların içinde. Bir kutu seç; soru kutunun arkasından çıkar, cevabı görmek isteyip istemediğine sen karar verirsin. Cevaplar genel yazıldı. Doğum bilgin kayıtlıysa altına haritandan nokta atışı bir cümle ve bakman gereken adres eklenir.</p></div>
     <div class="sk-bar"><span id="sk-count" class="muted"></span><button type="button" class="btn" id="sk-new">Yeni 12 kutu</button></div>
@@ -2752,6 +2822,8 @@ p, li, .deck, .meta, figcaption { text-wrap: pretty; }
 <script defer src="genekeys.js?v=258"></script>
 <script defer src="numeroloji.js?v=258"></script>
 <script defer src="sorukutusu.js?v=258"></script>
+<script defer src="kartlar.js?v=258"></script>
+<script defer src="kartlar-metin.js?v=258"></script>
 <script defer src="hd-metin.js?v=258"></script>
 <script defer src="app.js?v=258"></script>
 <script defer src="ux.js?v=258"></script>
